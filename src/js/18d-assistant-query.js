@@ -182,7 +182,7 @@
               if (ai + al > at0.length) continue;
               var ph = at0.slice(ai, ai + al).join(' '), pk = hkAsstKey(ph), hasMark = ai > 0 && /^(کارت|بانک|حساب)$/.test(hkAsstKey(at0[ai - 1]));
               /* ۱.۴.۵۰: نام کامل، یا نام بانک تنها («خرج ملت»)، یا رقم‌های کارت با واژهٔ کارت/حساب («حساب ۶۱۶۳»)؛ اگر چند حساب با همین بخش باشد، همه */
-              var hits = AN.filter(function (a) { if (a.key !== pk) return false; if (a.part === 'digits') return hasMark || /^[0-9]{4}$/.test(pk) && al === 1 && AN.some(function (b) { return b.part === 'digits' && b.key === pk; }) && !/(تومن|تومان|ریال|هزار|میلیون)/.test(at0.slice(ai + 1, ai + 3).join(' ')); return hasMark || (pk.length >= (a.part === 'name' ? 3 : 4) && !hkAsstLookup(pk) && !hkAsstIsStop(pk)); });
+              var hits = AN.filter(function (a) { if (a.key !== pk) return false; if (a.part === 'digits') return hasMark || /^[0-9]{4}$/.test(pk) && al === 1 && AN.some(function (b) { return b.part === 'digits' && b.key === pk; }) && !/(تومن|تومان|ریال|هزار|میلیون)/.test(at0.slice(ai + 1, ai + 3).join(' ')); return hasMark || (pk.length >= 3 && !hkAsstLookup(pk) && !hkAsstIsStop(pk)); });
               var hit = hits[0];
               if (hit && !(at0.slice(Math.max(0, (hasMark ? ai - 1 : ai) - 2), hasMark ? ai - 1 : ai).join(' ').search(/بدون|جز|غیر|منها|مگر|استثنا/) >= 0)) { var uniq = hits.filter(function (h, i) { return hits.findIndex(function (x) { return x.norm === h.norm; }) === i; }); acctArg = uniq.length === 1 ? (AN.filter(function (x) { return x.norm === hit.norm && x.part === 'full'; })[0] || hit).val : hit.val; at0.splice(hasMark ? ai - 1 : ai, al + (hasMark ? 1 : 0)); text = at0.join(' '); break outerA; }
             }
@@ -551,7 +551,10 @@
       } catch (eF) { filterRefine = false; }
       /* «درآمدم چقدره؟» سؤال کامل است، نه «و درآمد؟»: تعویض نوع فقط با نشانهٔ ادامه یا پیام خیلی کوتاه */
       if (tabSwap) { try { var ntk2 = text.split(' ').filter(function (t) { return t && !hkAsstIsStop(hkAsstKey(t)); }).length; tabSwap = /(^| )(و|حالا|هم|چی|چطور|چطوره|چه‌جوری|چجوری|اونم|همینم)( |$)|^(و |حالا )/.test(text) || (ntk2 <= 1 && !/(چقدر|چقد|چنده|چند|چقدره|کل|جمع|مجموع)/.test(text)) || anaphora; } catch (eT) {} }
+      /* عملیات صریح در همین پیام («چقدر»، «جمع»، «چند تا»، «میانگین»)؛ بی آن، نوع پاسخ قبلی (فهرست/عدد) در پالایش حفظ می‌شود */
+      var opExplicit = ['SUM', 'CNT', 'AVG', 'MAX', 'MIN'].some(function (c) { return codes.indexOf(c) >= 0; }) || /(چقدر|چقد|جمع|مجموع|چند ?تا|چندتا|تعداد|میانگین|متوسط)/.test(text);
       return {
+        opExplicit: opExplicit,
         filterRefine: filterRefine,
         tabSwap: tabSwap,
         __frame: true, raw: raw, text: text, intent: intent, args: args, codes: codes, corrections: corrections, anaphora: anaphora,

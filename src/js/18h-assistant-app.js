@@ -129,6 +129,8 @@
     /* ---- تشخیص قصد ---- */
     function hkAsstAppIntent(text) {
       var T = hkAsstFaDigits(text);
+      /* ۱.۴.۵۱: ارجاع به نتیجهٔ قبلی («لیستشون»، «دومی رو باز کن»، «بیشترش مال چی بود»، «قبلی»، «چرا زیاد شده») پیش از ناوبری */
+      var rf = hkAsstRefIntent(T); if (rf) return rf;
       var fin = function (ask) { return { why: 'app_info', ask: ask, final: true, understood: '', corrections: [], suggestions: HK_ASST_EXAMPLES_TEXT() }; };
       var tool = function (name, args, follow) { return { tool: name, args: args || {}, explain: name.slice(9), understood: '', followUps: follow || [], chipRaw: true, corrections: [] }; };
       var money = /هزینه|خرج|مخارج|درآمد|درامد|واریز|برداشت|تراکنش|قبض|اسنپ|ماه|ردیف/.test(T);

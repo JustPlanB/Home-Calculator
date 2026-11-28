@@ -50,6 +50,15 @@
             if (out) M.closed_data_decisions.push({ decision: d, outcome: out.outcome }); else M.open_data_decisions.push(d);
           });
         };
+        /* ۱.۴.۵۱: فعل صرف‌شدهٔ مثبتی که نه در داده هست نه در فرهنگ لغت («زدمم»، «ریختم»، «میشه») شرط جست‌وجو نیست؛ از شرط کنار می‌رود (پرسیده نمی‌شود) */
+        var dropVerbs = function (t) { var ws = String(t).split(/\s+/).filter(Boolean), keep = ws.filter(function (w) { var k = hkAsstKey(w); return !(hkAsstIsVerbForm(k) && !hkAsstMatchWordKnown(w, pool)); }); return keep.length === ws.length ? t : keep.join(' '); };
+        try {
+          var vDropped = [];
+          if (A.text) { var nt = dropVerbs(A.text); if (nt !== A.text) { vDropped.push(A.text); if (nt) A.text = nt; else delete A.text; } }
+          if (A.textAny) { A.textAny = A.textAny.map(dropVerbs).filter(Boolean); if (!A.textAny.length) delete A.textAny; }
+          if (A.excludeText) { A.excludeText = A.excludeText.map(dropVerbs).filter(Boolean); if (!A.excludeText.length) delete A.excludeText; }
+          if (vDropped.length) { spec.slots.include.terms = A.text ? [String(A.text)] : []; spec.slots.include.any_terms = (A.textAny || []).slice(); spec.slots.exclude.terms = (A.excludeText || []).slice(); M.exec.args = A; if (vDropped.length) T('verb_not_term', vDropped); }
+        } catch (eVd) {}
         /* ۲) واژه‌های ناشناخته (شرط مثبت و منفی): بی عدد پرسیده می‌شود، مگر جست‌وجوی صریح */
         var unknown = [];
         var termList = [].concat(
@@ -86,8 +95,11 @@
         }
         if (spec.slots.include.account) {
           var ak = hkAsstNorm(spec.slots.include.account), okA = rows.some(function (r) { return hkAsstNorm(r.account).indexOf(ak) >= 0; });
+          /* ۱.۴.۵۱: حسابی که کاربر ساخته ولی هنوز تراکنشی ندارد، «ناشناخته» نیست: پاسخ «ثبت نشده» (و موجودی‌اش) داده می‌شود، نه پرسش */
+          var knownA = false; try { knownA = !okA && hkAsstAccountNames().some(function (x) { return hkAsstNorm(x.norm).indexOf(ak) >= 0; }); } catch (eKa) {}
+          if (knownA) { M.conditions.push({ slot: 'include.account', value: spec.slots.include.account, outcome: 'no_rows', how: 'حساب در فهرست حساب‌های کاربر هست ولی هیچ ردیفی ندارد', data_basis: 'حساب‌ها' }); M.warnings.push({ code: 'account_without_rows', account: spec.slots.include.account }); okA = true; }
           if (!okA) { M.status = 'clarify'; M.clarification = { needed: true, reason: 'unknown_account', term: spec.slots.include.account, question: 'حسابی به نام «' + spec.slots.include.account + '» روی ردیف‌ها نیست؛ کدام حساب؟', suggestions: [] }; M.exec = null; T('account', 'ناشناخته'); return M; }
-          M.conditions.push({ slot: 'include.account', value: spec.slots.include.account, outcome: 'resolved', how: 'نام حساب روی ردیف‌ها (شامل بودن)', data_basis: 'ردیف‌ها' });
+          if (!knownA) M.conditions.push({ slot: 'include.account', value: spec.slots.include.account, outcome: 'resolved', how: 'نام حساب روی ردیف‌ها (شامل بودن)', data_basis: 'ردیف‌ها' });
         }
         /* ابزارهای غیرتراکنشی (تحلیل‌ها، مقایسه، فهرست‌ها): ابزار خودش داده را می‌خواند؛ ردیف‌گزینی ندارند */
         if (!isTx) { M.status = 'ready'; M.selection = { basis: 'tool', refs: [], incomplete_refs: [], empty: false, note: 'ردیف‌گزینی با خود ابزار (' + b.tool + ')' }; T('non_transaction_tool', b.tool); M.exec.args = A; closeDecisions(); return M; }
@@ -160,6 +172,12 @@
           else { M.readings.alternatives.push({ reading: 'row', word: w, category: id, args: altArgs, refs: altRefs, disclose: true }); M.conditions.push({ slot: 'reading', value: w, outcome: 'alternative', how: 'پیش‌فرض: کل دستهٔ ' + id + '؛ جایگزین: فقط ردیف‌های «' + w + '»', category: id }); }
         }); });
         if (askNamed) { closeDecisions(); return M; }
+        /* ۱.۴.۵۱: پس از جایگزینی دسته با نام ردیف، همان واژه هم «فقط» و هم «بدون» است («آب رو فقط بگو و آب رو نشمار»): تناقض؛ پرسیده می‌شود */
+        if (A.text && (A.excludeText || []).some(function (x) { return hkAsstKey(x) === hkAsstKey(A.text); })) {
+          M.status = 'clarify'; M.exec = null; M.selection = { basis: 'none', refs: [], incomplete_refs: [], empty: true };
+          M.clarification = { needed: true, reason: 'contradiction', term: A.text, question: 'هم «' + A.text + '» را خواستی و هم «بدون ' + A.text + '»؛ کدام را بخواهم؟', suggestions: [] };
+          T('contradiction_after_reading', A.text); closeDecisions(); return M;
+        }
         (spec.warnings || []).forEach(function (w) {
           if (w.code !== 'tab_via_synonym' || doneW[w.word]) return; doneW[w.word] = 1;
           var altArgs = Object.assign({}, A); if (altArgs.text || altArgs.textAny || altArgs.cats) return; altArgs.text = w.word;

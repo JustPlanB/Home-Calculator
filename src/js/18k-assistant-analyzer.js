@@ -15,7 +15,7 @@
       if (t === 'transactions.search') return a.sort === 'amountDesc' ? 'max' : a.sort === 'amountAsc' ? 'min' : 'list_rows';
       var M = { 'transactions.group': 'group', 'transactions.get': 'row', 'reports.compare': 'compare', 'projects.list': 'projects', 'projects.summary': 'project_summary', 'categories.summary': 'categories', 'accounts.list': 'accounts', 'months.summary': 'months',
         'insights.overview': 'status', 'insights.balance': 'balance', 'insights.savings': 'savings', 'insights.top': 'top', 'insights.trend': 'trend', 'insights.advice': 'advice', 'insights.forecast': 'forecast', 'insights.budget': 'budget', 'insights.goal': 'goal', 'insights.daily': 'daily', 'insights.anomaly': 'anomaly', 'insights.recurring': 'recurring',
-        'insights.ledger': 'ledger', 'insights.dong': 'dong', 'insights.recincome': 'recurring_income', 'insights.reminders': 'reminders', 'insights.row': 'row', 'insights.monthavg': 'month_average', 'insights.share': 'share', 'insights.chart': 'chart' };
+        'insights.ledger': 'ledger', 'insights.dong': 'dong', 'insights.recincome': 'recurring_income', 'insights.reminders': 'reminders', 'insights.row': 'row', 'insights.monthavg': 'month_average', 'insights.share': 'share', 'insights.chart': 'chart', 'insights.why': 'why' };
       return M[t] || 'unknown';
     }
     function hkAsstSpecTime(a) {
@@ -80,17 +80,21 @@
         else if (/مالیات/.test(NORM)) oos = ['tax', 'محاسبهٔ مالیات'];
         else if (/(^| )([0-9]+|دو|سه|چهار|پنج|شش|هفت|هشت|نه|ده|بیست) ?سال (دیگه|دیگر|بعد|آینده)|(^| )ماه (بعد|بعدی|بعدش|آینده)( |$).*(دقیق|دقیقا)|(دقیق|دقیقا).*(ماه|سال) (بعد|بعدی|بعدش|آینده)/.test(NORM)) oos = ['forecast_unsupported', 'پیش‌بینی دقیق آینده'];
         /* ۱.۴.۵۰: پرسش عمومی بیرون از دفتر مالی (آب‌وهوا، خبر، ورزش، آشپزی، ترجمه، دانستنی): پاسخ مالی نامربوط داده نمی‌شود */
-        else if (!personal && /(آب ?و ?هوا|اب ?و ?هوا|هواشناسی|(^| )هوا(ی)? |(^| )هوا$|بارون|باران|برف|تگرگ|(^| )دما(ی)?( |$)|درجه هوا|ابری|آفتابی|طوفان|سیل|زلزله)/.test(NORM)) oos = ['general_weather', 'آب‌وهوا'];
+        else if (!personal && !/(دادم|دادیم|خرید|خریدم|پول|چقد|چقدر|هزینه|خرج|پرداخت)/.test(NORM) && /(آب ?و ?هوا|اب ?و ?هوا|هواشناسی|(^| )هوا(ی)? |(^| )هوا$|بارون|باران|برف|تگرگ|(^| )دما(ی)?( |$)|درجه هوا|ابری|آفتابی|طوفان|سیل|زلزله)/.test(NORM)) oos = ['general_weather', 'آب‌وهوا'];
+        /* ۱.۴.۵۱: آینده («ماه بعد چقدر خرج می‌کنم؟»)، قسط/وام فرضی («اگه ماشین بخرم قسطش چقدر می‌شه؟») و توصیهٔ خرید («با ۵ میلیون چی بخرم؟») */
+        else if (/(ماه|سال) (بعد|بعدی|آینده|دیگه)|دو ماه بعد|پیش ?بینی درآمد/.test(NORM) && /(می ?کنم|میکنم|خواهم|می ?شه|میشه|میشود|دارم|میاد|پیش ?بینی|چقدر|چقد)/.test(NORM) && !/(ماه|سال) (بعد|بعدی)(ش|اش)( |$)/.test(NORM) && !/تا آخر (این )?ماه/.test(NORM)) oos = ['forecast_unsupported', 'پیش‌بینی ماه یا سال آینده'];
+        else if (/(^| )(اگه|اگر) /.test(NORM) && /(بخرم|بگیرم|وام بگیرم|بخریم)/.test(NORM) && /(قسط|اقساط|وام|سود)/.test(NORM)) oos = ['hypothetical_loan', 'محاسبهٔ قسط یا وام فرضی'];
+        else if (/(چی|چه چیزی|کدوم ?(و|رو)?|چه) بخرم|سرمایه ?گذاری/.test(NORM) && !/(خرید|خریدم|خرج|هزینه)\s/.test(NORM)) oos = ['investment_advice', 'توصیهٔ خرید یا سرمایه‌گذاری'];
         else if (!personal && /(اخبار|(^| )خبر(ی)?( |$)|فوتبال|والیبال|لیگ برتر|پرسپولیس|استقلال|نتیجه بازی|جام جهانی|انتخابات)/.test(NORM)) oos = ['general_news', 'خبر و ورزش'];
         else if (!personal && /(دستور پخت|طرز تهیه|طرز پخت|چطوری بپزم|ترجمه کن|ترجمه‌ش|معنی (کلمه|این)|پایتخت|کی اختراع|شعر بگو|داستان بگو)/.test(NORM)) oos = ['general_knowledge', 'دانستنی عمومی'];
         else if (/(پرداخت کن|بپرداز|تسویه کن|واریز کن|انتقال بده|کارت به کارت کن)/.test(NORM)) oos = ['write_operation', 'انجام پرداخت یا تغییر دادهٔ مالی'];
         else if (/(حذف|پاک|ثبت|ویرایش|اضافه|بساز)( |‌)?(کن|کنم|کنید|کنین|بکن|بزن)( |$)/.test(NORM) && /(تراکنش|ردیف|خرج|هزینه|درآمد|مخارج)/.test(NORM) && !/(چطور|چجوری|چگونه|کجا|چطوری)/.test(NORM)) oos = ['write_operation', 'ثبت، حذف یا ویرایش دادهٔ مالی'];
-        else if (/(^| )(بنویس|بنویسش|وارد کن|واردش کن|ثبتش کن|اضافش کن|اضافه‌ش کن|درستش کن|عوضش کن)( |$)/.test(NORM) && /(تراکنش|ردیف|خرج|هزینه|درآمد|مخارج|مبلغ)/.test(NORM) && !/(چطور|چجوری|چگونه|کجا|چطوری)/.test(NORM)) oos = ['write_operation', 'ثبت، حذف یا ویرایش دادهٔ مالی'];
+        else if (/(^| )(بنویس|بنویسش|وارد کن|واردش کن|ثبتش کن|اضافش کن|اضافه‌ش کن|درستش کن|عوضش کن)( |$)/.test(NORM) && /(تراکنش|ردیف|خرج|هزینه|درآمد|مخارج|مبلغ|هزار|میلیون|تومن|تومان|[0-9]{3,})/.test(NORM) && !/(چطور|چجوری|چگونه|کجا|چطوری)/.test(NORM)) oos = ['write_operation', 'ثبت، حذف یا ویرایش دادهٔ مالی'];
         else if (/(مبلغ|اسم|شرح|تاریخ|دسته|وضعیت)(ش|شو)? .{0,30}(رو|را) .{0,25}(کن|بکن|بذار|بزن|بنویس)( |$)/.test(NORM) && !/(چند|چقدر|چقد|چطور|کجا|کدوم|\?|؟)/.test(NORM)) oos = ['write_operation', 'ثبت، حذف یا ویرایش دادهٔ مالی'];
         else if (/(تقویم|مناسبت|فال|طالع)/.test(NORM) && !personal) oos = ['out_of_domain', 'موضوع بیرون از دفتر مالی'];
         if (oos) {
           spec.action = 'refuse'; spec.intent = 'refuse'; spec.clarification = { needed: false, reason: oos[0], question: '', suggestions: [], term: null };
-          spec.gaps.push({ code: 'out_of_scope', detail: oos[1] + ' پشتیبانی نمی‌شود', reason: oos[0] }); spec.trace.push({ slot: 'action', rule: 'out_of_scope_pattern', detail: oos[0] }); return spec;
+          spec.gaps.push({ code: oos[0] === 'forecast_unsupported' ? 'future_period' : 'out_of_scope', detail: oos[1] + ' پشتیبانی نمی‌شود', reason: oos[0] }); spec.trace.push({ slot: 'action', rule: 'out_of_scope_pattern', detail: oos[0] }); return spec;
         }
         /* ۱.۴.۵۰: دو بازهٔ زمانی متفاوت در یک جمله («دارو ماه قبل و سینما این ماه»): یک ابزار فقط یک بازه می‌گیرد؛ به‌جای حساب بی‌صدای یکی، پرسیده می‌شود */
         (function () {
@@ -215,7 +219,10 @@
         (spec.slots.include.cats || []).forEach(function (id) { var named = tokKeys.some(function (k) { return hkAsstIsCatName(id, k) || hkAsstIsCatName(id, k.replace(/(ها|های|ا|ای)$/, '')); }); if (!named) viaSyn.push(id); });
         spec.slots.include.cats_via_synonym = viaSyn;
         /* واژهٔ مترادفی که هر دستهٔ مترادف‌محور را آورده (برای تصمیم دسته/ردیف در مرحلهٔ ۳) */
-        var wholeCat = /(^| )(کل|کلِ|همه|همهٔ|دسته|دستهٔ)( |$)/.test(spec.normalized), synWords = {}; viaSyn.forEach(function (id) { var rawT = corrNorm.replace(/[،,.؟?!:؛()\[\]]/g, ' ').split(' ').filter(Boolean); synWords[id] = []; rawT.forEach(function (w, i) { for (var L = 3; L >= 1; L--) { if (i + L > rawT.length) continue; var ph = rawT.slice(i, i + L).join(' '); var vs = [ph.replace(/(مون|تون|شون|م|ت|ش)$/, ''), ph.replace(/(ها|های|ا|ای)$/, ''), ph], hv = vs.filter(function (v) { return v.length >= 3 && hkAsstLookup(hkAsstKey(v)) === 'CAT_' + id && !hkAsstIsCatName(id, hkAsstKey(v)); })[0]; if (hv && !wholeCat && synWords[id].indexOf(hv) < 0) { synWords[id].push(hv); break; } } }); });
+        var synWords = {}; viaSyn.forEach(function (id) { var rawT = corrNorm.replace(/[،,.؟?!:؛()\[\]]/g, ' ').split(' ').filter(Boolean); synWords[id] = []; rawT.forEach(function (w, i) { for (var L = 3; L >= 1; L--) { if (i + L > rawT.length) continue; var ph = rawT.slice(i, i + L).join(' '); var vs = [ph.replace(/(مون|تون|شون|م|ت|ش)$/, ''), ph.replace(/(ها|های|ا|ای)$/, ''), ph.replace(/\s(ها|های|هایی|هام|هاش)$/, ''), ph], hv = vs.filter(function (v) { return v.length >= 2 && hkAsstLookup(hkAsstKey(v)) === 'CAT_' + id && !hkAsstIsCatName(id, hkAsstKey(v)); })[0];
+            /* ۱.۴.۵۰/۵۱: «کل/همهٔ/دستهٔ» فقط وقتی کل دسته است که درست پیش از همین واژه بیاید («کل بنزین»، «دستهٔ قبوض»)؛ «کل خرج نان» یعنی جمع ردیف‌های نان */
+            var before = rawT.slice(Math.max(0, i - 1), i).join(' '), wholeHere = /^(کل|کلِ|همه|همهٔ|دسته|دستهٔ)$/.test(before);
+            if (hv && !wholeHere && synWords[id].indexOf(hv) < 0) { synWords[id].push(hv); break; } } }); });
         /* ادامهٔ گفتگو («جمعش؟» بعد از «بنزین ماه قبل»): دستهٔ ارثی هر چه در spec قبلی بود (مترادف یا نام دسته) همان می‌ماند */
         var PS = opts.prev && opts.prev.slots && opts.prev.slots.include ? opts.prev.slots.include : null;
         if (PS) (spec.slots.include.cats || []).forEach(function (id) {

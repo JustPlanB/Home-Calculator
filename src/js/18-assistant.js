@@ -40,7 +40,7 @@
       try { hkAsstOpen(); } catch (e4) { return false; }
       return true;
     };
-    function hkAsstJump(it) {
+    function hkAsstJump(it, rec) {
       hkAsstGoAway();
       var cur = periodKey(currentYear, currentMonth), want = periodKey(it.y, it.m);
       if (want !== cur) { try { navigateToPeriod(it.y, it.m); } catch (e1) {} }
@@ -64,6 +64,7 @@
         var obj = (currentYear === it.y && currentMonth === it.m) ? target() : null, tr = null;
         if (obj) { var rows = document.querySelectorAll('.person-detail-box tbody tr'); for (var i = 0; i < rows.length; i++) { if (rows[i]._hkRow === obj) { tr = rows[i]; break; } } }
         if (!tr && tries++ < 40) { setTimeout(wait, 80); return; }
+        if (rec) rec.found = !!tr;
         if (!tr) return;
         var dur = 0; try { dur = hkSlowScrollTo(tr, 1000); } catch (e3) {}
         setTimeout(function () { tr.classList.add('sp-flash'); setTimeout(function () { tr.classList.remove('sp-flash'); }, 3600); }, dur + 80);
@@ -84,7 +85,12 @@
       var meta = [it.account, it.context === 'project' ? (it.subject || 'پروژه') : ''].filter(Boolean).join('، ');
       if (meta) card.appendChild(hkAsstEl('div', 'hk-asst-item-x', meta));
       card.setAttribute('aria-label', 'باز کردن این ردیف در برنامه');
-      card.addEventListener('click', function () { hkAsstJump(it); });
+      var owner = _hkAsstRenderMsg;
+      card.addEventListener('click', function () {
+        var rec = { at: Date.now(), kind: 'row', id: it.id, desc: it.desc, found: null };
+        try { if (owner) (owner._clicks = owner._clicks || []).push(rec); } catch (eC) {}
+        hkAsstJump(it, rec);
+      });
       return card;
     }
     /* ۱.۴.۳۹: کارت قابل‌کلیک برای بخش‌های نرم‌افزار (قرض، دُنگ، درآمد ثابت، یادآور، پروژه)؛ زدنش همان بخش را باز می‌کند و بک به گفتگو برمی‌گرداند */
@@ -102,7 +108,11 @@
       top.appendChild(ch);
       card.appendChild(top);
       if (tag) card.appendChild(hkAsstEl('div', 'hk-asst-item-x', tag));
-      card.addEventListener('click', function () { hkAsstOpenTarget(target); });
+      var ownerC = _hkAsstRenderMsg;
+      card.addEventListener('click', function () {
+        try { if (ownerC) (ownerC._clicks = ownerC._clicks || []).push({ at: Date.now(), kind: 'card:' + (target && target.type || '?'), id: target && (target.id || target.gid) || '', desc: title, found: null }); } catch (eK) {}
+        hkAsstOpenTarget(target);
+      });
       return card;
     }
     function hkAsstRenderChart(d) {
@@ -148,7 +158,12 @@
       }
       return box;
     }
+    var _hkAsstRenderMsg = null;
     function hkAsstRenderResult(msg) {
+      _hkAsstRenderMsg = msg;
+      try { return hkAsstRenderResult0(msg); } finally { _hkAsstRenderMsg = null; }
+    }
+    function hkAsstRenderResult0(msg) {
       var wrap = hkAsstEl('div', 'hk-asst-res');
       var d = msg.data || {};
       if (msg.tool === 'insights.chart') return hkAsstRenderChart(d);
@@ -182,6 +197,7 @@
       return wrap;
     }
     function hkAsstAppend(msg) {
+      if (!msg.at) msg.at = Date.now();
       if (msg.kind !== 'wait') _hkAsstLog.push(msg);
       if (!_hkAsstEl) return null;
       var log = _hkAsstEl.querySelector('.hk-asst-log');
@@ -216,6 +232,7 @@
         var fg = hkAsstEl('button', 'hk-asst-fb-b'); fg.type = 'button'; fg.setAttribute('aria-label', 'پاسخ درست بود'); fg.innerHTML = HK_TICK_SVG;
         var fx = hkAsstEl('button', 'hk-asst-fb-b hk-del-x'); fx.type = 'button'; fx.setAttribute('aria-label', 'پاسخ اشتباه بود'); fx.innerHTML = HK_DEL_X;
         var fdone = function (good) {
+          try { msg._feedback = good ? 'good' : 'bad'; } catch (eF) {}
           hkAsstFeedback(q, good); fb.textContent = '';
           fb.appendChild(hkAsstEl('span', 'hk-asst-fb-t', good ? 'ممنون.' : 'ببخشید. سؤالت رو ثبت کردم تا بهتر بشم. اگه یه کلمه رو اشتباه گرفتم بنویس «X یعنی Y» تا یاد بگیرم.'));
         };
@@ -491,6 +508,11 @@
       back.addEventListener('click', hkAsstClose);
       head.appendChild(back);
       head.appendChild(hkAsstEl('div', 'hk-asst-title', 'دستیار'));
+      /* ۱.۴.۵۱: دکمهٔ همیشه‌دیدنی «کپی کل گفتگو»: همهٔ پیام‌ها + گزارش فنی هر پاسخ در یک کپی */
+      var cpy = hkAsstEl('button', 'hk-asst-clear hk-asst-copyall', 'کپی کل گفتگو');
+      cpy.type = 'button'; cpy.setAttribute('aria-label', 'کپی کل گفتگو و گزارش فنی');
+      cpy.addEventListener('click', function () { hkAsstCopyAll(); });
+      head.appendChild(cpy);
       var titleBox = head.querySelector('.hk-asst-title');
       /* نگه داشتن عنوان: فهرست «سؤال‌هایی که نفهمیدم» (و مدل‌های ذخیره‌شده) */
       if (titleBox) {
