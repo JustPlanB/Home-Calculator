@@ -147,12 +147,19 @@
         _bcache[n] = r;
         return r;
       }
+      /* ۱.۴.۵۱: «ابتدای کلمه» فقط با پسوند واقعی فارسی (ها، های، ی، ش، جات…): «پیتزاها» ← پیتزا، ولی «شیراز» دیگر «شیر» (خوراکی) نیست.
+         کلیدواژهٔ بلندتر برنده است (مثل قبل)؛ در طول برابر، واژهٔ کامل مقدم است. */
+      var HK_CAT_SUFFIX = ['ها', 'های', 'هایی', 'هام', 'هات', 'هاش', 'ی', 'ای', 'یی', 'ام', 'ات', 'اش', 'م', 'ت', 'ش', 'مون', 'تون', 'شون', 'مان', 'تان', 'شان', 'جات', 'ا'];
       function builtinScan(n) {
-        var best = null, bestLen = 0, padded = ' ' + n + ' ';
+        var best = null, bestLen = 0, bestWhole = false, padded = ' ' + n + ' ';
+        var hasPrefixed = function (k) { for (var i = 0; i < HK_CAT_SUFFIX.length; i++) { if (padded.indexOf(' ' + k + HK_CAT_SUFFIX[i] + ' ') >= 0) return true; } return false; };
         CATS.forEach(function (c) {
           c.nkw.forEach(function (k) {
-            if (k.length <= bestLen) return;
-            if (padded.indexOf(' ' + k + ' ') >= 0 || (k.length >= 3 && padded.indexOf(' ' + k) >= 0)) { best = c.id; bestLen = k.length; }
+            var whole = padded.indexOf(' ' + k + ' ') >= 0;
+            var hit = whole || (k.length >= 3 && hasPrefixed(k));
+            if (!hit) return;
+            if (k.length < bestLen || (k.length === bestLen && (bestWhole || !whole))) return;
+            best = c.id; bestLen = k.length; bestWhole = whole;
           });
         });
         return best;

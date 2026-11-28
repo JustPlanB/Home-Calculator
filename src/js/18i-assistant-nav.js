@@ -23,6 +23,7 @@
     }
     /* پاسخ را بررسی می‌کند و اگر یک چیز مشخص نشان داده بود، «ببر» به همان می‌رود */
     function hkAsstSetTarget(reply) {
+      try { hkAsstListSave(reply); } catch (eL) {}
       try {
         if (!reply || reply.kind !== 'result') return;
         var d = reply.data || {}, t = null;
@@ -156,6 +157,8 @@
           var opx = raw.explain || '', srt = Nf.sort != null;
           var toolF = srt ? 'transactions.search' : (/^(count|avg|sum)$/.test(opx) && raw.tool === 'transactions.aggregate') ? 'transactions.aggregate' : (L.tool === 'transactions.group' ? 'transactions.aggregate' : L.tool);
           if (raw.tool === 'transactions.search' && !srt && L.tool === 'transactions.search') toolF = 'transactions.search';
+          /* ۱.۴.۵۱: بعد از فهرست، «اونایی که پرداخت نشدن» هم فهرست است؛ فقط «چقدر/جمع/چند تا» آن را عدد می‌کند */
+          if (L.tool === 'transactions.search' && !srt && !raw.opExplicit) toolF = 'transactions.search';
           var expF = toolF === raw.tool ? (raw.explain || L.explain) : L.explain, intF = toolF === raw.tool ? (raw.intent || L.intent) : L.intent;
           if (toolF === 'transactions.aggregate' && !/^(count|avg|sum)$/.test(expF || '')) { expF = 'sum'; intF = 'sum'; }
           var of = { tool: toolF, args: Mf, explain: expF, corrections: raw.corrections || [], intent: intF, yearExplicit: L.yearExplicit, follow: false, memory: true, catAmb: L.catAmb || null };
@@ -234,14 +237,23 @@
     }
     function hkAsstChartIntent(T) {
       if (!/نمودار|چارت|گراف|نمایش گرافیکی|پای چارت/.test(T)) return null;
+      /* ۱.۴.۵۱: «نمودارش رو بکش» / «نمودار همین» بی بازهٔ تازه: نمودار همان پاسخ قبلی (همان نوع، بازه، دسته، پروژه) */
+      var LC = _hkAsstCtx, explicitT = hkAsstMonthsIn(T).length || /(این|همین) ماه|ماه (جاری|قبل|پیش|گذشته)|امسال|پارسال|این سال|سال (قبل|گذشته|پیش)|[0-9۰-۹]{4}|روزانه|ماهانه|هر ماه|سالانه/.test(T);
+      if (LC && Date.now() - LC.at <= 900000 && /^transactions\.(aggregate|search|group)$|^insights\.chart$/.test(LC.tool) && !explicitT && /(نمودار|چارت|گراف)(ش|شو|شون|شم)|(همین|همون|همان)/.test(T) && !hkAsstTabIn(T)) {
+        var P = LC.args || {}, ca = { tab: P.tab === 'income' ? 'income' : 'expense', by: 'cat' };
+        ['year', 'month', 'dateFrom', 'context', 'cats', 'project'].forEach(function (k) { if (P[k] != null) ca[k] = P[k]; });
+        if (ca.year && !ca.month && !ca.dateFrom) ca.by = 'month';
+        return { tool: 'insights.chart', args: ca, explain: 'chart', understood: 'نمودار همان پاسخ قبلی', followUps: [], corrections: [], memory: true };
+      }
       var tb = hkAsstTabIn(T) || 'expense', ms = hkAsstMonthsIn(T), a = { tab: tb, by: 'cat' };
       var yearM = /(^| )(\d{4})( |$)/.exec(hkAsstFaDigits(T));
       if (/امسال|این سال/.test(T)) a.year = hkAsstCY();
       else if (/پارسال|سال (قبل|گذشته|پیش)/.test(T)) a.year = hkAsstCY() - 1;
       else if (yearM && +yearM[2] > 1300) a.year = +yearM[2];
       if (ms.length) { a.month = ms[0]; a.year = a.year || hkAsstYearFor(ms[0]); }
-      else if (/(این|همین) ماه|ماه جاری/.test(T) || (!a.year && !/سال|ماهانه|هر ماه/.test(T))) { a.month = hkAsstCM(); a.year = hkAsstCY(); }
+      /* ۱.۴.۵۱: «ماه قبل» پیش از پیش‌فرض «این ماه» بررسی می‌شود (قبلاً «نمودار هزینه ماه قبل» نمودار همین ماه را می‌کشید) */
       else if (/ماه (قبل|پیش|گذشته)/.test(T)) { var pm = hkAsstCM() === 1 ? 12 : hkAsstCM() - 1; a.month = pm; a.year = hkAsstCM() === 1 ? hkAsstCY() - 1 : hkAsstCY(); }
+      else if (/(این|همین) ماه|ماه جاری/.test(T) || (!a.year && !/سال|ماهانه|هر ماه/.test(T))) { a.month = hkAsstCM(); a.year = hkAsstCY(); }
       if (/روزانه|هر روز|روزها|روز به روز|روز ?به ?روز/.test(T)) a.by = 'day';
       else if (/ماهانه|هر ماه|ماه ?به ?ماه|سالانه/.test(T) || (a.year && !a.month)) { a.by = 'month'; delete a.month; }
       return { tool: 'insights.chart', args: a, explain: 'chart', understood: '', followUps: [], corrections: [] };

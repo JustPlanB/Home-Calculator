@@ -149,7 +149,7 @@
       }
       if (st === 'refuse') {
         var rs = (match.clarification && match.clarification.reason) || ((match.gaps[0] && match.gaps[0].reason) || '');
-        var RF = { market_price: 'قیمت و نرخ بازار (مثل دلار یا طلا) را نمی‌دونم؛ فقط با ردیف‌های خودت کار می‌کنم.', investment_advice: 'توصیهٔ سرمایه‌گذاری نمی‌کنم؛ فقط درباره ردیف‌های ثبت‌شدهٔ خودت می‌تونم کمک کنم.', write_operation: 'من فقط می‌تونم داده‌هات رو بخونم و حساب کنم؛ ثبت، حذف و ویرایش رو باید خودت از صفحه‌های نرم‌افزار انجام بدی. قدم‌به‌قدمش رو توی بخش «راهنما» می‌بینی.', bank_rates: 'مقایسهٔ بانک‌ها و نرخ سود و وام رو نمی‌دونم؛ فقط دربارهٔ ردیف‌های حساب‌کتابت می‌تونم جواب بدم.', out_of_domain: 'این سؤال بیرون از کار منه؛ من فقط دربارهٔ خرج‌ها، درآمدها، حساب‌ها و ردیف‌های حساب‌کتابت جواب می‌دم.', general_weather: 'از آب‌وهوا خبر ندارم (به اینترنت وصل نیستم)؛ من فقط دربارهٔ خرج‌ها، درآمدها و حساب‌های خودت جواب می‌دم.', general_news: 'از خبر و ورزش اطلاعی ندارم؛ من فقط دربارهٔ خرج‌ها، درآمدها و حساب‌های خودت جواب می‌دم.', general_knowledge: 'این سؤال بیرون از کار منه؛ من فقط دربارهٔ خرج‌ها، درآمدها و حساب‌های خودت جواب می‌دم.', tax: 'محاسبهٔ مالیات کار من نیست (قانون و نرخش را ندارم)؛ می‌تونم جمع درآمدهات رو بگم تا خودت یا مشاورت حساب کنید.', forecast_unsupported: 'آینده را دقیق نمی‌دونم؛ فقط از روی ردیف‌های ثبت‌شده می‌تونم روند همین ماه را تخمین بزنم («تا آخر ماه چقدر خرج می‌کنم؟»).' };
+        var RF = { market_price: 'قیمت و نرخ بازار (مثل دلار یا طلا) را نمی‌دونم؛ فقط با ردیف‌های خودت کار می‌کنم.', investment_advice: 'توصیهٔ سرمایه‌گذاری نمی‌کنم؛ فقط درباره ردیف‌های ثبت‌شدهٔ خودت می‌تونم کمک کنم.', write_operation: 'من فقط می‌تونم داده‌هات رو بخونم و حساب کنم؛ ثبت، حذف و ویرایش رو باید خودت از صفحه‌های نرم‌افزار انجام بدی. قدم‌به‌قدمش رو توی بخش «راهنما» می‌بینی.', bank_rates: 'مقایسهٔ بانک‌ها و نرخ سود و وام رو نمی‌دونم؛ فقط دربارهٔ ردیف‌های حساب‌کتابت می‌تونم جواب بدم.', out_of_domain: 'این سؤال بیرون از کار منه؛ من فقط دربارهٔ خرج‌ها، درآمدها، حساب‌ها و ردیف‌های حساب‌کتابت جواب می‌دم.', general_weather: 'از آب‌وهوا خبر ندارم (به اینترنت وصل نیستم)؛ من فقط دربارهٔ خرج‌ها، درآمدها و حساب‌های خودت جواب می‌دم.', general_news: 'از خبر و ورزش اطلاعی ندارم؛ من فقط دربارهٔ خرج‌ها، درآمدها و حساب‌های خودت جواب می‌دم.', general_knowledge: 'این سؤال بیرون از کار منه؛ من فقط دربارهٔ خرج‌ها، درآمدها و حساب‌های خودت جواب می‌دم.', tax: 'محاسبهٔ مالیات کار من نیست (قانون و نرخش را ندارم)؛ می‌تونم جمع درآمدهات رو بگم تا خودت یا مشاورت حساب کنید.', forecast_unsupported: 'آینده را دقیق نمی‌دونم؛ فقط از روی ردیف‌های ثبت‌شده می‌تونم روند همین ماه را تخمین بزنم («تا آخر ماه چقدر خرج می‌کنم؟»).', hypothetical_loan: 'قسط یا وامِ فرضی را حساب نمی‌کنم (نرخ و شرایطش را ندارم)؛ اقساط ثبت‌شده‌ات را می‌تونم بگم («اقساط این ماه چقدره؟»).' };
         out.status = 'refuse'; out.kind = 'refusal'; out.text = RF[rs] || (match.gaps[0] && match.gaps[0].detail ? 'این را نمی‌توانم انجام دهم: ' + match.gaps[0].detail + '.' : 'این کار در توان من نیست؛ فقط دربارهٔ ردیف‌های حساب‌کتابت می‌توانم جواب بدهم.');
         (match.gaps || []).forEach(function (g) { out.gaps.push(g); }); T('refuse', rs); scan(out.text); return fin();
       }
@@ -204,6 +204,7 @@
         if (!(match.data_coverage && match.data_coverage.has_any_rows)) out.text = 'هنوز هیچ ردیفی ثبت نشده؛ چیزی برای حساب‌کردن نیست.';
         else if (noPeriod) out.text = 'برای ' + when.replace(/^(در|از) /, '') + ' هیچ ردیفی ثبت نشده، پس چیزی برای حساب نیست (این «صفر» نیست، «بدون داده» است).';
         else if (uw) out.text = 'ردیفی با «' + uw.terms.join('، ') + '» پیدا نکردم' + (tm ? ' ' + when : '') + '.';
+        else if ((match.warnings || []).some(function (w) { return w.code === 'account_without_rows'; })) out.text = 'برای حساب «' + scan((match.warnings || []).filter(function (w) { return w.code === 'account_without_rows'; })[0].account) + '» هنوز هیچ تراکنشی ثبت نشده' + (tm ? ' (' + when.replace(/^(در|از) /, '') + ')' : '') + '.';
         else if (match.source && match.source.explicit_search) out.text = 'چیزی با این مشخصات پیدا نکردم' + qual + (tm ? ' ' + when : '') + '.';
         else out.text = 'برای این شرط تراکنشی' + (calc.incomplete ? ' دارای مبلغ' : '') + ' ثبت نشده است' + (q.length || tm ? ' (' + q.concat(tm ? [when] : []).join('، ') + ')' : '') + '؛ پس مبلغی هم ندارد.';
         if (S.count === 0 && calc.incomplete) out.notes.push(N(calc.incomplete) + ' ردیف مطابق شرط‌ها هست ولی مبلغ ندارد، برای همین چیزی جمع نشد.');
@@ -365,8 +366,11 @@
       /* زمینهٔ گفتگو با حافظهٔ قبلی هم‌عمر است (۱۵ دقیقه یا پاک‌شدن آن)؛ spec در انتظار پاسخ روشن‌کننده (resume) تا همان مدت می‌ماند */
       if (st.prev && (Date.now() - st.at > 900000 || (!hkAsstCtxValid() && !st.prev.resume))) st.prev = null;
       var keep = st.prev, c;
-      try { c = hkAsstChain(q, st); } catch (e) { st.prev = keep; return null; }
+      try { c = hkAsstChain(q, st); } catch (e) { st.prev = keep; hkAsstTraceStep('chain_exception', { error: String(e && e.message || e) }); try { if (_hkAsstTrace) _hkAsstTrace.chain = { error: String(e && e.message || e) }; } catch (e9) {} return null; }
+      hkAsstTraceChain(c);
       var m = c.match, a = c.answer;
+      /* ۱.۴.۵۱: پاسخی که باید ردیفی را در جدول باز کند (اثر جانبی) از مسیر اصلی اجرا می‌شود؛ تحلیل‌گر در حالت خشک فقط ثبتش کرده */
+      if ((m.app_actions || []).some(function (x) { return x && x.kind === 'open_target'; })) { st.prev = keep; hkAsstTraceStep('chain_handoff_side_effect', { app_actions: m.app_actions }); return null; }
       _hkAsstPending = null;
       /* ۱.۴.۵۰: اصلاح غلط تایپیِ نام ماه را مسیر قبلی با تأیید انجام می‌دهد؛ بقیهٔ اصلاح‌ها (مثل «بنزبن» ← «بنزین») در همین مسیر، با یادداشت اصلاح */
       var typoW = (m.warnings || []).filter(function (w) { return w.code === 'typo_corrected'; });
