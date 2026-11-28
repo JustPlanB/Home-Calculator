@@ -122,21 +122,57 @@
         var selKeys = {}; M.selection.refs.forEach(function (r) { selKeys[hkAsstMatchRefKey({ key: r.key, secId: r.sec, idx: r.idx, tab: r.tab, id: r.id })] = 1; });
         var sameSet = function (refs) { if (refs.length !== M.selection.refs.length) return false; return refs.every(function (r) { return selKeys[hkAsstMatchRefKey({ key: r.key, secId: r.sec, idx: r.idx, tab: r.tab, id: r.id })]; }); };
         var syn = (spec.slots.include.cats_synonym_words) || {}, doneW = {};
+        /* ۱.۴.۵۰: واژهٔ مشخصِ کالا/خدمت («بنزین»، «عینک») نام ردیف است، نه کل دسته: اگر چنین ردیفی (در هر ماهی) ثبت شده، همان ردیف‌ها حساب
+           می‌شوند و کل دسته فقط کنارش گفته می‌شود؛ اگر هرگز چنین ردیفی نیست، به‌جای جمع بی‌صدای کل دسته پرسیده می‌شود. «کل/دستهٔ …» همان دسته است. */
+        var synAll = []; Object.keys(syn).forEach(function (id) { (syn[id] || []).forEach(function (w) { if (synAll.indexOf(w) < 0) synAll.push(w); }); });
+        var askNamed = false, oneSyn = synAll.length === 1 && !A.text && !A.textAny && (A.cats || []).length === 1;
         Object.keys(syn).forEach(function (id) { (syn[id] || []).forEach(function (w) {
           if (doneW[w]) return; doneW[w] = 1;
           var altArgs = Object.assign({}, A); altArgs.cats = (altArgs.cats || []).filter(function (c) { return c !== id; }); if (!altArgs.cats.length) { delete altArgs.cats; delete altArgs.unionCats; }
           if (altArgs.text) { M.conditions.push({ slot: 'reading', value: w, outcome: 'not_evaluated', how: 'شرط متنی دیگری هست؛ خوانش ردیف جدا ساخته نشد' }); return; }
           altArgs.text = w;
           var altRows = hkAsstFilter(rows, Object.assign({}, altArgs, { keepDrafts: true })), altRefs = refsOf(altRows);
+          var everNamed = hkAsstFilter(rows, { text: w, keepDrafts: true }).length > 0;
           M.readings.primary = 'category';
+          /* جست‌وجوی صریح («سرچ کن نان») همیشه خودِ واژه را می‌گردد */
+          if (oneSyn && (everNamed || explicitOK)) {
+            var catRefs = M.selection.refs.slice(), catArgs = Object.assign({}, A), catSame = sameSet(altRefs);
+            M.readings.primary = 'row';
+            M.exec.args = A = altArgs;
+            M.selection = { basis: 'transactions', refs: altRefs, incomplete_refs: altRows.filter(function (r) { return r.amount === 0; }).map(hkAsstMatchRef), empty: !altRefs.length, applied_args: altArgs };
+            M.conditions = M.conditions.filter(function (c) { return !(c.slot === 'include.cats' && c.value === id); });
+            M.conditions.push({ slot: 'include.terms', value: w, outcome: altRefs.length ? 'applied' : 'no_rows', how: 'نام ردیف (واژهٔ کامل)؛ کل دسته فقط کنارش گفته می‌شود', data_basis: 'ردیف‌های همین بازه و نوع', hits: altRefs.length });
+            if (catRefs.length && !catSame) M.readings.alternatives.push({ reading: 'category', word: w, category: id, args: catArgs, refs: catRefs, disclose: true });
+            M.conditions.push({ slot: 'reading', value: w, outcome: 'row_primary', how: 'پیش‌فرض: فقط ردیف‌های «' + w + '»؛ کنارش کل دستهٔ ' + id, category: id });
+            return;
+          }
+          if (oneSyn && !everNamed && rows.length) {
+            var lb = HK_ASST_CAT_LABELS[id] || id, chip = '';
+            try { chip = hkAsstRepl(spec.text, w, 'دستهٔ ' + lb); } catch (eR) { chip = ''; }
+            M.status = 'clarify'; M.exec = null; M.selection = { basis: 'none', refs: [], incomplete_refs: [], empty: true };
+            M.clarification = { needed: true, reason: 'no_row_named', term: w, side: 'include.cats', category: id, question: 'ردیفی به اسم «' + w + '» ثبت نکرده‌ای. کل دستهٔ «' + lb + '» را حساب کنم؟', suggestions: chip && chip !== spec.text ? [chip] : [] };
+            M.resume = { q: spec.text, term: w };
+            M.conditions.push({ slot: 'reading', value: w, outcome: 'no_row_named_ask', how: 'ردیفی با این نام در هیچ ماهی نیست؛ جمع بی‌صدای کل دسته گمراه‌کننده است', category: id });
+            askNamed = true; T('no_row_named', w); return;
+          }
           if (!altRefs.length) { M.conditions.push({ slot: 'reading', value: w, outcome: 'no_row_named', how: 'ردیفی با نام «' + w + '» (واژهٔ کامل) نیست؛ فقط خوانش دسته', category: id }); }
           else if (sameSet(altRefs)) { M.conditions.push({ slot: 'reading', value: w, outcome: 'same_rows', how: 'ردیف‌های «' + w + '» و دستهٔ ' + id + ' یکی‌اند؛ افشای جایگزین لازم نیست', category: id }); }
           else { M.readings.alternatives.push({ reading: 'row', word: w, category: id, args: altArgs, refs: altRefs, disclose: true }); M.conditions.push({ slot: 'reading', value: w, outcome: 'alternative', how: 'پیش‌فرض: کل دستهٔ ' + id + '؛ جایگزین: فقط ردیف‌های «' + w + '»', category: id }); }
         }); });
+        if (askNamed) { closeDecisions(); return M; }
         (spec.warnings || []).forEach(function (w) {
           if (w.code !== 'tab_via_synonym' || doneW[w.word]) return; doneW[w.word] = 1;
-          var altArgs = Object.assign({}, A); if (altArgs.text) return; altArgs.text = w.word;
-          var altRefs = refsOf(hkAsstFilter(rows, Object.assign({}, altArgs, { keepDrafts: true })));
+          var altArgs = Object.assign({}, A); if (altArgs.text || altArgs.textAny || altArgs.cats) return; altArgs.text = w.word;
+          var altRowsT = hkAsstFilter(rows, Object.assign({}, altArgs, { keepDrafts: true })), altRefs = refsOf(altRowsT);
+          /* ۱.۴.۵۰: «حقوق چقدر گرفتم؟» = ردیف‌های «حقوق» (اگر چنین ردیفی هست)، نه کل درآمد؛ کل درآمد کنارش گفته می‌شود */
+          if (!M.readings.primary && hkAsstFilter(rows, { text: w.word, keepDrafts: true }).length) {
+            var totRefs = M.selection.refs.slice(), totArgs = Object.assign({}, A), totSame = sameSet(altRefs);
+            M.readings.primary = 'row'; M.exec.args = A = altArgs;
+            M.selection = { basis: 'transactions', refs: altRefs, incomplete_refs: altRowsT.filter(function (r) { return r.amount === 0; }).map(hkAsstMatchRef), empty: !altRefs.length, applied_args: altArgs };
+            M.conditions.push({ slot: 'include.terms', value: w.word, outcome: altRefs.length ? 'applied' : 'no_rows', how: 'نام ردیف (واژهٔ کامل)؛ کل ' + spec.tab + ' فقط کنارش', data_basis: 'ردیف‌های همین بازه و نوع', hits: altRefs.length });
+            if (totRefs.length && !totSame) M.readings.alternatives.push({ reading: 'tab_total', word: w.word, category: null, args: totArgs, refs: totRefs, disclose: true });
+            return;
+          }
           M.readings.primary = M.readings.primary || 'tab_total';
           if (!altRefs.length) M.conditions.push({ slot: 'reading', value: w.word, outcome: 'no_row_named', how: 'ردیفی با نام «' + w.word + '» نیست؛ فقط کل ' + spec.tab });
           else if (sameSet(altRefs)) M.conditions.push({ slot: 'reading', value: w.word, outcome: 'same_rows', how: 'ردیف‌های «' + w.word + '» همان کل ' + spec.tab + ' است' });

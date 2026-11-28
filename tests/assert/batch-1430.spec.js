@@ -48,7 +48,7 @@ function ok(c, m) { if (c) { passed++; console.log('  ✓ ' + m); } else { faile
   ok(R.mem[0].month === 9 && R.mem[0].tab === 'income', 'سؤال اول: درآمد آذر');
   ok(R.mem[1].month === 8 && R.mem[1].tab === 'income' && R.memTool === 'transactions.aggregate', '«آبان چطور؟» ← درآمد آبان (نوع از سؤال قبل یادش می‌ماند)');
   ok(R.mem[2].tab === 'income' && R.mem[2].year === R.real - 1 && R.mem[2].month == null, '«پارسال چی؟» ← درآمد پارسال');
-  ok(R.mem[3].tab === 'income' && R.mem[3].text === 'اسنپ' && R.mem[3].year === R.real - 1, '«اسنپ چی؟» ← درآمد اسنپ همان سال');
+  ok(R.mem[3].tab !== 'income' && R.mem[3].text === 'اسنپ' && R.mem[3].year === R.real - 1, '۱.۴.۵۰ «اسنپ چی؟» ← اسنپ همان سال؛ نوع «درآمد» به ارث نمی‌رسد چون اسنپ فقط هزینه است');
   ok(R.fresh.tab === 'expense' && R.fresh.month === 10, 'پرسش کامل تازه با حافظه قاطی نمی‌شود');
   ok(R.p1.year === R.real && R.p1.month === 9, 'ماه بی‌سال: سال واقعی امروز، نه سالی که در منو انتخاب شده (' + R.p1.year + ')');
   ok(R.p2.year === R.real && R.p2.month === 8 && R.p2.text === 'اسنپ', '«آبان امسال چند تا اسنپ گرفتم» ← امسالِ واقعی');

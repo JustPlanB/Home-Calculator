@@ -118,7 +118,18 @@
     /* ۱.۴.۴۶: حساب‌ها/کارت‌های واقعیِ ردیف‌ها: [{norm, key}]؛ key بدون واژهٔ «کارت/بانک/حساب» برای تطبیق با گفتهٔ کاربر */
     function hkAsstAccountNames() {
       var seen = {}, out = [];
-      try { hkAsstRows().forEach(function (r) { var n = hkAsstNorm(r.account); if (!n || seen[n]) return; seen[n] = 1; var k = hkAsstKey(n.replace(/(^| )(کارت|بانک|حساب)(?= |$)/g, ' ')); if (k) out.push({ norm: n, key: k }); }); } catch (e) {}
+      /* ۱.۴.۵۰: هر حساب با نام کامل، با نام بانک تنها («ملت») و با رقم‌های کارت/حساب («۶۱۶۳») شناخته می‌شود؛
+         حساب‌های ساخته‌شده‌ای که هنوز ردیفی ندارند هم در فهرست‌اند. part: full | name | digits؛ val = همان متنی که شرط حساب با آن (شامل بودن) سنجیده می‌شود */
+      var add = function (raw) {
+        var n = hkAsstNorm(raw); if (!n || seen[n]) return; seen[n] = 1;
+        var bare = n.replace(/(^| )(کارت|بانک|حساب)(?= |$)/g, ' ').replace(/\s+/g, ' ').trim(), k = hkAsstKey(bare);
+        if (k) out.push({ norm: n, key: k, part: 'full', val: String(raw).trim() });
+        var nm = bare.replace(/[0-9]+/g, ' ').replace(/\s+/g, ' ').trim(), nk = hkAsstKey(nm);
+        if (nk && nk !== k && nk.length >= 3) out.push({ norm: n, key: nk, part: 'name', val: String(raw).replace(/[0-9۰-۹]+/g, ' ').replace(/(^| )(کارت|بانک|حساب)(?= |$)/g, ' ').replace(/\s+/g, ' ').trim() });
+        (bare.match(/[0-9]{3,6}/g) || []).forEach(function (d) { out.push({ norm: n, key: hkAsstKey(d), part: 'digits', val: toPersianDigits(d) }); });
+      };
+      try { hkAsstRows().forEach(function (r) { add(r.account); }); } catch (e) {}
+      try { (selectedBankAccounts || []).forEach(function (a) { if (a && typeof accountLabel === 'function') add(accountLabel(a)); }); } catch (e2) {}
       return out;
     }
     /* پروژه‌های برنامه: [{id, name, key}] */

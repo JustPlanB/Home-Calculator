@@ -32986,6 +32986,7 @@ container.innerHTML = '';
       try { if (sec.rows.some(function (r) { return r && r.time; })) sec.rows = hkSortRunsByTime(sec.rows); } catch (eTs) {}
       sec.rows.forEach((row, idx) => {
         const tr = document.createElement('tr');
+        tr._hkRow = row; /* ۱.۴.۵۰: پیدا کردن همین ردیف از بیرون (مثلاً نتیجهٔ دستیار) با خود شیء ردیف، نه شماره‌اش (ترتیب با ساعت عوض می‌شود) */
         const fromPlan = !!(row.fromPlanId);
         /* قسط گذشته (قفل): کم‌رنگ با قفل و «پرداخت قبلی»؛ فقط برای دیدن (هیچ خانه‌ای ویرایش نمی‌شود، بانک ندارد) */
         const preApp = fromPlan && isLockedPlanRow(row);
@@ -55418,7 +55419,18 @@ function openProjectRowPicker(secId) {
     /* ۱.۴.۴۶: حساب‌ها/کارت‌های واقعیِ ردیف‌ها: [{norm, key}]؛ key بدون واژهٔ «کارت/بانک/حساب» برای تطبیق با گفتهٔ کاربر */
     function hkAsstAccountNames() {
       var seen = {}, out = [];
-      try { hkAsstRows().forEach(function (r) { var n = hkAsstNorm(r.account); if (!n || seen[n]) return; seen[n] = 1; var k = hkAsstKey(n.replace(/(^| )(کارت|بانک|حساب)(?= |$)/g, ' ')); if (k) out.push({ norm: n, key: k }); }); } catch (e) {}
+      /* ۱.۴.۵۰: هر حساب با نام کامل، با نام بانک تنها («ملت») و با رقم‌های کارت/حساب («۶۱۶۳») شناخته می‌شود؛
+         حساب‌های ساخته‌شده‌ای که هنوز ردیفی ندارند هم در فهرست‌اند. part: full | name | digits؛ val = همان متنی که شرط حساب با آن (شامل بودن) سنجیده می‌شود */
+      var add = function (raw) {
+        var n = hkAsstNorm(raw); if (!n || seen[n]) return; seen[n] = 1;
+        var bare = n.replace(/(^| )(کارت|بانک|حساب)(?= |$)/g, ' ').replace(/\s+/g, ' ').trim(), k = hkAsstKey(bare);
+        if (k) out.push({ norm: n, key: k, part: 'full', val: String(raw).trim() });
+        var nm = bare.replace(/[0-9]+/g, ' ').replace(/\s+/g, ' ').trim(), nk = hkAsstKey(nm);
+        if (nk && nk !== k && nk.length >= 3) out.push({ norm: n, key: nk, part: 'name', val: String(raw).replace(/[0-9۰-۹]+/g, ' ').replace(/(^| )(کارت|بانک|حساب)(?= |$)/g, ' ').replace(/\s+/g, ' ').trim() });
+        (bare.match(/[0-9]{3,6}/g) || []).forEach(function (d) { out.push({ norm: n, key: hkAsstKey(d), part: 'digits', val: toPersianDigits(d) }); });
+      };
+      try { hkAsstRows().forEach(function (r) { add(r.account); }); } catch (e) {}
+      try { (selectedBankAccounts || []).forEach(function (a) { if (a && typeof accountLabel === 'function') add(accountLabel(a)); }); } catch (e2) {}
       return out;
     }
     /* پروژه‌های برنامه: [{id, name, key}] */
@@ -55860,11 +55872,64 @@ function openProjectRowPicker(secId) {
     var HK_ASST_MONTH_NAMES = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'];
     var HK_ASST_CAT_LABELS = { food: 'خوراکی', transport: 'حمل‌ونقل', bills: 'قبوض', clothing: 'پوشاک', health: 'سلامت و بهداشت', home: 'لوازم خانه', education: 'آموزش', fun: 'تفریح', gift: 'هدیه و کمک', debt: 'اقساط و وام', tech: 'دیجیتال' };
     /* ۱.۴.۴۴: نام‌های خودِ دسته (برچسب، یا شکل کوتاه رایج)؛ واژه‌ای مثل «بنزین» نام دسته نیست و می‌تواند نام یک ردیف هم باشد */
-    var HK_ASST_CAT_ALT = { bills: ['قبض', 'قبضها'], food: ['خوراک', 'غذا'], debt: ['قسط', 'اقساط', 'وام'] };
+    /* نام‌های کلیِ هم‌معنی خود دسته (نه نام یک کالا): «غذا» همان «خوراکی» است، «درمان» همان «سلامت»؛ اما «بنزین» یا «عینک» نام ردیف است (۱.۴.۵۰) */
+    var HK_ASST_CAT_ALT = { bills: ['قبض', 'قبضها', 'قبوضات'], food: ['خوراک', 'غذا', 'غذایی', 'خوراکیها', 'خوردنی', 'خوردنیها'], debt: ['قسط', 'اقساط', 'وام', 'بدهی', 'بدهیها'],
+      health: ['سلامتی', 'درمان', 'درمانی', 'پزشکی', 'بهداشتی', 'دکتر و دارو', 'داروخانه', 'داروخونه'], transport: ['رفت و آمد', 'ایاب و ذهاب', 'ترابری', 'حمل و نقل'], fun: ['تفریحی', 'سرگرمی', 'تفریحات'],
+      education: ['آموزشی', 'تحصیل', 'تحصیلی'], clothing: ['لباس', 'پوشاکی'], home: ['لوازم منزل', 'منزل', 'خانه'], gift: ['هدیه', 'کمک'], tech: ['دیجیتالی'] };
     function hkAsstIsCatName(id, kk) {
       if ((HK_ASST_CAT_ALT[id] || []).some(function (x) { return hkAsstKey(x) === kk; })) return true;
       var lb = HK_ASST_CAT_LABELS[id];
       return !!lb && (hkAsstKey(lb) === kk || lb.split(/[\s\u200c]+/).some(function (x) { return x.length >= 3 && hkAsstKey(x) === kk; }));
+    }
+    /* ===== ۱.۴.۵۰: پیش‌پردازش گفتار محاوره‌ای و غلط‌های تایپیِ رایجِ واژه‌های پایه =====
+       فقط روی متنِ پرسش کاربر (نه دادهٔ ردیف‌ها). هر بازنویسی هم‌معنی است و واژهٔ دادهٔ کاربر را عوض نمی‌کند:
+       ۱) اِعراب، کشیده و نیم‌فاصله یکسان؛ ۲) غلط تایپی واژه‌های پایهٔ پرسش («خرچ»، «قپل»، «گدشته»)؛
+       ۳) فعل‌ها و عبارت‌های محاوره‌ای («نیومده»، «بهم رسیده»، «بذار کنار»، «گرون‌ترینش»، «صد هزار به بالا»)؛
+       ۴) ارجاع به پاسخ قبلی («همینو»، «اونایی که») به «همان» تبدیل می‌شود تا ادامهٔ گفتگو شناخته شود. */
+    var HK_ASST_TYPO_FIX = {
+      'خرچ': 'خرج', 'خرح': 'خرج', 'خرخ': 'خرج', 'خررج': 'خرج', 'خرجج': 'خرج', 'خزج': 'خرج', 'حرج': 'خرج',
+      'قپل': 'قبل', 'غبل': 'قبل', 'غبلم': 'قبلم', 'قبلل': 'قبل', 'پش': 'پیش', 'پیشش': 'پیشش',
+      'گدشته': 'گذشته', 'گذشتع': 'گذشته', 'گزشته': 'گذشته', 'بشتر': 'بیشتر', 'بیشتز': 'بیشتر', 'کمتز': 'کمتر',
+      'ملیون': 'میلیون', 'ملیونی': 'میلیونی', 'میلیونن': 'میلیون', 'ملیونن': 'میلیون', 'هزارن': 'هزار', 'هزارتومنی': 'هزار تومن', 'هزارتومن': 'هزار تومن', 'تومنی': 'تومن', 'تومانی': 'تومان',
+      'قسظ': 'قسط', 'غسط': 'قسط', 'غبوض': 'قبوض', 'غبض': 'قبض', 'قبظ': 'قبض', 'لباص': 'لباس', 'اردبیهشت': 'اردیبهشت', 'اردیبهست': 'اردیبهشت',
+      'نغدی': 'نقدی', 'نغد': 'نقد', 'پردخت': 'پرداخت', 'پرادخت': 'پرداخت', 'بوجه': 'بودجه', 'بودجع': 'بودجه', 'تلب': 'طلب', 'هزینع': 'هزینه', 'درامدم': 'درآمدم',
+      'پوول': 'پول', 'کردمم': 'کردم', 'چن': 'چند', 'کارد': 'کارت', 'ترابری': 'حمل و نقل', 'درس': 'آموزش', 'درسی': 'آموزشی'
+    };
+    /* غلط تایپیِ واژه‌های موضوعی (نه واژه‌های پایهٔ پرسش): اصلاح به کاربر گفته می‌شود */
+    var HK_ASST_TYPO_NOTE = { 'قسظ': 1, 'غسط': 1, 'غبوض': 1, 'غبض': 1, 'قبظ': 1, 'لباص': 1, 'اردبیهشت': 1, 'اردیبهست': 1, 'نغدی': 1, 'نغد': 1, 'بوجه': 1, 'بودجع': 1, 'تلب': 1, 'هزینع': 1 };
+    var _hkAsstColloqNotes = [];
+    function hkAsstColloq(q) {
+      _hkAsstColloqNotes = [];
+      var t = String(q == null ? '' : q);
+      try { t = t.normalize('NFC'); } catch (eN) {}
+      t = t.replace(/[ً-ْٰـ]/g, '').replace(/ي/g, 'ی').replace(/ك/g, 'ک');
+      var orig = t;
+      /* ۲) غلط تایپی (واژهٔ کامل) */
+      t = t.replace(/[^\s،,؟?!.:؛]+/g, function (w) { var b = w.replace(/‌/g, ''), f = HK_ASST_TYPO_FIX[b]; if (f && HK_ASST_TYPO_NOTE[b]) _hkAsstColloqNotes.push({ from: w, to: f }); return f || w; });
+      t = t.replace(/(^|\s)(ای|این|همین) (مه)(?=\s|$|[،,؟?!.])/g, '$1$2 ماه').replace(/(^|\s)(یک|دو|سه|چهار|پنج|شش|[0-9۰-۹]+) مه (پیش|قبل|گذشته)/g, '$1$2 ماه $3').replace(/(^|\s)ای ماه/g, '$1این ماه').replace(/(^|\s)هر روس(?=\s|$)/g, '$1هر روز').replace(/(^|\s)مه (پیش|قبل|گذشته)/g, '$1ماه $2');
+      t = t.replace(/(^|\s)(اول|دوم|سوم|چهارم)(م|ش|مون|تون)(?=\s|$|[،,؟?!.])/g, '$1$2');
+      /* «چند شد؟»، «چند می‌شه؟» مبلغ است (چقدر)؛ «چند تا»، «چند تراکنش» تعداد می‌ماند */
+      t = t.replace(/(^|\s)چند(?=\s(?:شد|شده|میشه|می‌شه|می شه|بود|بوده|است|هست|درمیاد|در میاد)(?:\s|$|[،,؟?!.]))/g, '$1چقدر');
+      /* ۳) محاوره */
+      t = t.replace(/(ارزون|ارزان|کوچیک|کوچک|کم)[\s‌]?ترین/g, 'کمترین').replace(/(گرون|گران|بزرگ|درشت|پر)[\s‌]?ترین/g, 'بیشترین');
+      t = t.replace(/(^|\s)(?:هنوز\s)?(?:نیومده|نیامده|نرسیده|نریخته|منتظرشونم|منتظرشم|منتظرشم|منتظرشونیم)(?=\s|$|[،,؟?!.])/g, '$1دریافت نشده');
+      t = t.replace(/(^|\s)(?:پول(?:ش|شو|شون|شونو)?\s(?:رو\s|را\s)?)?(?:هنوز\s)?(?:ندادم|ندادیم|نداده‌ام|نداده ام|نپرداختمش)(?=\s|$|[،,؟?!.])/g, '$1پرداخت نشده');
+      t = t.replace(/(^|\s)(?:پول(?:ی)?\s(?:که\s)?)?بهم\s(?:رسیده|رسید|اومده|دادن|داده‌ان|داده اند|ریخته|ریختن)(?=\s|$|[،,؟?!.])/g, '$1درآمد');
+      t = t.replace(/(^|\s)(?:ریخته|ریختن|نشسته|اومده|اومد)(?=\s|$|[،,؟?!.])/g, '$1واریز');
+      t = t.replace(/(^|\s)(?:به[\s‌]?طور|بطور)\s(?:متوسط|میانگین|معمول|معمولی)(?=\s|$|[،,؟?!.])|(^|\s)(?:معمولا|معمولاً)(?=\s|$|[،,؟?!.])/g, function (a, p1, p2) { return (p1 || p2 || '') + 'میانگین'; });
+      t = t.replace(/رفت[\s‌]?و[\s‌]?آمد|رفت[\s‌]?و[\s‌]?امد|رفت‌وآمد/g, 'حمل و نقل');
+      t = t.replace(/(^|[،,]\s*)([^،,؟?]+?)\s(?:رو|را)\s(?:بذار کنار|بزار کنار|بگذار کنار|کنار بذار|کنار بزار|کنار بگذار|نذار|نزار|ول کن|بیخیال شو|بی‌خیال شو|بیخیال)(?=\s*[،,]|\s|$)/g, '$1بدون $2');
+      t = t.replace(/(^|\s)از\s([^ ]+(?:\s(?:هزار|میلیون|تومن|تومان)){1,2})\s(?:کمتر|پایین‌تر)\sنبوده/g, '$1حداقل $2').replace(/(^|\s)از\s([^ ]+(?:\s(?:هزار|میلیون|تومن|تومان)){1,2})\s(?:بیشتر|بالاتر)\sنبوده/g, '$1حداکثر $2');
+      t = t.replace(/(^|\s)([^ ]+(?:\s(?:هزار|میلیون|تومن|تومان)){1,2})\sبه\s(?:بالا|بالاتر)(?=\s|$|[،,؟?!.])/g, '$1بالای $2').replace(/(^|\s)([^ ]+(?:\s(?:هزار|میلیون|تومن|تومان)){1,2})\sبه\s(?:پایین|پایین‌تر|کمتر)(?=\s|$|[،,؟?!.])/g, '$1زیر $2');
+      t = t.replace(/(^|\s)(بیشتر|کمتر|بالاتر|پایین‌تر)ن(?=\s|$|[،,؟?!.])/g, '$1$2');
+      t = t.replace(/(ردیف|تراکنش|خرج|هزینه|مورد)(?:‌?ها|ها)?(?:یی|ی)?\sکه\sاسم(?:شون|ش|شان)\s([^\s،,؟?]+?)(?:ه|است|\sهست|\sبوده)?(?=\s|$|[،,؟?!.])/g, '$2');
+      t = t.replace(/(^|\s)(?:کل\s)?(?:دارایی(?:\sنقد)?(?:م|مون)?|پولی که (?:الان\s)?دارم|جمع پولی که (?:الان\s)?دارم)(?=\s|$|[،,؟?!.])/g, '$1موجودی');
+      t = t.replace(/(^|\s)(?:حسابم|حسابام|کارتم|کارتام)\s(?=(?:الان|چند|چقد|چقدر)\b)/g, '$1موجودی ');
+      t = t.replace(/(^|\s)(?:از\s)?اول\sتا\s(?:حالا|الان)(?=\s|$|[،,؟?!.])/g, '$1');
+      /* ۴) ارجاع به پاسخ قبلی */
+      t = t.replace(/(^|\s)(?:از\s|بین\s)?(?:همینو|همینا|همونو|همونا|اینا|اونا|اینایی|اونایی|همین رو|همون رو)(?=\s|$|[،,؟?!.])/g, '$1همان');
+      t = t.replace(/\s+/g, ' ').trim();
+      return t || orig;
     }
     /* ===== ۱.۴.۳۷: دستیار هوشمند — تحلیل مالی، سال کوتاه و لحن خودمونی =====
        این فایل سه کار دارد: (۱) «۴۰۳» را «۱۴۰۳» می‌کند؛ (۲) ابزارهای تحلیلی (insights.*) که فقط می‌خوانند و با
@@ -56072,7 +56137,7 @@ function openProjectRowPicker(secId) {
       return out;
     }
     HK_ASST_TOOLS['insights.balance'] = {
-      readOnly: true, args: ['past'],
+      readOnly: true, args: ['past', 'account'],
       run: function (a) {
         if (a && a.past) return { ok: false, reason: 'past' };
         if (!hkAsstIntlOk()) return { ok: false, reason: 'nodate' };
@@ -56082,6 +56147,12 @@ function openProjectRowPicker(secId) {
         var map = globalAccountBalances(), total = sumGlobalAccountBalances(), keys = Object.keys(map);
         if (!keys.length) return { ok: false, reason: 'noaccounts' };
         var accts = keys.map(function (k) { return { name: k, value: Math.round(Number(map[k]) || 0) }; }).sort(function (x, y) { return Math.abs(y.value) - Math.abs(x.value); });
+        /* ۱.۴.۵۰: موجودی یک حساب («موجودی ملت چنده؟») — همان عدد صفحهٔ «موجودی آنی» برای آن حساب */
+        if (a && a.account) {
+          var ak = hkAsstNorm(a.account), mine = accts.filter(function (x) { return hkAsstNorm(x.name).indexOf(ak) >= 0; });
+          if (!mine.length) return { ok: false, reason: 'noaccount', account: a.account };
+          return { ok: true, one: true, accounts: mine, total: mine.reduce(function (t, x) { return t + x.value; }, 0), label: hkAsstMonthLabel(real.y, real.m) };
+        }
         return { ok: true, total: Math.round(total), accounts: accts, label: hkAsstMonthLabel(real.y, real.m) };
       }
     };
@@ -56114,8 +56185,10 @@ function openProjectRowPicker(secId) {
           if (res.reason === 'nodate') return 'تقویم شمسی این گوشی در دسترس نیست و نمی‌تونم مطمئن بشم ماه جاری باز است؛ برای همین عدد موجودی نمی‌گم.';
           if (res.reason === 'othermonth') return 'الان ماه ' + res.open + ' باز است، نه ماه جاری (' + res.now + ')؛ موجودیِ الان فقط وقتی ماه جاری باز باشد قابل‌اتکاست. ماه جاری رو باز کن و دوباره بپرس.';
           if (res.reason === 'noaccounts') return 'هنوز حساب یا موجودی‌ای ثبت نشده که بشه جمعش کرد.';
+          if (res.reason === 'noaccount') return 'برای حساب «' + res.account + '» موجودی‌ای ثبت نشده.';
           return 'موجودی رو از این نسخه نتونستم حساب کنم.';
         }
+        if (res.one) { res.accounts.forEach(function (x) { L.push('موجودی «' + x.name + '» الان ' + m(x.value) + ' است (موجودی ثبت‌شده + ردیف‌های پرداخت‌شدهٔ ' + res.label + ').'); }); if (res.accounts.length > 1) L.push('جمع: ' + m(res.total) + '.'); return L.join('\n'); }
         L.push('موجودی حساب‌هات الان روی هم ' + m(res.total) + ' است (موجودی‌های ثبت‌شده + ردیف‌های پرداخت‌شدهٔ ' + res.label + ').');
         var shown = res.accounts.filter(function (x) { return x.name !== 'بدون حساب' || x.value !== 0; });
         if (shown.length > 1) {
@@ -57207,6 +57280,21 @@ function openProjectRowPicker(secId) {
           var os = { tool: 'transactions.aggregate', args: Ms, explain: raw.explain || 'sum', corrections: raw.corrections || [], intent: raw.intent || 'sum', yearExplicit: L.yearExplicit, follow: false, memory: true };
           os.understood = hkAsstUnderstood(os.intent || 'sum', Ms); return os;
         }
+        /* ۱.۴.۵۰: پالایش پاسخ قبلی: بازه، نوع، دسته/کلمه، پروژه و حساب قبلی می‌ماند و فقط شرط/عملیات تازه اضافه یا جایگزین می‌شود */
+        if (L && Date.now() - L.at <= 900000 && raw && raw.filterRefine && /^transactions\.(aggregate|search)$/.test(raw.tool || '') && /^transactions\.(aggregate|search|group)$/.test(L.tool)) {
+          var Nf = raw.args || {}, Mf = Object.assign({}, L.args); delete Mf.by;
+          ['amountEq', 'amountMin', 'amountMax', 'amountGt', 'amountLt', 'status', 'account', 'sort', 'limit'].forEach(function (k) { if (Nf[k] != null) Mf[k] = Nf[k]; });
+          ['excludeText', 'excludeCats'].forEach(function (k) { if (Nf[k] && Nf[k].length) { var u = (Mf[k] || []).slice(); Nf[k].forEach(function (x) { if (u.indexOf(x) < 0) u.push(x); }); Mf[k] = u; } });
+          if (Nf.tab) Mf.tab = Nf.tab;
+          var opx = raw.explain || '', srt = Nf.sort != null;
+          var toolF = srt ? 'transactions.search' : (/^(count|avg|sum)$/.test(opx) && raw.tool === 'transactions.aggregate') ? 'transactions.aggregate' : (L.tool === 'transactions.group' ? 'transactions.aggregate' : L.tool);
+          if (raw.tool === 'transactions.search' && !srt && L.tool === 'transactions.search') toolF = 'transactions.search';
+          var expF = toolF === raw.tool ? (raw.explain || L.explain) : L.explain, intF = toolF === raw.tool ? (raw.intent || L.intent) : L.intent;
+          if (toolF === 'transactions.aggregate' && !/^(count|avg|sum)$/.test(expF || '')) { expF = 'sum'; intF = 'sum'; }
+          var of = { tool: toolF, args: Mf, explain: expF, corrections: raw.corrections || [], intent: intF, yearExplicit: L.yearExplicit, follow: false, memory: true, catAmb: L.catAmb || null };
+          of.understood = intF ? hkAsstUnderstood(intF, Mf) : '';
+          return of;
+        }
         if (!L || Date.now() - L.at > 900000 || !raw || !raw.tool || !raw.follow || !/^transactions\.(aggregate|search)$/.test(raw.tool)) return raw;
         var N = raw.args || {}, M = Object.assign({}, L.args), TK = ['year', 'month', 'dateFrom', 'dateTo'], EK = ['text', 'textAny', 'unionCats', 'cats', 'project', 'context'];
         var hasT = TK.some(function (k) { return N[k] != null; }), hasE = EK.some(function (k) { return N[k] != null; });
@@ -57223,6 +57311,14 @@ function openProjectRowPicker(secId) {
           var newW = String((N.text || '') + ' ' + (N.textAny || []).join(' ')).split(/\s+/).filter(Boolean).map(function (w) { return hkAsstKey(w); });
           if ((M.excludeText || []).some(function (x) { return newW.indexOf(hkAsstKey(x)) >= 0; }) || (M.excludeCats || []).some(function (x) { return (N.cats || []).indexOf(x) >= 0; })) return { why: 'contradiction', ask: 'این با شرط «بدون …»ی که قبلاً گفتی جور نیست. کدام را بخواهم؟', final: true, decision: 'ask', suggestions: [], chipRaw: true };
           EK.forEach(function (k) { delete M[k]; }); EK.forEach(function (k) { if (N[k] != null) M[k] = N[k]; });
+          /* ۱.۴.۵۰: موضوع تازه نوعِ سؤال قبلی را به ارث نمی‌برد اگر در آن نوع هیچ ردیفی ندارد («حقوق چقدر گرفتم؟» ← «رستوران این ماه» هزینه است نه درآمد) */
+          if (M.tab && !N.tab) {
+            try {
+              var ent = {}; ['text', 'textAny', 'cats', 'project', 'context'].forEach(function (k) { if (M[k] != null) ent[k] = M[k]; });
+              var R0 = hkAsstRows(), inTab = hkAsstFilter(R0, Object.assign({ tab: M.tab }, ent)).length, any = hkAsstFilter(R0, ent).length;
+              if (!inTab && any) delete M.tab;
+            } catch (eTb) {}
+          }
         }
         if (anaph && N.tab) M.tab = N.tab;
         var swapTool = anaph && /^(count|sum|avg)$/.test(raw.explain || '') && raw.tool === 'transactions.aggregate';
@@ -57387,7 +57483,7 @@ function openProjectRowPicker(secId) {
       cmd.corrections = f.corrections;
       if (f.catAmb) cmd.catAmb = f.catAmb;
       cmd.understood = hkAsstUnderstood(f.intent, f.args);
-      cmd.intent = f.intent; cmd.yearExplicit = f.yearExplicit; cmd.follow = f.follow; cmd.anaphora = !!f.anaphora; cmd.tabSwap = !!f.tabSwap;
+      cmd.intent = f.intent; cmd.yearExplicit = f.yearExplicit; cmd.follow = f.follow; cmd.anaphora = !!f.anaphora; cmd.tabSwap = !!f.tabSwap; cmd.filterRefine = !!f.filterRefine;
       cmd.frame = hkAsstFrameView(f);
       /* پیشنهادهای جایگزین برای حالت‌هایی که یک برداشت دیگر هم ممکن است */
       var alts = [];
@@ -57478,8 +57574,11 @@ function openProjectRowPicker(secId) {
         if (opts.prev && opts.prev.resume && raw) {
           _hkAsstPending = { q: opts.prev.resume.q, term: opts.prev.resume.term, at: Date.now() };
           var rw = hkAsstPendingRewrite(raw);
-          if (rw) { spec.trace.push({ slot: 'follow_up', rule: 'pending_reply_rewrite', value: rw, replaced: opts.prev.resume.term }); raw = rw; spec.rewritten_from = text; spec.text = rw; spec.normalized = hkAsstNorm(rw); }
+          /* ۱.۴.۵۰: پرسشِ بازنویسی‌شده خودش کامل است (همان پرسش قبلی با واژهٔ درست)؛ با شرط‌های پرسش قبلی دوباره ادغام نمی‌شود («بدون زرتی» + «بدون اسنپ») */
+          if (rw) { spec.trace.push({ slot: 'follow_up', rule: 'pending_reply_rewrite', value: rw, replaced: opts.prev.resume.term }); raw = rw; spec.rewritten_from = text; spec.text = rw; spec.normalized = hkAsstNorm(rw); _hkAsstCtx = null; }
           _hkAsstPending = null;
+          /* ۱.۴.۵۰: پرسش قبلی بی‌جواب ماند (واژهٔ نامفهوم) و این پیام پاسخ آن نیست: شرط‌های آن پرسشِ ناتمام به پیام تازه منتقل نمی‌شود */
+          if (!rw && opts.prev.resume.term) _hkAsstCtx = null;
         }
         if (!raw) { spec.clarification = { needed: true, reason: 'empty', question: '', suggestions: [], term: null }; spec.trace.push({ slot: 'action', rule: 'empty_text' }); return spec; }
         /* درخواست‌های بیرون از دامنه (قیمت بازار، توصیهٔ سرمایه‌گذاری، انجام پرداخت): قابلیت‌شان وجود ندارد؛ ابزار نامربوط انتخاب نمی‌شود */
@@ -57487,14 +57586,51 @@ function openProjectRowPicker(secId) {
         var oos = null;
         if (/(قیمت|نرخ|ارزش)/.test(NORM) && /(دلار|یورو|طلا|سکه|بیت ?کوین|ارز|سهام|بورس|ماشین)/.test(NORM) && !personal && !/(دلار|یورو|طلا|سکه|ارز|سهام|بیت ?کوین)(ها)?(م|ام|مون|مان)( |$)|دارم|دارایی/.test(NORM)) oos = ['market_price', 'قیمت یا نرخ بازار'];
         else if (/(سهام|سهم|بورس|سرمایه ?گذاری|بیت ?کوین|ارز دیجیتال)/.test(NORM) && /(بخرم|بفروشم|بخر|بفروش|بخریم|بهتره|کدوم)/.test(NORM)) oos = ['investment_advice', 'توصیهٔ سرمایه‌گذاری'];
-        else if (/(کدوم بانک|بهترین بانک|نرخ (سود|وام|بهره)|سود (سپرده|وام|بانکی))/.test(NORM) && !personal) oos = ['out_of_domain', 'مقایسهٔ بانک‌ها و نرخ بهره'];
+        else if (/(بخرم|بخریم|بفروشم) (که|تا) (سود|پولدار|ضرر)|سود (کنم|کنیم|بکنم)|کجا سرمایه/.test(NORM)) oos = ['investment_advice', 'توصیهٔ سرمایه‌گذاری'];
+        else if (/(کدوم بانک|بهترین بانک|نرخ (سود|وام|بهره)|سود (سپرده|وام|بانکی))/.test(NORM) && !personal) oos = ['bank_rates', 'مقایسهٔ بانک‌ها و نرخ بهره'];
+        else if (!personal && /(سکه|طلا|دلار|یورو|ارز|بیت ?کوین|سهام|بورس)/.test(NORM) && /(امروز|الان|چند شده|چنده|چند است|قیمت|نرخ|ارزش)/.test(NORM) && !/(دارم|دارایی|خریدم|فروختم|خرید|فروش)/.test(NORM) && !/(سکه|طلا|دلار|یورو|ارز|سهام|بیت ?کوین)(ها)?(م|ام|هام|امو|مون|مان|ت|ات)( |$)/.test(NORM)) oos = ['market_price', 'قیمت یا نرخ بازار'];
+        else if (/(بهتره|بهتر است|کدوم|کدام|بخرم|بخریم|بفروشم|سرمایه)/.test(NORM) && /(طلا|سکه|ارز|دلار|سهام|بورس|ملک|زمین|بیت ?کوین|رمز ?ارز)/.test(NORM) && /(بخرم|بخریم|بفروشم|بخر|بگیرم|سرمایه|بهتره|بهتر است)/.test(NORM)) oos = ['investment_advice', 'توصیهٔ سرمایه‌گذاری'];
+        else if (/مالیات/.test(NORM)) oos = ['tax', 'محاسبهٔ مالیات'];
+        else if (/(^| )([0-9]+|دو|سه|چهار|پنج|شش|هفت|هشت|نه|ده|بیست) ?سال (دیگه|دیگر|بعد|آینده)|(^| )ماه (بعد|بعدی|بعدش|آینده)( |$).*(دقیق|دقیقا)|(دقیق|دقیقا).*(ماه|سال) (بعد|بعدی|بعدش|آینده)/.test(NORM)) oos = ['forecast_unsupported', 'پیش‌بینی دقیق آینده'];
+        /* ۱.۴.۵۰: پرسش عمومی بیرون از دفتر مالی (آب‌وهوا، خبر، ورزش، آشپزی، ترجمه، دانستنی): پاسخ مالی نامربوط داده نمی‌شود */
+        else if (!personal && /(آب ?و ?هوا|اب ?و ?هوا|هواشناسی|(^| )هوا(ی)? |(^| )هوا$|بارون|باران|برف|تگرگ|(^| )دما(ی)?( |$)|درجه هوا|ابری|آفتابی|طوفان|سیل|زلزله)/.test(NORM)) oos = ['general_weather', 'آب‌وهوا'];
+        else if (!personal && /(اخبار|(^| )خبر(ی)?( |$)|فوتبال|والیبال|لیگ برتر|پرسپولیس|استقلال|نتیجه بازی|جام جهانی|انتخابات)/.test(NORM)) oos = ['general_news', 'خبر و ورزش'];
+        else if (!personal && /(دستور پخت|طرز تهیه|طرز پخت|چطوری بپزم|ترجمه کن|ترجمه‌ش|معنی (کلمه|این)|پایتخت|کی اختراع|شعر بگو|داستان بگو)/.test(NORM)) oos = ['general_knowledge', 'دانستنی عمومی'];
         else if (/(پرداخت کن|بپرداز|تسویه کن|واریز کن|انتقال بده|کارت به کارت کن)/.test(NORM)) oos = ['write_operation', 'انجام پرداخت یا تغییر دادهٔ مالی'];
         else if (/(حذف|پاک|ثبت|ویرایش|اضافه|بساز)( |‌)?(کن|کنم|کنید|کنین|بکن|بزن)( |$)/.test(NORM) && /(تراکنش|ردیف|خرج|هزینه|درآمد|مخارج)/.test(NORM) && !/(چطور|چجوری|چگونه|کجا|چطوری)/.test(NORM)) oos = ['write_operation', 'ثبت، حذف یا ویرایش دادهٔ مالی'];
+        else if (/(^| )(بنویس|بنویسش|وارد کن|واردش کن|ثبتش کن|اضافش کن|اضافه‌ش کن|درستش کن|عوضش کن)( |$)/.test(NORM) && /(تراکنش|ردیف|خرج|هزینه|درآمد|مخارج|مبلغ)/.test(NORM) && !/(چطور|چجوری|چگونه|کجا|چطوری)/.test(NORM)) oos = ['write_operation', 'ثبت، حذف یا ویرایش دادهٔ مالی'];
+        else if (/(مبلغ|اسم|شرح|تاریخ|دسته|وضعیت)(ش|شو)? .{0,30}(رو|را) .{0,25}(کن|بکن|بذار|بزن|بنویس)( |$)/.test(NORM) && !/(چند|چقدر|چقد|چطور|کجا|کدوم|\?|؟)/.test(NORM)) oos = ['write_operation', 'ثبت، حذف یا ویرایش دادهٔ مالی'];
         else if (/(تقویم|مناسبت|فال|طالع)/.test(NORM) && !personal) oos = ['out_of_domain', 'موضوع بیرون از دفتر مالی'];
         if (oos) {
           spec.action = 'refuse'; spec.intent = 'refuse'; spec.clarification = { needed: false, reason: oos[0], question: '', suggestions: [], term: null };
           spec.gaps.push({ code: 'out_of_scope', detail: oos[1] + ' پشتیبانی نمی‌شود', reason: oos[0] }); spec.trace.push({ slot: 'action', rule: 'out_of_scope_pattern', detail: oos[0] }); return spec;
         }
+        /* ۱.۴.۵۰: دو بازهٔ زمانی متفاوت در یک جمله («دارو ماه قبل و سینما این ماه»): یک ابزار فقط یک بازه می‌گیرد؛ به‌جای حساب بی‌صدای یکی، پرسیده می‌شود */
+        (function () {
+          var TP = [['this_month', /(^| )(این|همین) ماه|ماه جاری/], ['prev_month', /ماه (قبل|پیش|گذشته|قبلی)(?! (قبل|پیش))/], ['this_year', /(^| )امسال|(^| )(این|همین) سال/], ['prev_year', /(^| )پارسال|سال (قبل|پیش|گذشته)/]];
+          var hit = TP.filter(function (x) { return x[1].test(NORM); }).map(function (x) { return x[0]; });
+          (NORM.match(/(^| )(فروردین|اردیبهشت|خرداد|تیر|مرداد|شهریور|مهر|آبان|آذر|دی|بهمن|اسفند)(?= |$)/g) || []).forEach(function (mn) { mn = mn.trim(); if (hit.indexOf(mn) < 0) hit.push(mn); });
+          var nMonth = /(^| )([0-9]+|یک|دو|سه|چهار|پنج|شش) ?ماه (قبل|پیش|گذشته|اخیر)/.test(NORM);
+          if (nMonth) hit = hit.filter(function (h) { return h !== 'prev_month'; });
+          if (hit.length >= 2 && /(^| )(و|با|یا|به ?علاوه|بعلاوه)( |$)/.test(NORM) && !/(از .+ تا |بین .+ و |مقایسه|نسبت به|فرق|تفاوت| با .+ (مقایسه|فرق))/.test(NORM)) {
+            spec.clarification = { needed: true, reason: 'two_periods', question: 'در یک جمله دو بازهٔ زمانی گفتی؛ با یک حساب نمی‌شود هر دو را درست جمع کرد. هر کدام را جدا بپرس (یا بگو «مقایسه کن»).', suggestions: [], term: null };
+            spec.trace.push({ slot: 'time', rule: 'two_periods_in_one_request', evidence: hit }); oos = 'ask';
+          }
+        })();
+        if (oos === 'ask') return spec;
+        /* «زیر پنجاه تومن» (بی هزار/میلیون): احتمالاً «هزار تومن» منظور است؛ مرز مبلغ بی‌صدا حذف نمی‌شود */
+        (function () {
+          var NW = '([0-9]+|یک|دو|سه|چهار|پنج|شش|هفت|هشت|نه|ده|بیست|سی|چهل|پنجاه|شصت|هفتاد|هشتاد|نود|صد|دویست|سیصد|چهارصد|پانصد|پونصد)';
+          var re = new RegExp('(زیر|کمتر از|کم ?تر از|بالای|بیشتر از|بیش از|حداقل|حداکثر|بیشتر|کمتر) ' + NW + ' (تومن|تومان)(?! ?(هزار|میلیون))'), mm = re.exec(hkAsstFaDigits(NORM));
+          if (!mm) return;
+          var nv = /^[0-9]+$/.test(mm[2]) ? +mm[2] : 1;
+          if (/^[0-9]+$/.test(mm[2]) && nv >= 1000) return;
+          var sug = mm[2] + ' هزار تومن';
+          spec.clarification = { needed: true, reason: 'ambiguous_amount', question: '«' + mm[2] + ' تومن» یعنی ' + sug + '؟ اگر همین است، با «هزار» بنویس تا درست حساب کنم.', suggestions: [], term: mm[2] + ' ' + mm[3] };
+          try { var fixed = raw.replace(new RegExp(mm[2] + '\\s*' + mm[3]), mm[2] + ' هزار ' + mm[3]); if (fixed !== raw) spec.clarification.suggestions = [fixed]; } catch (eS) {}
+          spec.trace.push({ slot: 'amount', rule: 'toman_without_thousand', evidence: mm[0] }); oos = 'ask';
+        })();
+        if (oos === 'ask') return spec;
         if (/(^| )(اشتباه (فهمیدی|شد|گفتی|برداشت کردی)|درست نفهمیدی|اینطور نبود|این نبود)( |$)/.test(NORM) && !P) {
           spec.clarification = { needed: true, reason: 'correction_without_context', question: 'چه چیزی را اشتباه فهمیدم؟ اول یک سؤال بپرس.', suggestions: [], term: null };
           spec.trace.push({ slot: 'action', rule: 'correction_without_context' }); return spec;
@@ -57585,12 +57721,14 @@ function openProjectRowPicker(secId) {
           spec.gaps.push({ code: 'future_period', detail: 'برای بازهٔ آینده دادهٔ ثبت‌شده‌ای نیست و جمع پیش‌بینی با این ابزار پشتیبانی نمی‌شود' }); spec.trace.push({ slot: 'time', rule: 'future_period', value: spec.time }); return spec;
         }
         /* دسته‌هایی که از واژهٔ مترادف آمده‌اند نه نام خود دسته («بنزین» ← حمل‌ونقل): ممکن است اسم ردیف باشد؛ تصمیمش با داده است (مرحلهٔ ۳) */
-        var tokKeys = spec.normalized.replace(/[،,.؟?!:؛()\[\]]/g, ' ').split(' ').map(hkAsstKey).filter(Boolean);
+        /* ۱.۴.۵۰: واژه‌های اصلاح‌شدهٔ غلط تایپی («رستورن» ← «رستوران») هم در تشخیص نام ردیف/دسته دیده شوند */
+        var corrNorm = spec.normalized; (frame && frame.corrections || []).forEach(function (c) { try { corrNorm = (' ' + corrNorm + ' ').split(' ' + hkAsstNorm(c.from) + ' ').join(' ' + hkAsstNorm(c.to) + ' ').trim(); } catch (eC) {} });
+        var tokKeys = corrNorm.replace(/[،,.؟?!:؛()\[\]]/g, ' ').split(' ').map(hkAsstKey).filter(Boolean);
         var viaSyn = [];
         (spec.slots.include.cats || []).forEach(function (id) { var named = tokKeys.some(function (k) { return hkAsstIsCatName(id, k) || hkAsstIsCatName(id, k.replace(/(ها|های|ا|ای)$/, '')); }); if (!named) viaSyn.push(id); });
         spec.slots.include.cats_via_synonym = viaSyn;
         /* واژهٔ مترادفی که هر دستهٔ مترادف‌محور را آورده (برای تصمیم دسته/ردیف در مرحلهٔ ۳) */
-        var wholeCat = /(^| )(کل|کلِ|همه|همهٔ|دسته|دستهٔ)( |$)/.test(spec.normalized), synWords = {}; viaSyn.forEach(function (id) { var rawT = spec.normalized.replace(/[،,.؟?!:؛()\[\]]/g, ' ').split(' ').filter(Boolean); synWords[id] = []; rawT.forEach(function (w, i) { for (var L = 3; L >= 1; L--) { if (i + L > rawT.length) continue; var ph = rawT.slice(i, i + L).join(' '); var vs = [ph.replace(/(مون|تون|شون|م|ت|ش)$/, ''), ph.replace(/(ها|های|ا|ای)$/, ''), ph], hv = vs.filter(function (v) { return v.length >= 3 && hkAsstLookup(hkAsstKey(v)) === 'CAT_' + id && !hkAsstIsCatName(id, hkAsstKey(v)); })[0]; if (hv && !wholeCat && synWords[id].indexOf(hv) < 0) { synWords[id].push(hv); break; } } }); });
+        var wholeCat = /(^| )(کل|کلِ|همه|همهٔ|دسته|دستهٔ)( |$)/.test(spec.normalized), synWords = {}; viaSyn.forEach(function (id) { var rawT = corrNorm.replace(/[،,.؟?!:؛()\[\]]/g, ' ').split(' ').filter(Boolean); synWords[id] = []; rawT.forEach(function (w, i) { for (var L = 3; L >= 1; L--) { if (i + L > rawT.length) continue; var ph = rawT.slice(i, i + L).join(' '); var vs = [ph.replace(/(مون|تون|شون|م|ت|ش)$/, ''), ph.replace(/(ها|های|ا|ای)$/, ''), ph], hv = vs.filter(function (v) { return v.length >= 3 && hkAsstLookup(hkAsstKey(v)) === 'CAT_' + id && !hkAsstIsCatName(id, hkAsstKey(v)); })[0]; if (hv && !wholeCat && synWords[id].indexOf(hv) < 0) { synWords[id].push(hv); break; } } }); });
         /* ادامهٔ گفتگو («جمعش؟» بعد از «بنزین ماه قبل»): دستهٔ ارثی هر چه در spec قبلی بود (مترادف یا نام دسته) همان می‌ماند */
         var PS = opts.prev && opts.prev.slots && opts.prev.slots.include ? opts.prev.slots.include : null;
         if (PS) (spec.slots.include.cats || []).forEach(function (id) {
@@ -57796,21 +57934,57 @@ function openProjectRowPicker(secId) {
         var selKeys = {}; M.selection.refs.forEach(function (r) { selKeys[hkAsstMatchRefKey({ key: r.key, secId: r.sec, idx: r.idx, tab: r.tab, id: r.id })] = 1; });
         var sameSet = function (refs) { if (refs.length !== M.selection.refs.length) return false; return refs.every(function (r) { return selKeys[hkAsstMatchRefKey({ key: r.key, secId: r.sec, idx: r.idx, tab: r.tab, id: r.id })]; }); };
         var syn = (spec.slots.include.cats_synonym_words) || {}, doneW = {};
+        /* ۱.۴.۵۰: واژهٔ مشخصِ کالا/خدمت («بنزین»، «عینک») نام ردیف است، نه کل دسته: اگر چنین ردیفی (در هر ماهی) ثبت شده، همان ردیف‌ها حساب
+           می‌شوند و کل دسته فقط کنارش گفته می‌شود؛ اگر هرگز چنین ردیفی نیست، به‌جای جمع بی‌صدای کل دسته پرسیده می‌شود. «کل/دستهٔ …» همان دسته است. */
+        var synAll = []; Object.keys(syn).forEach(function (id) { (syn[id] || []).forEach(function (w) { if (synAll.indexOf(w) < 0) synAll.push(w); }); });
+        var askNamed = false, oneSyn = synAll.length === 1 && !A.text && !A.textAny && (A.cats || []).length === 1;
         Object.keys(syn).forEach(function (id) { (syn[id] || []).forEach(function (w) {
           if (doneW[w]) return; doneW[w] = 1;
           var altArgs = Object.assign({}, A); altArgs.cats = (altArgs.cats || []).filter(function (c) { return c !== id; }); if (!altArgs.cats.length) { delete altArgs.cats; delete altArgs.unionCats; }
           if (altArgs.text) { M.conditions.push({ slot: 'reading', value: w, outcome: 'not_evaluated', how: 'شرط متنی دیگری هست؛ خوانش ردیف جدا ساخته نشد' }); return; }
           altArgs.text = w;
           var altRows = hkAsstFilter(rows, Object.assign({}, altArgs, { keepDrafts: true })), altRefs = refsOf(altRows);
+          var everNamed = hkAsstFilter(rows, { text: w, keepDrafts: true }).length > 0;
           M.readings.primary = 'category';
+          /* جست‌وجوی صریح («سرچ کن نان») همیشه خودِ واژه را می‌گردد */
+          if (oneSyn && (everNamed || explicitOK)) {
+            var catRefs = M.selection.refs.slice(), catArgs = Object.assign({}, A), catSame = sameSet(altRefs);
+            M.readings.primary = 'row';
+            M.exec.args = A = altArgs;
+            M.selection = { basis: 'transactions', refs: altRefs, incomplete_refs: altRows.filter(function (r) { return r.amount === 0; }).map(hkAsstMatchRef), empty: !altRefs.length, applied_args: altArgs };
+            M.conditions = M.conditions.filter(function (c) { return !(c.slot === 'include.cats' && c.value === id); });
+            M.conditions.push({ slot: 'include.terms', value: w, outcome: altRefs.length ? 'applied' : 'no_rows', how: 'نام ردیف (واژهٔ کامل)؛ کل دسته فقط کنارش گفته می‌شود', data_basis: 'ردیف‌های همین بازه و نوع', hits: altRefs.length });
+            if (catRefs.length && !catSame) M.readings.alternatives.push({ reading: 'category', word: w, category: id, args: catArgs, refs: catRefs, disclose: true });
+            M.conditions.push({ slot: 'reading', value: w, outcome: 'row_primary', how: 'پیش‌فرض: فقط ردیف‌های «' + w + '»؛ کنارش کل دستهٔ ' + id, category: id });
+            return;
+          }
+          if (oneSyn && !everNamed && rows.length) {
+            var lb = HK_ASST_CAT_LABELS[id] || id, chip = '';
+            try { chip = hkAsstRepl(spec.text, w, 'دستهٔ ' + lb); } catch (eR) { chip = ''; }
+            M.status = 'clarify'; M.exec = null; M.selection = { basis: 'none', refs: [], incomplete_refs: [], empty: true };
+            M.clarification = { needed: true, reason: 'no_row_named', term: w, side: 'include.cats', category: id, question: 'ردیفی به اسم «' + w + '» ثبت نکرده‌ای. کل دستهٔ «' + lb + '» را حساب کنم؟', suggestions: chip && chip !== spec.text ? [chip] : [] };
+            M.resume = { q: spec.text, term: w };
+            M.conditions.push({ slot: 'reading', value: w, outcome: 'no_row_named_ask', how: 'ردیفی با این نام در هیچ ماهی نیست؛ جمع بی‌صدای کل دسته گمراه‌کننده است', category: id });
+            askNamed = true; T('no_row_named', w); return;
+          }
           if (!altRefs.length) { M.conditions.push({ slot: 'reading', value: w, outcome: 'no_row_named', how: 'ردیفی با نام «' + w + '» (واژهٔ کامل) نیست؛ فقط خوانش دسته', category: id }); }
           else if (sameSet(altRefs)) { M.conditions.push({ slot: 'reading', value: w, outcome: 'same_rows', how: 'ردیف‌های «' + w + '» و دستهٔ ' + id + ' یکی‌اند؛ افشای جایگزین لازم نیست', category: id }); }
           else { M.readings.alternatives.push({ reading: 'row', word: w, category: id, args: altArgs, refs: altRefs, disclose: true }); M.conditions.push({ slot: 'reading', value: w, outcome: 'alternative', how: 'پیش‌فرض: کل دستهٔ ' + id + '؛ جایگزین: فقط ردیف‌های «' + w + '»', category: id }); }
         }); });
+        if (askNamed) { closeDecisions(); return M; }
         (spec.warnings || []).forEach(function (w) {
           if (w.code !== 'tab_via_synonym' || doneW[w.word]) return; doneW[w.word] = 1;
-          var altArgs = Object.assign({}, A); if (altArgs.text) return; altArgs.text = w.word;
-          var altRefs = refsOf(hkAsstFilter(rows, Object.assign({}, altArgs, { keepDrafts: true })));
+          var altArgs = Object.assign({}, A); if (altArgs.text || altArgs.textAny || altArgs.cats) return; altArgs.text = w.word;
+          var altRowsT = hkAsstFilter(rows, Object.assign({}, altArgs, { keepDrafts: true })), altRefs = refsOf(altRowsT);
+          /* ۱.۴.۵۰: «حقوق چقدر گرفتم؟» = ردیف‌های «حقوق» (اگر چنین ردیفی هست)، نه کل درآمد؛ کل درآمد کنارش گفته می‌شود */
+          if (!M.readings.primary && hkAsstFilter(rows, { text: w.word, keepDrafts: true }).length) {
+            var totRefs = M.selection.refs.slice(), totArgs = Object.assign({}, A), totSame = sameSet(altRefs);
+            M.readings.primary = 'row'; M.exec.args = A = altArgs;
+            M.selection = { basis: 'transactions', refs: altRefs, incomplete_refs: altRowsT.filter(function (r) { return r.amount === 0; }).map(hkAsstMatchRef), empty: !altRefs.length, applied_args: altArgs };
+            M.conditions.push({ slot: 'include.terms', value: w.word, outcome: altRefs.length ? 'applied' : 'no_rows', how: 'نام ردیف (واژهٔ کامل)؛ کل ' + spec.tab + ' فقط کنارش', data_basis: 'ردیف‌های همین بازه و نوع', hits: altRefs.length });
+            if (totRefs.length && !totSame) M.readings.alternatives.push({ reading: 'tab_total', word: w.word, category: null, args: totArgs, refs: totRefs, disclose: true });
+            return;
+          }
           M.readings.primary = M.readings.primary || 'tab_total';
           if (!altRefs.length) M.conditions.push({ slot: 'reading', value: w.word, outcome: 'no_row_named', how: 'ردیفی با نام «' + w.word + '» نیست؛ فقط کل ' + spec.tab });
           else if (sameSet(altRefs)) M.conditions.push({ slot: 'reading', value: w.word, outcome: 'same_rows', how: 'ردیف‌های «' + w.word + '» همان کل ' + spec.tab + ' است' });
@@ -57911,7 +58085,7 @@ function openProjectRowPicker(secId) {
       /* خوانش‌های جایگزین (همان ردیف‌های مرحلهٔ ۳؛ فقط محاسبه) */
       (match.readings && match.readings.alternatives || []).forEach(function (al) {
         var ar = resolve(al.refs || []); if (!ar) return;
-        var s = hkAsstCalcStats(ar); C.alternatives.push({ word: al.word, category: al.category, count: s.count, sum: s.sum, incomeSum: s.incomeSum, expenseSum: s.expenseSum, mixed: s.incomeCount > 0 && s.expenseCount > 0 });
+        var s = hkAsstCalcStats(ar); C.alternatives.push({ reading: al.reading || 'row', word: al.word, category: al.category, count: s.count, sum: s.sum, incomeSum: s.incomeSum, expenseSum: s.expenseSum, mixed: s.incomeCount > 0 && s.expenseCount > 0 });
       });
       try { C.card = hkAsstCardInfo(ex.args || {}, { expenseSum: C.stats.expenseSum, incomeSum: C.stats.incomeSum }, rows); } catch (eC) { C.card = null; }
       /* ۱.۴.۴۶: توضیح طبیعی از همان داده‌های واقعی: سهم بزرگ‌ترین دسته و مقایسه با ماه قبل (فقط برای جمع ساده بدون شرط اضافه) */
@@ -57974,7 +58148,7 @@ function openProjectRowPicker(secId) {
       }
       if (st === 'refuse') {
         var rs = (match.clarification && match.clarification.reason) || ((match.gaps[0] && match.gaps[0].reason) || '');
-        var RF = { market_price: 'قیمت و نرخ بازار (مثل دلار یا طلا) را نمی‌دونم؛ فقط با ردیف‌های خودت کار می‌کنم.', investment_advice: 'توصیهٔ سرمایه‌گذاری نمی‌کنم؛ فقط درباره ردیف‌های ثبت‌شدهٔ خودت می‌تونم کمک کنم.', write_operation: 'من فقط می‌تونم داده‌هات رو بخونم و حساب کنم؛ ثبت، حذف و ویرایش رو باید خودت از صفحه‌های نرم‌افزار انجام بدی. قدم‌به‌قدمش رو توی بخش «راهنما» می‌بینی.', out_of_domain: 'مقایسهٔ بانک‌ها و نرخ سود و وام رو نمی‌دونم؛ فقط دربارهٔ ردیف‌های حساب‌کتابت می‌تونم جواب بدم.' };
+        var RF = { market_price: 'قیمت و نرخ بازار (مثل دلار یا طلا) را نمی‌دونم؛ فقط با ردیف‌های خودت کار می‌کنم.', investment_advice: 'توصیهٔ سرمایه‌گذاری نمی‌کنم؛ فقط درباره ردیف‌های ثبت‌شدهٔ خودت می‌تونم کمک کنم.', write_operation: 'من فقط می‌تونم داده‌هات رو بخونم و حساب کنم؛ ثبت، حذف و ویرایش رو باید خودت از صفحه‌های نرم‌افزار انجام بدی. قدم‌به‌قدمش رو توی بخش «راهنما» می‌بینی.', bank_rates: 'مقایسهٔ بانک‌ها و نرخ سود و وام رو نمی‌دونم؛ فقط دربارهٔ ردیف‌های حساب‌کتابت می‌تونم جواب بدم.', out_of_domain: 'این سؤال بیرون از کار منه؛ من فقط دربارهٔ خرج‌ها، درآمدها، حساب‌ها و ردیف‌های حساب‌کتابت جواب می‌دم.', general_weather: 'از آب‌وهوا خبر ندارم (به اینترنت وصل نیستم)؛ من فقط دربارهٔ خرج‌ها، درآمدها و حساب‌های خودت جواب می‌دم.', general_news: 'از خبر و ورزش اطلاعی ندارم؛ من فقط دربارهٔ خرج‌ها، درآمدها و حساب‌های خودت جواب می‌دم.', general_knowledge: 'این سؤال بیرون از کار منه؛ من فقط دربارهٔ خرج‌ها، درآمدها و حساب‌های خودت جواب می‌دم.', tax: 'محاسبهٔ مالیات کار من نیست (قانون و نرخش را ندارم)؛ می‌تونم جمع درآمدهات رو بگم تا خودت یا مشاورت حساب کنید.', forecast_unsupported: 'آینده را دقیق نمی‌دونم؛ فقط از روی ردیف‌های ثبت‌شده می‌تونم روند همین ماه را تخمین بزنم («تا آخر ماه چقدر خرج می‌کنم؟»).' };
         out.status = 'refuse'; out.kind = 'refusal'; out.text = RF[rs] || (match.gaps[0] && match.gaps[0].detail ? 'این را نمی‌توانم انجام دهم: ' + match.gaps[0].detail + '.' : 'این کار در توان من نیست؛ فقط دربارهٔ ردیف‌های حساب‌کتابت می‌توانم جواب بدهم.');
         (match.gaps || []).forEach(function (g) { out.gaps.push(g); }); T('refuse', rs); scan(out.text); return fin();
       }
@@ -58108,6 +58282,18 @@ function openProjectRowPicker(secId) {
       }
       /* ۴) برداشت جایگزین (افشای صریح) */
       calc.alternatives.forEach(function (al) {
+        /* ۱.۴.۵۰: خوانش اصلی «فقط ردیف‌های همین نام» است؛ کل دسته کنارش */
+        if (al.reading === 'tab_total') {
+          out.notes.push('فقط ردیف‌های «' + scan(al.word) + '» حساب شد؛ کل ' + (tab === 'income' ? 'درآمد' : 'هزینه') + ': ' + M(al.sum) + ' (' + N(al.count) + ' تراکنش).');
+          out.disclosed.push({ reading: 'tab_total', word: al.word, sum: al.sum, count: al.count }); (out.figures.alternatives = out.figures.alternatives || []).push({ word: al.word, sum: al.sum, count: al.count });
+          return;
+        }
+        if (al.reading === 'category') {
+          var catTxt = al.mixed ? 'هزینه ' + M(al.expenseSum) + ' و درآمد ' + M(al.incomeSum) : M(al.sum);
+          out.notes.push('فقط ردیف‌های «' + scan(al.word) + '» حساب شد؛ کل دستهٔ «' + (HK_ASST_CAT_LABELS[al.category] || al.category) + '»: ' + catTxt + ' (' + N(al.count) + ' تراکنش).');
+          out.disclosed.push({ reading: 'category', word: al.word, category: al.category, sum: al.sum, count: al.count }); (out.figures.alternatives = out.figures.alternatives || []).push({ word: al.word, category: al.category, sum: al.sum, count: al.count });
+          return;
+        }
         var base = match.readings.primary === 'category' ? 'عدد بالا کل دستهٔ «' + (HK_ASST_CAT_LABELS[al.category] || al.category) + '» است' : 'عدد بالا کل ' + (tab === 'income' ? 'درآمد' : 'هزینه') + ' است';
         var altTxt = al.mixed ? 'هزینه ' + M(al.expenseSum) + ' و درآمد ' + M(al.incomeSum) : M(al.sum);
         var line = base + '، نه فقط ردیف‌های «' + scan(al.word) + '». فقط ردیف‌های «' + scan(al.word) + '»: ' + altTxt + ' (' + N(al.count) + ' تراکنش).';
@@ -58181,7 +58367,10 @@ function openProjectRowPicker(secId) {
       try { c = hkAsstChain(q, st); } catch (e) { st.prev = keep; return null; }
       var m = c.match, a = c.answer;
       _hkAsstPending = null;
-      if (m.status === 'ready' && (m.warnings || []).some(function (w) { return w.code === 'typo_corrected'; })) { st.prev = keep; return null; } /* اصلاح غلط‌تایپی (به‌ویژه نام ماه) را مسیر قبلی با تأیید می‌پرسد */
+      /* ۱.۴.۵۰: اصلاح غلط تایپیِ نام ماه را مسیر قبلی با تأیید انجام می‌دهد؛ بقیهٔ اصلاح‌ها (مثل «بنزبن» ← «بنزین») در همین مسیر، با یادداشت اصلاح */
+      var typoW = (m.warnings || []).filter(function (w) { return w.code === 'typo_corrected'; });
+      var monthTypo = typoW.some(function (w) { var tk = hkAsstKey(w.to || ''), fk = hkAsstKey(w.from || ''); return (HK_ASST_MONTH_NAMES || []).some(function (mn) { var mk = hkAsstKey(mn); return tk === mk || tk.replace(/(م|ت|ش|مون|تون|شون)$/, '') === mk || fk.indexOf(mk) === 0; }); });
+      if (m.status === 'ready' && typoW.length && monthTypo) { st.prev = keep; return null; } /* اصلاح غلط‌تایپی (به‌ویژه نام ماه) را مسیر قبلی با تأیید می‌پرسد */
       if (m.status === 'clarify' && (!m.clarification || !m.clarification.question || /^(not_understood|analyzer_error|bad_spec|matcher_error|empty)$/.test(m.clarification.reason))) { st.prev = keep; return null; }
       if (m.status === 'clarify') {
         st.at = Date.now();
@@ -58398,7 +58587,8 @@ function openProjectRowPicker(secId) {
       if (/^(حالا |خب |پس )?(جمع( کل)? ?(کن|بزن|بکن|کنش|بزنش)|حساب کن)( لطفا)?$/.test(text)) anaphora = true;
       text = text.replace(/(^| )(قبل|پیش|بعد|جمع|تعداد|درآمد|خرج|هزینه|مخارج|برداشت|واریز|میانگین|بیشترین|کمترین|تفکیک|گروه‌?بندی)(ش|شو|شم|شون|شونو)(?= |$)/g, function (a, pre, w) { anaphora = true; return pre + w; });
       text = text.replace(/(^| )(تراکنش|ردیف|خرید|هزینه|مخارج|درآمد|واریزی|برداشتی|خرج)(ام|هام|هامو)(?= |$)/g, '$1$2');
-      text = text.replace(/(^| )(همونو|همونا|همینو|همینا|اونو|اونا|اون یکی)(?= |$)/g, function (a) { anaphora = true; return a; });
+      /* ۱.۴.۵۰: ارجاع («همینو»، «اونایی»، که پیش‌پردازش به «همان» یکسانشان می‌کند) نشانهٔ ادامه است و واژهٔ جست‌وجو نیست */
+      text = text.replace(/(^| )(همونو|همونا|همینو|همینا|اونو|اونا|اون یکی|همان)(?= |$)/g, function (a, p0) { anaphora = true; return p0; }).replace(/\s+/g, ' ').trim();
       if (/(^| )منظورم( |$)/.test(text)) { anaphora = true; text = text.replace(/(^| )(نه |نخیر )?(اشتباه فهمیدی |اشتباه شد )?منظورم ?/, '$1').replace(/ بود$/, '').trim(); }
       text = text.replace(/(^| )نپرداخت(?:ه|م|ی|یم|ن|ید)?(?= |$)|(پرداخت|دریافت|تسویه|وصول)[ \u200c]*(نشده|نشدن|نکردم|نکرده|نگرفتم|نگرفته)|هنوز [^ ]+ نشده|هنوز نشده|معوق(ه)?|نگرفتم/g, function (m) { unpaidFlag = true; /* ۱.۴.۴۳: «نپرداختم» نفی «پرداخت» است (هزینهٔ پرداخت‌نشده) و هرگز «پرداختم» حساب نمی‌شود */ if (/نپرداخت/.test(m)) unpaidTab = 'expense'; else if (/^دریافت|نگرفتم/.test(m)) unpaidTab = 'income'; else if (/^پرداخت|نکردم/.test(m)) unpaidTab = 'expense'; return ' '; });
       text = text.replace(/جیب[ \u200c]*به[ \u200c]*جیب([ \u200c]*(ها|های))?/g, function () { transferFlag = true; return ' '; });
@@ -58413,8 +58603,10 @@ function openProjectRowPicker(secId) {
             for (var al = 3; al >= 1; al--) {
               if (ai + al > at0.length) continue;
               var ph = at0.slice(ai, ai + al).join(' '), pk = hkAsstKey(ph), hasMark = ai > 0 && /^(کارت|بانک|حساب)$/.test(hkAsstKey(at0[ai - 1]));
-              var hit = AN.filter(function (a) { return a.key === pk && (hasMark || (pk.length >= 4 && !hkAsstLookup(pk) && !hkAsstIsStop(pk))); })[0];
-              if (hit && !(at0.slice(Math.max(0, (hasMark ? ai - 1 : ai) - 2), hasMark ? ai - 1 : ai).join(' ').search(/بدون|جز|غیر|منها|مگر|استثنا/) >= 0)) { acctArg = hit.norm; at0.splice(hasMark ? ai - 1 : ai, al + (hasMark ? 1 : 0)); text = at0.join(' '); break outerA; }
+              /* ۱.۴.۵۰: نام کامل، یا نام بانک تنها («خرج ملت»)، یا رقم‌های کارت با واژهٔ کارت/حساب («حساب ۶۱۶۳»)؛ اگر چند حساب با همین بخش باشد، همه */
+              var hits = AN.filter(function (a) { if (a.key !== pk) return false; if (a.part === 'digits') return hasMark || /^[0-9]{4}$/.test(pk) && al === 1 && AN.some(function (b) { return b.part === 'digits' && b.key === pk; }) && !/(تومن|تومان|ریال|هزار|میلیون)/.test(at0.slice(ai + 1, ai + 3).join(' ')); return hasMark || (pk.length >= (a.part === 'name' ? 3 : 4) && !hkAsstLookup(pk) && !hkAsstIsStop(pk)); });
+              var hit = hits[0];
+              if (hit && !(at0.slice(Math.max(0, (hasMark ? ai - 1 : ai) - 2), hasMark ? ai - 1 : ai).join(' ').search(/بدون|جز|غیر|منها|مگر|استثنا/) >= 0)) { var uniq = hits.filter(function (h, i) { return hits.findIndex(function (x) { return x.norm === h.norm; }) === i; }); acctArg = uniq.length === 1 ? (AN.filter(function (x) { return x.norm === hit.norm && x.part === 'full'; })[0] || hit).val : hit.val; at0.splice(hasMark ? ai - 1 : ai, al + (hasMark ? 1 : 0)); text = at0.join(' '); break outerA; }
             }
           }
         }
@@ -58459,11 +58651,11 @@ function openProjectRowPicker(secId) {
       var cy = hkAsstCY(), cm = hkAsstCM();
       /* سؤال دربارهٔ خود داده‌ها (نه تراکنش): دسته‌ها، حساب‌ها، ماه‌ها، پروژه‌ها */
       var preCodes = hkAsstPreCodes(text), special = (unpaidFlag || transferFlag) ? null : hkAsstSpecialKind(preCodes, text);
-      var asksCount = /چند|تعداد|چندتا|چن تا|چنتا|چند تا/.test(text), asksHave = /داری|داریم|دارم|دارید|دارن|چی(?!ز)|کدوم|کدام|لیست|فهرست|اسم/.test(text);
+      var asksCount = /چند|تعداد|چندتا|چن تا|چنتا|چند تا/.test(text), asksHave = /داری|داریم|دارم|دارید|دارن|چی(?!ز)|کدوم|کدام|لیست|فهرست|اسم|(^| )چه( |$)|(^| )بگو( |$)|ثبت/.test(text);
       /* «دستهٔ حمل‌ونقل چند تراکنش دارد؟» دربارهٔ تراکنش‌های همان دسته است، نه فهرست دسته‌ها */
       var listish = /نشون|نشان|لیست|فهرست|کدوم|اسم|هام|هایم|های من/.test(text);
       if (!special && /دسته/.test(text) && (asksCount || asksHave || listish) && !/تراکنش|ردیف|هزینه|مخارج|خرج|درآمد|واریز|برداشت|گروه|تفکیک|بر اساس/.test(text)) return { tool: 'categories.summary', args: {}, explain: 'categories' };
-      if (!special && /حساب/.test(text) && (asksCount || asksHave) && !/آبان|آذر|دی|بهمن|اسفند|فروردین|اردیبهشت|خرداد|تیر|مرداد|شهریور|مهر/.test(text)) return { tool: 'accounts.list', args: {}, explain: 'accounts' };
+      if (!special && (/حساب/.test(text) || /(^| )کارت ?(ها|های|هام|هایی|هامو)( |$)/.test(text)) && (asksCount || asksHave) && !/(خرج|هزینه|درآمد|واریز|برداشت|تراکنش|ردیف|مخارج|چقدر|چقد)/.test(text) && !/آبان|آذر|دی|بهمن|اسفند|فروردین|اردیبهشت|خرداد|تیر|مرداد|شهریور|مهر/.test(text)) return { tool: 'accounts.list', args: {}, explain: 'accounts' };
       if (!special && /ماه/.test(text) && !/(این|همین|جاری|قبل|پیش|گذشته|ماه) ماه|ماه (جاری|قبل|پیش|گذشته|قبلی)/.test(text) && asksCount && /ثبت|داده|اطلاعات|دارم|داریم|داری|داره/.test(text) && !/ردیف|تراکنش|هزینه|درآمد|خرج|مخارج/.test(text)) return { tool: 'months.summary', args: {}, explain: 'months' };
       if (!special && /پروژه/.test(text) && (asksCount || listish) && !/هزینه|مخارج|خرج|درآمد|تراکنش|ردیف/.test(text)) return { tool: 'projects.list', args: {}, explain: 'projlist' };
       if (!special && /اطلاعات|داده/.test(text) && /از کی|کی تا کی|چه ماه|کدوم ماه|چند ماه/.test(text) && !/ردیف|تراکنش|هزینه|درآمد|خرج|مخارج/.test(text)) return { tool: 'months.summary', args: {}, explain: 'months' };
@@ -58714,6 +58906,7 @@ function openProjectRowPicker(secId) {
       if (!special && !unpaidFlag && !transferFlag) special = hkAsstSpecialKind(codes, text);       /* غلط‌یاب هم ممکن است نشانهٔ تحلیلی پیدا کرده باشد («عجیبی» ← عجیب) */
       var chatK = hkAsstChatKind(codes, textWords, amts, text);
       if (chatK) return { why: 'chat:' + chatK, ask: hkAsstChatReply(chatK, codes, text), final: true, understood: '', corrections: [], suggestions: (chatK === 'HI' || chatK === 'HELP' || chatK === 'WHO') ? HK_ASST_EXAMPLES_TEXT() : [] };
+      if (special === 'BAL' && acctArg) return { tool: 'insights.balance', args: { account: acctArg }, explain: 'balance', understood: '', followUps: [], chipRaw: true };
       if (special && acctArg && /^(OVW|BAL)$/.test(special)) return hkAsstAsking('موجودی جدا برای هر کارت را نمی‌توانم بگویم؛ فقط مجموع همهٔ حساب‌ها را دارم. می‌خوای همان را بگویم؟', ['موجودی کل چقدره؟', 'هزینه‌های کارت ' + acctArg + ' این ماه'], 'capability_gap');
       if (special) {
         var sc = hkAsstSpecialCmd(special, codes, args, text, amts);
@@ -58759,7 +58952,29 @@ function openProjectRowPicker(secId) {
       /* «و درآمد؟»، «حالا درآمدها»: فقط نوع عوض می‌شود و بازه/حساب/پروژهٔ سؤال قبلی می‌ماند */
       var tabSwap = false;
       try { tabSwap = !!args.tab && !args.text && !args.textAny && !args.cats && !args.project && !args.context && !args.account && args.year == null && args.month == null && !args.dateFrom && !args.status && args.amountEq == null && args.amountMin == null && args.amountMax == null && !args.excludeText && !args.excludeCats && !ytdFlag && ['CMP', 'GRP', 'AVG', 'MAX', 'MIN', 'CNT', 'SRCH'].every(function (c) { return codes.indexOf(c) < 0; }) && text.split(' ').filter(function (t) { return t && !hkAsstIsStop(hkAsstKey(t)); }).length <= 3; } catch (eTs) { tabSwap = false; }
+      /* ۱.۴.۵۰: ارجاع («اونو نشون بده») بی‌هیچ سؤال قبلی: به چیزی اشاره نمی‌کند؛ پرسیده می‌شود */
+      try {
+        if (anaphora && !hkAsstCtxValid() && !args.tab && !args.text && !args.textAny && !args.cats && !args.project && !args.account && args.year == null && args.month == null && !args.dateFrom && args.amountMin == null && args.amountMax == null && args.amountEq == null)
+          return { why: 'missing_context', ask: 'به کدوم مورد اشاره می‌کنی؟ اول سؤالت رو کامل بپرس (مثلاً «خرج این ماه چقدره؟»).', final: true, understood: '', corrections: [], suggestions: ['خرج این ماه چقدره؟'], chipRaw: true, decision: 'ask' };
+      } catch (eAx) {}
+      /* ۱.۴.۵۰: پالایش پاسخ قبلی («فقط اونایی که بالای یک میلیونن»، «بدون پاداش چقدر می‌شه؟»، «کمترینش؟»، «چند تا بود؟»):
+         بدون بازهٔ زمانی و بدون موضوع تازه، فقط شرط (مبلغ، وضعیت، حساب، استثنا، ترتیب) یا عملیات تازه؛ با نشانهٔ ادامه یا پیام کوتاه */
+      var filterRefine = false;
+      try {
+        var noTime = args.year == null && args.month == null && !args.dateFrom && !args.dateTo && !ytdFlag;
+        var noEnt = !args.text && !args.textAny && !args.cats && !args.project && !args.context;
+        var hasF = args.amountEq != null || args.amountMin != null || args.amountMax != null || args.amountGt != null || args.amountLt != null || !!args.status || !!args.account || !!args.excludeText || !!args.excludeCats || !!args.sort;
+        var opOnly = /^(count|avg|max|min)$/.test(intent || '') || ['AVG', 'MAX', 'MIN', 'CNT'].some(function (c) { return codes.indexOf(c) >= 0; });
+        var strong = anaphora || /(^| )(فقط|تنها|ولی|اما|حالا)( |$)/.test(text);
+        var weak = /(^| )(کدوم|کدومش|کدوماش|کدوم‌ها|کدام|بود|بودن|بوده)( |$)/.test(text) || text.split(' ').filter(function (t) { return t && !hkAsstIsStop(hkAsstKey(t)); }).length <= 3;
+        /* سؤالی که نوع تازه‌ای می‌گوید («درآمدا به‌جز ساربان چقدر بوده؟» بعد از سؤال هزینه) سؤال مستقل است، نه پالایش */
+        var Lc = _hkAsstCtx, sameTab = !args.tab || !!(Lc && Lc.args && Lc.args.tab === args.tab);
+        filterRefine = noTime && noEnt && (hasF || opOnly) && ((strong && sameTab) || (weak && sameTab)) && intent !== 'compare';
+      } catch (eF) { filterRefine = false; }
+      /* «درآمدم چقدره؟» سؤال کامل است، نه «و درآمد؟»: تعویض نوع فقط با نشانهٔ ادامه یا پیام خیلی کوتاه */
+      if (tabSwap) { try { var ntk2 = text.split(' ').filter(function (t) { return t && !hkAsstIsStop(hkAsstKey(t)); }).length; tabSwap = /(^| )(و|حالا|هم|چی|چطور|چطوره|چه‌جوری|چجوری|اونم|همینم)( |$)|^(و |حالا )/.test(text) || (ntk2 <= 1 && !/(چقدر|چقد|چنده|چند|چقدره|کل|جمع|مجموع)/.test(text)) || anaphora; } catch (eT) {} }
       return {
+        filterRefine: filterRefine,
         tabSwap: tabSwap,
         __frame: true, raw: raw, text: text, intent: intent, args: args, codes: codes, corrections: corrections, anaphora: anaphora,
         textWords: textWords, catAmb: catAmb, hasProject: !!subj, intentCode: _ic,
@@ -59388,10 +59603,17 @@ function openProjectRowPicker(secId) {
       if (!q) return { role: 'bot', kind: 'text', text: 'چیزی ننوشتی. مثلاً: «بیمه تویوتا را پیدا کن».' };
       var gs = hkAsstGuideStep(q);
       if (gs) return gs;
+      /* ۱.۴.۵۰: گفتار محاوره‌ای و غلط‌های تایپی رایج پیش از هر تحلیلی یکسان می‌شوند (هر دو موتور) */
+      try { q = hkAsstColloq(q) || q; } catch (eCq) {}
+      var cnotes = (_hkAsstColloqNotes || []).slice();
+      var withNotes = function (r) {
+        try { if (r && r.tool && cnotes.length && typeof r.text === 'string') r.text += '\n' + cnotes.map(function (c) { return '«' + c.from + '» را «' + c.to + '» در نظر گرفتم.'; }).join(' '); } catch (eW) {}
+        return r;
+      };
       /* ۱.۴.۴۵: موتور چهارمرحله‌ای (تحلیل ← تطبیق ← محاسبه ← پاسخ) پیش‌فرض است؛ جز در سؤال‌های گفتگو/ناوبری/عملیات که همان مسیر قبلی اجرایشان می‌کند.
          بازگشت به موتور قبلی: hkAsstSetEngine('legacy') (کلید داخلی، در رابط دیده نمی‌شود). */
-      if ((engine || hkAsstEngine()) === 'chain') { var cr = hkAsstAskChain(q); if (cr) return cr; }
-      return hkAsstAskLegacy(q);
+      if ((engine || hkAsstEngine()) === 'chain') { var cr = hkAsstAskChain(q); if (cr) return withNotes(cr); }
+      return withNotes(hkAsstAskLegacy(q));
     }
     /* مسیر قبلی دستیار (بی‌تغییر): پس از مرحلهٔ راهنمای گام‌به‌گام */
     function hkAsstAskLegacy(q) {
@@ -59487,11 +59709,24 @@ function openProjectRowPicker(secId) {
       if (want !== cur) { try { navigateToPeriod(it.y, it.m); } catch (e1) {} }
       /* هر بخش (کارت) جدول ردیف‌های خودش را دارد؛ همان را باز می‌کنیم و ردیف را پیدا می‌کنیم */
       try { if (typeof openPersonDetail === 'function') openPersonDetail(it.section, it.tab); } catch (e2) {}
+      /* ۱.۴.۵۰: ردیف با خودِ شیء ردیف (شناسه + بخش) پیدا می‌شود، نه با شماره‌اش: جدول هنگام باز شدن ردیف‌ها را با ساعت مرتب می‌کند
+         و ردیف‌های حذف‌شده/خالی در آرایه هستند ولی در جدول نه؛ پس «ردیف nام» ممکن بود ردیف دیگری باشد. تا جدول تازهٔ همان ماه ساخته نشده صبر می‌کنیم. */
+      var target = function () {
+        try {
+          var side = periodData && periodData[it.tab], secs = (side && side.sections) || [];
+          var sec = secs.filter(function (s) { return String(s.id) === String(it.secId); })[0] || secs.filter(function (s) { return String(s.title || '') === String(it.section || ''); })[0];
+          if (!sec) return null;
+          var rs = sec.rows || [], byId = rs.filter(function (r) { return r && !r.deletedAt && String(r.id || '') === String(it.id || ''); });
+          if (byId.length === 1) return byId[0];
+          var exact = (byId.length ? byId : rs).filter(function (r) { return r && !r.deletedAt && String(r.desc || '') === String(it.desc || '') && (Number(r.amount) || 0) === (Number(it.amount) || 0) && (parseInt(r.day, 10) || 0) === (parseInt(it.day, 10) || 0); });
+          return exact[0] || byId[0] || null;
+        } catch (eT) { return null; }
+      };
       var tries = 0;
       (function wait() {
-        var rows = document.querySelectorAll('.person-detail-box tbody tr');
-        var tr = rows[it.idx];
-        if (!tr && tries++ < 30) { setTimeout(wait, 80); return; }
+        var obj = (currentYear === it.y && currentMonth === it.m) ? target() : null, tr = null;
+        if (obj) { var rows = document.querySelectorAll('.person-detail-box tbody tr'); for (var i = 0; i < rows.length; i++) { if (rows[i]._hkRow === obj) { tr = rows[i]; break; } } }
+        if (!tr && tries++ < 40) { setTimeout(wait, 80); return; }
         if (!tr) return;
         var dur = 0; try { dur = hkSlowScrollTo(tr, 1000); } catch (e3) {}
         setTimeout(function () { tr.classList.add('sp-flash'); setTimeout(function () { tr.classList.remove('sp-flash'); }, 3600); }, dur + 80);

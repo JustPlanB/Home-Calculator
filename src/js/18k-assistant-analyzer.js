@@ -61,8 +61,11 @@
         if (opts.prev && opts.prev.resume && raw) {
           _hkAsstPending = { q: opts.prev.resume.q, term: opts.prev.resume.term, at: Date.now() };
           var rw = hkAsstPendingRewrite(raw);
-          if (rw) { spec.trace.push({ slot: 'follow_up', rule: 'pending_reply_rewrite', value: rw, replaced: opts.prev.resume.term }); raw = rw; spec.rewritten_from = text; spec.text = rw; spec.normalized = hkAsstNorm(rw); }
+          /* ۱.۴.۵۰: پرسشِ بازنویسی‌شده خودش کامل است (همان پرسش قبلی با واژهٔ درست)؛ با شرط‌های پرسش قبلی دوباره ادغام نمی‌شود («بدون زرتی» + «بدون اسنپ») */
+          if (rw) { spec.trace.push({ slot: 'follow_up', rule: 'pending_reply_rewrite', value: rw, replaced: opts.prev.resume.term }); raw = rw; spec.rewritten_from = text; spec.text = rw; spec.normalized = hkAsstNorm(rw); _hkAsstCtx = null; }
           _hkAsstPending = null;
+          /* ۱.۴.۵۰: پرسش قبلی بی‌جواب ماند (واژهٔ نامفهوم) و این پیام پاسخ آن نیست: شرط‌های آن پرسشِ ناتمام به پیام تازه منتقل نمی‌شود */
+          if (!rw && opts.prev.resume.term) _hkAsstCtx = null;
         }
         if (!raw) { spec.clarification = { needed: true, reason: 'empty', question: '', suggestions: [], term: null }; spec.trace.push({ slot: 'action', rule: 'empty_text' }); return spec; }
         /* درخواست‌های بیرون از دامنه (قیمت بازار، توصیهٔ سرمایه‌گذاری، انجام پرداخت): قابلیت‌شان وجود ندارد؛ ابزار نامربوط انتخاب نمی‌شود */
@@ -70,14 +73,51 @@
         var oos = null;
         if (/(قیمت|نرخ|ارزش)/.test(NORM) && /(دلار|یورو|طلا|سکه|بیت ?کوین|ارز|سهام|بورس|ماشین)/.test(NORM) && !personal && !/(دلار|یورو|طلا|سکه|ارز|سهام|بیت ?کوین)(ها)?(م|ام|مون|مان)( |$)|دارم|دارایی/.test(NORM)) oos = ['market_price', 'قیمت یا نرخ بازار'];
         else if (/(سهام|سهم|بورس|سرمایه ?گذاری|بیت ?کوین|ارز دیجیتال)/.test(NORM) && /(بخرم|بفروشم|بخر|بفروش|بخریم|بهتره|کدوم)/.test(NORM)) oos = ['investment_advice', 'توصیهٔ سرمایه‌گذاری'];
-        else if (/(کدوم بانک|بهترین بانک|نرخ (سود|وام|بهره)|سود (سپرده|وام|بانکی))/.test(NORM) && !personal) oos = ['out_of_domain', 'مقایسهٔ بانک‌ها و نرخ بهره'];
+        else if (/(بخرم|بخریم|بفروشم) (که|تا) (سود|پولدار|ضرر)|سود (کنم|کنیم|بکنم)|کجا سرمایه/.test(NORM)) oos = ['investment_advice', 'توصیهٔ سرمایه‌گذاری'];
+        else if (/(کدوم بانک|بهترین بانک|نرخ (سود|وام|بهره)|سود (سپرده|وام|بانکی))/.test(NORM) && !personal) oos = ['bank_rates', 'مقایسهٔ بانک‌ها و نرخ بهره'];
+        else if (!personal && /(سکه|طلا|دلار|یورو|ارز|بیت ?کوین|سهام|بورس)/.test(NORM) && /(امروز|الان|چند شده|چنده|چند است|قیمت|نرخ|ارزش)/.test(NORM) && !/(دارم|دارایی|خریدم|فروختم|خرید|فروش)/.test(NORM) && !/(سکه|طلا|دلار|یورو|ارز|سهام|بیت ?کوین)(ها)?(م|ام|هام|امو|مون|مان|ت|ات)( |$)/.test(NORM)) oos = ['market_price', 'قیمت یا نرخ بازار'];
+        else if (/(بهتره|بهتر است|کدوم|کدام|بخرم|بخریم|بفروشم|سرمایه)/.test(NORM) && /(طلا|سکه|ارز|دلار|سهام|بورس|ملک|زمین|بیت ?کوین|رمز ?ارز)/.test(NORM) && /(بخرم|بخریم|بفروشم|بخر|بگیرم|سرمایه|بهتره|بهتر است)/.test(NORM)) oos = ['investment_advice', 'توصیهٔ سرمایه‌گذاری'];
+        else if (/مالیات/.test(NORM)) oos = ['tax', 'محاسبهٔ مالیات'];
+        else if (/(^| )([0-9]+|دو|سه|چهار|پنج|شش|هفت|هشت|نه|ده|بیست) ?سال (دیگه|دیگر|بعد|آینده)|(^| )ماه (بعد|بعدی|بعدش|آینده)( |$).*(دقیق|دقیقا)|(دقیق|دقیقا).*(ماه|سال) (بعد|بعدی|بعدش|آینده)/.test(NORM)) oos = ['forecast_unsupported', 'پیش‌بینی دقیق آینده'];
+        /* ۱.۴.۵۰: پرسش عمومی بیرون از دفتر مالی (آب‌وهوا، خبر، ورزش، آشپزی، ترجمه، دانستنی): پاسخ مالی نامربوط داده نمی‌شود */
+        else if (!personal && /(آب ?و ?هوا|اب ?و ?هوا|هواشناسی|(^| )هوا(ی)? |(^| )هوا$|بارون|باران|برف|تگرگ|(^| )دما(ی)?( |$)|درجه هوا|ابری|آفتابی|طوفان|سیل|زلزله)/.test(NORM)) oos = ['general_weather', 'آب‌وهوا'];
+        else if (!personal && /(اخبار|(^| )خبر(ی)?( |$)|فوتبال|والیبال|لیگ برتر|پرسپولیس|استقلال|نتیجه بازی|جام جهانی|انتخابات)/.test(NORM)) oos = ['general_news', 'خبر و ورزش'];
+        else if (!personal && /(دستور پخت|طرز تهیه|طرز پخت|چطوری بپزم|ترجمه کن|ترجمه‌ش|معنی (کلمه|این)|پایتخت|کی اختراع|شعر بگو|داستان بگو)/.test(NORM)) oos = ['general_knowledge', 'دانستنی عمومی'];
         else if (/(پرداخت کن|بپرداز|تسویه کن|واریز کن|انتقال بده|کارت به کارت کن)/.test(NORM)) oos = ['write_operation', 'انجام پرداخت یا تغییر دادهٔ مالی'];
         else if (/(حذف|پاک|ثبت|ویرایش|اضافه|بساز)( |‌)?(کن|کنم|کنید|کنین|بکن|بزن)( |$)/.test(NORM) && /(تراکنش|ردیف|خرج|هزینه|درآمد|مخارج)/.test(NORM) && !/(چطور|چجوری|چگونه|کجا|چطوری)/.test(NORM)) oos = ['write_operation', 'ثبت، حذف یا ویرایش دادهٔ مالی'];
+        else if (/(^| )(بنویس|بنویسش|وارد کن|واردش کن|ثبتش کن|اضافش کن|اضافه‌ش کن|درستش کن|عوضش کن)( |$)/.test(NORM) && /(تراکنش|ردیف|خرج|هزینه|درآمد|مخارج|مبلغ)/.test(NORM) && !/(چطور|چجوری|چگونه|کجا|چطوری)/.test(NORM)) oos = ['write_operation', 'ثبت، حذف یا ویرایش دادهٔ مالی'];
+        else if (/(مبلغ|اسم|شرح|تاریخ|دسته|وضعیت)(ش|شو)? .{0,30}(رو|را) .{0,25}(کن|بکن|بذار|بزن|بنویس)( |$)/.test(NORM) && !/(چند|چقدر|چقد|چطور|کجا|کدوم|\?|؟)/.test(NORM)) oos = ['write_operation', 'ثبت، حذف یا ویرایش دادهٔ مالی'];
         else if (/(تقویم|مناسبت|فال|طالع)/.test(NORM) && !personal) oos = ['out_of_domain', 'موضوع بیرون از دفتر مالی'];
         if (oos) {
           spec.action = 'refuse'; spec.intent = 'refuse'; spec.clarification = { needed: false, reason: oos[0], question: '', suggestions: [], term: null };
           spec.gaps.push({ code: 'out_of_scope', detail: oos[1] + ' پشتیبانی نمی‌شود', reason: oos[0] }); spec.trace.push({ slot: 'action', rule: 'out_of_scope_pattern', detail: oos[0] }); return spec;
         }
+        /* ۱.۴.۵۰: دو بازهٔ زمانی متفاوت در یک جمله («دارو ماه قبل و سینما این ماه»): یک ابزار فقط یک بازه می‌گیرد؛ به‌جای حساب بی‌صدای یکی، پرسیده می‌شود */
+        (function () {
+          var TP = [['this_month', /(^| )(این|همین) ماه|ماه جاری/], ['prev_month', /ماه (قبل|پیش|گذشته|قبلی)(?! (قبل|پیش))/], ['this_year', /(^| )امسال|(^| )(این|همین) سال/], ['prev_year', /(^| )پارسال|سال (قبل|پیش|گذشته)/]];
+          var hit = TP.filter(function (x) { return x[1].test(NORM); }).map(function (x) { return x[0]; });
+          (NORM.match(/(^| )(فروردین|اردیبهشت|خرداد|تیر|مرداد|شهریور|مهر|آبان|آذر|دی|بهمن|اسفند)(?= |$)/g) || []).forEach(function (mn) { mn = mn.trim(); if (hit.indexOf(mn) < 0) hit.push(mn); });
+          var nMonth = /(^| )([0-9]+|یک|دو|سه|چهار|پنج|شش) ?ماه (قبل|پیش|گذشته|اخیر)/.test(NORM);
+          if (nMonth) hit = hit.filter(function (h) { return h !== 'prev_month'; });
+          if (hit.length >= 2 && /(^| )(و|با|یا|به ?علاوه|بعلاوه)( |$)/.test(NORM) && !/(از .+ تا |بین .+ و |مقایسه|نسبت به|فرق|تفاوت| با .+ (مقایسه|فرق))/.test(NORM)) {
+            spec.clarification = { needed: true, reason: 'two_periods', question: 'در یک جمله دو بازهٔ زمانی گفتی؛ با یک حساب نمی‌شود هر دو را درست جمع کرد. هر کدام را جدا بپرس (یا بگو «مقایسه کن»).', suggestions: [], term: null };
+            spec.trace.push({ slot: 'time', rule: 'two_periods_in_one_request', evidence: hit }); oos = 'ask';
+          }
+        })();
+        if (oos === 'ask') return spec;
+        /* «زیر پنجاه تومن» (بی هزار/میلیون): احتمالاً «هزار تومن» منظور است؛ مرز مبلغ بی‌صدا حذف نمی‌شود */
+        (function () {
+          var NW = '([0-9]+|یک|دو|سه|چهار|پنج|شش|هفت|هشت|نه|ده|بیست|سی|چهل|پنجاه|شصت|هفتاد|هشتاد|نود|صد|دویست|سیصد|چهارصد|پانصد|پونصد)';
+          var re = new RegExp('(زیر|کمتر از|کم ?تر از|بالای|بیشتر از|بیش از|حداقل|حداکثر|بیشتر|کمتر) ' + NW + ' (تومن|تومان)(?! ?(هزار|میلیون))'), mm = re.exec(hkAsstFaDigits(NORM));
+          if (!mm) return;
+          var nv = /^[0-9]+$/.test(mm[2]) ? +mm[2] : 1;
+          if (/^[0-9]+$/.test(mm[2]) && nv >= 1000) return;
+          var sug = mm[2] + ' هزار تومن';
+          spec.clarification = { needed: true, reason: 'ambiguous_amount', question: '«' + mm[2] + ' تومن» یعنی ' + sug + '؟ اگر همین است، با «هزار» بنویس تا درست حساب کنم.', suggestions: [], term: mm[2] + ' ' + mm[3] };
+          try { var fixed = raw.replace(new RegExp(mm[2] + '\\s*' + mm[3]), mm[2] + ' هزار ' + mm[3]); if (fixed !== raw) spec.clarification.suggestions = [fixed]; } catch (eS) {}
+          spec.trace.push({ slot: 'amount', rule: 'toman_without_thousand', evidence: mm[0] }); oos = 'ask';
+        })();
+        if (oos === 'ask') return spec;
         if (/(^| )(اشتباه (فهمیدی|شد|گفتی|برداشت کردی)|درست نفهمیدی|اینطور نبود|این نبود)( |$)/.test(NORM) && !P) {
           spec.clarification = { needed: true, reason: 'correction_without_context', question: 'چه چیزی را اشتباه فهمیدم؟ اول یک سؤال بپرس.', suggestions: [], term: null };
           spec.trace.push({ slot: 'action', rule: 'correction_without_context' }); return spec;
@@ -168,12 +208,14 @@
           spec.gaps.push({ code: 'future_period', detail: 'برای بازهٔ آینده دادهٔ ثبت‌شده‌ای نیست و جمع پیش‌بینی با این ابزار پشتیبانی نمی‌شود' }); spec.trace.push({ slot: 'time', rule: 'future_period', value: spec.time }); return spec;
         }
         /* دسته‌هایی که از واژهٔ مترادف آمده‌اند نه نام خود دسته («بنزین» ← حمل‌ونقل): ممکن است اسم ردیف باشد؛ تصمیمش با داده است (مرحلهٔ ۳) */
-        var tokKeys = spec.normalized.replace(/[،,.؟?!:؛()\[\]]/g, ' ').split(' ').map(hkAsstKey).filter(Boolean);
+        /* ۱.۴.۵۰: واژه‌های اصلاح‌شدهٔ غلط تایپی («رستورن» ← «رستوران») هم در تشخیص نام ردیف/دسته دیده شوند */
+        var corrNorm = spec.normalized; (frame && frame.corrections || []).forEach(function (c) { try { corrNorm = (' ' + corrNorm + ' ').split(' ' + hkAsstNorm(c.from) + ' ').join(' ' + hkAsstNorm(c.to) + ' ').trim(); } catch (eC) {} });
+        var tokKeys = corrNorm.replace(/[،,.؟?!:؛()\[\]]/g, ' ').split(' ').map(hkAsstKey).filter(Boolean);
         var viaSyn = [];
         (spec.slots.include.cats || []).forEach(function (id) { var named = tokKeys.some(function (k) { return hkAsstIsCatName(id, k) || hkAsstIsCatName(id, k.replace(/(ها|های|ا|ای)$/, '')); }); if (!named) viaSyn.push(id); });
         spec.slots.include.cats_via_synonym = viaSyn;
         /* واژهٔ مترادفی که هر دستهٔ مترادف‌محور را آورده (برای تصمیم دسته/ردیف در مرحلهٔ ۳) */
-        var wholeCat = /(^| )(کل|کلِ|همه|همهٔ|دسته|دستهٔ)( |$)/.test(spec.normalized), synWords = {}; viaSyn.forEach(function (id) { var rawT = spec.normalized.replace(/[،,.؟?!:؛()\[\]]/g, ' ').split(' ').filter(Boolean); synWords[id] = []; rawT.forEach(function (w, i) { for (var L = 3; L >= 1; L--) { if (i + L > rawT.length) continue; var ph = rawT.slice(i, i + L).join(' '); var vs = [ph.replace(/(مون|تون|شون|م|ت|ش)$/, ''), ph.replace(/(ها|های|ا|ای)$/, ''), ph], hv = vs.filter(function (v) { return v.length >= 3 && hkAsstLookup(hkAsstKey(v)) === 'CAT_' + id && !hkAsstIsCatName(id, hkAsstKey(v)); })[0]; if (hv && !wholeCat && synWords[id].indexOf(hv) < 0) { synWords[id].push(hv); break; } } }); });
+        var wholeCat = /(^| )(کل|کلِ|همه|همهٔ|دسته|دستهٔ)( |$)/.test(spec.normalized), synWords = {}; viaSyn.forEach(function (id) { var rawT = corrNorm.replace(/[،,.؟?!:؛()\[\]]/g, ' ').split(' ').filter(Boolean); synWords[id] = []; rawT.forEach(function (w, i) { for (var L = 3; L >= 1; L--) { if (i + L > rawT.length) continue; var ph = rawT.slice(i, i + L).join(' '); var vs = [ph.replace(/(مون|تون|شون|م|ت|ش)$/, ''), ph.replace(/(ها|های|ا|ای)$/, ''), ph], hv = vs.filter(function (v) { return v.length >= 3 && hkAsstLookup(hkAsstKey(v)) === 'CAT_' + id && !hkAsstIsCatName(id, hkAsstKey(v)); })[0]; if (hv && !wholeCat && synWords[id].indexOf(hv) < 0) { synWords[id].push(hv); break; } } }); });
         /* ادامهٔ گفتگو («جمعش؟» بعد از «بنزین ماه قبل»): دستهٔ ارثی هر چه در spec قبلی بود (مترادف یا نام دسته) همان می‌ماند */
         var PS = opts.prev && opts.prev.slots && opts.prev.slots.include ? opts.prev.slots.include : null;
         if (PS) (spec.slots.include.cats || []).forEach(function (id) {

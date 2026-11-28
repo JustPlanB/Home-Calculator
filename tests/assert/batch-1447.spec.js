@@ -58,7 +58,7 @@ function ok(c, m) { if (c) { passed++; console.log('  ✓ ' + m); } else { faile
   r = await A('خرج‌هام نسبت به ماه پیش چطوره'); ok(r[0].tool === 'reports.compare' && r[0].args.a.month === cm && has(r[0].text, Math.abs(cur.sum - prev.sum)), '«نسبت به ماه پیش»: ماه جاری در برابر ماه قبل');
   r = await A('درآمد ماه پیش', 'نسبت به این ماه چطور؟'); ok(r[1].tool === 'reports.compare' && r[1].args.tab === 'income' && !/هزینه:/.test(r[1].text), 'مقایسهٔ ادامه‌ای نوع «درآمد» را نگه می‌دارد');
   r = await A('خرج سفر امسال', 'به تفکیک ماه'); ok(r[1].tool === 'transactions.group' && r[1].args.by === 'month' && r[1].args.year === cy && r[1].args.cats && r[1].args.cats.length === 1, '«به تفکیک ماه» شرط‌های سؤال قبلی (سال، دسته) را حفظ می‌کند');
-  r = await A('موجودی کارت ملت'); ok(r[0].kind === 'text' && /نمی‌توانم/.test(r[0].text) && !/\d{3},\d{3}/.test(r[0].text), 'موجودی هر کارت: صادقانه می‌گوید نمی‌تواند و عدد کل را جای آن نمی‌دهد');
+  r = await A('موجودی کارت ملت'); ok(r[0].tool === 'insights.balance' && /«ملت»/.test(r[0].text) && !/روی هم/.test(r[0].text), '۱.۴.۵۰ موجودی یک کارت: موجودی همان حساب (همان عدد «موجودی آنی»)، نه کل');
   r = await A('جمع درآمدها و خرج‌ها'); ok(r[0].tool === 'insights.overview', '«جمع درآمدها و خرج‌ها»: خلاصهٔ درآمد/هزینه');
   r = await A('خرج بنزین ماه پیش', 'جمع کن'); ok(r[1].kind === 'result' && r[1].args.month === (cm === 1 ? 12 : cm - 1), '«جمع کن» روی سؤال قبلی');
   r = await A('خرج دیروز'); ok(/برای \d+ \S+ \d+ هیچ ردیفی/.test(r[0].text) || r[0].kind === 'result', 'بازهٔ روز: برچسب خوانا (نه تاریخ خام)');

@@ -262,10 +262,17 @@
       if (!q) return { role: 'bot', kind: 'text', text: 'چیزی ننوشتی. مثلاً: «بیمه تویوتا را پیدا کن».' };
       var gs = hkAsstGuideStep(q);
       if (gs) return gs;
+      /* ۱.۴.۵۰: گفتار محاوره‌ای و غلط‌های تایپی رایج پیش از هر تحلیلی یکسان می‌شوند (هر دو موتور) */
+      try { q = hkAsstColloq(q) || q; } catch (eCq) {}
+      var cnotes = (_hkAsstColloqNotes || []).slice();
+      var withNotes = function (r) {
+        try { if (r && r.tool && cnotes.length && typeof r.text === 'string') r.text += '\n' + cnotes.map(function (c) { return '«' + c.from + '» را «' + c.to + '» در نظر گرفتم.'; }).join(' '); } catch (eW) {}
+        return r;
+      };
       /* ۱.۴.۴۵: موتور چهارمرحله‌ای (تحلیل ← تطبیق ← محاسبه ← پاسخ) پیش‌فرض است؛ جز در سؤال‌های گفتگو/ناوبری/عملیات که همان مسیر قبلی اجرایشان می‌کند.
          بازگشت به موتور قبلی: hkAsstSetEngine('legacy') (کلید داخلی، در رابط دیده نمی‌شود). */
-      if ((engine || hkAsstEngine()) === 'chain') { var cr = hkAsstAskChain(q); if (cr) return cr; }
-      return hkAsstAskLegacy(q);
+      if ((engine || hkAsstEngine()) === 'chain') { var cr = hkAsstAskChain(q); if (cr) return withNotes(cr); }
+      return withNotes(hkAsstAskLegacy(q));
     }
     /* مسیر قبلی دستیار (بی‌تغییر): پس از مرحلهٔ راهنمای گام‌به‌گام */
     function hkAsstAskLegacy(q) {

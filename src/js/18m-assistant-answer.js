@@ -86,7 +86,7 @@
       /* خوانش‌های جایگزین (همان ردیف‌های مرحلهٔ ۳؛ فقط محاسبه) */
       (match.readings && match.readings.alternatives || []).forEach(function (al) {
         var ar = resolve(al.refs || []); if (!ar) return;
-        var s = hkAsstCalcStats(ar); C.alternatives.push({ word: al.word, category: al.category, count: s.count, sum: s.sum, incomeSum: s.incomeSum, expenseSum: s.expenseSum, mixed: s.incomeCount > 0 && s.expenseCount > 0 });
+        var s = hkAsstCalcStats(ar); C.alternatives.push({ reading: al.reading || 'row', word: al.word, category: al.category, count: s.count, sum: s.sum, incomeSum: s.incomeSum, expenseSum: s.expenseSum, mixed: s.incomeCount > 0 && s.expenseCount > 0 });
       });
       try { C.card = hkAsstCardInfo(ex.args || {}, { expenseSum: C.stats.expenseSum, incomeSum: C.stats.incomeSum }, rows); } catch (eC) { C.card = null; }
       /* ۱.۴.۴۶: توضیح طبیعی از همان داده‌های واقعی: سهم بزرگ‌ترین دسته و مقایسه با ماه قبل (فقط برای جمع ساده بدون شرط اضافه) */
@@ -149,7 +149,7 @@
       }
       if (st === 'refuse') {
         var rs = (match.clarification && match.clarification.reason) || ((match.gaps[0] && match.gaps[0].reason) || '');
-        var RF = { market_price: 'قیمت و نرخ بازار (مثل دلار یا طلا) را نمی‌دونم؛ فقط با ردیف‌های خودت کار می‌کنم.', investment_advice: 'توصیهٔ سرمایه‌گذاری نمی‌کنم؛ فقط درباره ردیف‌های ثبت‌شدهٔ خودت می‌تونم کمک کنم.', write_operation: 'من فقط می‌تونم داده‌هات رو بخونم و حساب کنم؛ ثبت، حذف و ویرایش رو باید خودت از صفحه‌های نرم‌افزار انجام بدی. قدم‌به‌قدمش رو توی بخش «راهنما» می‌بینی.', out_of_domain: 'مقایسهٔ بانک‌ها و نرخ سود و وام رو نمی‌دونم؛ فقط دربارهٔ ردیف‌های حساب‌کتابت می‌تونم جواب بدم.' };
+        var RF = { market_price: 'قیمت و نرخ بازار (مثل دلار یا طلا) را نمی‌دونم؛ فقط با ردیف‌های خودت کار می‌کنم.', investment_advice: 'توصیهٔ سرمایه‌گذاری نمی‌کنم؛ فقط درباره ردیف‌های ثبت‌شدهٔ خودت می‌تونم کمک کنم.', write_operation: 'من فقط می‌تونم داده‌هات رو بخونم و حساب کنم؛ ثبت، حذف و ویرایش رو باید خودت از صفحه‌های نرم‌افزار انجام بدی. قدم‌به‌قدمش رو توی بخش «راهنما» می‌بینی.', bank_rates: 'مقایسهٔ بانک‌ها و نرخ سود و وام رو نمی‌دونم؛ فقط دربارهٔ ردیف‌های حساب‌کتابت می‌تونم جواب بدم.', out_of_domain: 'این سؤال بیرون از کار منه؛ من فقط دربارهٔ خرج‌ها، درآمدها، حساب‌ها و ردیف‌های حساب‌کتابت جواب می‌دم.', general_weather: 'از آب‌وهوا خبر ندارم (به اینترنت وصل نیستم)؛ من فقط دربارهٔ خرج‌ها، درآمدها و حساب‌های خودت جواب می‌دم.', general_news: 'از خبر و ورزش اطلاعی ندارم؛ من فقط دربارهٔ خرج‌ها، درآمدها و حساب‌های خودت جواب می‌دم.', general_knowledge: 'این سؤال بیرون از کار منه؛ من فقط دربارهٔ خرج‌ها، درآمدها و حساب‌های خودت جواب می‌دم.', tax: 'محاسبهٔ مالیات کار من نیست (قانون و نرخش را ندارم)؛ می‌تونم جمع درآمدهات رو بگم تا خودت یا مشاورت حساب کنید.', forecast_unsupported: 'آینده را دقیق نمی‌دونم؛ فقط از روی ردیف‌های ثبت‌شده می‌تونم روند همین ماه را تخمین بزنم («تا آخر ماه چقدر خرج می‌کنم؟»).' };
         out.status = 'refuse'; out.kind = 'refusal'; out.text = RF[rs] || (match.gaps[0] && match.gaps[0].detail ? 'این را نمی‌توانم انجام دهم: ' + match.gaps[0].detail + '.' : 'این کار در توان من نیست؛ فقط دربارهٔ ردیف‌های حساب‌کتابت می‌توانم جواب بدهم.');
         (match.gaps || []).forEach(function (g) { out.gaps.push(g); }); T('refuse', rs); scan(out.text); return fin();
       }
@@ -283,6 +283,18 @@
       }
       /* ۴) برداشت جایگزین (افشای صریح) */
       calc.alternatives.forEach(function (al) {
+        /* ۱.۴.۵۰: خوانش اصلی «فقط ردیف‌های همین نام» است؛ کل دسته کنارش */
+        if (al.reading === 'tab_total') {
+          out.notes.push('فقط ردیف‌های «' + scan(al.word) + '» حساب شد؛ کل ' + (tab === 'income' ? 'درآمد' : 'هزینه') + ': ' + M(al.sum) + ' (' + N(al.count) + ' تراکنش).');
+          out.disclosed.push({ reading: 'tab_total', word: al.word, sum: al.sum, count: al.count }); (out.figures.alternatives = out.figures.alternatives || []).push({ word: al.word, sum: al.sum, count: al.count });
+          return;
+        }
+        if (al.reading === 'category') {
+          var catTxt = al.mixed ? 'هزینه ' + M(al.expenseSum) + ' و درآمد ' + M(al.incomeSum) : M(al.sum);
+          out.notes.push('فقط ردیف‌های «' + scan(al.word) + '» حساب شد؛ کل دستهٔ «' + (HK_ASST_CAT_LABELS[al.category] || al.category) + '»: ' + catTxt + ' (' + N(al.count) + ' تراکنش).');
+          out.disclosed.push({ reading: 'category', word: al.word, category: al.category, sum: al.sum, count: al.count }); (out.figures.alternatives = out.figures.alternatives || []).push({ word: al.word, category: al.category, sum: al.sum, count: al.count });
+          return;
+        }
         var base = match.readings.primary === 'category' ? 'عدد بالا کل دستهٔ «' + (HK_ASST_CAT_LABELS[al.category] || al.category) + '» است' : 'عدد بالا کل ' + (tab === 'income' ? 'درآمد' : 'هزینه') + ' است';
         var altTxt = al.mixed ? 'هزینه ' + M(al.expenseSum) + ' و درآمد ' + M(al.incomeSum) : M(al.sum);
         var line = base + '، نه فقط ردیف‌های «' + scan(al.word) + '». فقط ردیف‌های «' + scan(al.word) + '»: ' + altTxt + ' (' + N(al.count) + ' تراکنش).';
@@ -356,7 +368,10 @@
       try { c = hkAsstChain(q, st); } catch (e) { st.prev = keep; return null; }
       var m = c.match, a = c.answer;
       _hkAsstPending = null;
-      if (m.status === 'ready' && (m.warnings || []).some(function (w) { return w.code === 'typo_corrected'; })) { st.prev = keep; return null; } /* اصلاح غلط‌تایپی (به‌ویژه نام ماه) را مسیر قبلی با تأیید می‌پرسد */
+      /* ۱.۴.۵۰: اصلاح غلط تایپیِ نام ماه را مسیر قبلی با تأیید انجام می‌دهد؛ بقیهٔ اصلاح‌ها (مثل «بنزبن» ← «بنزین») در همین مسیر، با یادداشت اصلاح */
+      var typoW = (m.warnings || []).filter(function (w) { return w.code === 'typo_corrected'; });
+      var monthTypo = typoW.some(function (w) { var tk = hkAsstKey(w.to || ''), fk = hkAsstKey(w.from || ''); return (HK_ASST_MONTH_NAMES || []).some(function (mn) { var mk = hkAsstKey(mn); return tk === mk || tk.replace(/(م|ت|ش|مون|تون|شون)$/, '') === mk || fk.indexOf(mk) === 0; }); });
+      if (m.status === 'ready' && typoW.length && monthTypo) { st.prev = keep; return null; } /* اصلاح غلط‌تایپی (به‌ویژه نام ماه) را مسیر قبلی با تأیید می‌پرسد */
       if (m.status === 'clarify' && (!m.clarification || !m.clarification.question || /^(not_understood|analyzer_error|bad_spec|matcher_error|empty)$/.test(m.clarification.reason))) { st.prev = keep; return null; }
       if (m.status === 'clarify') {
         st.at = Date.now();
