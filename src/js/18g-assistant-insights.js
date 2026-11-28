@@ -204,7 +204,7 @@
       return out;
     }
     HK_ASST_TOOLS['insights.balance'] = {
-      readOnly: true, args: ['past'],
+      readOnly: true, args: ['past', 'account'],
       run: function (a) {
         if (a && a.past) return { ok: false, reason: 'past' };
         if (!hkAsstIntlOk()) return { ok: false, reason: 'nodate' };
@@ -214,6 +214,12 @@
         var map = globalAccountBalances(), total = sumGlobalAccountBalances(), keys = Object.keys(map);
         if (!keys.length) return { ok: false, reason: 'noaccounts' };
         var accts = keys.map(function (k) { return { name: k, value: Math.round(Number(map[k]) || 0) }; }).sort(function (x, y) { return Math.abs(y.value) - Math.abs(x.value); });
+        /* ۱.۴.۵۰: موجودی یک حساب («موجودی ملت چنده؟») — همان عدد صفحهٔ «موجودی آنی» برای آن حساب */
+        if (a && a.account) {
+          var ak = hkAsstNorm(a.account), mine = accts.filter(function (x) { return hkAsstNorm(x.name).indexOf(ak) >= 0; });
+          if (!mine.length) return { ok: false, reason: 'noaccount', account: a.account };
+          return { ok: true, one: true, accounts: mine, total: mine.reduce(function (t, x) { return t + x.value; }, 0), label: hkAsstMonthLabel(real.y, real.m) };
+        }
         return { ok: true, total: Math.round(total), accounts: accts, label: hkAsstMonthLabel(real.y, real.m) };
       }
     };
@@ -246,8 +252,10 @@
           if (res.reason === 'nodate') return 'تقویم شمسی این گوشی در دسترس نیست و نمی‌تونم مطمئن بشم ماه جاری باز است؛ برای همین عدد موجودی نمی‌گم.';
           if (res.reason === 'othermonth') return 'الان ماه ' + res.open + ' باز است، نه ماه جاری (' + res.now + ')؛ موجودیِ الان فقط وقتی ماه جاری باز باشد قابل‌اتکاست. ماه جاری رو باز کن و دوباره بپرس.';
           if (res.reason === 'noaccounts') return 'هنوز حساب یا موجودی‌ای ثبت نشده که بشه جمعش کرد.';
+          if (res.reason === 'noaccount') return 'برای حساب «' + res.account + '» موجودی‌ای ثبت نشده.';
           return 'موجودی رو از این نسخه نتونستم حساب کنم.';
         }
+        if (res.one) { res.accounts.forEach(function (x) { L.push('موجودی «' + x.name + '» الان ' + m(x.value) + ' است (موجودی ثبت‌شده + ردیف‌های پرداخت‌شدهٔ ' + res.label + ').'); }); if (res.accounts.length > 1) L.push('جمع: ' + m(res.total) + '.'); return L.join('\n'); }
         L.push('موجودی حساب‌هات الان روی هم ' + m(res.total) + ' است (موجودی‌های ثبت‌شده + ردیف‌های پرداخت‌شدهٔ ' + res.label + ').');
         var shown = res.accounts.filter(function (x) { return x.name !== 'بدون حساب' || x.value !== 0; });
         if (shown.length > 1) {

@@ -596,6 +596,7 @@ container.innerHTML = '';
       try { if (sec.rows.some(function (r) { return r && r.time; })) sec.rows = hkSortRunsByTime(sec.rows); } catch (eTs) {}
       sec.rows.forEach((row, idx) => {
         const tr = document.createElement('tr');
+        tr._hkRow = row; /* ۱.۴.۵۰: پیدا کردن همین ردیف از بیرون (مثلاً نتیجهٔ دستیار) با خود شیء ردیف، نه شماره‌اش (ترتیب با ساعت عوض می‌شود) */
         const fromPlan = !!(row.fromPlanId);
         /* قسط گذشته (قفل): کم‌رنگ با قفل و «پرداخت قبلی»؛ فقط برای دیدن (هیچ خانه‌ای ویرایش نمی‌شود، بانک ندارد) */
         const preApp = fromPlan && isLockedPlanRow(row);

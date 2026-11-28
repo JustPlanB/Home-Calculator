@@ -73,8 +73,8 @@ const NUM = /[۰-۹][۰-۹,]{3,}/;
   ok(F.every(r => r.chk && r.applied.length > 0), 'هر پاسخ فیلترشده شرط‌های اعمال‌شده را گزارش می‌کند (applied)');
   // ۵) خوانش جایگزین
   const D = await run(['بنزین این ماه چنده؟', 'حقوق این ماهم', 'خوراکی این ماه']);
-  ok(D[0].calc.sum === 100000 + 85000 + 45000 + 500000 && D[0].calc.alts.length === 1 && D[0].calc.alts[0].sum === 100000 && /فقط ردیف‌های «بنزین»: /.test(D[0].text) && D[0].text.indexOf(fmt(100000)) >= 0, 'دستهٔ پیش‌فرض + خوانش ردیف افشا شد (عدد جدا)');
-  ok(D[1].calc.sum === I && D[1].calc.alts[0].sum === 9000000 && /کل درآمد است/.test(D[1].text), 'کل درآمد + جایگزین ردیف «حقوق»');
+  ok(D[0].calc.sum === 100000 && D[0].calc.alts.length === 1 && D[0].calc.alts[0].sum === 100000 + 85000 + 45000 + 500000 && /کل دستهٔ «حمل‌ونقل»: /.test(D[0].text) && D[0].text.indexOf(fmt(730000)) >= 0, '۱.۴.۵۰: ردیف‌های بنزین اصلی؛ کل دسته جدا افشا شد (عدد جدا)');
+  ok(D[1].calc.sum === 9000000 && D[1].calc.alts[0].sum === I && /کل درآمد: /.test(D[1].text), '۱.۴.۵۰: ردیف‌های «حقوق» + کل درآمد کنارش');
   ok(D[2].calc.alts.length === 0 && !/نه فقط/.test(D[2].text), 'اگر جایگزینی نیست چیزی افشا نمی‌شود');
   // ۶) صفر در برابر نبود داده
   const Z = await run(['خرج پارسال', 'خرج بدون بنزین ماه قبل', 'سرچ کن گلابتون', 'فقط ردیف‌های قبض آب پارسال']);
@@ -91,7 +91,7 @@ const NUM = /[۰-۹][۰-۹,]{3,}/;
   // ۸) ادامهٔ گفتگو
   const dbg = await page.evaluate(() => { const a = periodData.expense.sections[0].rows; a.push({ id: 'tie', day: '3', desc: 'دوم قسط', amount: 700000, status: 'paid', account: '', deletedAt: null, createdAt: 1, updatedAt: 1 }); const c = hkAsstChain('بیشترین خرج ماه جاری', {}); a.pop(); const st = {}; const e = (() => { const A = archive, P = periodData; archive = {}; periodData = emptyPeriodData(); const x = hkAsstChain('سرچ کن نان', {}); archive = A; periodData = P; return x; })(); return [c.answer.text, e.answer.text, e.match.status]; });
   const Q = await run([['خرج این ماه چقدر شد؟', 'فقط ردیف‌های بنزین'], ['بنزین این ماه چقدر شد؟', 'جمعش؟'], ['خرج بدون زرتی', 'نه منظورم اسنپ بود'], ['خرجای کوچیک بدون بنزین', 'زیر ۵۰ هزار']]);
-  ok(Q[0].calc.sum === 100000 && Q[1].calc.alts.length === 1 && Q[1].calc.sum === 730000, 'ادامهٔ گفتگو: فیلتر اضافه و «جمعش؟» با خوانش جایگزین');
+  ok(Q[0].calc.sum === 100000 && Q[1].calc.alts.length === 1 && Q[1].calc.sum === 100000 && Q[1].calc.alts[0].sum === 730000, 'ادامهٔ گفتگو: فیلتر اضافه و «جمعش؟» با خوانش جایگزین');
   ok(Q[2].status === 'answer' && /بدون «اسنپ»/.test(Q[2].text) && Q[2].calc.sum === E + PE - 85000, 'پاسخ به پرسش واژهٔ ناشناخته: «بدون اسنپ»');
   ok(Q[3].status === 'answer' && Q[3].calc.sum === 40000 + 35000 + 45000 + 30000 && /بدون «بنزین»/.test(Q[3].text), 'ادامه: مرز مبلغ و «بدون بنزین» با هم');
   // ۹) سازگاری با ابزار موجود و ابزارهای تحلیلی

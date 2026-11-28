@@ -165,7 +165,8 @@
       if (/^(حالا |خب |پس )?(جمع( کل)? ?(کن|بزن|بکن|کنش|بزنش)|حساب کن)( لطفا)?$/.test(text)) anaphora = true;
       text = text.replace(/(^| )(قبل|پیش|بعد|جمع|تعداد|درآمد|خرج|هزینه|مخارج|برداشت|واریز|میانگین|بیشترین|کمترین|تفکیک|گروه‌?بندی)(ش|شو|شم|شون|شونو)(?= |$)/g, function (a, pre, w) { anaphora = true; return pre + w; });
       text = text.replace(/(^| )(تراکنش|ردیف|خرید|هزینه|مخارج|درآمد|واریزی|برداشتی|خرج)(ام|هام|هامو)(?= |$)/g, '$1$2');
-      text = text.replace(/(^| )(همونو|همونا|همینو|همینا|اونو|اونا|اون یکی)(?= |$)/g, function (a) { anaphora = true; return a; });
+      /* ۱.۴.۵۰: ارجاع («همینو»، «اونایی»، که پیش‌پردازش به «همان» یکسانشان می‌کند) نشانهٔ ادامه است و واژهٔ جست‌وجو نیست */
+      text = text.replace(/(^| )(همونو|همونا|همینو|همینا|اونو|اونا|اون یکی|همان)(?= |$)/g, function (a, p0) { anaphora = true; return p0; }).replace(/\s+/g, ' ').trim();
       if (/(^| )منظورم( |$)/.test(text)) { anaphora = true; text = text.replace(/(^| )(نه |نخیر )?(اشتباه فهمیدی |اشتباه شد )?منظورم ?/, '$1').replace(/ بود$/, '').trim(); }
       text = text.replace(/(^| )نپرداخت(?:ه|م|ی|یم|ن|ید)?(?= |$)|(پرداخت|دریافت|تسویه|وصول)[ \u200c]*(نشده|نشدن|نکردم|نکرده|نگرفتم|نگرفته)|هنوز [^ ]+ نشده|هنوز نشده|معوق(ه)?|نگرفتم/g, function (m) { unpaidFlag = true; /* ۱.۴.۴۳: «نپرداختم» نفی «پرداخت» است (هزینهٔ پرداخت‌نشده) و هرگز «پرداختم» حساب نمی‌شود */ if (/نپرداخت/.test(m)) unpaidTab = 'expense'; else if (/^دریافت|نگرفتم/.test(m)) unpaidTab = 'income'; else if (/^پرداخت|نکردم/.test(m)) unpaidTab = 'expense'; return ' '; });
       text = text.replace(/جیب[ \u200c]*به[ \u200c]*جیب([ \u200c]*(ها|های))?/g, function () { transferFlag = true; return ' '; });
@@ -180,8 +181,10 @@
             for (var al = 3; al >= 1; al--) {
               if (ai + al > at0.length) continue;
               var ph = at0.slice(ai, ai + al).join(' '), pk = hkAsstKey(ph), hasMark = ai > 0 && /^(کارت|بانک|حساب)$/.test(hkAsstKey(at0[ai - 1]));
-              var hit = AN.filter(function (a) { return a.key === pk && (hasMark || (pk.length >= 4 && !hkAsstLookup(pk) && !hkAsstIsStop(pk))); })[0];
-              if (hit && !(at0.slice(Math.max(0, (hasMark ? ai - 1 : ai) - 2), hasMark ? ai - 1 : ai).join(' ').search(/بدون|جز|غیر|منها|مگر|استثنا/) >= 0)) { acctArg = hit.norm; at0.splice(hasMark ? ai - 1 : ai, al + (hasMark ? 1 : 0)); text = at0.join(' '); break outerA; }
+              /* ۱.۴.۵۰: نام کامل، یا نام بانک تنها («خرج ملت»)، یا رقم‌های کارت با واژهٔ کارت/حساب («حساب ۶۱۶۳»)؛ اگر چند حساب با همین بخش باشد، همه */
+              var hits = AN.filter(function (a) { if (a.key !== pk) return false; if (a.part === 'digits') return hasMark || /^[0-9]{4}$/.test(pk) && al === 1 && AN.some(function (b) { return b.part === 'digits' && b.key === pk; }) && !/(تومن|تومان|ریال|هزار|میلیون)/.test(at0.slice(ai + 1, ai + 3).join(' ')); return hasMark || (pk.length >= (a.part === 'name' ? 3 : 4) && !hkAsstLookup(pk) && !hkAsstIsStop(pk)); });
+              var hit = hits[0];
+              if (hit && !(at0.slice(Math.max(0, (hasMark ? ai - 1 : ai) - 2), hasMark ? ai - 1 : ai).join(' ').search(/بدون|جز|غیر|منها|مگر|استثنا/) >= 0)) { var uniq = hits.filter(function (h, i) { return hits.findIndex(function (x) { return x.norm === h.norm; }) === i; }); acctArg = uniq.length === 1 ? (AN.filter(function (x) { return x.norm === hit.norm && x.part === 'full'; })[0] || hit).val : hit.val; at0.splice(hasMark ? ai - 1 : ai, al + (hasMark ? 1 : 0)); text = at0.join(' '); break outerA; }
             }
           }
         }
@@ -226,11 +229,11 @@
       var cy = hkAsstCY(), cm = hkAsstCM();
       /* سؤال دربارهٔ خود داده‌ها (نه تراکنش): دسته‌ها، حساب‌ها، ماه‌ها، پروژه‌ها */
       var preCodes = hkAsstPreCodes(text), special = (unpaidFlag || transferFlag) ? null : hkAsstSpecialKind(preCodes, text);
-      var asksCount = /چند|تعداد|چندتا|چن تا|چنتا|چند تا/.test(text), asksHave = /داری|داریم|دارم|دارید|دارن|چی(?!ز)|کدوم|کدام|لیست|فهرست|اسم/.test(text);
+      var asksCount = /چند|تعداد|چندتا|چن تا|چنتا|چند تا/.test(text), asksHave = /داری|داریم|دارم|دارید|دارن|چی(?!ز)|کدوم|کدام|لیست|فهرست|اسم|(^| )چه( |$)|(^| )بگو( |$)|ثبت/.test(text);
       /* «دستهٔ حمل‌ونقل چند تراکنش دارد؟» دربارهٔ تراکنش‌های همان دسته است، نه فهرست دسته‌ها */
       var listish = /نشون|نشان|لیست|فهرست|کدوم|اسم|هام|هایم|های من/.test(text);
       if (!special && /دسته/.test(text) && (asksCount || asksHave || listish) && !/تراکنش|ردیف|هزینه|مخارج|خرج|درآمد|واریز|برداشت|گروه|تفکیک|بر اساس/.test(text)) return { tool: 'categories.summary', args: {}, explain: 'categories' };
-      if (!special && /حساب/.test(text) && (asksCount || asksHave) && !/آبان|آذر|دی|بهمن|اسفند|فروردین|اردیبهشت|خرداد|تیر|مرداد|شهریور|مهر/.test(text)) return { tool: 'accounts.list', args: {}, explain: 'accounts' };
+      if (!special && (/حساب/.test(text) || /(^| )کارت ?(ها|های|هام|هایی|هامو)( |$)/.test(text)) && (asksCount || asksHave) && !/(خرج|هزینه|درآمد|واریز|برداشت|تراکنش|ردیف|مخارج|چقدر|چقد)/.test(text) && !/آبان|آذر|دی|بهمن|اسفند|فروردین|اردیبهشت|خرداد|تیر|مرداد|شهریور|مهر/.test(text)) return { tool: 'accounts.list', args: {}, explain: 'accounts' };
       if (!special && /ماه/.test(text) && !/(این|همین|جاری|قبل|پیش|گذشته|ماه) ماه|ماه (جاری|قبل|پیش|گذشته|قبلی)/.test(text) && asksCount && /ثبت|داده|اطلاعات|دارم|داریم|داری|داره/.test(text) && !/ردیف|تراکنش|هزینه|درآمد|خرج|مخارج/.test(text)) return { tool: 'months.summary', args: {}, explain: 'months' };
       if (!special && /پروژه/.test(text) && (asksCount || listish) && !/هزینه|مخارج|خرج|درآمد|تراکنش|ردیف/.test(text)) return { tool: 'projects.list', args: {}, explain: 'projlist' };
       if (!special && /اطلاعات|داده/.test(text) && /از کی|کی تا کی|چه ماه|کدوم ماه|چند ماه/.test(text) && !/ردیف|تراکنش|هزینه|درآمد|خرج|مخارج/.test(text)) return { tool: 'months.summary', args: {}, explain: 'months' };
@@ -481,6 +484,7 @@
       if (!special && !unpaidFlag && !transferFlag) special = hkAsstSpecialKind(codes, text);       /* غلط‌یاب هم ممکن است نشانهٔ تحلیلی پیدا کرده باشد («عجیبی» ← عجیب) */
       var chatK = hkAsstChatKind(codes, textWords, amts, text);
       if (chatK) return { why: 'chat:' + chatK, ask: hkAsstChatReply(chatK, codes, text), final: true, understood: '', corrections: [], suggestions: (chatK === 'HI' || chatK === 'HELP' || chatK === 'WHO') ? HK_ASST_EXAMPLES_TEXT() : [] };
+      if (special === 'BAL' && acctArg) return { tool: 'insights.balance', args: { account: acctArg }, explain: 'balance', understood: '', followUps: [], chipRaw: true };
       if (special && acctArg && /^(OVW|BAL)$/.test(special)) return hkAsstAsking('موجودی جدا برای هر کارت را نمی‌توانم بگویم؛ فقط مجموع همهٔ حساب‌ها را دارم. می‌خوای همان را بگویم؟', ['موجودی کل چقدره؟', 'هزینه‌های کارت ' + acctArg + ' این ماه'], 'capability_gap');
       if (special) {
         var sc = hkAsstSpecialCmd(special, codes, args, text, amts);
@@ -526,7 +530,29 @@
       /* «و درآمد؟»، «حالا درآمدها»: فقط نوع عوض می‌شود و بازه/حساب/پروژهٔ سؤال قبلی می‌ماند */
       var tabSwap = false;
       try { tabSwap = !!args.tab && !args.text && !args.textAny && !args.cats && !args.project && !args.context && !args.account && args.year == null && args.month == null && !args.dateFrom && !args.status && args.amountEq == null && args.amountMin == null && args.amountMax == null && !args.excludeText && !args.excludeCats && !ytdFlag && ['CMP', 'GRP', 'AVG', 'MAX', 'MIN', 'CNT', 'SRCH'].every(function (c) { return codes.indexOf(c) < 0; }) && text.split(' ').filter(function (t) { return t && !hkAsstIsStop(hkAsstKey(t)); }).length <= 3; } catch (eTs) { tabSwap = false; }
+      /* ۱.۴.۵۰: ارجاع («اونو نشون بده») بی‌هیچ سؤال قبلی: به چیزی اشاره نمی‌کند؛ پرسیده می‌شود */
+      try {
+        if (anaphora && !hkAsstCtxValid() && !args.tab && !args.text && !args.textAny && !args.cats && !args.project && !args.account && args.year == null && args.month == null && !args.dateFrom && args.amountMin == null && args.amountMax == null && args.amountEq == null)
+          return { why: 'missing_context', ask: 'به کدوم مورد اشاره می‌کنی؟ اول سؤالت رو کامل بپرس (مثلاً «خرج این ماه چقدره؟»).', final: true, understood: '', corrections: [], suggestions: ['خرج این ماه چقدره؟'], chipRaw: true, decision: 'ask' };
+      } catch (eAx) {}
+      /* ۱.۴.۵۰: پالایش پاسخ قبلی («فقط اونایی که بالای یک میلیونن»، «بدون پاداش چقدر می‌شه؟»، «کمترینش؟»، «چند تا بود؟»):
+         بدون بازهٔ زمانی و بدون موضوع تازه، فقط شرط (مبلغ، وضعیت، حساب، استثنا، ترتیب) یا عملیات تازه؛ با نشانهٔ ادامه یا پیام کوتاه */
+      var filterRefine = false;
+      try {
+        var noTime = args.year == null && args.month == null && !args.dateFrom && !args.dateTo && !ytdFlag;
+        var noEnt = !args.text && !args.textAny && !args.cats && !args.project && !args.context;
+        var hasF = args.amountEq != null || args.amountMin != null || args.amountMax != null || args.amountGt != null || args.amountLt != null || !!args.status || !!args.account || !!args.excludeText || !!args.excludeCats || !!args.sort;
+        var opOnly = /^(count|avg|max|min)$/.test(intent || '') || ['AVG', 'MAX', 'MIN', 'CNT'].some(function (c) { return codes.indexOf(c) >= 0; });
+        var strong = anaphora || /(^| )(فقط|تنها|ولی|اما|حالا)( |$)/.test(text);
+        var weak = /(^| )(کدوم|کدومش|کدوماش|کدوم‌ها|کدام|بود|بودن|بوده)( |$)/.test(text) || text.split(' ').filter(function (t) { return t && !hkAsstIsStop(hkAsstKey(t)); }).length <= 3;
+        /* سؤالی که نوع تازه‌ای می‌گوید («درآمدا به‌جز ساربان چقدر بوده؟» بعد از سؤال هزینه) سؤال مستقل است، نه پالایش */
+        var Lc = _hkAsstCtx, sameTab = !args.tab || !!(Lc && Lc.args && Lc.args.tab === args.tab);
+        filterRefine = noTime && noEnt && (hasF || opOnly) && ((strong && sameTab) || (weak && sameTab)) && intent !== 'compare';
+      } catch (eF) { filterRefine = false; }
+      /* «درآمدم چقدره؟» سؤال کامل است، نه «و درآمد؟»: تعویض نوع فقط با نشانهٔ ادامه یا پیام خیلی کوتاه */
+      if (tabSwap) { try { var ntk2 = text.split(' ').filter(function (t) { return t && !hkAsstIsStop(hkAsstKey(t)); }).length; tabSwap = /(^| )(و|حالا|هم|چی|چطور|چطوره|چه‌جوری|چجوری|اونم|همینم)( |$)|^(و |حالا )/.test(text) || (ntk2 <= 1 && !/(چقدر|چقد|چنده|چند|چقدره|کل|جمع|مجموع)/.test(text)) || anaphora; } catch (eT) {} }
       return {
+        filterRefine: filterRefine,
         tabSwap: tabSwap,
         __frame: true, raw: raw, text: text, intent: intent, args: args, codes: codes, corrections: corrections, anaphora: anaphora,
         textWords: textWords, catAmb: catAmb, hasProject: !!subj, intentCode: _ic,

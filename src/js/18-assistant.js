@@ -46,11 +46,24 @@
       if (want !== cur) { try { navigateToPeriod(it.y, it.m); } catch (e1) {} }
       /* هر بخش (کارت) جدول ردیف‌های خودش را دارد؛ همان را باز می‌کنیم و ردیف را پیدا می‌کنیم */
       try { if (typeof openPersonDetail === 'function') openPersonDetail(it.section, it.tab); } catch (e2) {}
+      /* ۱.۴.۵۰: ردیف با خودِ شیء ردیف (شناسه + بخش) پیدا می‌شود، نه با شماره‌اش: جدول هنگام باز شدن ردیف‌ها را با ساعت مرتب می‌کند
+         و ردیف‌های حذف‌شده/خالی در آرایه هستند ولی در جدول نه؛ پس «ردیف nام» ممکن بود ردیف دیگری باشد. تا جدول تازهٔ همان ماه ساخته نشده صبر می‌کنیم. */
+      var target = function () {
+        try {
+          var side = periodData && periodData[it.tab], secs = (side && side.sections) || [];
+          var sec = secs.filter(function (s) { return String(s.id) === String(it.secId); })[0] || secs.filter(function (s) { return String(s.title || '') === String(it.section || ''); })[0];
+          if (!sec) return null;
+          var rs = sec.rows || [], byId = rs.filter(function (r) { return r && !r.deletedAt && String(r.id || '') === String(it.id || ''); });
+          if (byId.length === 1) return byId[0];
+          var exact = (byId.length ? byId : rs).filter(function (r) { return r && !r.deletedAt && String(r.desc || '') === String(it.desc || '') && (Number(r.amount) || 0) === (Number(it.amount) || 0) && (parseInt(r.day, 10) || 0) === (parseInt(it.day, 10) || 0); });
+          return exact[0] || byId[0] || null;
+        } catch (eT) { return null; }
+      };
       var tries = 0;
       (function wait() {
-        var rows = document.querySelectorAll('.person-detail-box tbody tr');
-        var tr = rows[it.idx];
-        if (!tr && tries++ < 30) { setTimeout(wait, 80); return; }
+        var obj = (currentYear === it.y && currentMonth === it.m) ? target() : null, tr = null;
+        if (obj) { var rows = document.querySelectorAll('.person-detail-box tbody tr'); for (var i = 0; i < rows.length; i++) { if (rows[i]._hkRow === obj) { tr = rows[i]; break; } } }
+        if (!tr && tries++ < 40) { setTimeout(wait, 80); return; }
         if (!tr) return;
         var dur = 0; try { dur = hkSlowScrollTo(tr, 1000); } catch (e3) {}
         setTimeout(function () { tr.classList.add('sp-flash'); setTimeout(function () { tr.classList.remove('sp-flash'); }, 3600); }, dur + 80);

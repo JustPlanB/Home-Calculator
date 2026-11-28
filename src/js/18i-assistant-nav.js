@@ -147,6 +147,21 @@
           var os = { tool: 'transactions.aggregate', args: Ms, explain: raw.explain || 'sum', corrections: raw.corrections || [], intent: raw.intent || 'sum', yearExplicit: L.yearExplicit, follow: false, memory: true };
           os.understood = hkAsstUnderstood(os.intent || 'sum', Ms); return os;
         }
+        /* ۱.۴.۵۰: پالایش پاسخ قبلی: بازه، نوع، دسته/کلمه، پروژه و حساب قبلی می‌ماند و فقط شرط/عملیات تازه اضافه یا جایگزین می‌شود */
+        if (L && Date.now() - L.at <= 900000 && raw && raw.filterRefine && /^transactions\.(aggregate|search)$/.test(raw.tool || '') && /^transactions\.(aggregate|search|group)$/.test(L.tool)) {
+          var Nf = raw.args || {}, Mf = Object.assign({}, L.args); delete Mf.by;
+          ['amountEq', 'amountMin', 'amountMax', 'amountGt', 'amountLt', 'status', 'account', 'sort', 'limit'].forEach(function (k) { if (Nf[k] != null) Mf[k] = Nf[k]; });
+          ['excludeText', 'excludeCats'].forEach(function (k) { if (Nf[k] && Nf[k].length) { var u = (Mf[k] || []).slice(); Nf[k].forEach(function (x) { if (u.indexOf(x) < 0) u.push(x); }); Mf[k] = u; } });
+          if (Nf.tab) Mf.tab = Nf.tab;
+          var opx = raw.explain || '', srt = Nf.sort != null;
+          var toolF = srt ? 'transactions.search' : (/^(count|avg|sum)$/.test(opx) && raw.tool === 'transactions.aggregate') ? 'transactions.aggregate' : (L.tool === 'transactions.group' ? 'transactions.aggregate' : L.tool);
+          if (raw.tool === 'transactions.search' && !srt && L.tool === 'transactions.search') toolF = 'transactions.search';
+          var expF = toolF === raw.tool ? (raw.explain || L.explain) : L.explain, intF = toolF === raw.tool ? (raw.intent || L.intent) : L.intent;
+          if (toolF === 'transactions.aggregate' && !/^(count|avg|sum)$/.test(expF || '')) { expF = 'sum'; intF = 'sum'; }
+          var of = { tool: toolF, args: Mf, explain: expF, corrections: raw.corrections || [], intent: intF, yearExplicit: L.yearExplicit, follow: false, memory: true, catAmb: L.catAmb || null };
+          of.understood = intF ? hkAsstUnderstood(intF, Mf) : '';
+          return of;
+        }
         if (!L || Date.now() - L.at > 900000 || !raw || !raw.tool || !raw.follow || !/^transactions\.(aggregate|search)$/.test(raw.tool)) return raw;
         var N = raw.args || {}, M = Object.assign({}, L.args), TK = ['year', 'month', 'dateFrom', 'dateTo'], EK = ['text', 'textAny', 'unionCats', 'cats', 'project', 'context'];
         var hasT = TK.some(function (k) { return N[k] != null; }), hasE = EK.some(function (k) { return N[k] != null; });
@@ -163,6 +178,14 @@
           var newW = String((N.text || '') + ' ' + (N.textAny || []).join(' ')).split(/\s+/).filter(Boolean).map(function (w) { return hkAsstKey(w); });
           if ((M.excludeText || []).some(function (x) { return newW.indexOf(hkAsstKey(x)) >= 0; }) || (M.excludeCats || []).some(function (x) { return (N.cats || []).indexOf(x) >= 0; })) return { why: 'contradiction', ask: 'این با شرط «بدون …»ی که قبلاً گفتی جور نیست. کدام را بخواهم؟', final: true, decision: 'ask', suggestions: [], chipRaw: true };
           EK.forEach(function (k) { delete M[k]; }); EK.forEach(function (k) { if (N[k] != null) M[k] = N[k]; });
+          /* ۱.۴.۵۰: موضوع تازه نوعِ سؤال قبلی را به ارث نمی‌برد اگر در آن نوع هیچ ردیفی ندارد («حقوق چقدر گرفتم؟» ← «رستوران این ماه» هزینه است نه درآمد) */
+          if (M.tab && !N.tab) {
+            try {
+              var ent = {}; ['text', 'textAny', 'cats', 'project', 'context'].forEach(function (k) { if (M[k] != null) ent[k] = M[k]; });
+              var R0 = hkAsstRows(), inTab = hkAsstFilter(R0, Object.assign({ tab: M.tab }, ent)).length, any = hkAsstFilter(R0, ent).length;
+              if (!inTab && any) delete M.tab;
+            } catch (eTb) {}
+          }
         }
         if (anaph && N.tab) M.tab = N.tab;
         var swapTool = anaph && /^(count|sum|avg)$/.test(raw.explain || '') && raw.tool === 'transactions.aggregate';
