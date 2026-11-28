@@ -1,0 +1,34 @@
+'use strict';
+/* مرحلهٔ C: گسترش ماتریس چندمرحله‌ای (ارث‌بری، جملهٔ مستقل، ارجاع، نتیجهٔ صفر، تعویض نوع، تعویض خروجی، تعویض موجودیت، اعتراض، ارجاع بی زمینه).
+   انتظارِ هر نوبت، Request حل‌شدهٔ نهایی است (بعد از L4). dep: وابسته به پیام قبلی. */
+const { term, cat, proj, sum, count, avg, max, list, chart, debt, balance, row, ask, M } = require('../lib/dsl.js');
+const C = [];
+const seq = (kind, turns, note) => C.push({ id: 'mc-' + kind + '-' + (C.filter((c) => c.kind === kind).length + 1), fam: 'multiturn_c', kind, note: note || '', turns: turns.map(([q, e, x]) => Object.assign({ q, e }, x || {})) });
+const D = { dep: true };
+seq('inherit', [['خرج اسنپ مهر چقدر شد؟', null], ['آبان چی؟', sum('expense', M(8), [term('اسنپ')]), D]]);
+seq('inherit', [['درآمد مهر چقدر بود؟', null], ['تعدادش؟', count('income', M(7)), D]]);
+seq('inherit', [['۳ تا بزرگترین خرج مهر', null], ['آبان چطور؟', list('expense', M(8), [], { sort: 'amountDesc', limit: 3 }), D]]);
+seq('standalone', [['خرج اسنپ مهر چقدر شد؟', null], ['بزرگترین خرج آبان چی بود؟', max('expense', M(8))]]);
+seq('standalone', [['قرض به مینا چقدره؟', null], ['نمودار خرج مهر', chart('expense', M(7))]]);
+seq('standalone', [['نمودار درآمد آبان', null], ['چند تا تراکنش مهر داشتم؟', count(null, M(7))]]);
+seq('standalone', [['۵۰۰ خرج آبان', null], ['خرج مهر چقدره؟', sum('expense', M(7))]], 'پرسش روشن‌کنندهٔ بی‌جواب زمینه نمی‌شود');
+seq('ref', [['خرج نان مهر چقدر شد؟', null], ['میانگینش چقدره؟', avg('expense', M(7), [term('نان')]), D]]);
+seq('ref', [['۵ تا بزرگترین خرج مهر', null], ['سومی چقدر بود؟', row(3, { output: 'list', measure: 'list', tab: 'expense', time: M(7), ents: [], sort: 'amountDesc', limit: 5 }), D]]);
+seq('zero', [['خرج سیگار مهر چقدر شد؟', null], ['بزرگترین خرج مهر چقدر بود؟', max('expense', M(7))]], 'نتیجهٔ صفر بی ارجاع به ارث نمی‌رسد');
+seq('zero', [['خرج سیگار مهر چقدر شد؟', null], ['آبان چی؟', sum('expense', M(8), [term('سیگار')]), D]], 'ارجاع صریح: شرط کاربر می‌ماند');
+seq('zero', [['پیتزا آبان چقدر خریدم؟', null], ['درآمد آبان چقدره؟', sum('income', M(8))]]);
+seq('tab_switch', [['خرج اسنپ آبان چقدر شد؟', null], ['درآمدش چی؟', sum('income', M(8)), D]], 'نام ردیفِ مخصوص هزینه با تعویض نوع کنار می‌رود');
+seq('tab_switch', [['خرج آبان چقدر شد؟', null], ['درآمدشم بگو', sum('income', M(8)), D]]);
+seq('output_switch', [['خرج نان آبان چقدر شد؟', null], ['نمودارش رو بکش', chart('expense', M(8), [term('نان')]), D]]);
+seq('output_switch', [['نمودار خرج مهر', null], ['لیستشون رو بده', list('expense', M(7)), D]]);
+seq('output_switch', [['۳ تا بزرگترین خرج آبان', null], ['نمودارش', chart('expense', M(8)), D]], 'تعداد و ترتیب فهرست در نمودار معنا ندارد');
+seq('entity_switch', [['قرض به بابا چقدره؟', null], ['مینا چی؟', debt('مینا'), D]]);
+seq('entity_switch', [['ققنوس آبان چقدر خرج داشته؟', null], ['البرز چی؟', sum('expense', M(8), [proj('البرز')]), D]]);
+seq('entity_switch', [['خرج خوراکی آبان چقدر شد؟', null], ['حمل و نقل چی؟', sum('expense', M(8), [cat('transport')]), D]]);
+seq('tab_switch_ambiguous', [['درآمد اجاره آبان', null], ['خرجش چی؟', ask('tab_switch_subject'), D]], 'هم‌نام در هر دو نوع: دو برداشت؛ باید پرسیده شود');
+seq('tab_switch_ambiguous', [['درآمد اجاره آبان', null], ['خرجش چی؟', null], ['همون اجاره', sum('expense', M(8), [term('اجاره')]), D]], 'برداشت ۱: خرجِ همان اجاره');
+seq('tab_switch_ambiguous', [['درآمد اجاره آبان', null], ['خرجش چی؟', null], ['کل آبان', sum('expense', M(8)), D]], 'برداشت ۲: کل خرج آبان');
+seq('zero', [['خرج سیگار مهر چقدر شد؟', null], ['فقط آبان', sum('expense', M(8), [term('سیگار')]), D]], 'تصمیم کاربر: «فقط …» ادامهٔ صریح است، حتی پس از نتیجهٔ صفر');
+seq('correction', [['پروژه ققنوس چقدر بدهی یا طلب داره؟', null], ['نه منظورم پروژه بود', balance('ققنوس'), D]]);
+seq('no_context', [['دومی چی بود؟', ask('missing_context'), D]], 'ارجاع بی هیچ زمینه: باید پرسیده شود');
+module.exports = C;
