@@ -26,6 +26,7 @@ const rowsA = ORA.rows('A');
   // ---------- گفتگو و تاریخ ----------
   for (const [id, q, route] of [['C01', 'سلام', 'conversation'], ['C02', 'ممنون', 'conversation'], ['C03', 'حالت چطوره؟', 'conversation'], ['C04', 'می‌شه با هم حرف بزنیم؟', 'conversation'], ['C05', 'چه روزیه؟', 'date_time_meta'], ['C06', 'ساعت چنده؟', 'date_time_meta']])
     await C('conversation', id, q, (r) => rec(r[0].route === route && noTool(r[0]), q + ' → ' + route + ' بی ابزار', [r[0].route, r[0].exec]));
+  await C('conversation', 'C07', 'تاریخ و ساعت چنده؟', (r) => rec(r[0].route === 'date_time_meta' && noTool(r[0]) && /۸ آذر ۱۴۰۵/.test(r[0].text) && /ساعت|:/.test(r[0].text.replace(/۸ آذر ۱۴۰۵/, '')), 'هم تاریخ هم ساعت', r[0].text));
   // ---------- ناوبری ----------
   for (const [id, q] of [['N01', 'برو به منوی قرض'], ['N02', 'برگرد به صفحه اصلی'], ['N03', 'برو به شخصی‌سازی'], ['N04', 'ببر به یادآورها'], ['N05', 'باز کن پروژه‌ها'], ['N06', 'برو به راهنما']])
     await C('navigation', id, q, (r) => rec(r[0].route === 'navigation' && r[0].nav.length === 1 && noTool(r[0]), q + ' → ناوبری بی ابزار', [r[0].route, r[0].nav, r[0].exec]));

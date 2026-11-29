@@ -61551,7 +61551,9 @@ function openProjectRowPicker(secId) {
         var T = hkRouteNorm(q), r2;
         switch (dec.route) {
           case 'write_operation': rep = hkCoreReply(dec, { text: hkAsstChatReply('CHG'), decision: 'refuse', why: 'chat:CHG' }, turnId); break;
-          case 'date_time_meta': rep = hkCoreReply(dec, { text: hkAsstChatReply(/ساعت/.test(T) && !/تاریخ/.test(T) ? 'TIME' : 'DATE', [], T) }, turnId); break;
+          case 'date_time_meta':
+            /* «تاریخ و ساعت چنده؟»: هر دو را می‌گوید (قبلاً فقط تاریخ) */
+            rep = hkCoreReply(dec, { text: /تاریخ/.test(T) && /(ساعت|زمان)/.test(T) ? hkAsstChatReply('DATE', [], T) + ' ' + hkAsstChatReply('TIME', [], T) : hkAsstChatReply(/ساعت/.test(T) && !/تاریخ/.test(T) ? 'TIME' : 'DATE', [], T) }, turnId); break;
           case 'refusal':
             r2 = null; try { r2 = hkAsstAskChain(q); } catch (eR) { r2 = null; }
             if (!r2 || r2.kind !== 'text') r2 = { text: 'این را نمی‌دانم؛ من فقط دربارهٔ خرج‌ها، درآمدها و حساب‌های خودت جواب می‌دهم.', decision: 'refuse', why: 'out_of_domain' };
