@@ -63,4 +63,4 @@ NODE_PATH=$(npm root -g) node tests/nlu-regress/run.js --index www/index.html # 
 ## نسخهٔ scorer (۴.۲)
 - پیش‌فرض `--scorer 1` همان `lib/score.js` است (مرجع همهٔ baselineها؛ دست‌نخورده، هش در `assistant`/`nlu-scorer-v11.spec.js` ثابت می‌شود).
 - `--scorer 1.1` از `lib/score-v11.js` استفاده می‌کند: فقط `compare_by_tab`، `balance_all`، درخواست نمودار (`presentation`) و تفکیک `args_ok`/`answer_ok` را اضافه می‌کند؛ همهٔ نوبت‌های دیگر دقیقاً همان v1 هستند (`v1_pass` در هر رکورد).
-- نتیجهٔ v1 و v1.1 غیرقابل‌ترکیب نیستند ولی باید جدا گزارش شوند؛ baselineهای قدیمی را فقط با v1 مقایسه کنید.
+- نتیجهٔ v1 و v1.1 را جدا گزارش کنید و با هم ترکیب نکنید؛ baselineهای قدیمی فقط با v1 قابل مقایسه‌اند.
