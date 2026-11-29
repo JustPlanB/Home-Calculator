@@ -145,7 +145,7 @@
     if (!deps && R.measure.op === 'breakdown' && !tabs.length && R.txn_type.value === 'unspecified' && !(R1.ents || []).length && !R.subject.length && !(R1.time && /^(explicit|relative_to_open)$/.test(R1.time.origin))) { R.dependency = { kind: 'needs_context', reasons: ['refine:breakdown'], source: 'v2', soft: true }; deps = true; }
     else if (o === 'projects') { R.measure.op = 'entity_list'; if (!R.subject.some(function (s) { return s.type === 'project'; })) R.subject.push({ type: 'project', scope: 'all', values: [], origin: 'message' }); }
     else if (o === 'advice' || o === 'budget') R.measure.op = o;
-    if (allProj && tags.some(function (t) { return has(t, 'BAL') || has(t, 'DEBT'); })) R.measure.op = 'balance';
+    if ((allProj || R.measure.op === 'entity_list') && tags.some(function (t) { return has(t, 'BAL') || has(t, 'DEBT'); })) R.measure.op = 'balance';
     if (R.measure.op === 'debt' && !R.subject.some(function (s) { return s.type === 'person'; })) R.subject.push({ type: 'person', scope: 'all', values: [], origin: 'message' });
     /* زمان: فقط آنچه جمله گفته (پیش‌فرض‌ها کار L5) */
     if (R1.time && /^(explicit|relative_to_open)$/.test(R1.time.origin || '') && R1.time.kind !== 'compare') R.time = clone(R1.time);

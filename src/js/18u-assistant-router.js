@@ -63,6 +63,8 @@
       if (HK_RT_DATE.test(T) && !HK_RT_FINN.test(T.replace(/(^| )(تاریخ|ساعت)( |$)/g, ' '))) { ev.push({ rule: 'R-DATE' }); return R('date_time_meta', 0.9, 'date_time_question'); }
       if (act === 'chat' && /(^|:)(DATE|TIME|DLEFT)/.test(why)) { ev.push({ rule: 'R-LEGACY-DATE' }); return R('date_time_meta', 0.9, 'legacy_date_chat'); }
       if (act === 'refuse' && /write_operation/.test(JSON.stringify(spec.clarification || '') + why)) return R('write_operation', 0.9, 'legacy_write');
+      /* ۳.۵) پرسش دربارهٔ علتِ پرسشِ خود دستیار («چرا این سؤال رو از من می‌پرسی؟»): گفتگوست، نه درخواست مالی و نه پاسخ به پرسش در انتظار */
+      if (/(^| )(چرا|برای چی|واسه چی|به چه دلیل)( |$).*(س[وؤ]ال|پرسش).*(می ?پرسی|میپرسی|می ?پرسید|می ?کنی)|^(چرا|برای چی|واسه چی) (می ?پرسی|میپرسی|می ?پرسید)( |$)/.test(T) && !hasFin) { ev.push({ rule: 'R-WHY-ASKED' }); return R('conversation', 0.9, 'why_asked'); }
       /* ۴) اصلاح */
       if (HK_RT_CORR.test(T)) { ev.push({ rule: 'R-CORR' }); return R('correction', 0.85, 'user_correction'); }
       /* ۵) گفتگو و رد */
@@ -269,6 +271,7 @@
             }
             r2 = hkAsstAskLegacy(q); rep = hkCoreReply(dec, r2, turnId); break;
           case 'conversation':
+            if (dec.reason === 'why_asked') { var wq = c && c.ask && c.ask.q ? ' سؤالم این بود: «' + c.ask.q + '»' : ''; rep = hkCoreReply(dec, { text: 'چون مطمئن نشدم منظورت دقیقاً چیه و نمی‌خوام حدس بزنم و عددی بگم که غلط باشه. با یه جواب کوتاه، همون پرسشت رو ادامه می‌دم.' + wq }, turnId); break; }
             if (dec.reason === 'feedback_comment') { var okc = hkFbComment(String(q).replace(/^\s*نظر\s*[:：]\s*/, '')); rep = hkCoreReply(dec, { text: okc ? 'نظرت کنار آخرین بازخورد، فقط روی همین گوشی ثبت شد (در خروجی نمی‌آید). ممنون.' : 'اول زیر یکی از پاسخ‌ها درست یا نادرست بودنش رو بزن، بعد نظرت رو بنویس.' }, turnId); break; }
             if (/(بتونیم|می ?تونیم|میتونیم|می ?توانیم|میتوانیم|بیا) .*(صحبت|حرف|گپ|چت)|(صحبت|حرف|گپ) (بزنیم|کنیم)/.test(T)) rep = hkCoreReply(dec, { text: 'حتماً؛ گپ کوتاه اشکالی نداره. ولی کار اصلی من حساب‌کتاب خودته: خرج، درآمد، پروژه و قرض‌هات. چی تو ذهنته؟' }, turnId);
             else if (HK_RT_WEALTH.test(T)) rep = hkCoreReply(dec, { text: 'مشاورهٔ ثروتمند شدن یا سرمایه‌گذاری از من برنمیاد. ولی می‌تونم نشونت بدم پولت کجا خرج می‌شه و چطور می‌شه کمتر خرج کرد؛ مثلاً بپرس «چطور کمتر خرج کنم؟».', sug: ['چطور کمتر خرج کنم؟'] }, turnId);

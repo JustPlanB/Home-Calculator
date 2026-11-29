@@ -107,14 +107,14 @@
     function hkNluPlan(t) {
       var r = t.request, m = r.measure || {}, op = m.op, pres = (r.presentation && r.presentation.kind) || 'default';
       if (m.idx || r.of) return null;
-      var tx = (r.txn_resolved && r.txn_resolved.value) || (r.txn_type && r.txn_type.value) || 'unspecified', tab = /^(income|expense)$/.test(tx) ? tx : null;
+      var tx = (r.txn_resolved && r.txn_resolved.origin !== 'data' && r.txn_resolved.value) || (r.txn_type && r.txn_type.value) || 'unspecified', tab = /^(income|expense)$/.test(tx) ? tx : null;
       var subj = r.subject || [], first = function (ty) { return subj.filter(function (s) { return s.type === ty; })[0]; };
       var base = { explain: '', corrections: (r.corrections || []).slice(0, 3), followUps: [], rawQ: r.text, nlu: true };
       if (op === 'debt') { var pr = first('person'); return { cmd: Object.assign(base, { tool: 'insights.ledger', args: pr && pr.scope === 'one' && pr.values[0] ? { person: pr.values[0] } : {}, intent: 'ledger' }) }; }
       if (op === 'balance' || op === 'entity_list') {
         var pj = first('project'); if (!pj) return null;
         if (op === 'balance' && pj.scope === 'one' && pj.values.length === 1) return { cmd: Object.assign(base, { tool: 'projects.summary', args: { project: pj.values[0] }, intent: 'projsum' }) };
-        return { cmd: Object.assign(base, { tool: 'projects.list', args: {}, intent: 'projlist' }) };
+        return { projbal: op === 'balance', cmd: Object.assign(base, { tool: 'projects.list', args: {}, intent: 'projlist' }) };
       }
       /* «میانگین خرج ماهانه‌ام» میانگین ماهانه است (ابزار مخصوص Chain)، نه جمع این ماه: پل ندارد */
       if (/(^| )(میانگین|متوسط)( |$)/.test(String(r.text || '')) && /ماهانه|ماهیانه|هر ماه|در ماه|ماهی/.test(String(r.text || ''))) return null;
@@ -123,7 +123,7 @@
         var it = (t.time && t.time.items) || [];
         if (m.compare.axis !== 'time' || it.length !== 2 || it.some(function (x) { return x.kind !== 'month'; }) || a.textAny || a.project || a.account || Object.keys(a).some(function (k) { return /^amount/.test(k); })) return null;
         var ca = { a: { year: it[0].y, month: it[0].m }, b: { year: it[1].y, month: it[1].m } }; if (a.tab) ca.tab = a.tab; if (a.text) ca.text = a.text; if (a.cats) ca.cats = a.cats;
-        return { cmd: Object.assign(base, { tool: 'reports.compare', args: ca, intent: 'compare', understood: '' }) };
+        return { chartAsked: pres === 'chart', cmd: Object.assign(base, { tool: 'reports.compare', args: ca, intent: 'compare', understood: '' }) };
       }
       /* پروژه بی بازهٔ صریح: از اولین تراکنش تاریخ‌دارِ همان پروژه تا امروز (سیاست قطعی) */
       if (t.time && t.time.kind === 'project_to_date') {
@@ -148,10 +148,10 @@
         if (m.limit) return null;
         return { cmd: Object.assign(base, { tool: 'transactions.aggregate', args: a, explain: op === 'sum' ? '' : op, intent: op, understood: hkNluUnderstood(op, a, t.time) }) };
       }
-      if (op === 'max' || op === 'min') return { label: tl, cmd: Object.assign(base, { tool: 'transactions.search', args: Object.assign({ sort: op === 'max' ? 'amountDesc' : 'amountAsc', limit: m.limit || 1 }, a), explain: op === 'max' ? 'بیشترین' : 'کمترین', intent: op, understood: hkNluUnderstood('search', a, t.time) }) };
+      if (op === 'max' || op === 'min') return { label: tl, topN: m.limit > 1 ? m.limit : 0, cmd: Object.assign(base, { tool: 'transactions.search', args: Object.assign({ sort: op === 'max' ? 'amountDesc' : 'amountAsc', limit: m.limit || 1 }, a), explain: op === 'max' ? 'بیشترین' : 'کمترین', intent: op, understood: hkNluUnderstood('search', a, t.time) }) };
       if (op === 'rows') {
         var srt = m.sort === 'amountDesc' || m.sort === 'amountAsc' || m.sort === 'dateAsc' ? m.sort : 'dateDesc';
-        return { cmd: Object.assign(base, { tool: 'transactions.search', args: Object.assign({ sort: srt, limit: m.limit || 50 }, a), intent: 'search', understood: hkNluUnderstood('search', a, t.time) }) };
+        return { label: tl, topN: m.limit > 1 ? m.limit : 0, cmd: Object.assign(base, { tool: 'transactions.search', args: Object.assign({ sort: srt, limit: m.limit || 50 }, a), intent: 'search', understood: hkNluUnderstood('search', a, t.time) }) };
       }
       return null;
     }
@@ -201,6 +201,27 @@
         return fr;
       }
       var mm = cmd.intent;
+      /* نوعِ استنتاج‌شده از داده به ابزار نمی‌رود (tab خالی)؛ ولی اگر همهٔ ردیف‌های مطابق از یک نوع‌اند، پاسخ همان یک‌خطیِ آن نوع است، نه سه‌خطی درآمد/هزینه/مانده */
+      if (fr.tool === 'transactions.aggregate' && !tb && fr.data.count > 0 && (fr.data.incomeSum === 0 || fr.data.expenseSum === 0)) {
+        var tab2 = fr.data.incomeSum === 0 ? 'expense' : 'income', c2 = Object.assign({}, cmd, { args: Object.assign({}, cmd.args, { tab: tab2 }), understood: String(cmd.understood || '').replace('همهٔ تراکنش‌ها', tab2 === 'income' ? 'درآمدها' : 'هزینه‌ها') });
+        var hd2 = hkAsstHeader(c2, true); fr.text = (hd2 ? hd2 + '\n' : '') + hkAsstSummary(cmd.tool, fr.data, c2);
+      }
+      /* ۱.۴.۵۳-آزمایشی (۴.۱): «N تای اول/بزرگ‌ترین»؛ عدد و متن مربوط به همان N ردیف نمایش‌داده‌شده است، نه همهٔ ردیف‌های مطابق */
+      if (plan.topN && fr.tool === 'transactions.search' && fr.data.items && fr.data.items.length > 1 && fr.data.items.length < fr.data.count) {
+        var tn = fr.data.items.length, shownSum = fr.data.items.reduce(function (t, x) { return t + (x.amount || 0); }, 0), srt0 = cmd.args.sort;
+        var wd = srt0 === 'amountDesc' ? 'بزرگ‌ترین' : srt0 === 'amountAsc' ? 'کوچک‌ترین' : srt0 === 'dateAsc' ? 'اولین' : 'آخرین', kd = tb === 'income' ? 'درآمدها' : tb === 'expense' ? 'خرج‌ها' : 'تراکنش‌ها';
+        fr.text = hkAsstNum(tn) + ' تا از ' + wd + ' ' + kd + (plan.label ? ' در ' + plan.label : '') + '؛ جمع این ' + hkAsstNum(tn) + ' تا: ' + hkAsstMoney(shownSum) + ' (از ' + hkAsstNum(fr.data.count) + ' تراکنش مطابق).' + (fr.data.incomplete > 0 ? '\n' + hkAsstNum(fr.data.incomplete) + ' ردیف ناقص (بدون مبلغ) شمرده نشد.' : '');
+        fr.data = Object.assign({}, fr.data, { total: shownSum, matched_total: fr.data.total });
+      }
+      /* «ماندهٔ پروژه‌ها»: مانده = درآمد − هزینهٔ هر پروژه با همهٔ تراکنش‌های ثبت‌شده (انباشته) و جمع همهٔ پروژه‌ها */
+      if (plan.projbal && fr.tool === 'projects.list' && fr.data.projects && fr.data.projects.length) {
+        var ps = fr.data.projects, totB = 0, ln = ['مانده (درآمد منهای هزینه) پروژه‌ها، با همهٔ تراکنش‌های ثبت‌شده:'];
+        ps.forEach(function (pp) { var bl = (pp.incomeSum || 0) - (pp.expenseSum || 0); totB += bl; ln.push('• ' + pp.name + ': ' + hkAsstMoney(bl) + ' (درآمد ' + hkAsstMoney(pp.incomeSum || 0) + '، هزینه ' + hkAsstMoney(pp.expenseSum || 0) + ')'); });
+        ln.push('جمع مانده همهٔ پروژه‌ها: ' + hkAsstMoney(totB));
+        fr.text = ln.join('\n'); fr.balance_all = { projects: ps.map(function (pp) { return { name: pp.name, income: pp.incomeSum || 0, expense: pp.expenseSum || 0, balance: (pp.incomeSum || 0) - (pp.expenseSum || 0) }; }), total: totB };
+      }
+      /* درخواست نمودارِ یک مقایسه: ابزار نمودار مقایسه‌ای نداریم؛ همان مقایسه می‌ماند و صادقانه گفته می‌شود */
+      if (plan.chartAsked && fr.tool === 'reports.compare') fr.text = 'نمودار مقایسهٔ دو ماه هنوز ندارم؛ همین مقایسه را به‌صورت عدد می‌گذارم:\n' + fr.text;
       if ((mm === 'max' || mm === 'min') && fr.data.items && fr.data.items.length === 1) {
         var it = fr.data.items[0];
         fr.text = (mm === 'max' ? 'بیشترین ' : 'کمترین ') + (tb === 'income' ? 'درآمد' : tb === 'expense' ? 'خرج' : 'تراکنش') + (plan.label ? ' در ' + plan.label : '') + (cmd.args.text ? ' (فقط «' + cmd.args.text + '»)' : '') + ': «' + it.desc + '» با ' + hkAsstMoney(it.amount) + (it.day ? ' (' + toPersianDigits(String(it.day)) + ' ' + HK_ASST_MONTH_NAMES[it.m - 1] + ' ' + toPersianDigits(String(it.y)) + ')' : '') + '.' + ((cmd.corrections || []).length ? '\n' + cmd.corrections.map(function (c) { return '«' + c.from + '» را «' + c.to + '» در نظر گرفتم.'; }).join(' ') : '');
