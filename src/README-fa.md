@@ -385,7 +385,7 @@ node scripts/src-toc.js   # همین فهرست
 ## `js/18q-nlu-context.js` (157 خط)
 - خط 1: هستهٔ فهم معنایی، مرحلهٔ C: L4 (حل وابستگی گفتگو)، L5 (سیاست زمانی واحد + QueryPlan آزمایشی)، L6 (دروازهٔ تصمی
 
-## `js/18r-nlu-v2.js` (292 خط)
+## `js/18r-nlu-v2.js` (308 خط)
 - خط 1: Request نسخهٔ ۲ (مرحلهٔ E1)
 
 ## `js/18d-assistant-query.js` (627 خط)
@@ -397,13 +397,13 @@ node scripts/src-toc.js   # همین فهرست
 ## `js/18b-assistant-controller.js` (337 خط)
 - خط 1: ۱.۴.۲۴: دستیار هوشمند — مدیریت درخواست و پاسخ
 
-## `js/18s-assistant-nlu-bridge.js` (233 خط)
+## `js/18s-assistant-nlu-bridge.js` (236 خط)
 - خط 1: ۱.۴.۵۳-آزمایشی: پل «موتور جدید دستیار» (Request v2؛ 18p/18q/18r) به ابزارهای فعلی
 
 ## `js/18t-assistant-conv.js` (132 خط)
 - خط 1: ۱.۴.۵۳-آزمایشی: حافظهٔ مرجع واحد گفتگو، آداپتور Legacy و نگهبان اجرا
 
-## `js/18u-assistant-router.js` (247 خط)
+## `js/18u-assistant-router.js` (292 خط)
 - خط 1: ۱.۴.۵۳-آزمایشی: مسیریاب نیت (Intent Router) + هستهٔ اجرای امن (فقط با «آزمایش موتور جدید دستیار»)
 
 ## `js/18w-assistant-feedback.js` (84 خط)

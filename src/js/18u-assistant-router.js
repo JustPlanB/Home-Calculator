@@ -19,6 +19,13 @@
     function hkRouteLooksLikeAnswer(T, c) {
       var words = T ? T.split(' ') : []; if (!words.length || words.length > 4) return false;
       if (c.correction && c.correction.kind === 'project_pick') { try { return hkAsstSubjects().some(function (s) { return T.split(' ').some(function (w) { return hkAsstKey(w) === hkAsstKey(s.name); }) || hkAsstKey(T) === hkAsstKey(s.name); }); } catch (e) { return false; } }
+      var A = c.ask;
+      if (A) {
+        var hasFin = HK_RT_FINN.test(T) || /[0-9۰-۹]/.test(T), months = 0; try { months = hkAsstMonthsIn(T).length; } catch (eM) { months = 0; }
+        if (A.reason === 'unresolved_term' || A.reason === 'typo_tie') return !hasFin && !months;
+        if (A.reason === 'number_without_role') return /(تعداد|مبلغ|تومان|تومن|پول)/.test(T);
+        if (A.reason === 'entity_unknown') { try { return hkAsstSubjects().some(function (s) { return T.split(' ').some(function (w) { return hkAsstKey(w) === hkAsstKey(s.name); }); }); } catch (eE) { return false; } }
+      }
       var P = c.pending && c.pending.req && c.pending.req.ambiguity && c.pending.req.ambiguity[0]; if (!P) return false;
       if (P.reason === 'tab_ambiguous' || P.reason === 'txn_type_unspecified') return /(خرج|هزینه|مخارج|برداشت|درآمد|درامد|واریز|دریافتی)/.test(T);
       if (P.reason === 'tab_switch_subject') return /(همون|همین|همان|کل|همه|همش|تمام)/.test(T);
@@ -49,7 +56,8 @@
       if (on && on.nav) { ev.push({ rule: 'R-NAV-OWN', target: on.nav.id }); return R('navigation', 0.95, 'nav_verb+known_target', { target: { kind: 'nav', id: on.nav.id } }); }
       var spec = hkRouteProbeLegacy(q), act = spec && spec.action, why = spec && spec.trace ? (spec.trace.filter(function (t) { return t.slot === 'action'; }).map(function (t) { return t.detail || ''; }).join(' ')) : '';
       if (act === 'app_action') { ev.push({ rule: 'R-LEGACY-APP' }); return R('app_setting', 0.9, 'legacy_app_action'); }
-      if (act === 'navigate') { ev.push({ rule: 'R-LEGACY-NAV' }); return R('navigation', 0.9, 'legacy_navigate'); }
+      /* «نشونم بده/بیار» با نشانهٔ مالی (خرج، دسته…) درخواست نمایش داده است، نه رفتن به بخش؛ فقط فعل صریح ناوبری یا جملهٔ بی نشانهٔ مالی ناوبری می‌شود */
+      if (act === 'navigate' && (HK_RT_NAVV.test(T) || !hasFin)) { ev.push({ rule: 'R-LEGACY-NAV' }); return R('navigation', 0.9, 'legacy_navigate'); }
       if (on && !on.nav && on.P) { ev.push({ rule: 'R-NAV-UNKNOWN-TARGET' }); return R('navigation', 0.6, 'nav_verb_unknown_target'); }
       /* ۳) تاریخ و ساعت */
       if (HK_RT_DATE.test(T) && !HK_RT_FINN.test(T.replace(/(^| )(تاریخ|ساعت)( |$)/g, ' '))) { ev.push({ rule: 'R-DATE' }); return R('date_time_meta', 0.9, 'date_time_question'); }
@@ -97,6 +105,36 @@
       return v;
     }
 
+    /* ---------- پرسش در انتظار عمومی: بازنویسیِ پرسش اصلی با پاسخ و اجرای دوبارهٔ کامل (بی ابزار پیش از تکمیل) ---------- */
+    function hkCoreReplaceToken(q, termKey, repl) {
+      var done = false, out = String(q).split(/(\s+)/).map(function (w) { if (!done && w.trim() && hkAsstKey(w.replace(/[،,؟?!.؛:"«»()]/g, '')) === termKey) { done = true; return w.replace(/[^،,؟?!.؛:"«»()]+/, repl); } return w; }).join('');
+      return done ? out : null;
+    }
+    function hkCoreAskRewrite(T, c) {
+      var A = c.ask; if (!A) return null;
+      if (A.reason === 'unresolved_term' || A.reason === 'typo_tie') return hkCoreReplaceToken(A.q, hkAsstKey(A.term), T);
+      if (A.reason === 'number_without_role') {
+        var tag = /تعداد/.test(T) ? ' تا' : /(مبلغ|تومان|تومن|پول)/.test(T) ? ' تومن' : ''; if (!tag || !A.num) return null;
+        return hkCoreReplaceToken(A.q, hkAsstKey(A.num), A.num + tag);
+      }
+      if (A.reason === 'entity_unknown') {
+        var pick = null; try { pick = hkAsstSubjects().filter(function (s) { return T.split(' ').some(function (w) { return hkAsstKey(w) === hkAsstKey(s.name); }); })[0]; } catch (e) { pick = null; }
+        return pick ? String(A.q).replace(/(^|\s)(یه|یک|یکی)?\s*پروژه(?=\s|$)/, '$1پروژه ' + pick.name) : null;
+      }
+      return null;
+    }
+    /* ۱.۴.۵۴: اصلاح املایی مبهم: اگر دو واژهٔ دادهٔ کاربر هم‌فاصله‌اند حدس نمی‌زنیم */
+    function hkCoreTypoTie(r) {
+      var cs = r.corrections || [], dw = []; if (!cs.length) return null;
+      try { dw = hkAsstDataWords(); } catch (e) { return null; }
+      for (var i = 0; i < cs.length; i++) {
+        var fk = hkAsstKey(cs[i].from), best = 9, list = [];
+        dw.forEach(function (d) { var x = hkAsstDist(fk, d.key, 2); if (x <= 2) { if (x < best) { best = x; list = [d.word]; } else if (x === best && list.indexOf(d.word) < 0) list.push(d.word); } });
+        if (list.length > 1) return { from: cs[i].from, options: list.slice(0, 4) };
+      }
+      return null;
+    }
+
     /* ---------- مالی ---------- */
     function hkCoreFinance(q, dec, c, turnId, cx) {
       var S, t, g, r;
@@ -109,15 +147,20 @@
         var cr = hkNluClarify(t);
         if (!cr) return hkCoreFallbackChain(q, dec, c, turnId, cx, 'clarify_no_text:' + g.reason);
         HKNLU2.commit(S, t, null); c.pending = S.pending;   /* پرسش در انتظار برای پاسخ بعدی؛ رکورد «آخرین پاسخ» دست نمی‌خورد */
+        c.ask = null;
+        if (g.reason === 'number_without_role') { var nm = /[0-9۰-۹][0-9۰-۹٬,.٫]*/.exec(q); if (nm) c.ask = { reason: 'number_without_role', q: q, num: nm[0] }; }
+        else if (g.reason === 'entity_unknown') c.ask = { reason: 'entity_unknown', q: q };
         return hkCoreReply(dec, Object.assign(cr, { kind: 'text' }), turnId);
       }
       if (g.route !== 'execute') return hkCoreReply(dec, hkCoreAsk0({ text: 'این را با اطمینان نفهمیدم؛ می‌شه دقیق‌تر بگی چی رو حساب کنم؟' }), turnId);
       /* واژهٔ نه در داده و نه در واژگان: هرگز بی‌صدا جست‌وجو یا حذف نمی‌شود؛ پیش از اجرا می‌پرسد */
       if ((r.unresolved_terms || []).length) {
         var ut = r.unresolved_terms[0].text, sg = []; try { sg = hkAsstSuggest(ut) || []; } catch (eS) { sg = []; }
-        cx.declined = 'unresolved_term'; cx.unresolved = r.unresolved_terms.map(function (u) { return u.text; });
+        cx.declined = 'unresolved_term'; cx.unresolved = r.unresolved_terms.map(function (u) { return u.text; }); c.ask = { reason: 'unresolved_term', q: q, term: ut };
         return hkCoreReply(dec, hkCoreAsk0({ text: '«' + ut + '» رو توی ردیف‌ها، دسته‌ها، پروژه‌ها و حساب‌هات پیدا نکردم. منظورت کدوم بود؟', sug: sg }), turnId);
       }
+      var tie = hkCoreTypoTie(r);
+      if (tie) { cx.declined = 'typo_tie'; c.ask = { reason: 'typo_tie', q: q, term: tie.from }; return hkCoreReply(dec, hkCoreAsk0({ text: '«' + tie.from + '» به چند واژهٔ ثبت‌شده شبیه است؛ منظورت کدوم بود؟', sug: tie.options }), turnId); }
       var plan = hkNluPlan(t);
       if (!plan) return hkCoreFallbackChain(q, dec, c, turnId, cx, 'no_plan:' + (r.measure.op || 'none'));
       var viol = hkCoreValidate(plan, dec);
@@ -183,6 +226,8 @@
       return fr;
     }
     function hkCoreClarification(q, dec, c, turnId, cx) {
+      var rq = hkCoreAskRewrite(hkRouteNorm(q), c);
+      if (rq) { var A = c.ask; c.ask = null; cx.rewrote = A.reason; return hkCoreFinance(rq, dec, c, turnId, cx); }
       var cor = c.correction;
       if (cor && cor.kind === 'project_pick') {
         var T = hkRouteNorm(q), pick = null; try { pick = hkAsstSubjects().filter(function (s) { return hkAsstKey(s.name) === hkAsstKey(T) || T.split(' ').some(function (w) { return hkAsstKey(w) === hkAsstKey(s.name); }); })[0]; } catch (e) { pick = null; }
@@ -229,7 +274,7 @@
             break;
           case 'correction': rep = hkCoreCorrection(q, dec, c, turnId, cx); break;
           case 'clarification': rep = hkCoreClarification(q, dec, c, turnId, cx); break;
-          case 'finance_query': rep = hkCoreFinance(q, dec, c, turnId, cx); break;
+          case 'finance_query': c.ask = null; rep = hkCoreFinance(q, dec, c, turnId, cx); break;
           default: rep = hkCoreReply(dec, hkCoreAsk0({ text: 'منظورت را کامل نفهمیدم. می‌خوای دربارهٔ خرج، درآمد، پروژه یا قرض‌هات چیزی بپرسی؟ مثلاً «خرج این ماه چقدر شد؟»', sug: HK_ASST_EXAMPLES_TEXT() }), turnId);
         }
       } catch (e) {

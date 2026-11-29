@@ -27,18 +27,20 @@
       projRows.forEach(function (r) { if (r.d > 0 && (first === null || r.dateKey < first.dateKey)) first = r; });
       var f = { project: sub.name };
       ['tab', 'text', 'textAny', 'unionCats', 'cats', 'amountEq', 'amountMin', 'amountMax', 'amountGt', 'amountLt', 'status'].forEach(function (k) { if (a[k] != null) f[k] = a[k]; });
-      var rows = hkAsstFilter(hkAsstRows(), f), inR = [], later = [], und = [];
+      var rows = hkAsstFilter(hkAsstRows(), f), inR = [], later = [], und = [], before = [], firstYM = first ? first.y * 100 + first.m : null;
       rows.forEach(function (r) {
         var ym = r.y * 100 + r.m;
+        if (!first) { (ym > curYM ? later : und).push(r); return; }        /* بی هیچ تراکنش تاریخ‌دار: بازه تعریف‌پذیر نیست؛ هیچ عددی قطعی نمی‌شود */
         if (r.d > 0) { (r.dateKey <= todayKey ? inR : later).push(r); }
-        else if (ym < curYM) inR.push(r);
-        else if (ym === curYM) und.push(r);
-        else later.push(r);
+        else if (ym < firstYM) before.push(r);                              /* روز=۰ پیش از ماهِ اولین تراکنش تاریخ‌دار: بیرون از بازه */
+        else if (ym < curYM) inR.push(r);                                   /* روز=۰ در بازه (ماه‌های گذشته، از ماه اولین تراکنش) */
+        else if (ym === curYM) und.push(r);                                 /* روز=۰ ماه جاری: تاریخ نامشخص، جدا */
+        else later.push(r);                                                 /* روز=۰ ماه آینده: آینده */
       });
       var brief = function (rs) { var s = hkAsstStats(rs); return { count: s.count, sum: s.sum, incomeSum: s.incomeSum, expenseSum: s.expenseSum }; };
       var op = a.op || 'sum', st = hkAsstStats(inR);
       var out = { id: sub.id, name: sub.name, op: op, tab: a.tab || null, from: first ? { y: first.y, m: first.m, d: first.d } : null, to: td, count: st.count, sum: st.sum, avg: st.avg, incomeSum: st.incomeSum, expenseSum: st.expenseSum, balance: st.balance,
-        incomplete: st.incomplete, later: brief(later), undated: brief(und), total: st.sum };
+        incomplete: st.incomplete, later: brief(later), undated: brief(und), before: brief(before), no_dated: !first, total: st.sum };
       if (/^(rows|max|min)$/.test(op)) {
         var srt = a.sort || (op === 'max' ? 'amountDesc' : op === 'min' ? 'amountAsc' : 'dateDesc'), L = inR.slice();
         if (srt === 'amountDesc') L.sort(function (x, y) { return y.amount - x.amount; }); else if (srt === 'amountAsc') L.sort(function (x, y) { return x.amount - y.amount; }); else if (srt === 'dateAsc') L.sort(function (x, y) { return x.dateKey - y.dateKey; }); else L.sort(function (x, y) { return y.dateKey - x.dateKey; });
@@ -167,7 +169,7 @@
     }
     function hkNluProjectText(res, plan) {
       var nm = '«' + res.name + '»', basis = 'از اولین تراکنش ثبت‌شده برای این پروژه تا امروز', tab = res.tab, M = hkAsstMoney, N = hkAsstNum;
-      if (!res.from) return 'برای پروژهٔ ' + nm + ' هنوز تراکنش تاریخ‌دار ثبت نشده، پس نمی‌توانم بازه‌اش را از اولین تراکنش حساب کنم.';
+      if (!res.from) return 'برای پروژهٔ ' + nm + ' هنوز هیچ تراکنش تاریخ‌دار ثبت نشده؛ پس بازهٔ «از اولین تراکنش ثبت‌شده تا امروز» ساخته نمی‌شود و عدد قطعی نمی‌دهم.' + (res.undated && res.undated.count ? '\n' + N(res.undated.count) + ' تراکنش بدون روز دارد؛ تا روزشان مشخص نشود در هیچ گزارشی از اولین تراکنش نمی‌آید.' : '');
       var kind = tab === 'income' ? 'درآمد' : tab === 'expense' ? 'خرج' : 'تراکنش‌ها', op = res.op, t;
       if (!res.count) t = 'برای پروژهٔ ' + nm + ' (' + basis + ') تراکنشی با این شرط ثبت نشده است.';
       else if (op === 'count') t = 'پروژهٔ ' + nm + ' ' + basis + ': ' + N(res.count) + ' تراکنش' + (tab ? ' ' + kind : '') + '.';
@@ -179,6 +181,7 @@
       else t = 'پروژهٔ ' + nm + ' ' + basis + ' (' + N(res.count) + ' تراکنش)؛ نوع را نگفتی، پس جدا می‌گویم:\nهزینه: ' + M(res.expenseSum) + '\nدرآمد: ' + M(res.incomeSum) + '\nمانده: ' + M(res.balance);
       var notes = [];
       if (res.later && res.later.count) notes.push(N(res.later.count) + ' تراکنش بعد از امروز هم برای این پروژه ثبت شده (جمع ' + M(res.later.sum) + ') که در این عدد نیامده.');
+      if (res.before && res.before.count) notes.push(N(res.before.count) + ' تراکنش بدون روز در ماه‌های پیش از اولین تراکنش تاریخ‌دار پروژه هست (جمع ' + M(res.before.sum) + ') که بیرون از بازه ماند و در این عدد نیست.');
       if (res.undated && res.undated.count) notes.push(N(res.undated.count) + ' تراکنش ماه جاری تاریخ نامشخص دارد (جمع ' + M(res.undated.sum) + ') و جدا شمرده شد؛ در این عدد نیست.');
       if (res.incomplete) notes.push(N(res.incomplete) + ' ردیف ناقص (بدون مبلغ) شمرده نشد.');
       return t + (notes.length ? '\n' + notes.join(' ') : '');
@@ -194,7 +197,7 @@
         } else if (plan.chart) { return fr; }
         if (res.items) { fr.tool = 'transactions.search'; fr.data = { count: res.count, total: res.sum, incomplete: res.incomplete, items: res.items }; }
         else if (res.groups) { fr.tool = 'transactions.group'; fr.data = { by: 'category', groups: res.groups }; }
-        fr.text = hkNluProjectText(res, plan); fr.project_range = { later: res.later, undated: res.undated, from: res.from, to: res.to };
+        fr.text = hkNluProjectText(res, plan); fr.project_range = { later: res.later, undated: res.undated, before: res.before, no_dated: res.no_dated, from: res.from, to: res.to, count: res.count, sum: res.sum, incomeSum: res.incomeSum, expenseSum: res.expenseSum, balance: res.balance, avg: res.avg };
         return fr;
       }
       var mm = cmd.intent;

@@ -20,7 +20,9 @@
   var VERB_RE = new RegExp('^(ن|نمی|می|ب)?(' + STEMS.join('|') + ')(م|یم)$');
   /* ۱.۴.۵۳: «نقش» واژه‌ها. دستور و پرکننده هرگز عبارت جست‌وجو نیستند؛ فهرست کوچک و تست‌محور (نه فرهنگ لغت) */
   var ROLE_CMD = /^(بشمار|بشمر|بشمرید|بگو|بگید|بده|بدید|بنویس|بکش|ببین|ببینم|نشونم|نشون|نشان|حساب|محاسبه|پیدا|فهرست|لیست)$/;
-  var ROLE_FILL = /^(عنوان|بعنوان|عنوانی|بابت|مربوط|مرتبط|درمورد|درباره|راجع|دارم|داشتم|داشته|داریم|بوده|بود|هستن|هست|هستند|میشه|میشد)$/;
+  var ROLE_FILL = /^(عنوان|بعنوان|عنوانی|بابت|مربوط|مرتبط|درمورد|درباره|راجع|دارم|داشتم|داشته|داریم|بوده|بود|هستن|هست|هستند|میشه|میشد|اگه|اگر|ممکنه|ممکن|میتونی|لطفا|لطفاً|ببخشید|خواهشا|راستی|ضمنا)$/;
+  /* ۱.۴.۵۴: واژه‌های عمومی محافظت‌شده (کوچک و تست‌محور): هرگز با فاصلهٔ ویرایشی به نام ردیف/دسته/پروژهٔ کاربر تبدیل نمی‌شوند؛ به‌جایش «ناشناخته» می‌ماند و پرسیده می‌شود */
+  var PROTECTED = /^(پولدار|ثروتمند|فقیر|پولدارتر|پولدارها)$/;
   var FUNC_W = { test: function (k) { return ROLE_CMD.test(k) || ROLE_FILL.test(k); } };
   var VERB_INC = /^(فروخت|فروش)$/, VERB_EXP = /^(زد|زن|خرید|خر|پرداخت|پرداز|خورد)$/;
   var IMPER_RE = /^(بده|بگو|بکش|کن|بکن|بیار|بفرست|بنویس|ببین|نشونم|نشون|نشان|بگید|بدید|بکشید|کنید|حساب|پیداکن)$/;
@@ -70,10 +72,13 @@
     var m = PROJ_START_RE.exec(t);
     if (m) { time = { kind: 'project_to_date', origin: 'explicit' }; t = t.replace(PROJ_START_RE, ' '); }
     else { m = ALLM_RE.exec(t); if (m) { time = { kind: 'all', origin: 'explicit' }; t = t.replace(ALLM_RE, ' '); } }
+    t = t.replace(/(^| )(بر ?اساس|براساس|بر ?حسب)(?= )/g, '$1به تفکیک');   /* هم‌معناهای «به تفکیک» */
     t = t.replace(/\s+/g, ' ').trim();
     var rest = t.split(/[\s،,؟?!.]+/).filter(function (w) { return w && !TIME_FILL.test(K(w)); });
     return { text: t, time: time, only: !!time && !rest.length };
   }
+  /* ارجاع فهرستی: «کدوما (بودن)»، «کدومشون»، «لیستشون»، «فهرستش»؛ «کدوم دسته…» (مفرد) ارجاع نیست */
+  var LIST_REF = /(^| )(کدوما|کدوم ?ها|کدومان|کدومشون|کدومای[ا-ی]*|لیستشون|لیستش|لیستشو|فهرستشون|فهرستش|فهرستشو)( (بودن|بودند|بود|هستن|هستند|هست|رو|را))*( |$)/;
   function parse2(text, world) {
     var pre = preTime(text);
     var R1 = monthYear(N.parse(pre.text, world, { tags: true }), pre.text, world), tags = R1.tags || [];
@@ -93,7 +98,13 @@
     var verbEnts = (R1.ents || []).filter(function (e) { return e.type === 'row_term' && (VERB_RE.test(K(e.v)) || FUNC_W.test(K(e.v))); });
     if (verbEnts.length) R1.ents = R1.ents.filter(function (e) { return verbEnts.indexOf(e) < 0; });
     /* ۱.۴.۵۳: واژهٔ ناشناخته (نه در داده و نه در واژگان) عبارت جست‌وجو نمی‌شود؛ ثبت می‌شود و پرسش روشن‌کننده می‌سازد */
-    var unseen = (R1.ents || []).filter(function (e) { return e.type === 'row_term' && e.unseen; }), unresolved = [], legacyKnown = [], drop = [];
+    var protCorr = (R1.corrections || []).filter(function (cc) { return cc && PROTECTED.test(K(cc.from)); }), protUnres = [];
+    if (protCorr.length) {
+      R1.ents = (R1.ents || []).filter(function (e) { return !(e.type === 'row_term' && protCorr.some(function (cc) { return K(e.v) === K(cc.to); })); });
+      R1.corrections = R1.corrections.filter(function (cc) { return protCorr.indexOf(cc) < 0; });
+      protCorr.forEach(function (cc) { protUnres.push({ text: cc.from, reason: 'protected_word_not_corrected' }); });
+    }
+    var unseen = (R1.ents || []).filter(function (e) { return e.type === 'row_term' && e.unseen; }), unresolved = protUnres.slice(), legacyKnown = [], drop = [];
     unseen.forEach(function (e) {
       if (FUNC_W.test(K(e.v))) { drop.push(e); return; }                       /* واژهٔ نقشی: مصرف می‌شود */
       /* واژه‌ای که واژگان Legacy می‌شناسد (مثل «موجودی») ناشناخته نیست؛ فهمش با Chain است */
@@ -139,6 +150,11 @@
     /* زمان: فقط آنچه جمله گفته (پیش‌فرض‌ها کار L5) */
     if (R1.time && /^(explicit|relative_to_open)$/.test(R1.time.origin || '') && R1.time.kind !== 'compare') R.time = clone(R1.time);
     else if (R1.time && R1.time.kind === 'compare') R.time = { kind: 'unspecified', origin: null };
+    /* ۱.۴.۵۴: «نشونم بده کدوما بودن»، «کدومشون؟»، «لیستشون»: درخواست فهرستِ همان پاسخ قبلی. موضوع، نوع و بازه از زمینه می‌آید و فقط سنجه فهرست می‌شود.
+       فقط وقتی پیام موضوع، نوع یا زمانِ خودش را ندارد؛ بی زمینه، L4 «دربارهٔ کدوم پرسش؟» می‌پرسد. */
+    if (!deps && LIST_REF.test(String(text)) && !tabs.length && !(R1.ents || []).length && !R.subject.length && !(R1.time && /^(explicit|relative_to_open)$/.test(R1.time.origin || '')) && !pre.time) {
+      R.measure.op = 'rows'; R.dependency = { kind: 'needs_context', reasons: ['anaphor:list'], source: 'v2' }; deps = true;
+    }
     /* ۱.۴.۵۳: فرمان شمارش («بشمار اسنپ») = تعداد، نه جمع یا فهرست */
     if (/(^| )(بشمار|بشمر|بشمرید|شمارش)( |$)/.test(String(text)) && (!R.measure.op || /^(sum|rows)$/.test(R.measure.op))) R.measure.op = 'count';
     /* ۱.۴.۵۳: زمانِ صریحِ برداشته‌شده از متن («همه ماه‌ها»، «از اول پروژه تا الان») بر همه مقدم است */
@@ -287,5 +303,5 @@
     var mentions = ((S.last && S.last.mentions) || []).concat((t.request.subject || []).filter(function (s) { return !SUBJ.test(s.type); })).slice(-6);
     S.last = { req: clone(t.request), turn: S.turn, empty: !!result.empty, mentions: mentions }; S.pending = null; return S;
   }
-  root.HKNLU2 = { ROLE: { cmd: ROLE_CMD, fill: ROLE_FILL }, version: 2, parse: parse2, newState: newState, resolve: resolve2, gate: gate2, time: time2, turn: turn, commit: commit };
+  root.HKNLU2 = { PROTECTED: PROTECTED, ROLE: { cmd: ROLE_CMD, fill: ROLE_FILL }, version: 2, parse: parse2, newState: newState, resolve: resolve2, gate: gate2, time: time2, turn: turn, commit: commit };
 })(typeof window !== 'undefined' ? window : this);
