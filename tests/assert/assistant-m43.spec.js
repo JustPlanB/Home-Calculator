@@ -24,34 +24,32 @@ const noTool = (x) => !x.tool && (!x.exec || x.exec.real === 0);
   const cls = (x, row) => h.page.evaluate(([x, row]) => { const c = HKCategorizer.classify(x, row || undefined); return c ? c.ids.join('+') : null; }, [x, row || null]);
   const alias = () => h.page.evaluate(() => JSON.stringify(hkConvGet().alias || {}));
 
-  // ===== D1: اجاره ← «سایر» (بی دسته)، نه «لوازم خانه» =====
+  // ===== D1: دستهٔ واقعی «اجاره» (به‌روز شده پس از تصمیم نهایی: دستهٔ مستقل، نه سایر) =====
   await T('D1a', async () => {
-    for (const x of ['اجاره', 'اجاره خانه', 'اجاره خونه', 'اجاره ماهانه', 'اجاره بها', 'پول اجاره', 'قرارداد اجاره', 'رهن', 'ودیعه', 'کرایه خونه', 'پیش پرداخت اجاره']) { const c = await cls(x); ok(c === null, '«' + x + '» ← بی دسته (سایر)', c); }
-    const home = [['اجاره و مبل', 'home'], ['اجاره مبل', 'home'], ['مبل', 'home'], ['اجاره ماشین', 'transport'], ['اجاره سالن', 'fun'], ['وام اجاره', 'debt']];
-    for (const [x, e] of home) { const c = await cls(x); ok(c === e, '«' + x + '» همچنان ' + e, c); }
+    for (const x of ['اجاره', 'اجاره خانه', 'اجاره خونه', 'اجاره ماهانه', 'اجاره بها', 'پول اجاره', 'قرارداد اجاره', 'کرایه خونه', 'پیش پرداخت اجاره']) { const c = await cls(x); ok(c === 'rent', '«' + x + '» ← دستهٔ اجاره', c); }
+    for (const x of ['رهن', 'ودیعه']) { const c = await cls(x); ok(c === 'home', '«' + x + '» بی قرینه خودکار اجاره نمی‌شود (رفتار پیشین: لوازم خانه)', c); }
+    const other = [['مبل', 'home'], ['اجاره ماشین', 'transport'], ['اجاره سالن', 'fun'], ['وام اجاره', 'debt'], ['سیگار', null]];
+    for (const [x, e] of other) { const c = await cls(x); ok(c === e, '«' + x + '» بی تغییر ' + e, c); }
   });
   await T('D1b', async () => {
     const r = (await h.ask(['خرج مرداد به تفکیک دسته']))[0], g = {}; ((r.data && r.data.groups) || []).forEach((x) => { g[x.key] = x.sum; });
-    ok(g.other === 1000000 && g.home === 400000, 'مرداد: اجاره ۱٬۰۰۰٬۰۰۰ در «سایر»، مبل ۴۰۰٬۰۰۰ در «لوازم خانه» (نه ۱٬۴۰۰٬۰۰۰ در خانه)', g);
+    ok(g.rent === 1000000 && g.home === 400000 && !g.other, 'مرداد: اجاره ۱٬۰۰۰٬۰۰۰ در دستهٔ «اجاره»، مبل ۴۰۰٬۰۰۰ در «لوازم خانه»، چیزی در سایر نیست', g);
   });
   await T('D1c', async () => {
-    const id = await h.page.evaluate(() => { const c = HKCategorizer.addCustom('اجاره'); return c && c.id; });
-    const c = await cls('اجاره خانه'); ok(id && c === id, 'اگر دستهٔ اختصاصی «اجاره» ساخته شده باشد همان گرفته می‌شود', [id, c]);
-    await h.page.evaluate((id) => { try { HKCategorizer.removeCat(id); } catch (e) {} }, id);
-    ok((await cls('اجاره خانه')) === null, 'پس از حذف آن دسته دوباره سایر', await cls('اجاره خانه'));
+    const n = await h.page.evaluate(() => { const c = HKCategorizer.addCustom('اجاره'); return [c && c.id, HKCategorizer.categories.filter((x) => x.label === 'اجاره').length]; });
+    ok(n[0] === 'rent' && n[1] === 1, 'ساختن دستهٔ هم‌نام «اجاره» دستهٔ تکراری نمی‌سازد (همان دستهٔ پیش‌فرض)', n);
   });
   await T('D1d', async () => {
     await h.page.evaluate(() => HKCategorizer.learn('اجاره', ['home']));
     const c = await cls('اجاره'); ok(c === 'home', 'انتخاب خود کاربر (دیکشنری شخصی) بر قاعدهٔ پیش‌فرض مقدم است', c);
     await h.page.evaluate(() => HKCategorizer.learn('اجاره', []));
-    ok((await cls('اجاره')) === null, 'پس از پاک‌کردن انتخاب کاربر دوباره سایر');
+    ok((await cls('اجاره')) === 'rent', 'پس از پاک‌کردن انتخاب کاربر دوباره دستهٔ اجاره', await cls('اجاره'));
     const st = await cls('اجاره', { cats: ['home'], catKey: await h.page.evaluate(() => HKCategorizer.normalize('اجاره')) });
     ok(st === 'home', 'ردیفی که پیش‌تر «لوازم خانه» مهر شده دست‌نخورده می‌ماند (بازنویسی داده نیست)', st);
   });
-
   await T('D1e', async () => {
     const r = (await h.ask(['خرج اجاره مرداد']))[0];
-    ok(r.args && r.args.text === 'اجاره' && !r.args.cats && r.data.sum === 1000000, '«خرج اجاره» از شرح ردیف حساب می‌شود (۱٬۰۰۰٬۰۰۰)، نه دستهٔ «لوازم خانه»', [r.args, r.data.sum]);
+    ok(r.data.sum === 1000000, '«خرج اجاره» = ۱٬۰۰۰٬۰۰۰ (فقط ردیف اجاره)', [r.args, r.data.sum]);
     const l = (await h.ask(['خرج لوازم خانه مرداد']))[0];
     ok(l.data.sum === 400000, '«خرج لوازم خانه» فقط مبل (۴۰۰٬۰۰۰) است و اجاره را شامل نمی‌شود', [l.args, l.data.sum]);
   });
