@@ -227,14 +227,16 @@
         bub.appendChild(sg);
       }
       /* ۱.۴.۴۰: بازخورد زیر پاسخ دادهٔ مالی: ✓ درست بود / × اشتباه بود */
-      if (msg.kind === 'result' && msg.role !== 'user') {
+      /* ۱.۴.۵۲-آزمایشی: پاسخ‌های موتور آزمایشی (حتی پرسش روشن‌کننده) هم بازخورد می‌گیرند؛ ثبت فقط روی گوشی (18s) */
+      if ((msg.kind === 'result' || msg.nlu) && msg.role !== 'user') {
         var fb = hkAsstEl('div', 'hk-asst-fb'), q = _hkAsstLastQ;
         var fg = hkAsstEl('button', 'hk-asst-fb-b'); fg.type = 'button'; fg.setAttribute('aria-label', 'پاسخ درست بود'); fg.innerHTML = HK_TICK_SVG;
         var fx = hkAsstEl('button', 'hk-asst-fb-b hk-del-x'); fx.type = 'button'; fx.setAttribute('aria-label', 'پاسخ اشتباه بود'); fx.innerHTML = HK_DEL_X;
         var fdone = function (good) {
           try { msg._feedback = good ? 'good' : 'bad'; } catch (eF) {}
           hkAsstFeedback(q, good); fb.textContent = '';
-          fb.appendChild(hkAsstEl('span', 'hk-asst-fb-t', good ? 'ممنون.' : 'ببخشید. سؤالت رو ثبت کردم تا بهتر بشم. اگه یه کلمه رو اشتباه گرفتم بنویس «X یعنی Y» تا یاد بگیرم.'));
+          if (msg.nlu) hkNluFbLog(q, msg, good);
+          fb.appendChild(hkAsstEl('span', 'hk-asst-fb-t', good ? 'ممنون.' : (msg.nlu ? 'ببخشید. ثبت شد. اگه خواستی یه توضیح کوتاه بنویس که با «نظر:» شروع بشه.' : 'ببخشید. سؤالت رو ثبت کردم تا بهتر بشم. اگه یه کلمه رو اشتباه گرفتم بنویس «X یعنی Y» تا یاد بگیرم.')));
         };
         fg.addEventListener('click', function () { fdone(true); }); fx.addEventListener('click', function () { fdone(false); });
         fb.appendChild(fg); fb.appendChild(fx); bub.appendChild(fb);
@@ -680,6 +682,27 @@
     function hkAsstMgrRender() {
       var list = _hkAsstEl.querySelector('.hk-asst-mgr-list');
       list.textContent = '';
+      /* ۱.۴.۵۲-آزمایشی: «آزمایش موتور جدید دستیار» (پیش‌فرض خاموش؛ 18s). بازخوردش فقط وقتی روشن است دیده می‌شود */
+      var nOn = hkNluExpOn(), nrow = hkAsstEl('div', 'hk-asst-mrow'), ninfo = hkAsstEl('div', 'hk-asst-minfo');
+      ninfo.appendChild(hkAsstEl('div', 'hk-asst-mname', 'آزمایش موتور جدید دستیار'));
+      ninfo.appendChild(hkAsstEl('div', 'hk-asst-msize', nOn ? 'روشن؛ آزمایشی است. اگه نتونه جواب بده، موتور فعلی جواب می‌ده.' : 'خاموش؛ دستیار با موتور فعلی کار می‌کند.'));
+      nrow.appendChild(ninfo);
+      var ntg = hkAsstEl('button', 'hk-asst-clear', nOn ? 'خاموش کن' : 'روشن کن'); ntg.type = 'button';
+      ntg.addEventListener('click', function () { var on = hkNluExpSet(!hkNluExpOn()); try { showToast(on ? 'موتور آزمایشی روشن شد.' : 'موتور آزمایشی خاموش شد.'); } catch (eT) {} hkAsstMgrRender(); hkAsstSetMode(); });
+      nrow.appendChild(ntg); list.appendChild(nrow);
+      if (nOn) {
+        var fbl = hkNluFbList(), frow = hkAsstEl('div', 'hk-asst-mrow'), finfo = hkAsstEl('div', 'hk-asst-minfo');
+        finfo.appendChild(hkAsstEl('div', 'hk-asst-mname', 'بازخورد موتور آزمایشی'));
+        finfo.appendChild(hkAsstEl('div', 'hk-asst-msize', toPersianDigits(String(fbl.length)) + ' مورد؛ فقط روی همین گوشی. کپی کن و بفرست.'));
+        frow.appendChild(finfo);
+        var fcopy = hkAsstEl('button', 'hk-asst-clear', 'کپی'); fcopy.type = 'button';
+        fcopy.addEventListener('click', function () {
+          try { navigator.clipboard.writeText(hkNluFbText()).then(function () { showToast('کپی شد.'); }, function () { showToast('کپی نشد.'); }); } catch (e) { try { showToast('کپی نشد.'); } catch (e2) {} }
+        });
+        var fclr = hkAsstEl('button', 'hk-asst-clear', 'پاک'); fclr.type = 'button';
+        fclr.addEventListener('click', function () { hkNluFbSave([]); hkAsstMgrRender(); });
+        frow.appendChild(fcopy); frow.appendChild(fclr); list.appendChild(frow);
+      }
       var missed = hkAsstMissedList();
       var mrow = hkAsstEl('div', 'hk-asst-mrow');
       var minfo = hkAsstEl('div', 'hk-asst-minfo');
@@ -741,7 +764,9 @@
     }
     /* برچسب زیر عنوان را با وضعیت زندهٔ موتور به‌روز می‌کند */
     function hkAsstSetMode() {
-      try { var md = document.getElementById('hkAsstMode'); if (md) md.textContent = hkAsstEngineStatus(); } catch (eM) {}
+      try { var md = document.getElementById('hkAsstMode'); if (md) md.textContent = hkAsstEngineStatus() + (hkNluExpOn() ? ' · موتور آزمایشی' : ''); } catch (eM) {}
+      /* ۱.۴.۵۲-آزمایشی: وضعیت آزمایشی در عنوان دیده می‌شود */
+      try { var sh = document.getElementById('hkAsstSheet'), tt = sh && sh.querySelector(':scope > .hk-asst-head > .hk-asst-title'); if (tt) tt.textContent = hkNluExpOn() ? 'دستیار (آزمایشی)' : 'دستیار'; } catch (eN) {}
     }
     function hkAsstIsOpen() { return !!(_hkAsstEl && _hkAsstEl.classList.contains('open')); }
     function hkAsstInit() {
