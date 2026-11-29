@@ -1,6 +1,6 @@
 # گزارش انتشار 1.4.54 — بهبود دستیار و دستهٔ «اجاره»
 
-**وضعیت در لحظهٔ نوشتن این فایل (پیش از ادغام): آمادهٔ انتشار؛ CI سبز.** بخش «۹. انتشار» بعد از ادغام و انتشار تکمیل می‌شود (نسخهٔ نهایی همین فایل در شاخهٔ کاری و در چت اعلام می‌شود).
+**وضعیت: نسخهٔ 1.4.54 منتشر شد** (Release `v1.4.54-b772`، main `d8c106f`). نسخهٔ موجود در `main` همین فایل پیش از ادغام است؛ این نسخه (شاخهٔ کاری) بخش ۹ را کامل دارد.
 برچسب‌ها: **[مشاهده]** نتیجهٔ اجرای واقعی، **[ناقص]** انجام‌نشده یا محدود.
 
 ## ۱. SHA
@@ -13,7 +13,7 @@
 | commit نسخه | `d555339` |
 | commit اصلاح یادداشت‌ها | `b265743` (CI نهایی کد روی همین؛ بخش ۶) |
 | commit گزارش | آخرین commit شاخه (فقط این فایل؛ SHA در پاسخ چت) |
-| SHA نهایی main پس از ادغام | بخش ۹ |
+| SHA نهایی main پس از ادغام | `d8c106f1168ee11ffcdcb01e987a6dc218dd48c8` |
 
 ## ۲. هماهنگ‌سازی با main
 - شاخه نسبت به main ۲ commit عقب بود: `a71febb` (ادغام PR #157) و `405716a` (ادغام PR #158، نسخهٔ ۱.۴.۵۲). **[مشاهده]** هر دو فقط merge commit بودند و درخت آن‌ها برابر `249c56e` است که شاخه از قبل داشت (`git diff HEAD...origin/main` خالی).
@@ -82,7 +82,25 @@
 - **Legacy:** عدد baseline همان ۱۱۰؛ ترتیب ۴۴۰ فراخوانی با طلایی ۱٫۴٫۵۲ یکی است؛ موتور جدید پیش‌فرض خاموش و opt-in (`assistant-nlu-exp`)؛ بی تماس شبکه‌ای (صفر درخواست شبکه در همهٔ specهای دستیار)؛ بی LLM ابری/API پولی؛ مدل محلی دست‌نخورده؛ بی ابزار نوشتنی.
 
 ## ۹. Android، iOS، انتشار، PR
-PUBLISH_SECTION_PLACEHOLDER
+**نتیجه: انتشار رسمی انجام شد.**
+| | |
+|---|---|
+| Pull Request | #159 «Release 1.4.54 — Assistant improvements and rent category»: https://github.com/JustPlanB/Home-Calculator/pull/159 |
+| CI قبل از ادغام (head `ed36428`) | Tests (pull_request) run `46273151389` و Tests (push) run `46273132192`: **هر دو موفق، ۱۱ از ۱۱ job** (کد برنامه همان `b265743` است که run `46271325214` هم سبز بود) |
+| ادغام | روش «merge commit» (بی squash، بی reset، بی force-push)؛ `expectedHeadSha` = `ed364284098d73b8020c9a31e8eeef1bbc26a6c7` |
+| **SHA نهایی main** | `d8c106f1168ee11ffcdcb01e987a6dc218dd48c8` |
+| workflow انتشار رسمی | «Build Hesab Ketab APK» (`build-apk.yml`) run **۷۷۲** (id `46274477919`): https://github.com/JustPlanB/Home-Calculator/actions/runs/46274477919 |
+| job `build` | موفق: کلید امضا از Secret رمزگشایی شد؛ `assembleRelease bundleRelease` موفق؛ بررسی «index.html داخل APK = فایل ساخته‌شده» و «APK debuggable نیست» موفق |
+| job `publish` | موفق (۱۴:۴۷ UTC) |
+| GitHub Release | **`v1.4.54-b772`** «حساب‌کتاب 1.4.54 (بیلد 772)»، غیر pre-release، غیر draft، `latest`: https://github.com/JustPlanB/Home-Calculator/releases/tag/v1.4.54-b772 |
+| APK | `hesab-ketab.apk` (۸٬۳۷۴٬۳۰۸ بایت، امضاشده؛ sha256 `1334f1d12b0f134e4350d38f9524936cfef1fd80f9c9774e426caf11c71867b7`): https://github.com/JustPlanB/Home-Calculator/releases/download/v1.4.54-b772/hesab-ketab.apk — پیوند ثابت: https://github.com/JustPlanB/Home-Calculator/releases/latest/download/hesab-ketab.apk |
+| فایل فید روی Release | `version.json` (۱٬۲۶۹ بایت) |
+| **update feed** | شاخهٔ `update-feed`، `version.json`: `versionCode 772`، `versionName 1.4.54`، ۴ یادداشت فارسی، `critical: false`، `minVersionCode 0`، `apk` = پیوند ثابت latest، `publishedAt 2026-11-29T14:47:34Z` ← نرم‌افزارهای نصب‌شدهٔ ۱.۴.۵۲ (versionCode ۷۷۱) این به‌روزرسانی را می‌بینند |
+| versionCode رسمی | **۷۷۲** (شمارهٔ run؛ یکتا و بزرگ‌تر از ۷۷۱ قبلی)؛ برچسب `v1.4.54-b772` تکراری نبود |
+- **Android:** کامپایل بی‌امضای CI (`build-check`) در هر run سبز بود؛ build امضاشدهٔ رسمی هم موفق. **[ناقص]** APK را خودم روی دستگاه نصب نکردم و با `apksigner` جدا بررسی امضا نکردم؛ صحت امضا فقط بر اساس موفقیت مراحل workflow رسمی است (نام بستهٔ برنامه `ir.hesabketab.app` در تنظیمات).
+- **AAB:** workflow آن را می‌سازد ولی فقط به‌صورت artifact همان run (`hesab-ketab-release`) نگه می‌دارد، نه ضمیمهٔ Release (طراحی موجود مخزن)؛ بارگذاری در بازار/مایکت خودکار نیست.
+- **iOS:** workflow «Build iOS (simulator, unsigned)» روی commit نسخه (`d555339`) run `46270161285` **موفق**؛ این فقط ساخت شبیه‌ساز بی‌امضاست (انتشار iOS وجود ندارد).
+- **نسخهٔ این گزارش:** این بخش پس از انتشار افزوده شد و فقط در شاخهٔ کاری (`claude/accounting-app-ui-9k2fc2`) commit است؛ برای جلوگیری از یک انتشار تکراری با همان نسخه، آن را دوباره به `main` نبردم (هر push به main یک Release تازه می‌سازد).
 
 ## ۱۰. موارد باز و محدودیت‌ها
 1. **ردیف‌های قدیمی اجارهٔ بی‌دسته/«لوازم خانه»** اصلاح نشدند (طبق دستور، خارج از محدوده).
