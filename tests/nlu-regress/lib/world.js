@@ -11,7 +11,8 @@ const LS = { [P + '_tourDone']: '1', [P + '_bankSetupDone']: '1', [P + '_cardSwi
 async function open(indexPath) {
   const INDEX = path.resolve(indexPath || process.env.HK_INDEX || path.join(ROOT, 'index.html'));
   const b = await chromium.launch(), c = await b.newContext({ timezoneId: 'Asia/Tehran', locale: 'fa-IR' });
-  await c.addInitScript((o) => { for (const k in o) localStorage.setItem(k, o[k]); }, LS);
+  /* HK_NLU_EXP=1: همان مجموعه با «آزمایش موتور جدید دستیار» روشن (فقط برای سنجش؛ خط مبنا را عوض نکنید) */
+  await c.addInitScript((o) => { for (const k in o) localStorage.setItem(k, o[k]); }, process.env.HK_NLU_EXP === '1' ? Object.assign({ [P + '_asstNluExp']: '1' }, LS) : LS);
   const pg = await c.newPage(); const errs = [];
   await pg.clock.setFixedTime(new Date(FX.TODAY.iso));
   pg.on('pageerror', (e) => errs.push(e.message));
@@ -48,7 +49,7 @@ async function open(indexPath) {
 /* اجرای یک گفتگو (زمینه پاک در آغاز) و برداشتن عکس فوری هر پاسخ */
 function runTurns(pg, turns) {
   return pg.evaluate((turns) => {
-    try { hkAsstChainReset(); } catch (e) {} _hkAsstCtx = null;
+    try { hkAsstChainReset(); } catch (e) {} _hkAsstCtx = null; try { hkNluReset(); } catch (e) {}
     try { _hkAsstPending = null; } catch (e) {} try { _hkAsstLastTarget = null; } catch (e) {} try { _hkAsstLastList = null; } catch (e) {}
     const INS_PERIOD = /^insights\.(overview|top|trend|monthavg|share|advice|budget|daily|anomaly|recurring|forecast|savings|balance|why)$/;
     return turns.map((q) => {

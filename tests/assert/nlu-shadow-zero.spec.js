@@ -1,9 +1,9 @@
 // مرحلهٔ C (سایه): رفتار L4 با نتیجهٔ صفر، مستقل از مرورگر و از داده‌های آزمون رگرسیون.
 // world کوچک دست‌نوشته؛ «نتیجه» به‌صورت صریح (empty: true/false) به وضعیت داده می‌شود.
 const fs = require('fs'), path = require('path'), vm = require('vm');
-const D = path.join(__dirname, '..', '..', 'shadow', 'nlu');
+const D = path.join(__dirname, '..', '..', 'src', 'js');
 const box = { console }; box.window = box; vm.createContext(box);
-['hk-nlu.js', 'hk-nlu-context.js'].forEach((f) => vm.runInContext(fs.readFileSync(path.join(D, f), 'utf8'), box, { filename: f }));
+['18p-nlu-core.js', '18q-nlu-context.js'].forEach((f) => vm.runInContext(fs.readFileSync(path.join(D, f), 'utf8'), box, { filename: f }));
 const N = box.HKNLU, X = N.Context;
 const world = { open: { y: 1405, m: 8 }, today: { y: 1405, m: 9, d: 7 }, projects: [], persons: ['بابا'], accounts: [], descriptions: ['نان', 'اسنپ', 'سیگار برگ', 'اجاره'], descriptionsByTab: { expense: ['نان', 'اسنپ', 'سیگار برگ', 'اجاره'], income: ['اجاره'] }, categoryLabels: {}, customCategories: [] };
 let failed = 0, passed = 0;

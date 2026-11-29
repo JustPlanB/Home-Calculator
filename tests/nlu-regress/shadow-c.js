@@ -12,7 +12,7 @@ const argv = process.argv.slice(2), opt = (k, d) => { const i = argv.indexOf('--
 const IND = argv.indexOf('--independent') >= 0, INDDIR = process.env.HK_INDEP_DIR ? path.resolve(process.env.HK_INDEP_DIR) : path.join(__dirname, 'independent');
 const SETS = IND ? ['independent'] : ['real', 'families', 'multiturn', 'multiturn_c'].concat(argv.indexOf('--heldout') >= 0 ? ['heldout'] : []);
 const SHOW = argv.indexOf('--show-fail') >= 0, OUT = opt('out', ''), CMP = opt('compare', '');
-const ENG = ['hk-nlu.js', 'hk-nlu-context.js'].map((f) => path.join(__dirname, '..', '..', 'shadow', 'nlu', f));
+const ENG = ['18p-nlu-core.js', '18q-nlu-context.js'].map((f) => path.join(__dirname, '..', '..', 'src', 'js', f));
 const FILES = { real: 'real-35', families: 'families', multiturn: 'multiturn', multiturn_c: 'multiturn-c' };
 const loadInd = () => {
   const d = INDDIR, lk = path.join(d, 'LOCK.json');

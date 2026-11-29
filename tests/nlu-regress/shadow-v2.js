@@ -8,8 +8,18 @@ const fs = require('fs'), path = require('path');
 const W = require('./lib/world.js'), T = require('./lib/label-v1-to-v2.js'), SC = require('./lib/score-v2.js'), OR = require('./lib/oracle.js'), SS = require('./lib/shadow-score.js');
 const argv = process.argv.slice(2), opt = (k, d) => { const i = argv.indexOf('--' + k); return i >= 0 ? argv[i + 1] : d; };
 const AP = JSON.parse(fs.readFileSync(path.join(__dirname, 'cases-v2', 'approvals.json'), 'utf8'));
-const SETS = opt('sets', 'real,families,multiturn,multiturn_c,e1').split(',');
-const src = { real: () => require('./cases/real-35.js'), families: () => require('./cases/families.js'), multiturn: () => require('./cases/multiturn.js'), multiturn_c: () => require('./cases/multiturn-c.js') };
+const IND = argv.indexOf('--independent-regression') >= 0;
+const SETS = IND ? ['independent'] : opt('sets', 'real,families,multiturn,multiturn_c,e1').split(',');
+/* آزمون مستقل: فقط خواندن (قفل و هش بررسی می‌شود)؛ هیچ فایلی در independent/ نوشته نمی‌شود؛ نتیجه فقط «رگرسیون» است، نه سنجش مستقل تازه */
+const loadInd = () => {
+  const crypto = require('crypto'), d = path.join(__dirname, 'independent'), lk = path.join(d, 'LOCK.json');
+  if (!fs.existsSync(lk)) throw new Error('آزمون مستقل قفل نشده؛ اجرا ممنوع.');
+  const L = JSON.parse(fs.readFileSync(lk, 'utf8')), sh = (x) => crypto.createHash('sha256').update(fs.readFileSync(path.join(d, x))).digest('hex');
+  if (sh('inbox.json') !== L.inbox_sha256 || sh('labels.json') !== L.labels_sha256) throw new Error('جمله‌ها یا برچسب‌ها پس از قفل تغییر کرده‌اند.');
+  const lab = {}; JSON.parse(fs.readFileSync(path.join(d, 'labels.json'), 'utf8')).forEach((l) => { lab[l.id] = l; });
+  return JSON.parse(fs.readFileSync(path.join(d, 'inbox.json'), 'utf8')).map((c) => ({ id: c.id, fam: 'independent', turns: c.turns.map((t, i) => Object.assign({ q: t.q }, lab[c.id].turns[i])) }));
+};
+const src = { real: () => require('./cases/real-35.js'), families: () => require('./cases/families.js'), multiturn: () => require('./cases/multiturn.js'), multiturn_c: () => require('./cases/multiturn-c.js'), independent: loadInd };
 function expectations() {
   const out = [];
   SETS.forEach((s) => {
@@ -26,7 +36,7 @@ function expectations() {
   if (missing.length) { console.error('اجرا ممنوع: برای ' + missing.length + ' مورد مبهم تصمیم ثبت نشده.'); process.exit(3); }
   /* (پیاده‌سازی اجرا آماده است؛ فقط پس از تأیید فعال می‌شود) */
   const w = await W.open();
-  for (const f of ['hk-nlu.js', 'hk-nlu-context.js', 'hk-nlu-v2.js']) await w.pg.addScriptTag({ path: path.join(__dirname, '..', '..', 'shadow', 'nlu', f) });
+  for (const f of ['18p-nlu-core.js', '18q-nlu-context.js', '18r-nlu-v2.js']) await w.pg.addScriptTag({ path: path.join(__dirname, '..', '..', 'src', 'js', f) });
   await w.pg.evaluate(() => { window.__w = HKNLU.worldFromApp(); });
   const byCase = {}; X.forEach((x) => { const k = x.source.set + '/' + x.source.case; (byCase[k] = byCase[k] || []).push(x); });
   const tally = {}; SC.FIELDS.forEach((f) => { tally[f] = { ok: 0, bad: 0 }; });

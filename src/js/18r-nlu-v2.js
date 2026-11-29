@@ -1,5 +1,5 @@
-/* ===== Request نسخهٔ ۲ (مرحلهٔ E1) — فقط حالت سایه =====
-   طبق docs/assistant-nlu/stage-E1-design-fa.md. بیرون از src/ است؛ در index.html و APK نمی‌آید؛ مسیر اجرای نرم‌افزار را لمس نمی‌کند.
+/* ===== Request نسخهٔ ۲ (مرحلهٔ E1) =====
+   طبق docs/assistant-nlu/stage-E1-design-fa.md. خودش ابزاری اجرا نمی‌کند؛ پل 18s-assistant-nlu-bridge.js فقط وقتی «آزمایش موتور جدید دستیار» روشن است آن را صدا می‌زند.
    روی L0–L2 نسخهٔ ۱ (HKNLU.parse با opts.tags) سوار است و قاب را با چهار تفکیک تازه می‌سازد:
      ۱) txn_type: income | expense | both | unspecified  (unspecified هرگز «هر دو» نیست؛ both فقط با گفتهٔ صریح)
      ۲) measure (چه حساب شود) جدا از presentation (چطور نمایش داده شود)؛ مقایسه محور دارد (compare.axis)
@@ -18,6 +18,8 @@
   /* فعل صرف‌شده (اول‌شخص؛ گذشته یا حال): ستاک‌های رایج مالی. فقط برای تشخیص نوع جمله؛ معنای مالی از L1 می‌آید */
   var STEMS = ['زد', 'خرید', 'فروخت', 'گرفت', 'داد', 'پرداخت', 'ریخت', 'کرد', 'رفت', 'آورد', 'برد', 'خورد', 'زن', 'خر', 'فروش', 'گیر', 'ده', 'پرداز', 'کن'];
   var VERB_RE = new RegExp('^(ن|نمی|می|ب)?(' + STEMS.join('|') + ')(م|یم)$');
+  var FUNC_W = /^(مربوط|مرتبط|بابت|درمورد|درباره|راجع|پیدا)$/;
+  var VERB_INC = /^(فروخت|فروش)$/, VERB_EXP = /^(زد|زن|خرید|خر|پرداخت|پرداز|خورد)$/;
   var IMPER_RE = /^(بده|بگو|بکش|کن|بکن|بیار|بفرست|بنویس|ببین|نشونم|نشون|نشان|بگید|بدید|بکشید|کنید|حساب|پیداکن)$/;
   var META_DIALOGUE_RE = /(سوال|سؤال|میپرسی|پرسیدی|میپرسید|پرسید|بپرسی|سوالو|سؤالو)/;
   var PRESENT_RE = /^(جدول|نمودار|چارت|گراف)(ش|شو|شون|شم)?$/;
@@ -39,12 +41,29 @@
     return subj ? { kind: 'noun_phrase', evidence: 'no_verb_no_question' } : { kind: 'fragment', evidence: 'no_subject' };
   }
 
+  /* ۱.۴.۵۲ (E2، پیوند ماه + سال): «آبان ۱۴۰۴»، «مهر ۱۴۰۴ و آبان ۱۴۰۵» یک زمان‌اند، نه «دو بازه».
+     سالِ چهاررقمیِ (۱۳۰۰–۱۴۹۹) بلافاصله پس از نام ماه از متن برداشته می‌شود، v1 دوباره می‌خواند و سال به همان ماه (به ترتیب) برمی‌گردد.
+     فقط وقتی برداشت تازه ماه (یا مقایسهٔ دو ماه) است به کار می‌رود؛ وگرنه همان خوانش اول می‌ماند. v1 دست نمی‌خورد. */
+  function monthYear(R0, text, world) {
+    var tg = R0.tags || [], pairs = [];
+    tg.forEach(function (t, i) { var n = tg[i + 1]; if (has(t, 'MONTH') && n && has(n, 'NUM') && n.span) { var y = +val(n, 'NUM'); if (y >= 1300 && y <= 1499) pairs.push({ m: +val(t, 'MONTH'), y: y, span: n.span }); } });
+    if (!pairs.length) return R0;
+    var t2 = String(text); pairs.slice().reverse().forEach(function (p) { t2 = t2.slice(0, p.span[0]) + t2.slice(p.span[1]); });
+    var R = N.parse(t2.replace(/\s+/g, ' '), world, { tags: true }), T = R.time, put = function (x) { var p = pairs.filter(function (q) { return q.m === x.m; })[0]; if (!p) return false; x.y = p.y; return true; };
+    if (T && T.kind === 'month' && pairs.length === 1 && put(T)) { R.month_year = pairs.map(function (p) { return p.y + '/' + p.m; }); return R; }
+    /* مقایسهٔ دو ماه: هر ماه سالِ خودش را می‌گیرد؛ یک سالِ تنها («مهر و آبان ۱۴۰۴») برای هر دو ماه است */
+    if (T && T.kind === 'compare' && T.a && T.b && T.a.kind === 'month' && T.b.kind === 'month' && pairs.length <= 2 && pairs.every(function (p) { return p.m === T.a.m || p.m === T.b.m; })) {
+      [T.a, T.b].forEach(function (x) { if (!put(x) && pairs.length === 1) x.y = pairs[0].y; });
+      R.month_year = pairs.map(function (p) { return p.y + '/' + p.m; }); return R;
+    }
+    return R0;
+  }
   function parse2(text, world) {
-    var R1 = N.parse(text, world, { tags: true }), tags = R1.tags || [];
+    var R1 = monthYear(N.parse(text, world, { tags: true }), text, world), tags = R1.tags || [];
     var R = { v: 2, text: R1.text, tokens: tags.map(function (t) { return { raw: t.raw, span: t.span }; }), speech_act: speechAct(R1, tags, String(text || '')),
       measure: { op: null, compare: null, group_by: [], limit: R1.limit || null, sort: R1.sort || null, idx: R1.idx || null }, presentation: { kind: 'default', origin: 'default' },
       txn_type: { value: 'unspecified', origin: null }, subject: [], exclude: [], amount: R1.amount || {}, time: { kind: 'unspecified', origin: null },
-      dependency: clone(R1.dependency), correction: R1.correction || null, ambiguity: [], meta: R1.meta ? { kind: R1.meta } : null, v1: { act: R1.act, output: R1.output, ask: R1.ask }, evidence: R1.evidence || [], unresolved: R1.unresolved || [] };
+      corrections: (R1.corrections || []).filter(function (c) { return c && c.from && c.to && K(c.from) !== K(c.to); }), dependency: clone(R1.dependency), correction: R1.correction || null, ambiguity: [], meta: R1.meta ? { kind: R1.meta } : null, v1: { act: R1.act, output: R1.output, ask: R1.ask }, evidence: R1.evidence || [], unresolved: R1.unresolved || [] };
     var deps = R.dependency && R.dependency.kind === 'needs_context';
     /* ۱) نوع تراکنش */
     var tabT = tags.filter(function (t) { return has(t, 'TAB'); }), tabs = tabT.map(function (t) { return val(t, 'TAB'); }).filter(function (x, i, a) { return a.indexOf(x) === i; });
@@ -52,6 +71,13 @@
     else if (tabs.length === 1) R.txn_type = { value: tabs[0], origin: tabT.some(function (t) { return VERB_RE.test(t.k) || /(یدم|یدیم|یدی)$/.test(t.k); }) ? 'verb' : 'word' };
     else if (tags.some(function (t) { return has(t, 'TXN') && /^(تراکنش|ردیف)/.test(t.k); })) R.txn_type = { value: 'both', origin: 'word' };
     else if ((R1.ents || []).some(function (e) { return e.type === 'category'; })) R.txn_type = { value: 'expense', origin: 'category' };
+    /* ۱.۴.۵۲: فعل صرف‌شده («فروختم»، «زدم») واژهٔ جست‌وجو نیست؛ اگر ستاکش نوع را روشن نشان دهد، نوع از فعل می‌آید (منشأ verb) */
+    /* و واژه‌های نقشی که نام ردیف نیستند («مربوط به»، «بابت»، «پیدا» در «پیدا کن»؛ ردهٔ حرف ربط مرکب E2) */
+    var verbEnts = (R1.ents || []).filter(function (e) { return e.type === 'row_term' && (VERB_RE.test(K(e.v)) || FUNC_W.test(K(e.v))); });
+    if (verbEnts.length) R1.ents = R1.ents.filter(function (e) { return verbEnts.indexOf(e) < 0; });
+    var vk = tags.map(function (t) { var m = VERB_RE.exec(t.k); return m ? m[2] : ''; }).filter(Boolean), vi = vk.some(function (x) { return VERB_INC.test(x); }), ve = vk.some(function (x) { return VERB_EXP.test(x); });
+    if (R.txn_type.value === 'unspecified' && vi !== ve) R.txn_type = { value: vi ? 'income' : 'expense', origin: 'verb' };
+    if (vk.length) R.verbs = vk;
     /* ۳) موضوع و دامنه */
     var byType = {}; (R1.ents || []).forEach(function (e) { (byType[e.type] = byType[e.type] || []).push(e.v); });
     Object.keys(byType).forEach(function (ty) { R.subject.push({ type: ty, scope: byType[ty].length > 1 ? 'many' : 'one', values: byType[ty], origin: 'message' }); });
@@ -74,6 +100,9 @@
     else if (o === 'compare') { R.measure.op = 'sum'; R.measure.compare = { axis: 'time', items: R1.time && R1.time.kind === 'compare' ? [R1.time.a, R1.time.b].filter(Boolean) : [] }; }
     else if (o === 'debt') R.measure.op = 'debt';
     else if (o === 'balance') R.measure.op = 'balance';
+    /* ۱.۴.۵۲: تفکیک/نمودار تنها، بی موضوع، بی نوع و بی زمانِ خودش («به تفکیک دسته نشون بده»، «نمودار»): ادامهٔ نرمِ پرسش قبلی.
+       با زمینه، نوع و موضوع و زمان از همان پرسش می‌آید و فقط سنجه عوض می‌شود؛ بی زمینه، مستقل می‌ماند (و L6 نوع را می‌پرسد). */
+    if (!deps && R.measure.op === 'breakdown' && !tabs.length && R.txn_type.value === 'unspecified' && !(R1.ents || []).length && !R.subject.length && !(R1.time && /^(explicit|relative_to_open)$/.test(R1.time.origin))) { R.dependency = { kind: 'needs_context', reasons: ['refine:breakdown'], source: 'v2', soft: true }; deps = true; }
     else if (o === 'projects') { R.measure.op = 'entity_list'; if (!R.subject.some(function (s) { return s.type === 'project'; })) R.subject.push({ type: 'project', scope: 'all', values: [], origin: 'message' }); }
     else if (o === 'advice' || o === 'budget') R.measure.op = o;
     if (allProj && tags.some(function (t) { return has(t, 'BAL') || has(t, 'DEBT'); })) R.measure.op = 'balance';
@@ -113,7 +142,8 @@
     var out = clone(R), prov = out.provenance = {};
     var mark = function (f, s) { prov[f] = s; };
     if (!R.dependency || R.dependency.kind !== 'needs_context') { out.resolution = 'standalone'; return out; }
-    var L = S.last; if (!L) { out.ambiguity.push({ field: 'context', reason: 'missing_context', candidates: [], data_dependent: false }); out.resolution = 'no_context'; return out; }
+    var L = S.last; if (!L && R.dependency.soft) { out.resolution = 'standalone'; return out; }
+    if (!L) { out.ambiguity.push({ field: 'context', reason: 'missing_context', candidates: [], data_dependent: false }); out.resolution = 'no_context'; return out; }
     var P = L.req, src = 'context:' + L.turn + (L.empty ? '(empty)' : '');
     var explicitRef = (R.dependency.reasons || []).some(function (r) { return EXPLICIT.test(r); }), dropFilters = !!L.empty && !explicitRef;
     if (L.empty) { out.context_empty = true; out.context_filters_dropped = dropFilters; }
@@ -159,16 +189,42 @@
       if (!all) r.subject = (r.subject || []).filter(function (s) { return s.type !== 'row_term'; }).concat(P.req.__options.keep);
       return r;
     }
+    /* ۱.۴.۵۲: پاسخ به «خرج یا درآمد؟»: فقط نوع تراکنش کامل می‌شود؛ پیام تازهٔ کامل (با موضوع یا زمان خودش) پرسش تازه است */
+    if (A.reason === 'tab_ambiguous' || A.reason === 'txn_type_unspecified') {
+      var isE = k.some(function (x) { return TXN_E.test(x); }), isI = k.some(function (x) { return TXN_I.test(x); });
+      if (isE === isI || k.length > 3 || R.subject.length || (R.time && R.time.kind !== 'unspecified')) return null;
+      var r2 = clone(P.req); r2.ambiguity = []; r2.speech_act = { kind: 'clarification_answer', evidence: 'answers:' + A.reason }; r2.text = text; r2.resolution = 'clarified';
+      r2.txn_type = { value: isE ? 'expense' : 'income', origin: 'clarified' }; (r2.provenance = r2.provenance || {}).txn_type = 'message:clarified';
+      return r2;
+    }
     return null;
   }
+  var TXN_E = /^(خرج|خرجش|خرجها|خرجا|خرجام|هزینه|هزینهها|هزینهاش|مخارج|برداشت|برداشتها|خرجشو|هزینشو)$/, TXN_I = /^(درآمد|درامد|درآمدش|درامدش|درآمدها|درامدا|درآمدا|واریز|واریزی|واریزها|دریافتی|درآمدشو)$/;
   /* ---------- L6 (v2) ---------- */
-  function gate2(req, S) {
+  /* ۱.۴.۵۲ (E3، داده‌محور): سنجه‌ای که جمع می‌زند ولی نوع تراکنشش نامعلوم است، حدس زده نمی‌شود.
+     نام ردیفی که فقط در یک نوع ردیف دارد همان نوع را می‌گیرد؛ این تصمیم L6 در فیلد جدای txn_resolved (منشأ data) می‌نشیند و txn_type (خروجی L3/L4) دست نمی‌خورد.
+     هم‌نامِ دو نوع ← پرسش «خرج یا درآمد؟». بی نام ردیف فقط تفکیک/نمودار (که یک نوع لازم دارد) می‌پرسد؛ جمع و تعداد بی نوع،
+     درآمد و هزینه را جدا نشان می‌دهند (جمع مخلوط ساخته نمی‌شود). فهرست ردیف‌ها، مقایسه و مقدارهای انباشته به این تصمیم نیاز ندارند. */
+  var TXN_NEEDED = /^(sum|count|avg|max|min|breakdown)$/;
+  function txnByData(req, world) {
+    if (!req || req.txn_type.value !== 'unspecified' || !TXN_NEEDED.test(req.measure.op || '') || (req.measure.compare && req.measure.compare.items && req.measure.compare.items.length)) return null;
+    if ((req.subject || []).some(function (s) { return s.type === 'project' || s.type === 'person' || s.type === 'account'; })) return null;
+    var terms = []; (req.subject || []).forEach(function (s) { if (s.type === 'row_term') terms = terms.concat(s.values || []); });
+    if (!terms.length) return req.measure.op !== 'breakdown' ? null : { field: 'txn_type', reason: 'txn_type_unspecified', candidates: ['expense', 'income'], data_dependent: false, source: 'v2', specificity: 3 };
+    if (!world || !N.termInTab) return null;
+    var inE = terms.every(function (v) { return N.termInTab(world, v, 'expense'); }), inI = terms.every(function (v) { return N.termInTab(world, v, 'income'); });
+    if (inE && inI) return { field: 'txn_type', reason: 'tab_ambiguous', candidates: ['expense', 'income'], data_dependent: true, term: terms.join(' '), source: 'v2', specificity: 3 };
+    if (inE !== inI) req.txn_resolved = { value: inE ? 'expense' : 'income', origin: 'data', evidence: 'term_in_one_tab' };
+    return null;
+  }
+  function gate2(req, S, world) {
     if (req.v1act === 'refuse') return { route: 'refuse' };
     if (req.speech_act.kind === 'meta_dialogue') return { route: 'chat_meta', kind: S && S.pending ? 'explain_pending' : 'about_assistant' };
     if (req.meta && req.meta.kind === 'help') return { route: 'help' };
     if (req.speech_act.kind === 'social' || (req.v1act === 'meta' && !req.measure.op)) return { route: 'chat_meta', kind: (req.meta && req.meta.kind) || 'chat' };
     if (req.ambiguity && req.ambiguity.length) return { route: 'clarify', reason: req.ambiguity[0].reason };
     if (!req.measure.op) return { route: 'clarify', reason: req.speech_act.kind === 'statement' ? 'statement_without_request' : 'not_understood' };
+    var tx = txnByData(req, world); if (tx) { req.ambiguity = [tx]; return { route: 'clarify', reason: tx.reason }; }
     return { route: 'execute', via: req.resolution === 'correction' ? 'correction' : req.resolution === 'merged' ? 'reference' : req.resolution === 'clarified' ? 'clarified' : 'direct' };
   }
   /* ---------- L5 (v2): همان سیاست مصوب (HKNLU.Context.timePolicy)، با «نامعلوم» صریح ---------- */
@@ -181,7 +237,7 @@
   }
   function turn(text, world, S) {
     S.turn++;
-    var R = parse2(text, world), ans = answerPending(text, R, S), res = ans || resolve2(R, S, world), g = gate2(res, S);
+    var R = parse2(text, world), ans = answerPending(text, R, S), res = ans || resolve2(R, S, world), g = gate2(res, S, world);
     var tm = g.route === 'execute' ? time2(res.of ? res.of : res, world) : null;
     return { request: res, gate: g, time: tm, state_turn: S.turn };
   }

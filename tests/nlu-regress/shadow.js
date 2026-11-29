@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 'use strict';
-/* اجرای سایهٔ هستهٔ فهم معنایی (shadow/nlu/hk-nlu.js، لایه‌های L0–L3) روی همان مجموعه‌ها، کنار موتور فعلی.
+/* اجرای سایهٔ هستهٔ فهم معنایی (src/js/18p-nlu-core.js، لایه‌های L0–L3) روی همان مجموعه‌ها، کنار موتور فعلی.
    موتور جدید فقط در صفحهٔ آزمایشی تزریق می‌شود؛ index.html و مسیر دستیار دست نمی‌خورد. هر نوبت مستقل تحلیل می‌شود (L4 هنوز نیست):
    - برداشت «مستقل» ← کل Request و زمان با Request مورد انتظار مقایسه می‌شود.
    - برداشت «وابسته به گفتگو» ← درست است اگر نوبت واقعاً وابسته باشد (dep) و هر فیلدی که خودِ جمله گفته با انتظار بخواند.
@@ -11,7 +11,7 @@ const W = require('./lib/world.js'), S = require('./lib/score.js'), OR = require
 const argv = process.argv.slice(2), opt = (k, d) => { const i = argv.indexOf('--' + k); return i >= 0 ? argv[i + 1] : d; };
 const SETS = opt('sets', 'real,families,multiturn').split(',').concat(argv.indexOf('--heldout') >= 0 ? ['heldout'] : []);
 const SHOW = argv.indexOf('--show-fail') >= 0, OUT = opt('out', '');
-const ENGINE = path.join(__dirname, '..', '..', 'shadow', 'nlu', 'hk-nlu.js');
+const ENGINE = path.join(__dirname, '..', '..', 'src', 'js', '18p-nlu-core.js');
 const load = (s) => s === 'heldout' ? (() => { const d = path.join(__dirname, 'heldout'), m = JSON.parse(fs.readFileSync(path.join(d, 'MANIFEST.json'), 'utf8')), raw = fs.readFileSync(path.join(d, 'heldout.b64'), 'utf8').trim(); if (crypto.createHash('sha256').update(raw).digest('hex') !== m.sha256) throw new Error('held-out قفل شکسته'); return JSON.parse(Buffer.from(raw, 'base64').toString('utf8')).map((c) => Object.assign({ hidden: true }, c)); })() : require('./cases/' + ({ real: 'real-35', families: 'families', multiturn: 'multiturn' })[s] + '.js');
 
 const { flat, full, partial } = require('./lib/shadow-score.js');
