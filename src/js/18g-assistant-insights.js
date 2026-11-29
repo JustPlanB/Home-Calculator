@@ -137,6 +137,8 @@
     /* بازهٔ پرسیده‌شده: ماه، سال، یا چند ماه اخیر؛ پیش‌فرض ماه جاری. «prev» بازهٔ هم‌اندازهٔ قبلی برای مقایسه است */
     function hkAsstPeriodOf(a) {
       a = a || {};
+      /* ۴.۳: بودجه با ماه باز (anchorY/anchorM، فقط موتور جدید) بازهٔ همان ماه است؛ Legacy این آرگومان‌ها را نمی‌فرستد */
+      if (a.anchorY && a.anchorM && !a.year && !a.month) a = Object.assign({}, a, { year: a.anchorY, month: a.anchorM });
       var cy = hkAsstCY(), cm = hkAsstCM();
       if (a.dateFrom) {
         var df = String(a.dateFrom).split('-'), n = Math.max(1, (cy - (+df[0])) * 12 + (cm - (+df[1])) + 1);
@@ -381,9 +383,11 @@
       }
     };
     HK_ASST_TOOLS['insights.budget'] = {
-      readOnly: true, args: ['context'],
+      readOnly: true, args: ['context', 'anchorY', 'anchorM'],
       run: function (a) {
-        var months = hkAsstRecentMonths(3, a), live = months.filter(function (x) { return x.count > 0; });
+        /* ۴.۳: فقط موتور جدید anchorY/anchorM (ماه باز) می‌فرستد؛ سه ماهِ منتهی به همان ماه. بی آن‌ها دقیقاً مثل قبل (Legacy؛ year/month در متن همچنان نادیده است) */
+        var months; if (a.anchorY && a.anchorM) { months = []; for (var bi = 2; bi >= 0; bi--) { var bym = hkAsstAddMonths(a.anchorY, a.anchorM, -bi); months.push(hkAsstMonthTotals(bym.y, bym.m, a)); } } else months = hkAsstRecentMonths(3, a);
+        var live = months.filter(function (x) { return x.count > 0; });
         if (!live.length) return { empty: true };
         var income = hkAsstAvgOver(months, 'income');
         var allRows = []; live.forEach(function (x) { allRows = allRows.concat(x.rows); });

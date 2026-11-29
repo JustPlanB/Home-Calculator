@@ -83,7 +83,7 @@
   MONTHS.forEach(function (m, i) { L('MONTH', i + 1, m); });
   L('MONTH', 8, 'ابان'); L('MONTH', 9, 'اذر'); L('MONTH', 5, 'مرداد', 'امرداد');
   /* نام عمومی دسته‌ها (نام خود دسته، نه کالا: «بنزین» نام ردیف است) */
-  var CAT_NAMES = { food: ['خوراکی', 'خوراکیها', 'خوراک', 'غذا', 'خوردنی'], transport: ['حمل و نقل', 'حملونقل', 'رفت و آمد', 'ایاب و ذهاب'], bills: ['قبوض', 'قبض', 'قبضها'], home: ['لوازم خانه', 'وسایل خانه', 'لوازم منزل'], health: ['سلامت', 'سلامتی', 'بهداشت', 'درمان', 'سلامت و بهداشت'], clothing: ['پوشاک', 'لباس'], education: ['آموزش', 'آموزشی'], fun: ['تفریح', 'تفریحی', 'سرگرمی'], gift: ['هدیه', 'کادو', 'هدیه و کمک'], debt: ['اقساط', 'قسط', 'اقساط و وام'], tech: ['دیجیتال'] };
+  var CAT_NAMES = { food: ['خوراکی', 'خوراکیها', 'خوراک', 'غذا', 'خوردنی'], transport: ['حمل و نقل', 'حملونقل', 'رفت و آمد', 'ایاب و ذهاب'], bills: ['قبوض', 'قبض', 'قبضها'], home: ['لوازم خانه', 'وسایل خانه', 'لوازم منزل'], health: ['سلامت', 'سلامتی', 'بهداشت', 'درمان', 'سلامت و بهداشت'], clothing: ['پوشاک', 'لباس'], education: ['آموزش', 'آموزشی'], fun: ['تفریح', 'تفریحی', 'سرگرمی'], gift: ['هدیه', 'کادو', 'هدیه و کمک'], debt: ['اقساط', 'قسط', 'اقساط و وام'], tech: ['دیجیتال'], rent: ['دسته اجاره', 'دسته ی اجاره', 'دستهٔ اجاره', 'دسته‌ی اجاره'] };
   var SUFFIX = ['هاشون', 'هاتون', 'هامون', 'هامو', 'هاشو', 'هاتو', 'هام', 'هات', 'هاش', 'هایی', 'های', 'ها', 'امو', 'اشو', 'شونو', 'شون', 'تون', 'مون', 'شو', 'مو', 'تو', 'شم', 'ای', 'ام', 'ات', 'اش', 'یش', 'ی', 'م', 'ت', 'ش', 'ا', 'و'];
   var REF_SUF = /^(ش|شو|شون|شونو|شم|یش|اش|اشو|هاش|هاشو|هاشون)$/;
   function stems(k) {
@@ -410,7 +410,7 @@
     try { iterAllPeriodData(function (pd) { ['expense', 'income'].forEach(function (tab) { ((pd && pd[tab] && pd[tab].sections) || []).forEach(function (sec) { (sec.rows || []).forEach(function (r) { if (!r || r.deletedAt) return; if (r.account) acc[String(r.account)] = 1; if (r.desc) { ds[String(r.desc)] = 1; (dt[tab] = dt[tab] || {})[String(r.desc)] = 1; } }); }); }); }); } catch (e) {}
     try { (selectedBankAccounts || []).forEach(function (a) { if (a && a.label) acc[String(a.label)] = 1; }); } catch (e) {}
     w.accounts = Object.keys(acc); w.descriptions = Object.keys(ds); w.descriptionsByTab = { expense: Object.keys(dt.expense || {}), income: Object.keys(dt.income || {}) };
-    try { w.categoryLabels = Object.assign({}, HK_ASST_CAT_LABELS); } catch (e) {}
+    try { w.categoryLabels = Object.assign({}, HK_ASST_CAT_LABELS); delete w.categoryLabels.rent; /* ۴.۳: «اجاره» تنها هم‌نام ردیف درآمد/هزینه است؛ فقط «دستهٔ اجاره» نام دسته است */ } catch (e) {}
     try { w.customCategories = (JSON.parse(localStorage.getItem(STORAGE_KEY + '_catCustom') || '[]') || []).filter(function (c) { return c && c.id && c.label; }).map(function (c) { return { id: String(c.id), label: String(c.label) }; }); } catch (e) {}
     try { w.open = { y: currentYear, m: currentMonth }; } catch (e) {}
     try { var g = getTodayPersian(); w.today = { y: g.y, m: g.m, d: g.d }; } catch (e) { w.today = w.open; }

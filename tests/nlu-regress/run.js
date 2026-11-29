@@ -5,8 +5,10 @@
    خروجی: امتیاز هر مجموعه و خانواده در شش بُعد جدا (request، time، result، ids، text، tool) و «قبولی کامل» هر نوبت.
    مجموعهٔ held-out: جمله‌ها رمزگذاری‌شده‌اند و در خروجی هرگز چاپ نمی‌شوند؛ فقط آمار تجمعی هر خانواده. */
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
-const W = require('./lib/world.js'), S = require('./lib/score.js');
+const W = require('./lib/world.js');
 const argv = process.argv.slice(2), opt = (k, d) => { const i = argv.indexOf('--' + k); return i >= 0 ? argv[i + 1] : d; };
+/* ۴.۲: --scorer 1 (پیش‌فرض؛ همان نسخهٔ baselineها) یا 1.1 (lib/score-v11.js) */
+const SCORER = opt('scorer', '1'), S = SCORER === '1.1' ? require('./lib/score-v11.js') : require('./lib/score.js');
 const SETS = opt('sets', 'real,families,multiturn,heldout').split(',');
 const OUT = opt('out', ''), CMP = opt('compare', '');
 const DIMS = ['request', 'time', 'result', 'ids', 'text', 'tool'];
@@ -18,11 +20,19 @@ function loadHeldout() {
   if (h !== man.sha256) throw new Error('held-out تغییر کرده است (sha256 نمی‌خواند)؛ این مجموعه قفل است.');
   return JSON.parse(Buffer.from(raw, 'base64').toString('utf8')).map((c) => Object.assign({ hidden: true }, c));
 }
+/* ۱.۴.۵۴: مجموعهٔ مستقل قفل‌شده (فقط خواندن؛ هش بررسی می‌شود، هیچ فایلی در independent/ نوشته نمی‌شود؛ نتیجه فقط «اجرای رگرسیون» است، نه سنجش مستقل تازه) */
+function loadIndependent() {
+  const d = path.join(__dirname, 'independent'), L = JSON.parse(fs.readFileSync(path.join(d, 'LOCK.json'), 'utf8')), sh = (f) => crypto.createHash('sha256').update(fs.readFileSync(path.join(d, f))).digest('hex');
+  if (sh('inbox.json') !== L.inbox_sha256 || sh('labels.json') !== L.labels_sha256) throw new Error('جمله‌ها یا برچسب‌های مستقل پس از قفل تغییر کرده‌اند.');
+  const lab = {}; JSON.parse(fs.readFileSync(path.join(d, 'labels.json'), 'utf8')).forEach((l) => { lab[l.id] = l; });
+  return JSON.parse(fs.readFileSync(path.join(d, 'inbox.json'), 'utf8')).map((c) => ({ id: c.id, fam: 'independent', turns: c.turns.map((t, i) => Object.assign({ q: t.q }, lab[c.id].turns[i])) }));
+}
 function load(set) {
   if (set === 'real') return require('./cases/real-35.js');
   if (set === 'families') return require('./cases/families.js');
   if (set === 'multiturn') return require('./cases/multiturn.js');
   if (set === 'heldout') return loadHeldout();
+  if (set === 'independent') return loadIndependent();
   throw new Error('مجموعهٔ ناشناخته: ' + set);
 }
 const blank = () => { const o = { n: 0, pass: 0 }; DIMS.forEach((d) => { o[d] = { ok: 0, bad: 0, na: 0 }; }); return o; };
@@ -32,7 +42,7 @@ const pct = (a, b) => b ? (100 * a / b).toFixed(1) + '%' : '—';
 (async () => {
   const w = await W.open(opt('index', ''));
   const ver = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'package.json'), 'utf8')).version;
-  const report = { version: ver, index: path.relative(path.join(__dirname, '..', '..'), w.INDEX), today: w.setup.today, open: w.setup.open, at: new Date().toISOString(), sets: {}, cases: [] };
+  const report = { scorer: SCORER, version: ver, index: path.relative(path.join(__dirname, '..', '..'), w.INDEX), today: w.setup.today, open: w.setup.open, at: new Date().toISOString(), sets: {}, cases: [] };
   for (const set of SETS) {
     const cases = load(set), agg = { all: blank(), fam: {} };
     for (const c of cases) {
@@ -42,6 +52,7 @@ const pct = (a, b) => b ? (100 * a / b).toFixed(1) + '%' : '—';
         const r = S.scoreTurn(t, snaps[i]);
         add(agg.all, r); add(agg.fam[c.fam + (c.kind ? '/' + c.kind : '')] || (agg.fam[c.fam + (c.kind ? '/' + c.kind : '')] = blank()), r);
         const rec = { set, case: c.id, fam: c.fam, kind: c.kind || null, turn: i, pass: r.pass, dims: r.dims, why: r.why };
+        if (SCORER === '1.1') Object.assign(rec, { v1_pass: r.v1.pass, args_ok: r.args_ok, answer_ok: r.answer_ok, limits: r.limits });
         if (!c.hidden) Object.assign(rec, { q: r.q, expected: r.expected, actual: r.actual, oracle: r.oracle, tool: r.tool, args: r.args, text: r.text });
         report.cases.push(rec);
       });

@@ -49,7 +49,7 @@ async function open(indexPath) {
 /* اجرای یک گفتگو (زمینه پاک در آغاز) و برداشتن عکس فوری هر پاسخ */
 function runTurns(pg, turns) {
   return pg.evaluate((turns) => {
-    try { hkAsstChainReset(); } catch (e) {} _hkAsstCtx = null; try { hkNluReset(); } catch (e) {}
+    try { hkAsstChainReset(); } catch (e) {} _hkAsstCtx = null; try { hkConvReset('test'); } catch (e) {}
     try { _hkAsstPending = null; } catch (e) {} try { _hkAsstLastTarget = null; } catch (e) {} try { _hkAsstLastList = null; } catch (e) {}
     const INS_PERIOD = /^insights\.(overview|top|trend|monthavg|share|advice|budget|daily|anomaly|recurring|forecast|savings|balance|why)$/;
     return turns.map((q) => {
@@ -68,6 +68,7 @@ function runTurns(pg, turns) {
           cats: Array.isArray(d.cats) ? d.cats.map((c) => ({ id: c.id, label: c.label, sum: c.sum, share: c.share })) : null,
           groups: Array.isArray(d.groups) ? d.groups.map((g) => ({ key: g.key, sum: g.sum, count: g.count })) : null,
           a: d.a || null, b: d.b || null, list: Array.isArray(d.list) ? d.list : null, projects: Array.isArray(d.projects) ? d.projects.map((p) => p.name) : null,
+          projectsFull: Array.isArray(d.projects) ? d.projects.map((p) => ({ name: p.name, incomeSum: p.incomeSum, expenseSum: p.expenseSum })) : null,
           item: d.item || null, found: d.found
         },
         selIds: ch.match && ch.match.selection && !ch.match.selection.ids_truncated ? ch.match.selection.ids : null

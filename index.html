@@ -27966,7 +27966,9 @@ async function openPdfPrintWindow(){
         /* ۱.۳.۸۳: «سلامت» و «آرایش و بهداشت» یکی شدند */
         { id: 'health', label: 'سلامت و بهداشت', kw: ['آرایشگاه', 'آرایشی', 'بهداشتی', 'شامپو', 'عطر', 'ادکلن', 'کرم', 'اصلاح', 'سالن زیبایی', 'مو', 'داروخانه', 'دارو', 'دکتر', 'پزشک', 'ویزیت', 'دندانپزشک', 'دندان', 'بیمارستان', 'آزمایش', 'سونوگرافی', 'عینک', 'بیمه تکمیلی', 'فیزیوتراپی', 'درمانگاه', 'کلینیک', 'آمپول'] },
         /* ۱.۳.۸۳: «مسکن» و «لوازم خانه» یکی شدند (نام «لوازم خانه»، آیکون خانه) */
-        { id: 'home', label: 'لوازم خانه', kw: ['اجاره', 'رهن', 'ودیعه', 'تعمیرات', 'لوله کش', 'برقکار', 'نقاشی ساختمان', 'بنگاه', 'کمیسیون', 'یخچال', 'لباسشویی', 'ظرفشویی', 'مبل', 'فرش', 'لوازم خانگی', 'ظروف', 'شوینده', 'دستمال', 'پودر', 'جاروبرقی', 'تلویزیون', 'لامپ'] },
+        { id: 'home', label: 'لوازم خانه', kw: ['رهن', 'ودیعه', 'تعمیرات', 'لوله کش', 'برقکار', 'نقاشی ساختمان', 'بنگاه', 'کمیسیون', 'یخچال', 'لباسشویی', 'ظرفشویی', 'مبل', 'فرش', 'لوازم خانگی', 'ظروف', 'شوینده', 'دستمال', 'پودر', 'جاروبرقی', 'تلویزیون', 'لامپ'] },
+        /* ۱.۴.۵۳-آزمایشی (تصمیم محصولی ۴.۳): دستهٔ واقعی «اجاره» برای هزینه‌های اجاره؛ نه «لوازم خانه» و نه بی‌دسته. «رهن» و «ودیعه» بی قرینه (بدون واژهٔ اجاره) همچنان رفتار پیشین (لوازم خانه) را دارند. */
+        { id: 'rent', label: 'اجاره', kw: ['اجاره', 'اجاره خانه', 'اجاره خونه', 'اجاره ماهانه', 'اجاره بها', 'اجاره ماه', 'اجاره این ماه', 'پول اجاره', 'قرارداد اجاره', 'اجاره صاحبخانه', 'کرایه خانه', 'کرایه خونه', 'پیش پرداخت اجاره', 'اجاره مغازه', 'اجاره دفتر', 'اجاره واحد', 'اجاره آپارتمان', 'اجاره منزل'] },
         { id: 'education', label: 'آموزش', kw: ['شهریه', 'کلاس', 'کتاب', 'دانشگاه', 'مدرسه', 'آموزشگاه', 'دوره', 'لوازم التحریر', 'دفتر', 'کنکور'] },
         { id: 'fun', label: 'تفریح', kw: ['سینما', 'تئاتر', 'کنسرت', 'سفر', 'هتل', 'مسافرت', 'شهربازی', 'باشگاه', 'استخر', 'بازی', 'فیلیمو', 'نماوا', 'اشتراک', 'گردش', 'کافی نت'] },
         { id: 'gift', label: 'هدیه و کمک', kw: ['هدیه', 'کادو', 'عیدی', 'نذر', 'صدقه', 'خیریه', 'کمک به'] },
@@ -27998,6 +28000,13 @@ async function openPdfPrintWindow(){
         var add = EXTRA_KW[c.id];
         if (add) add.forEach(function (w) { if (c.kw.indexOf(w) < 0) c.kw.push(w); });
       });
+      /* عبارت‌های اجارهٔ بانک کلمه‌ها که زیر «لوازم خانه» بودند به «اجاره» می‌روند (فقط وقتی واژهٔ «اجاره» یا «کرایه خانه/خونه» دارند؛ «اجاره ماشین/سالن/ویلا»، «وام اجاره»، «مالیات اجاره» در دستهٔ خودشان می‌مانند) */
+      (function () {
+        var rentC = CATS.filter(function (c) { return c.id === 'rent'; })[0], homeC = CATS.filter(function (c) { return c.id === 'home'; })[0];
+        if (!rentC || !homeC) return;
+        var isRent = function (k) { return /(^| )اجاره( |$)|(^| )کرایه (خانه|خونه)( |$)/.test(norm(k)); };
+        homeC.kw = homeC.kw.filter(function (k) { if (isRent(k)) { if (rentC.kw.indexOf(k) < 0) rentC.kw.push(k); return false; } return true; });
+      })();
       CATS.forEach(function (c) { c.nkw = c.kw.map(norm).filter(Boolean); });
       /* دسته‌های ساخت کاربر: کنار دسته‌های پیش‌فرض؛ نام دسته خودش کلیدواژه است
          (اگر کلمه‌ای از شرح با نام دسته یکی باشد، در همان دسته حساب می‌شود) */
@@ -28012,6 +28021,8 @@ async function openPdfPrintWindow(){
         return cat;
       }
       try { (JSON.parse(localStorage.getItem(CUSTOM_KEY) || '[]') || []).forEach(registerCustom); } catch (eCu) {}
+      /* اگر کاربر پیش‌تر خودش دسته‌ای به نام «اجاره» ساخته، همان می‌ماند و دستهٔ پیش‌فرض تازه کنار می‌رود (نام تکراری نمی‌شود؛ هیچ ردیفی جابه‌جا نمی‌شود) */
+      try { if (CATS.some(function (c) { return c.custom && norm(c.label).replace(/\s/g, '') === 'اجاره'; })) { for (var ri = CATS.length - 1; ri >= 0; ri--) if (CATS[ri].id === 'rent') CATS.splice(ri, 1); delete BY_ID.rent; } } catch (eRc) {}
       /* ۱.۳.۴۸: حذف دسته با × — دستهٔ دلخواه پاک می‌شود، دستهٔ پیش‌فرض پنهان؛ شرح‌های آن دسته «نامشخص» می‌شوند */
       var HIDDEN_KEY = STORAGE_KEY + '_catHidden';
       function dropFromList(id) {
@@ -38391,6 +38402,8 @@ function confirmSmsEntry() {
       clothing: '<path d="M8 3l4 2 4-2 5 4-3 3-2-1v12H8V9l-2 1-3-3z"/>',
       health: '<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 7.5 2.8C19.5 15.4 12 20 12 20z"/><path d="M12 10v5M9.5 12.5h5"/>',
       home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+      /* ۱.۴.۵۳-آزمایشی (۴.۳): اجاره = کلید (شکل یکتا؛ با «لوازم خانه» که خانه است فرق دارد) */
+      rent: '<circle cx="8" cy="15" r="3.5"/><path d="M10.5 12.5L20 3M17 6l3 3M14.5 8.5l2.5 2.5"/>',
       education: '<path d="M12 6.5C10 5 7 4.6 3 5v13c4-.4 7 0 9 1.5 2-1.5 5-1.9 9-1.5V5c-4-.4-7 0-9 1.5z"/><path d="M12 6.5v13"/>',
       /* ۱.۳.۹۴: تفریح = بوق جشن با کاغذرنگی (به‌جای ستاره) */
       fun: '<path d="M3.5 20.5 8.2 8l7.8 7.8z"/><path d="M5.8 14.4l3.8 3.8M7 11.2l5.8 5.8"/><path d="M10.3 5.4c-.2-1.4.3-2.6 1.4-3.4"/><circle cx="14.6" cy="3.6" r="1"/><path d="M15.4 9.2l1.6-1.4.6 1.6 1.6-1.4"/><path d="M19.6 11.3 20.2 12.8 21.8 12.9 20.6 13.9 21.0 15.5 19.6 14.6 18.2 15.5 18.6 13.9 17.4 12.9 19.0 12.8z"/><circle cx="21" cy="5.4" r="1"/><path d="M17.6 18.6c.9-.4 2-.3 2.9.3"/>',
@@ -38856,7 +38869,7 @@ function confirmSmsEntry() {
     /* ۱.۳.۷۶: رنگ هر دسته (آیکون‌های رنگی، یکسان در باکس پیامک و ویرایش ردیف) */
     /* ۱.۳.۸۳: رنگ ثابت و یکتای هر دسته (همه‌جا همین؛ CLAUDE.md). فقط «هدیه و کمک» در مخارج و درآمد مشترک است.
        جیب به جیب نقره‌ای با قاب نقطه‌چین: معلوم باشد چیز متفاوتی است */
-    var HK_CAT_COLORS = { food: '#ff9f0a', transport: '#4f9dff', bills: '#e6b12c', home: '#c78b5a', clothing: '#ff6ba8', health: '#16a34a',
+    var HK_CAT_COLORS = { food: '#ff9f0a', transport: '#4f9dff', bills: '#e6b12c', home: '#c78b5a', rent: '#d1a3ff', clothing: '#ff6ba8', health: '#16a34a',
       education: '#7c7cff', fun: '#30d5c8', gift: '#e85dff', debt: '#8e8e93', tech: '#64d2ff',
       in_salary: '#9ee858', in_rent: '#bf5af2', in_loanback: '#c0ca33', in_bonus: '#ffd60a', in_gift: '#e85dff', in_sale: '#ffb38a', in_profit: '#32d74b', p2p: '#ff453a' };
     /* ۱.۳.۸۴: سلامت و بهداشت سبز پررنگ، جیب به جیب قرمز (همچنان یکتا) */
@@ -55418,6 +55431,8 @@ function openProjectRowPicker(secId) {
     var HK_ASST_CATKEYS = {};
     function hkAsstCatHit(r, catId) {
       if (r.cats && r.cats.indexOf(catId) >= 0) return true;
+      /* ۴.۳: «اجاره» دستهٔ مستقل است: ردیفِ مهرشده با دستهٔ اجاره فقط در همان دسته حساب می‌شود (نه «لوازم خانه» به‌خاطر واژهٔ «خانه» در شرح)، و دستهٔ اجاره فقط ردیف‌های مهرشدهٔ اجاره را می‌گیرد (نه «اجاره ماشین» که حمل‌ونقل است). سایر دسته‌ها دقیقاً مثل قبل. */
+      if (r.cats && r.cats.length && (catId === 'rent' || r.cats.indexOf('rent') >= 0)) return false;
       /* کلیدهای مترادف‌ها یک بار ساخته می‌شود (تحلیل‌ها این تابع را برای هزاران ردیف صدا می‌زنند) */
       var keys = HK_ASST_CATKEYS[catId];
       if (!keys) { keys = HK_ASST_CATKEYS[catId] = (HK_ASST_PHRASES['CAT_' + catId] || []).map(hkAsstKey).filter(function (k) { return k.length >= 3; }); }
@@ -55740,7 +55755,9 @@ function openProjectRowPicker(secId) {
       CAT_bills: ['قبوض', 'قبض', 'قبضها', 'قبض‌ها', 'قبض ها', 'برق', 'آب', 'گاز', 'تلفن', 'تلفن ثابت', 'اینترنت', 'شارژ', 'شارژ ساختمان', 'نت', 'شهرداری', 'عوارض شهری', 'بیمه عمر', 'بیمه درمان', 'مخابرات'],
       CAT_clothing: ['پوشاک', 'لباس', 'لباسها', 'لباس‌ها', 'لباس ها', 'کفش', 'کفشها', 'کفش‌ها', 'ساک', 'کت', 'شلوار', 'پیراهن', 'تیشرت', 'مانتو', 'روسری', 'جوراب', 'زیرپوش', 'ژاکت', 'بلوز', 'شال'],
       CAT_health: ['سلامت', 'سلامتی', 'بهداشت', 'دارو', 'داروها', 'داروخانه', 'داروخونه', 'دکتر', 'ویزیت', 'بیمارستان', 'درمان', 'آرایشی', 'آرایشگاه', 'آرایش', 'عینک', 'لنز', 'دندان', 'دندانپزشک', 'آزمایش', 'آزمایشگاه', 'ورزش', 'باشگاه', 'مکمل', 'ویتامین', 'پزشک'],
-      CAT_home: ['لوازم خانه', 'لوازم منزل', 'لوازم', 'خانه', 'منزل', 'ظرف', 'ظروف', 'مبلمان', 'فرش', 'پرده', 'تشک', 'لوازم برقی', 'یخچال', 'ماشین ظرفشویی', 'اجاره', 'اجاره خانه', 'اجاره‌خانه', 'کرایه خانه', 'تعمیرات خانه', 'نظافت', 'مواد شوینده', 'شوینده', 'دستمال', 'پتو', 'بالش'],
+      /* ۱.۴.۵۳-آزمایشی (۴.۳): دستهٔ واقعی «اجاره» (هزینه)؛ پیش‌تر این واژه‌ها مترادف «لوازم خانه» بودند */
+      CAT_rent: ['اجاره', 'اجاره خانه', 'اجاره‌خانه', 'اجاره خونه', 'کرایه خانه', 'کرایه خونه', 'پول اجاره', 'اجاره ماهانه', 'اجاره بها'],
+      CAT_home: ['لوازم خانه', 'لوازم منزل', 'لوازم', 'خانه', 'منزل', 'ظرف', 'ظروف', 'مبلمان', 'فرش', 'پرده', 'تشک', 'لوازم برقی', 'یخچال', 'ماشین ظرفشویی', 'تعمیرات خانه', 'نظافت', 'مواد شوینده', 'شوینده', 'دستمال', 'پتو', 'بالش'],
       CAT_education: ['آموزش', 'کلاس', 'کلاسها', 'کلاس‌ها', 'دانشگاه', 'شهریه', 'کتاب', 'کتابها', 'کتاب‌ها', 'کورس', 'دوره', 'زبان', 'مدرسه', 'کنکور', 'مشاور', 'جزوه', 'آموزشگاه', 'تحصیل', 'تحصیلی'],
       CAT_fun: ['تفریح', 'سینما', 'سفر', 'بازی', 'بازیها', 'پارک', 'کنسرت', 'تئاتر', 'ویلا', 'هتل', 'مسافرت', 'گردش', 'استخر', 'باشگاه ورزشی', 'کتاب‌خوانی', 'سرگرمی', 'اسباب بازی', 'اسباببازی'],
       CAT_gift: ['هدیه', 'هدیه ها', 'هدیه‌ها', 'کمک', 'کمک ها', 'کمک‌ها', 'نذر', 'عیدی', 'عیدیه', 'خیریه', 'صدقه', 'تولد', 'جشن', 'سوغات', 'کادو', 'حلوا'],
@@ -55879,13 +55896,15 @@ function openProjectRowPicker(secId) {
       'بیست': 20, 'سی': 30, 'چهل': 40, 'پنجاه': 50, 'شصت': 60, 'هفتاد': 70, 'هشتاد': 80, 'نود': 90, 'صد': 100, 'دویست': 200, 'سیصد': 300, 'پانصد': 500 };
     /* نام ماه‌ها به ترتیب (برای نمایش در «فهمیدم») */
     var HK_ASST_MONTH_NAMES = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'];
-    var HK_ASST_CAT_LABELS = { food: 'خوراکی', transport: 'حمل‌ونقل', bills: 'قبوض', clothing: 'پوشاک', health: 'سلامت و بهداشت', home: 'لوازم خانه', education: 'آموزش', fun: 'تفریح', gift: 'هدیه و کمک', debt: 'اقساط و وام', tech: 'دیجیتال' };
+    var HK_ASST_CAT_LABELS = { food: 'خوراکی', transport: 'حمل‌ونقل', bills: 'قبوض', clothing: 'پوشاک', health: 'سلامت و بهداشت', home: 'لوازم خانه', rent: 'اجاره', education: 'آموزش', fun: 'تفریح', gift: 'هدیه و کمک', debt: 'اقساط و وام', tech: 'دیجیتال' };
     /* ۱.۴.۴۴: نام‌های خودِ دسته (برچسب، یا شکل کوتاه رایج)؛ واژه‌ای مثل «بنزین» نام دسته نیست و می‌تواند نام یک ردیف هم باشد */
     /* نام‌های کلیِ هم‌معنی خود دسته (نه نام یک کالا): «غذا» همان «خوراکی» است، «درمان» همان «سلامت»؛ اما «بنزین» یا «عینک» نام ردیف است (۱.۴.۵۰) */
     var HK_ASST_CAT_ALT = { bills: ['قبض', 'قبضها', 'قبوضات'], food: ['خوراک', 'غذا', 'غذایی', 'خوراکیها', 'خوردنی', 'خوردنیها'], debt: ['قسط', 'اقساط', 'وام', 'بدهی', 'بدهیها'],
       health: ['سلامتی', 'درمان', 'درمانی', 'پزشکی', 'بهداشتی', 'دکتر و دارو', 'داروخانه', 'داروخونه'], transport: ['رفت و آمد', 'ایاب و ذهاب', 'ترابری', 'حمل و نقل'], fun: ['تفریحی', 'سرگرمی', 'تفریحات'],
       education: ['آموزشی', 'تحصیل', 'تحصیلی'], clothing: ['لباس', 'پوشاکی'], home: ['لوازم منزل', 'منزل', 'خانه'], gift: ['هدیه', 'کمک'], tech: ['دیجیتالی'] };
     function hkAsstIsCatName(id, kk) {
+      /* ۴.۳: «اجاره» تنها نام دستهٔ هزینه و هم‌زمان نام ردیف درآمد/هزینه است (هم‌نام)؛ پس خودش «نام دسته» حساب نمی‌شود و همان رفتار پیشین (واژهٔ ردیف، پرسش نوع) می‌ماند. دستهٔ اجاره با «دستهٔ اجاره» و گزارش «به تفکیک دسته» شناخته می‌شود. */
+      if (id === 'rent') return false;
       if ((HK_ASST_CAT_ALT[id] || []).some(function (x) { return hkAsstKey(x) === kk; })) return true;
       var lb = HK_ASST_CAT_LABELS[id];
       return !!lb && (hkAsstKey(lb) === kk || lb.split(/[\s\u200c]+/).some(function (x) { return x.length >= 3 && hkAsstKey(x) === kk; }));
@@ -56140,6 +56159,8 @@ function openProjectRowPicker(secId) {
     /* بازهٔ پرسیده‌شده: ماه، سال، یا چند ماه اخیر؛ پیش‌فرض ماه جاری. «prev» بازهٔ هم‌اندازهٔ قبلی برای مقایسه است */
     function hkAsstPeriodOf(a) {
       a = a || {};
+      /* ۴.۳: بودجه با ماه باز (anchorY/anchorM، فقط موتور جدید) بازهٔ همان ماه است؛ Legacy این آرگومان‌ها را نمی‌فرستد */
+      if (a.anchorY && a.anchorM && !a.year && !a.month) a = Object.assign({}, a, { year: a.anchorY, month: a.anchorM });
       var cy = hkAsstCY(), cm = hkAsstCM();
       if (a.dateFrom) {
         var df = String(a.dateFrom).split('-'), n = Math.max(1, (cy - (+df[0])) * 12 + (cm - (+df[1])) + 1);
@@ -56384,9 +56405,11 @@ function openProjectRowPicker(secId) {
       }
     };
     HK_ASST_TOOLS['insights.budget'] = {
-      readOnly: true, args: ['context'],
+      readOnly: true, args: ['context', 'anchorY', 'anchorM'],
       run: function (a) {
-        var months = hkAsstRecentMonths(3, a), live = months.filter(function (x) { return x.count > 0; });
+        /* ۴.۳: فقط موتور جدید anchorY/anchorM (ماه باز) می‌فرستد؛ سه ماهِ منتهی به همان ماه. بی آن‌ها دقیقاً مثل قبل (Legacy؛ year/month در متن همچنان نادیده است) */
+        var months; if (a.anchorY && a.anchorM) { months = []; for (var bi = 2; bi >= 0; bi--) { var bym = hkAsstAddMonths(a.anchorY, a.anchorM, -bi); months.push(hkAsstMonthTotals(bym.y, bym.m, a)); } } else months = hkAsstRecentMonths(3, a);
+        var live = months.filter(function (x) { return x.count > 0; });
         if (!live.length) return { empty: true };
         var income = hkAsstAvgOver(months, 'income');
         var allRows = []; live.forEach(function (x) { allRows = allRows.concat(x.rows); });
@@ -58870,7 +58893,7 @@ function openProjectRowPicker(secId) {
   MONTHS.forEach(function (m, i) { L('MONTH', i + 1, m); });
   L('MONTH', 8, 'ابان'); L('MONTH', 9, 'اذر'); L('MONTH', 5, 'مرداد', 'امرداد');
   /* نام عمومی دسته‌ها (نام خود دسته، نه کالا: «بنزین» نام ردیف است) */
-  var CAT_NAMES = { food: ['خوراکی', 'خوراکیها', 'خوراک', 'غذا', 'خوردنی'], transport: ['حمل و نقل', 'حملونقل', 'رفت و آمد', 'ایاب و ذهاب'], bills: ['قبوض', 'قبض', 'قبضها'], home: ['لوازم خانه', 'وسایل خانه', 'لوازم منزل'], health: ['سلامت', 'سلامتی', 'بهداشت', 'درمان', 'سلامت و بهداشت'], clothing: ['پوشاک', 'لباس'], education: ['آموزش', 'آموزشی'], fun: ['تفریح', 'تفریحی', 'سرگرمی'], gift: ['هدیه', 'کادو', 'هدیه و کمک'], debt: ['اقساط', 'قسط', 'اقساط و وام'], tech: ['دیجیتال'] };
+  var CAT_NAMES = { food: ['خوراکی', 'خوراکیها', 'خوراک', 'غذا', 'خوردنی'], transport: ['حمل و نقل', 'حملونقل', 'رفت و آمد', 'ایاب و ذهاب'], bills: ['قبوض', 'قبض', 'قبضها'], home: ['لوازم خانه', 'وسایل خانه', 'لوازم منزل'], health: ['سلامت', 'سلامتی', 'بهداشت', 'درمان', 'سلامت و بهداشت'], clothing: ['پوشاک', 'لباس'], education: ['آموزش', 'آموزشی'], fun: ['تفریح', 'تفریحی', 'سرگرمی'], gift: ['هدیه', 'کادو', 'هدیه و کمک'], debt: ['اقساط', 'قسط', 'اقساط و وام'], tech: ['دیجیتال'], rent: ['دسته اجاره', 'دسته ی اجاره', 'دستهٔ اجاره', 'دسته‌ی اجاره'] };
   var SUFFIX = ['هاشون', 'هاتون', 'هامون', 'هامو', 'هاشو', 'هاتو', 'هام', 'هات', 'هاش', 'هایی', 'های', 'ها', 'امو', 'اشو', 'شونو', 'شون', 'تون', 'مون', 'شو', 'مو', 'تو', 'شم', 'ای', 'ام', 'ات', 'اش', 'یش', 'ی', 'م', 'ت', 'ش', 'ا', 'و'];
   var REF_SUF = /^(ش|شو|شون|شونو|شم|یش|اش|اشو|هاش|هاشو|هاشون)$/;
   function stems(k) {
@@ -59197,7 +59220,7 @@ function openProjectRowPicker(secId) {
     try { iterAllPeriodData(function (pd) { ['expense', 'income'].forEach(function (tab) { ((pd && pd[tab] && pd[tab].sections) || []).forEach(function (sec) { (sec.rows || []).forEach(function (r) { if (!r || r.deletedAt) return; if (r.account) acc[String(r.account)] = 1; if (r.desc) { ds[String(r.desc)] = 1; (dt[tab] = dt[tab] || {})[String(r.desc)] = 1; } }); }); }); }); } catch (e) {}
     try { (selectedBankAccounts || []).forEach(function (a) { if (a && a.label) acc[String(a.label)] = 1; }); } catch (e) {}
     w.accounts = Object.keys(acc); w.descriptions = Object.keys(ds); w.descriptionsByTab = { expense: Object.keys(dt.expense || {}), income: Object.keys(dt.income || {}) };
-    try { w.categoryLabels = Object.assign({}, HK_ASST_CAT_LABELS); } catch (e) {}
+    try { w.categoryLabels = Object.assign({}, HK_ASST_CAT_LABELS); delete w.categoryLabels.rent; /* ۴.۳: «اجاره» تنها هم‌نام ردیف درآمد/هزینه است؛ فقط «دستهٔ اجاره» نام دسته است */ } catch (e) {}
     try { w.customCategories = (JSON.parse(localStorage.getItem(STORAGE_KEY + '_catCustom') || '[]') || []).filter(function (c) { return c && c.id && c.label; }).map(function (c) { return { id: String(c.id), label: String(c.label) }; }); } catch (e) {}
     try { w.open = { y: currentYear, m: currentMonth }; } catch (e) {}
     try { var g = getTodayPersian(); w.today = { y: g.y, m: g.m, d: g.d }; } catch (e) { w.today = w.open; }
@@ -59383,7 +59406,12 @@ function openProjectRowPicker(secId) {
   /* فعل صرف‌شده (اول‌شخص؛ گذشته یا حال): ستاک‌های رایج مالی. فقط برای تشخیص نوع جمله؛ معنای مالی از L1 می‌آید */
   var STEMS = ['زد', 'خرید', 'فروخت', 'گرفت', 'داد', 'پرداخت', 'ریخت', 'کرد', 'رفت', 'آورد', 'برد', 'خورد', 'زن', 'خر', 'فروش', 'گیر', 'ده', 'پرداز', 'کن'];
   var VERB_RE = new RegExp('^(ن|نمی|می|ب)?(' + STEMS.join('|') + ')(م|یم)$');
-  var FUNC_W = /^(مربوط|مرتبط|بابت|درمورد|درباره|راجع|پیدا)$/;
+  /* ۱.۴.۵۳: «نقش» واژه‌ها. دستور و پرکننده هرگز عبارت جست‌وجو نیستند؛ فهرست کوچک و تست‌محور (نه فرهنگ لغت) */
+  var ROLE_CMD = /^(بشمار|بشمر|بشمرید|بگو|بگید|بده|بدید|بنویس|بکش|ببین|ببینم|نشونم|نشون|نشان|حساب|محاسبه|پیدا|فهرست|لیست)$/;
+  var ROLE_FILL = /^(عنوان|بعنوان|عنوانی|بابت|مربوط|مرتبط|درمورد|درباره|راجع|دارم|داشتم|داشته|داریم|بوده|بود|هستن|هست|هستند|میشه|میشد|اگه|اگر|ممکنه|ممکن|میتونی|لطفا|لطفاً|ببخشید|خواهشا|راستی|ضمنا)$/;
+  /* ۱.۴.۵۴: واژه‌های عمومی محافظت‌شده (کوچک و تست‌محور): هرگز با فاصلهٔ ویرایشی به نام ردیف/دسته/پروژهٔ کاربر تبدیل نمی‌شوند؛ به‌جایش «ناشناخته» می‌ماند و پرسیده می‌شود */
+  var PROTECTED = /^(پولدار|ثروتمند|فقیر|پولدارتر|پولدارها)$/;
+  var FUNC_W = { test: function (k) { return ROLE_CMD.test(k) || ROLE_FILL.test(k); } };
   var VERB_INC = /^(فروخت|فروش)$/, VERB_EXP = /^(زد|زن|خرید|خر|پرداخت|پرداز|خورد)$/;
   var IMPER_RE = /^(بده|بگو|بکش|کن|بکن|بیار|بفرست|بنویس|ببین|نشونم|نشون|نشان|بگید|بدید|بکشید|کنید|حساب|پیداکن)$/;
   var META_DIALOGUE_RE = /(سوال|سؤال|میپرسی|پرسیدی|میپرسید|پرسید|بپرسی|سوالو|سؤالو)/;
@@ -59423,8 +59451,25 @@ function openProjectRowPicker(secId) {
     }
     return R0;
   }
+  /* ۱.۴.۵۳: «همه/تمام/کل ماه‌ها» = همهٔ زمان‌ها؛ «از اول پروژه تا الان» = بازهٔ پروژه تا امروز (صریح). عبارت از متن برداشته می‌شود و زمان جدا ثبت می‌شود */
+  var ALLM_RE = /(^| )(?:در |تو |توی |برای |از )?(?:همه|تمام|کل)(?: ?ی)? ماه ?(?:ها|‌ها)(?= |$)/;
+  var PROJ_START_RE = /(^| )از (?:اول|ابتدای|ابتدا|شروع) پروژه(?: تا (?:الان|امروز|حالا|اکنون))?(?= |$)/;
+  var TIME_FILL = /^(در|تو|توی|حالا|فقط|رو|را|بگو|بده|هم|و|لطفا)$/;
+  function preTime(text) {
+    var t = String(text == null ? '' : text), time = null;
+    var m = PROJ_START_RE.exec(t);
+    if (m) { time = { kind: 'project_to_date', origin: 'explicit' }; t = t.replace(PROJ_START_RE, ' '); }
+    else { m = ALLM_RE.exec(t); if (m) { time = { kind: 'all', origin: 'explicit' }; t = t.replace(ALLM_RE, ' '); } }
+    t = t.replace(/(^| )(بر ?اساس|براساس|بر ?حسب)(?= )/g, '$1به تفکیک');   /* هم‌معناهای «به تفکیک» */
+    t = t.replace(/\s+/g, ' ').trim();
+    var rest = t.split(/[\s،,؟?!.]+/).filter(function (w) { return w && !TIME_FILL.test(K(w)); });
+    return { text: t, time: time, only: !!time && !rest.length };
+  }
+  /* ارجاع فهرستی: «کدوما (بودن)»، «کدومشون»، «لیستشون»، «فهرستش»؛ «کدوم دسته…» (مفرد) ارجاع نیست */
+  var LIST_REF = /(^| )(کدوما|کدوم ?ها|کدومان|کدومشون|کدومای[ا-ی]*|لیستشون|لیستش|لیستشو|فهرستشون|فهرستش|فهرستشو)( (بودن|بودند|بود|هستن|هستند|هست|رو|را))*( |$)/;
   function parse2(text, world) {
-    var R1 = monthYear(N.parse(text, world, { tags: true }), text, world), tags = R1.tags || [];
+    var pre = preTime(text);
+    var R1 = monthYear(N.parse(pre.text, world, { tags: true }), pre.text, world), tags = R1.tags || [];
     var R = { v: 2, text: R1.text, tokens: tags.map(function (t) { return { raw: t.raw, span: t.span }; }), speech_act: speechAct(R1, tags, String(text || '')),
       measure: { op: null, compare: null, group_by: [], limit: R1.limit || null, sort: R1.sort || null, idx: R1.idx || null }, presentation: { kind: 'default', origin: 'default' },
       txn_type: { value: 'unspecified', origin: null }, subject: [], exclude: [], amount: R1.amount || {}, time: { kind: 'unspecified', origin: null },
@@ -59440,6 +59485,23 @@ function openProjectRowPicker(secId) {
     /* و واژه‌های نقشی که نام ردیف نیستند («مربوط به»، «بابت»، «پیدا» در «پیدا کن»؛ ردهٔ حرف ربط مرکب E2) */
     var verbEnts = (R1.ents || []).filter(function (e) { return e.type === 'row_term' && (VERB_RE.test(K(e.v)) || FUNC_W.test(K(e.v))); });
     if (verbEnts.length) R1.ents = R1.ents.filter(function (e) { return verbEnts.indexOf(e) < 0; });
+    /* ۱.۴.۵۳: واژهٔ ناشناخته (نه در داده و نه در واژگان) عبارت جست‌وجو نمی‌شود؛ ثبت می‌شود و پرسش روشن‌کننده می‌سازد */
+    var protCorr = (R1.corrections || []).filter(function (cc) { return cc && PROTECTED.test(K(cc.from)); }), protUnres = [];
+    if (protCorr.length) {
+      R1.ents = (R1.ents || []).filter(function (e) { return !(e.type === 'row_term' && protCorr.some(function (cc) { return K(e.v) === K(cc.to); })); });
+      R1.corrections = R1.corrections.filter(function (cc) { return protCorr.indexOf(cc) < 0; });
+      protCorr.forEach(function (cc) { protUnres.push({ text: cc.from, reason: 'protected_word_not_corrected' }); });
+    }
+    var unseen = (R1.ents || []).filter(function (e) { return e.type === 'row_term' && e.unseen; }), unresolved = protUnres.slice(), legacyKnown = [], drop = [];
+    unseen.forEach(function (e) {
+      if (FUNC_W.test(K(e.v))) { drop.push(e); return; }                       /* واژهٔ نقشی: مصرف می‌شود */
+      /* واژه‌ای که واژگان Legacy می‌شناسد (مثل «موجودی») ناشناخته نیست؛ فهمش با Chain است */
+      var lk = null; try { lk = typeof hkAsstLookup === 'function' ? hkAsstLookup(K(e.v)) : null; } catch (eL) { lk = null; }
+      if (lk) { legacyKnown.push(e.v); drop.push(e); return; }
+      /* نه در داده، نه در واژگان: در قاب می‌ماند (معنای «نتیجهٔ صفر» مصوب مرحلهٔ C) ولی ثبت می‌شود تا لایهٔ اعتبارسنجی پیش از اجرا بپرسد */
+      unresolved.push({ text: e.v, reason: 'not_in_data_not_in_lexicon' });
+    });
+    if (drop.length) R1.ents = R1.ents.filter(function (e) { return drop.indexOf(e) < 0; });
     var vk = tags.map(function (t) { var m = VERB_RE.exec(t.k); return m ? m[2] : ''; }).filter(Boolean), vi = vk.some(function (x) { return VERB_INC.test(x); }), ve = vk.some(function (x) { return VERB_EXP.test(x); });
     if (R.txn_type.value === 'unspecified' && vi !== ve) R.txn_type = { value: vi ? 'income' : 'expense', origin: 'verb' };
     if (vk.length) R.verbs = vk;
@@ -59449,6 +59511,7 @@ function openProjectRowPicker(secId) {
     Object.keys(ALL_GROUP).forEach(function (ty) { if (!byType[ty] && tags.some(function (t) { return ALL_GROUP[ty].test(t.k); })) R.subject.push({ type: ty, scope: 'all', values: [], origin: 'message' }); });
     var indefIdx = tags.findIndex(function (t, i) { return has(t, 'PROJW') && tags[i - 1] && /^(یه|یک|یکی)$/.test(tags[i - 1].k); });
     if (!byType.project && indefIdx > 0) R.subject.push({ type: 'project', scope: 'unknown', values: [], origin: 'message', evidence: [tags[indefIdx - 1].raw, tags[indefIdx].raw] });
+    R.unresolved_terms = unresolved; R.legacy_known = legacyKnown;
     var allProj = R.subject.some(function (s) { return s.type === 'project' && s.scope === 'all'; });
     /* ۲) سنجه و نمایش */
     var chartCue = tags.some(function (t) { return has(t, 'OUT') && val(t, 'OUT') === 'chart'; }), tableCue = tags.some(function (t) { return PRESENT_RE.test(t.k) && /^جدول/.test(t.k); });
@@ -59470,11 +59533,23 @@ function openProjectRowPicker(secId) {
     if (!deps && R.measure.op === 'breakdown' && !tabs.length && R.txn_type.value === 'unspecified' && !(R1.ents || []).length && !R.subject.length && !(R1.time && /^(explicit|relative_to_open)$/.test(R1.time.origin))) { R.dependency = { kind: 'needs_context', reasons: ['refine:breakdown'], source: 'v2', soft: true }; deps = true; }
     else if (o === 'projects') { R.measure.op = 'entity_list'; if (!R.subject.some(function (s) { return s.type === 'project'; })) R.subject.push({ type: 'project', scope: 'all', values: [], origin: 'message' }); }
     else if (o === 'advice' || o === 'budget') R.measure.op = o;
-    if (allProj && tags.some(function (t) { return has(t, 'BAL') || has(t, 'DEBT'); })) R.measure.op = 'balance';
+    if ((allProj || R.measure.op === 'entity_list') && tags.some(function (t) { return has(t, 'BAL') || has(t, 'DEBT'); })) R.measure.op = 'balance';
     if (R.measure.op === 'debt' && !R.subject.some(function (s) { return s.type === 'person'; })) R.subject.push({ type: 'person', scope: 'all', values: [], origin: 'message' });
     /* زمان: فقط آنچه جمله گفته (پیش‌فرض‌ها کار L5) */
     if (R1.time && /^(explicit|relative_to_open)$/.test(R1.time.origin || '') && R1.time.kind !== 'compare') R.time = clone(R1.time);
     else if (R1.time && R1.time.kind === 'compare') R.time = { kind: 'unspecified', origin: null };
+    /* ۱.۴.۵۴: «نشونم بده کدوما بودن»، «کدومشون؟»، «لیستشون»: درخواست فهرستِ همان پاسخ قبلی. موضوع، نوع و بازه از زمینه می‌آید و فقط سنجه فهرست می‌شود.
+       فقط وقتی پیام موضوع، نوع یا زمانِ خودش را ندارد؛ بی زمینه، L4 «دربارهٔ کدوم پرسش؟» می‌پرسد. */
+    if (!deps && LIST_REF.test(String(text)) && !tabs.length && !(R1.ents || []).length && !R.subject.length && !(R1.time && /^(explicit|relative_to_open)$/.test(R1.time.origin || '')) && !pre.time) {
+      R.measure.op = 'rows'; R.dependency = { kind: 'needs_context', reasons: ['anaphor:list'], source: 'v2' }; deps = true;
+    }
+    /* ۱.۴.۵۳: فرمان شمارش («بشمار اسنپ») = تعداد، نه جمع یا فهرست */
+    if (/(^| )(بشمار|بشمر|بشمرید|شمارش)( |$)/.test(String(text)) && (!R.measure.op || /^(sum|rows)$/.test(R.measure.op))) R.measure.op = 'count';
+    /* ۱.۴.۵۳: زمانِ صریحِ برداشته‌شده از متن («همه ماه‌ها»، «از اول پروژه تا الان») بر همه مقدم است */
+    if (pre.time) {
+      R.time = clone(pre.time);
+      if (pre.only && !deps) { R.dependency = { kind: 'needs_context', reasons: ['refine:time'], source: 'v2' }; deps = true; R.measure.op = null; }
+    }
     /* ابهام‌های بی‌نیاز به داده (از L2/L3) */
     /* E1-اصلاح ب و ج: ابهامِ v1 فقط fallback است. هر دلیل یک «دقت» دارد:
          ۳ = ساخت چندواژه‌ای مستند در v2 (مثل «یه پروژه»، جملهٔ خبری با فعل صرف‌شده)
@@ -59485,9 +59560,10 @@ function openProjectRowPicker(secId) {
     var v1Amb = R1.act === 'ask' && R1.ask ? { field: R1.ask.reason === 'two_periods' || R1.ask.reason === 'ambiguous_time' ? 'time' : R1.ask.reason === 'number_without_role' ? 'amount_or_count' : 'request', reason: R1.ask.reason, candidates: [], data_dependent: false, source: 'v1', specificity: /^(two_periods|ambiguous_time|number_without_role|tab_switch_subject|contradiction|ambiguous_amount|vague_size)$/.test(R1.ask.reason) ? 2 : 0 } : null;
     var v2Amb = [];
     if (R.speech_act.kind === 'statement' && !deps) v2Amb.push({ field: 'intent', reason: 'statement_without_request', candidates: ['query', 'other'], data_dependent: false, source: 'v2', specificity: 3, evidence: R.speech_act.verb ? [R.speech_act.verb.form] : [] });
+    if (legacyKnown.length) v2Amb.push({ field: 'intent', reason: 'not_understood', candidates: [], data_dependent: false, source: 'v2', specificity: 5, evidence: legacyKnown });
     var unk = R.subject.filter(function (s) { return s.scope === 'unknown'; })[0];
     if (unk) v2Amb.push({ field: 'subject', reason: 'entity_unknown', candidates: [], data_dependent: false, source: 'v2', specificity: 3, evidence: unk.evidence || [] });
-    var v2Decided = !!R.measure.op || (deps && R.presentation.kind !== 'default') || /^(statement|meta_dialogue)$/.test(R.speech_act.kind) || v2Amb.length;
+    var v2Decided = !!R.measure.op || !!(pre.time && pre.only) || (deps && R.presentation.kind !== 'default') || /^(statement|meta_dialogue)$/.test(R.speech_act.kind) || v2Amb.length;
     if (v1Amb) {
       var consumed = v1Amb.reason === 'number_without_role' && v2Amb.some(function (a) { return (a.evidence || []).some(function (w) { return (R1.unresolved || []).some(function (u) { return u.kind === 'number_without_role' && N._key(u.text) === N._key(w); }); }); });
       if (v1Amb.specificity === 0 && v2Decided) R.v1_ambiguity_dropped = { reason: v1Amb.reason, why: 'v2_has_reading' };
@@ -59598,6 +59674,10 @@ function openProjectRowPicker(secId) {
     var T = N.Context.timePolicy, out1 = STOCK[req.measure.op] || 'number';
     if (req.measure.compare && req.measure.compare.items && req.measure.compare.items.length) return { kind: 'compare', items: req.measure.compare.items.map(function (x) { return T({ output: 'number', time: x }, world); }), origin: 'explicit' };
     var t = req.time && req.time.kind !== 'unspecified' ? req.time : null;
+    /* ۱.۴.۵۳ (سیاست قطعی): سؤال دربارهٔ یک پروژه بی بازهٔ صریح ← از اولین تراکنش تاریخ‌دارِ همان پروژه تا امروز (فقط سنجه‌های غیرانباشته؛ سایر گزارش‌ها بی‌تغییر) */
+    var pj = (req.subject || []).filter(function (s) { return s.type === 'project' && s.scope === 'one' && s.values && s.values.length === 1; })[0];
+    if (t && t.kind === 'project_to_date') return { kind: 'project_to_date', origin: t.origin || 'explicit', range: null };
+    if (!t && pj && /^(sum|count|avg|max|min|rows|breakdown)$/.test(req.measure.op || '')) return { kind: 'project_to_date', origin: 'policy:project', range: null };
     return T({ output: out1, time: t }, world);
   }
   function turn(text, world, S) {
@@ -59611,7 +59691,7 @@ function openProjectRowPicker(secId) {
     var mentions = ((S.last && S.last.mentions) || []).concat((t.request.subject || []).filter(function (s) { return !SUBJ.test(s.type); })).slice(-6);
     S.last = { req: clone(t.request), turn: S.turn, empty: !!result.empty, mentions: mentions }; S.pending = null; return S;
   }
-  root.HKNLU2 = { version: 2, parse: parse2, newState: newState, resolve: resolve2, gate: gate2, time: time2, turn: turn, commit: commit };
+  root.HKNLU2 = { PROTECTED: PROTECTED, ROLE: { cmd: ROLE_CMD, fill: ROLE_FILL }, version: 2, parse: parse2, newState: newState, resolve: resolve2, gate: gate2, time: time2, turn: turn, commit: commit };
 })(typeof window !== 'undefined' ? window : this);
     /* ===== ۱.۴.۲۴: دستیار هوشمند — تفسیر درخواست فارسی =====
        متن را با واژه‌نامهٔ 18f به کدهای معنایی تبدیل می‌کند، غلط‌تایپی‌ها را اصلاح می‌کند و یک فرمان ساختاریافته می‌سازد.
@@ -60799,10 +60879,11 @@ function openProjectRowPicker(secId) {
       var q = String(text || '').trim();
       if (!q) return { role: 'bot', kind: 'text', text: 'چیزی ننوشتی. مثلاً: «بیمه تویوتا را پیدا کن».' };
       hkAsstTraceBegin(q);
+      if (hkNluExpOn() && hkNluReady()) hkConvGet();   /* ۱.۴.۵۳-آزمایشی: با تغییر فضای داده پیش از هر چیز زمینه پاک شود */
       var gs = hkAsstGuideStep(q);
       if (gs) { hkAsstTraceStep('guide', { note: 'گام‌به‌گام راهنما' }); return hkAsstTraceEnd(gs); }
       /* ۱.۴.۵۲-آزمایشی: فقط با «آزمایش موتور جدید دستیار» روشن (18s)؛ null یعنی بی اجرای ابزار به همین مسیر فعلی برمی‌گردد */
-      if (hkNluExpOn()) { var nr = hkNluAsk(q); if (nr) return hkAsstTraceEnd(nr); }
+      if (hkNluExpOn() && hkNluReady()) return hkAsstTraceEnd(hkCoreAsk(q));
       /* ۱.۴.۵۰: گفتار محاوره‌ای و غلط‌های تایپی رایج پیش از هر تحلیلی یکسان می‌شوند (هر دو موتور) */
       var q0 = q;
       try { q = hkAsstColloq(q) || q; } catch (eCq) {}
@@ -60816,11 +60897,11 @@ function openProjectRowPicker(secId) {
          بازگشت به موتور قبلی: hkAsstSetEngine('legacy') (کلید داخلی، در رابط دیده نمی‌شود). */
       if ((engine || hkAsstEngine()) === 'chain') {
         var cr = hkAsstAskChain(q);
-        if (cr) { hkAsstTraceStep('chain_answered', {}); return hkAsstTraceEnd(hkNluOldAnswered(withNotes(cr))); }
+        if (cr) { hkAsstTraceStep('chain_answered', {}); return hkAsstTraceEnd(withNotes(cr)); }
         var tc = _hkAsstTrace && _hkAsstTrace.chain, cm = tc && tc.match, why = tc ? (tc.error ? 'exception' : (cm && cm.clarification && cm.clarification.reason) || (cm && cm.status) || 'unknown') : 'no_chain_trace';
         hkAsstTraceStep('chain_handoff_to_legacy', { reason: why });
       } else hkAsstTraceStep('engine_legacy_selected', {});
-      return hkAsstTraceEnd(hkNluOldAnswered(withNotes(hkAsstAskLegacy(q))));
+      return hkAsstTraceEnd(withNotes(hkAsstAskLegacy(q)));
     }
     /* مسیر قبلی دستیار (بی‌تغییر): پس از مرحلهٔ راهنمای گام‌به‌گام */
     function hkAsstAskLegacy(q) {
@@ -60870,30 +60951,65 @@ function openProjectRowPicker(secId) {
       });
       return out.slice(0, 3);
     }
-    /* ===== ۱.۴.۵۲-آزمایشی: پل «موتور جدید دستیار» (Request v2؛ 18p/18q/18r) به ابزارهای فعلی =====
-       طرح: docs/assistant-nlu/runtime-integration-design-fa.md
+    /* ===== ۱.۴.۵۳-آزمایشی: پل «موتور جدید دستیار» (Request v2؛ 18p/18q/18r) به ابزارهای فعلی =====
+       طرح: docs/assistant-nlu/mission2-design-fa.md و runtime-integration-design-fa.md
        - فقط وقتی کاربر در «ابزارهای دستیار» گزینهٔ «آزمایش موتور جدید دستیار» را روشن کند (کلید _asstNluExp = '1'؛ پیش‌فرض خاموش).
-         با کلید خاموش هیچ تابعی از موتور جدید صدا زده نمی‌شود و دستیار دقیقاً مثل قبل کار می‌کند.
-       - موتور جدید فقط می‌فهمد؛ اجرا با همان ابزارها و همان hkAsstFinish (یک نقطهٔ اجرا، همان متن، کارت، جدول و نمودار).
-       - بازگشت به موتور فعلی فقط «پیش از» اجرای ابزار (خطا، گپ/راهنما، «نفهمیدم»، سنجه یا فیلتری که پل ندارد)؛ پس از اجرا هرگز
-         (پرچم executed)، پس هیچ درخواستی دو بار اجرا نمی‌شود.
-       - زمینه‌ها جدا: موتور جدید وضعیت خودش را دارد؛ هر بار یک موتور پاسخ داده‌ای بدهد، زمینهٔ دیگری باطل می‌شود.
-       - بازخورد آزمایش فقط روی همین گوشی (_asstNluFb)؛ هیچ ارسالی به سرور نیست. */
+         با کلید خاموش هیچ تابعی از موتور جدید (18t تا 18w) صدا زده نمی‌شود و ابزار «projects.range» حتی ثبت نیست.
+       - این فایل: نگاشت Request v2 ← فرمان ابزار، ابزار خواندنیِ projects.range، پرسش‌های روشن‌کننده. مسیریابی، حافظه و نگهبان در 18t/18u. */
     var HK_NLU_EXP_KEY = STORAGE_KEY + '_asstNluExp';
-    var HK_NLU_FB_KEY = STORAGE_KEY + '_asstNluFb';
-    var _hkNlu = { S: null, at: 0 };
     function hkNluExpOn() { try { return localStorage.getItem(HK_NLU_EXP_KEY) === '1'; } catch (e) { return false; } }
     function hkNluReady() { return typeof HKNLU !== 'undefined' && typeof HKNLU2 !== 'undefined' && !!HKNLU.Context; }
-    function hkNluReset() { _hkNlu = { S: null, at: 0 }; }
-    /* زمینهٔ موتور فعلی (زنجیره‌ای و قبلی)؛ «باز کن» و فهرست آخر (hkAsstSetTarget) دست نمی‌خورند */
-    function hkNluOldCtxReset() { try { _hkAsstCtx = null; _hkAsstPending = null; hkAsstChainReset(); } catch (e) {} }
     function hkNluExpSet(on) {
       try { if (on) localStorage.setItem(HK_NLU_EXP_KEY, '1'); else localStorage.removeItem(HK_NLU_EXP_KEY); } catch (e) {}
-      hkNluReset(); hkNluOldCtxReset();
+      /* هر دو حالت از صفر شروع می‌کنند: حافظهٔ مرجع و متغیرهای قدیمی پاک می‌شوند */
+      try { hkConvReset('flag_toggle'); } catch (e1) {}
+      try { _hkAsstCtx = null; _hkAsstPending = null; hkAsstChainReset(); } catch (e2) {}
+      try { hkCoreTools(on); } catch (e3) {}
       return hkNluExpOn();
     }
-    /* موتور فعلی پاسخ داده‌ای داد: زمینهٔ موتور جدید کهنه است */
-    function hkNluOldAnswered(r) { try { if (r && r.kind === 'result' && hkNluExpOn()) hkNluReset(); } catch (e) {} return r; }
+
+    /* ---------- ابزار خواندنیِ «پروژه تا امروز» (فقط وقتی کلید روشن است در HK_ASST_TOOLS ثبت می‌شود) ----------
+       بازه: از اولین تراکنش «تاریخ‌دار» ثبت‌شده برای همان پروژه تا امروز (getTodayPersian). تاریخ شروع واقعی پروژه ذخیره نمی‌شود.
+       تراکنش‌های بعد از امروز در جمع نمی‌آیند و جدا گزارش می‌شوند. روز=۰: ماه گذشته ← در جمع؛ ماه جاری ← «تاریخ نامشخص» جدا؛ ماه آینده ← آینده. */
+    function hkCoreProjectRangeRun(a) {
+      var p = String(a.project || '').trim(), sub = hkAsstSubjects().filter(function (s) { return s.id === p || s.name === p || s.key === hkAsstKey(p); })[0];
+      if (!sub) throw new Error('پروژه‌ای با این نام پیدا نشد');
+      var td; try { td = getTodayPersian(); } catch (e) { td = { y: currentYear, m: currentMonth, d: 1 }; }
+      var todayKey = td.y * 10000 + td.m * 100 + td.d, curYM = td.y * 100 + td.m;
+      var projRows = hkAsstFilter(hkAsstRows(), { project: sub.name }), first = null;
+      projRows.forEach(function (r) { if (r.d > 0 && (first === null || r.dateKey < first.dateKey)) first = r; });
+      var f = { project: sub.name };
+      ['tab', 'text', 'textAny', 'unionCats', 'cats', 'amountEq', 'amountMin', 'amountMax', 'amountGt', 'amountLt', 'status'].forEach(function (k) { if (a[k] != null) f[k] = a[k]; });
+      var rows = hkAsstFilter(hkAsstRows(), f), inR = [], later = [], und = [], before = [], firstYM = first ? first.y * 100 + first.m : null;
+      rows.forEach(function (r) {
+        var ym = r.y * 100 + r.m;
+        if (!first) { (ym > curYM ? later : und).push(r); return; }        /* بی هیچ تراکنش تاریخ‌دار: بازه تعریف‌پذیر نیست؛ هیچ عددی قطعی نمی‌شود */
+        if (r.d > 0) { (r.dateKey <= todayKey ? inR : later).push(r); }
+        else if (ym < firstYM) before.push(r);                              /* روز=۰ پیش از ماهِ اولین تراکنش تاریخ‌دار: بیرون از بازه */
+        else if (ym < curYM) inR.push(r);                                   /* روز=۰ در بازه (ماه‌های گذشته، از ماه اولین تراکنش) */
+        else if (ym === curYM) und.push(r);                                 /* روز=۰ ماه جاری: تاریخ نامشخص، جدا */
+        else later.push(r);                                                 /* روز=۰ ماه آینده: آینده */
+      });
+      var brief = function (rs) { var s = hkAsstStats(rs); return { count: s.count, sum: s.sum, incomeSum: s.incomeSum, expenseSum: s.expenseSum }; };
+      var op = a.op || 'sum', st = hkAsstStats(inR);
+      var out = { id: sub.id, name: sub.name, op: op, tab: a.tab || null, from: first ? { y: first.y, m: first.m, d: first.d } : null, to: td, count: st.count, sum: st.sum, avg: st.avg, incomeSum: st.incomeSum, expenseSum: st.expenseSum, balance: st.balance,
+        incomplete: st.incomplete, later: brief(later), undated: brief(und), before: brief(before), no_dated: !first, total: st.sum };
+      if (/^(rows|max|min)$/.test(op)) {
+        var srt = a.sort || (op === 'max' ? 'amountDesc' : op === 'min' ? 'amountAsc' : 'dateDesc'), L = inR.slice();
+        if (srt === 'amountDesc') L.sort(function (x, y) { return y.amount - x.amount; }); else if (srt === 'amountAsc') L.sort(function (x, y) { return x.amount - y.amount; }); else if (srt === 'dateAsc') L.sort(function (x, y) { return x.dateKey - y.dateKey; }); else L.sort(function (x, y) { return y.dateKey - x.dateKey; });
+        out.items = L.slice(0, Math.min(Math.max(parseInt(a.limit, 10) || (op === 'rows' ? 50 : 1), 1), 200)).map(hkAsstPublic);
+      }
+      if (op === 'breakdown') {
+        var gm = {}; inR.forEach(function (r) { var k = r.tab === 'income' ? 'income' : hkAsstCatOf(r), g = gm[k] || (gm[k] = { key: k, count: 0, sum: 0 }); g.count++; g.sum += r.amount; });
+        out.groups = Object.keys(gm).map(function (k) { return gm[k]; }).sort(function (x, y) { return y.sum - x.sum; }).slice(0, 50); out.by = 'category';
+      }
+      return out;
+    }
+    function hkCoreTools(on) {
+      if (on) { if (!HK_ASST_TOOLS['projects.range']) HK_ASST_TOOLS['projects.range'] = { readOnly: true, args: ['project', 'tab', 'text', 'textAny', 'unionCats', 'cats', 'amountEq', 'amountMin', 'amountMax', 'amountGt', 'amountLt', 'status', 'op', 'sort', 'limit'], run: hkCoreProjectRangeRun }; }
+      else delete HK_ASST_TOOLS['projects.range'];
+    }
+    try { if (hkNluExpOn()) hkCoreTools(true); } catch (eT) {}
 
     /* ---------- نگاشت Request v2 ← فرمان ابزار فعلی ---------- */
     function hkNluYmd(k) { k = +k; return Math.floor(k / 10000) + '-' + Math.floor((k % 10000) / 100) + '-' + (k % 100); }
@@ -60906,12 +61022,13 @@ function openProjectRowPicker(secId) {
     }
     function hkNluTimeLabel(tm) {
       if (!tm || tm.kind === 'all') return 'همهٔ زمان‌ها';
+      if (tm.kind === 'project_to_date') return 'از اولین تراکنش ثبت‌شده برای این پروژه تا امروز';
       if (tm.kind === 'month') return HK_ASST_MONTH_NAMES[tm.m - 1] + ' ' + toPersianDigits(String(tm.y));
       if (tm.kind === 'year') return 'سال ' + toPersianDigits(String(tm.y));
       if (tm.range) { var f = hkNluYmd(tm.range.from).split('-'), t = hkNluYmd(tm.range.to).split('-'); return 'از ' + toPersianDigits(f[2] + ' ' + HK_ASST_MONTH_NAMES[f[1] - 1]) + ' تا ' + toPersianDigits(t[2] + ' ' + HK_ASST_MONTH_NAMES[t[1] - 1]); }
       return '';
     }
-    /* فیلترهای مشترک؛ null یعنی پل این ترکیب را ندارد (بازگشت امن پیش از اجرا) */
+    /* فیلترهای مشترک؛ null یعنی پل این ترکیب را ندارد */
     function hkNluFilters(r, tab) {
       var a = {};
       if (tab === 'expense' || tab === 'income') a.tab = tab;
@@ -60934,35 +61051,71 @@ function openProjectRowPicker(secId) {
     }
     function hkNluUnderstood(intent, a, tm) {
       var b = Object.assign({}, a); delete b.dateFrom; delete b.dateTo;
-      if (b.cats) b.cats = b.cats.map(function (c) { try { return hkAsstCatLabel(c) || c; } catch (e) { return c; } });   /* دستهٔ ساخت کاربر: نام، نه شناسه */
+      if (b.cats) b.cats = b.cats.map(function (c) { try { return hkAsstCatLabel(c) || c; } catch (e) { return c; } });
       var u = ''; try { u = hkAsstUnderstood(intent, b); } catch (e) { u = ''; }
       if (tm && tm.kind !== 'month' && tm.kind !== 'year') { var tl = hkNluTimeLabel(tm); if (tl) u += (u ? '، ' : '') + tl; }
       return u;
     }
-    /* برنامهٔ اجرا: { cmd, chart?: 'cat'|'section'|'tab' } یا null */
+    /* ۱.۴.۵۳-آزمایشی (۴.۳): مشاوره (advice) و بودجه بر پایهٔ «ماه باز» برنامه‌اند (سه ماهِ منتهی به آن)، نه «امروز»؛ پیش‌بینی (insights.forecast) جداست و از امروز می‌آید.
+       ماه باز از خود برنامه (currentYear/currentMonth) می‌آید؛ هیچ تاریخ جایگزین یا ساختگی ساخته نمی‌شود. */
+    function hkNluOpenYM() { var y = 0, m = 0; try { y = +currentYear; m = +currentMonth; } catch (e) { y = 0; m = 0; } return (y > 1300 && m >= 1 && m <= 12) ? { y: y, m: m } : null; }
+    function hkNluAdvicePlan(kind, rawQ) {
+      var o = hkNluOpenYM(); if (!o) return null;
+      var args = kind === 'budget' ? { anchorY: o.y, anchorM: o.m } : { year: o.y, month: o.m };
+      return { adv: kind, openYM: o, cmd: { tool: kind === 'budget' ? 'insights.budget' : 'insights.advice', args: args, explain: kind === 'budget' ? 'bud' : 'adv', understood: '', corrections: [], followUps: (typeof HK_ASST_FOLLOW !== 'undefined' && HK_ASST_FOLLOW[kind === 'budget' ? 'BUD' : 'ADV']) || [], chipRaw: true, rawQ: rawQ || '', nlu: true, intent: kind } };
+    }
+    /* درخواست «مشاوره» دربارهٔ پس‌انداز (چطور پس‌انداز کنم، چطوری پول کنار بذارم، چطور سیو کنم…) = advice. پرسش دربارهٔ مبلغ/وضعیت پس‌انداز ثبت‌شده (پس‌اندازم چقدره؟) و هدف با مبلغ همچنان مسیر savings/goal قدیمی است. */
+    function hkNluAdvisoryKind(q) {
+      var T = ' ' + String(q || '').replace(/\u200c/g, ' ').replace(/[،,؟?!.؛:"«»()]/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
+      if (/[0-9۰-۹]|میلیون|میلیارد|ملیارد|هزار/.test(T)) return null;
+      var HOW = /(چطور(?!ه( |$)|م( |$)| بود| گذشت)|چطوری|چجوری|چگونه|چه جوری|چیکار کنم|چی کار کنم|(^| )(راه|راهی)( |$)|راهکار|ایده|نکته|توصیه|پیشنهاد|کمکم کن|بتونم|می ?تونم|میتونم|بهتره|باید)/;
+      var SAVE = /(پس ?انداز|کنار (بذارم|بزارم|بگذارم|بذاریم|بزاریم)|(^| )سیو|ذخیره|جمع کنم|پول جمع)/;
+      if (/پس ?انداز(م| ام| من| هام| های من| هامو)?( چقدر| چقد| چنده| چیه| چیا| چی| چطوره)|(چقدر|چقد) پس ?انداز (دارم|داریم)|ارز و طلا|طلا و ارز|(دلار|سکه|طلا|یورو)/.test(T)) return null;
+      return HOW.test(T) && SAVE.test(T) ? 'advice' : null;
+    }
+    /* پرسش دربارهٔ مبلغ/وضعیتِ پس‌اندازِ ثبت‌شده (پس‌اندازم چقدره؟) ← مسیر و ابزار savings؛ «پول/پس‌انداز» به‌تنهایی گزارش عمومی ماه نیست */
+    function hkNluSavingsStatus(q) {
+      var T = ' ' + String(q || '').replace(/\u200c/g, ' ').replace(/[،,؟?!.؛:"«»()]/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
+      if (hkNluAdvisoryKind(q)) return false;
+      return /پس ?انداز(م| ام| من| هام| های من| هامو)?( چقدره| چقدر| چقده| چقد| چنده| چیه| چیا| چی)( |$)|(چقدر|چقد) پس ?انداز (دارم|داریم|کردم|کردیم)|پس ?اندازهام|پس ?اندازهای من|پس ?انداز دارم|ارز و طلا( م| ام| من)? (چقدره|چقدر|چقده|چقد|چنده|چیه)( |$)/.test(T) && !/[0-9۰-۹]|میلیون|میلیارد|هزار/.test(T);
+    }
+    /* پیش‌بینی آینده (آخر ماه چقدر خرج می‌کنم؟) از وضعیت جاری جداست: ابزار پیش‌بینی، بر پایهٔ «امروز» */
+    function hkNluForecastAsk(q) {
+      var T = ' ' + String(q || '').replace(/\u200c/g, ' ').replace(/[،,؟?!.؛:"«»()]/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
+      if (/(بودجه|پیشنهاد|چطور|چگونه|چجوری)/.test(T)) return false;
+      return /(آخر ماه|پایان ماه|ته ماه|تا آخر ماه|تا پایان ماه|پیش ?بینی)/.test(T) || (/ماه (آینده|بعد)( |$)/.test(T) && /(چقدر|چقد)/.test(T) && /(خرج|هزینه)/.test(T) && /(می ?کنم|میکنم|می ?شه|میشه|می ?رسه)/.test(T));
+    }
+    /* برنامهٔ اجرا: { cmd, chart?, label?, project? } یا null */
     function hkNluPlan(t) {
       var r = t.request, m = r.measure || {}, op = m.op, pres = (r.presentation && r.presentation.kind) || 'default';
-      if (m.idx || r.of) return null;                         /* ارجاع ترتیبی: همان مسیر فعلی با فهرست آخر */
-      var tx = (r.txn_resolved && r.txn_resolved.value) || (r.txn_type && r.txn_type.value) || 'unspecified', tab = /^(income|expense)$/.test(tx) ? tx : null;
+      if (m.idx || r.of) return null;
+      var tx = (r.txn_resolved && r.txn_resolved.origin !== 'data' && r.txn_resolved.value) || (r.txn_type && r.txn_type.value) || 'unspecified', tab = /^(income|expense)$/.test(tx) ? tx : null;
       var subj = r.subject || [], first = function (ty) { return subj.filter(function (s) { return s.type === ty; })[0]; };
       var base = { explain: '', corrections: (r.corrections || []).slice(0, 3), followUps: [], rawQ: r.text, nlu: true };
-      if (op === 'debt') { var pr = first('person'); return { cmd: Object.assign(base, { tool: 'insights.ledger', args: { person: pr && pr.scope === 'one' ? pr.values[0] : '' }, intent: 'ledger' }) }; }
+      if (op === 'advice' || op === 'budget') return hkNluAdvicePlan(op, r.text);
+      if (op === 'debt') { var pr = first('person'); return { cmd: Object.assign(base, { tool: 'insights.ledger', args: pr && pr.scope === 'one' && pr.values[0] ? { person: pr.values[0] } : {}, intent: 'ledger' }) }; }
       if (op === 'balance' || op === 'entity_list') {
         var pj = first('project'); if (!pj) return null;
         if (op === 'balance' && pj.scope === 'one' && pj.values.length === 1) return { cmd: Object.assign(base, { tool: 'projects.summary', args: { project: pj.values[0] }, intent: 'projsum' }) };
-        return { cmd: Object.assign(base, { tool: 'projects.list', args: {}, intent: 'projlist' }) };
+        return { projbal: op === 'balance', cmd: Object.assign(base, { tool: 'projects.list', args: {}, intent: 'projlist' }) };
       }
+      /* «میانگین خرج ماهانه‌ام» میانگین ماهانه است (ابزار مخصوص Chain)، نه جمع این ماه: پل ندارد */
+      if (/(^| )(میانگین|متوسط)( |$)/.test(String(r.text || '')) && /ماهانه|ماهیانه|هر ماه|در ماه|ماهی/.test(String(r.text || ''))) return null;
       var a = hkNluFilters(r, tab); if (!a) return null;
-      /* مقایسهٔ دو ماه */
       if (m.compare && m.compare.items && m.compare.items.length) {
         var it = (t.time && t.time.items) || [];
         if (m.compare.axis !== 'time' || it.length !== 2 || it.some(function (x) { return x.kind !== 'month'; }) || a.textAny || a.project || a.account || Object.keys(a).some(function (k) { return /^amount/.test(k); })) return null;
         var ca = { a: { year: it[0].y, month: it[0].m }, b: { year: it[1].y, month: it[1].m } }; if (a.tab) ca.tab = a.tab; if (a.text) ca.text = a.text; if (a.cats) ca.cats = a.cats;
-        return { cmd: Object.assign(base, { tool: 'reports.compare', args: ca, intent: 'compare', understood: '' }) };
+        return { chartAsked: pres === 'chart', cmd: Object.assign(base, { tool: 'reports.compare', args: ca, intent: 'compare', understood: '' }) };
+      }
+      /* پروژه بی بازهٔ صریح: از اولین تراکنش تاریخ‌دارِ همان پروژه تا امروز (سیاست قطعی) */
+      if (t.time && t.time.kind === 'project_to_date') {
+        if (!a.project || a.account || !/^(sum|count|avg|max|min|rows|breakdown)$/.test(op || '')) return null;
+        var pa = Object.assign({}, a, { op: op }); if (m.limit) pa.limit = m.limit; if (m.sort) pa.sort = m.sort;
+        return { project: true, chart: pres === 'chart' && /^(sum|count|avg|rows|breakdown|max|min)$/.test(op) ? 'category' : null, label: hkNluTimeLabel(t.time), cmd: Object.assign(base, { tool: 'projects.range', args: pa, intent: op === 'rows' || op === 'max' || op === 'min' ? 'search' : op, understood: '' }) };
       }
       if (!hkNluTimeArgs(t.time, a)) return null;
       var tl = hkNluTimeLabel(t.time);
-      /* نمودار: از همان شرط‌ها؛ نتیجهٔ گروه‌بندی یک بار گرفته و به نمودار تبدیل می‌شود */
       if (pres === 'chart' && /^(sum|count|avg|rows|breakdown|max|min)$/.test(op || '')) {
         var by = a.tab === 'income' ? 'section' : a.tab === 'expense' ? 'category' : 'tab';
         return { chart: by, label: tl, cmd: Object.assign(base, { tool: 'transactions.group', args: Object.assign({ by: by }, a), intent: 'group', understood: '' }) };
@@ -60975,28 +61128,96 @@ function openProjectRowPicker(secId) {
       }
       if (/^(sum|count|avg)$/.test(op || '')) {
         if (pres === 'table' || pres === 'list') return { cmd: Object.assign(base, { tool: 'transactions.search', args: Object.assign({ sort: 'dateDesc', limit: 50 }, a), intent: 'search', understood: hkNluUnderstood('search', a, t.time) }) };
-        if (m.limit) return null;                            /* «جمع ۵ تای آخر»: پل ندارد */
+        if (m.limit) return null;
         return { cmd: Object.assign(base, { tool: 'transactions.aggregate', args: a, explain: op === 'sum' ? '' : op, intent: op, understood: hkNluUnderstood(op, a, t.time) }) };
       }
-      if (op === 'max' || op === 'min') return { label: tl, cmd: Object.assign(base, { tool: 'transactions.search', args: Object.assign({ sort: op === 'max' ? 'amountDesc' : 'amountAsc', limit: m.limit || 1 }, a), explain: op === 'max' ? 'بیشترین' : 'کمترین', intent: op, understood: hkNluUnderstood(op, a, t.time) }) };
+      if (op === 'max' || op === 'min') return { label: tl, topN: m.limit > 1 ? m.limit : 0, cmd: Object.assign(base, { tool: 'transactions.search', args: Object.assign({ sort: op === 'max' ? 'amountDesc' : 'amountAsc', limit: m.limit || 1 }, a), explain: op === 'max' ? 'بیشترین' : 'کمترین', intent: op, understood: hkNluUnderstood('search', a, t.time) }) };
       if (op === 'rows') {
         var srt = m.sort === 'amountDesc' || m.sort === 'amountAsc' || m.sort === 'dateAsc' ? m.sort : 'dateDesc';
-        return { cmd: Object.assign(base, { tool: 'transactions.search', args: Object.assign({ sort: srt, limit: m.limit || 50 }, a), intent: 'search', understood: hkNluUnderstood('search', a, t.time) }) };
+        return { label: tl, topN: m.limit > 1 ? m.limit : 0, cmd: Object.assign(base, { tool: 'transactions.search', args: Object.assign({ sort: srt, limit: m.limit || 50 }, a), intent: 'search', understood: hkNluUnderstood('search', a, t.time) }) };
       }
       return null;
     }
-    /* نتیجهٔ گروه‌بندی ← دادهٔ نمودار دایره‌ای (همان شکل insights.chart، همان رسم) */
     function hkNluChartFrom(res, by, label, tab) {
       var pal = ['#9ee858', '#32d74b', '#30d5c8', '#4f9dff', '#bf5af2', '#ffd60a', '#ff9f0a', '#8e8e93'], total = 0;
       var items = (res.groups || []).filter(function (g) { return g.sum > 0; }).map(function (g, i) {
         total += g.sum;
-        if (by === 'category') return { label: hkAsstCatLabel(g.key), id: g.key, sum: g.sum, color: hkCatColor(g.key) };
+        if (by === 'category') return { label: g.key === 'income' ? 'درآمد' : hkAsstCatLabel(g.key), id: g.key, sum: g.sum, color: hkCatColor(g.key) };
         if (by === 'tab') return { label: g.key === 'income' ? 'درآمد' : 'هزینه', sum: g.sum, color: g.key === 'income' ? 'var(--hk-income)' : 'var(--hk-expense)' };
         return { label: g.key, sum: g.sum, color: pal[i % pal.length] };
       });
       items.forEach(function (o) { o.share = total ? o.sum / total : 0; });
       if (items.length > 8) { var rest = items.slice(7), rs = rest.reduce(function (s, o) { return s + o.sum; }, 0); items = items.slice(0, 7).concat([{ label: 'سایر', sum: rs, share: total ? rs / total : 0, color: '#8e8e93' }]); }
       return { tab: tab || 'expense', by: 'cat', label: label, total: total, items: items };
+    }
+    function hkNluProjectText(res, plan) {
+      var nm = '«' + res.name + '»', basis = 'از اولین تراکنش ثبت‌شده برای این پروژه تا امروز', tab = res.tab, M = hkAsstMoney, N = hkAsstNum;
+      if (!res.from) return 'برای پروژهٔ ' + nm + ' هنوز هیچ تراکنش تاریخ‌دار ثبت نشده؛ پس بازهٔ «از اولین تراکنش ثبت‌شده تا امروز» ساخته نمی‌شود و عدد قطعی نمی‌دهم.' + (res.undated && res.undated.count ? '\n' + N(res.undated.count) + ' تراکنش بدون روز دارد؛ تا روزشان مشخص نشود در هیچ گزارشی از اولین تراکنش نمی‌آید.' : '');
+      var kind = tab === 'income' ? 'درآمد' : tab === 'expense' ? 'خرج' : 'تراکنش‌ها', op = res.op, t;
+      if (!res.count) t = 'برای پروژهٔ ' + nm + ' (' + basis + ') تراکنشی با این شرط ثبت نشده است.';
+      else if (op === 'count') t = 'پروژهٔ ' + nm + ' ' + basis + ': ' + N(res.count) + ' تراکنش' + (tab ? ' ' + kind : '') + '.';
+      else if (op === 'avg') t = 'پروژهٔ ' + nm + ' ' + basis + ': میانگین هر تراکنش ' + M(res.avg) + ' (از ' + N(res.count) + ' تراکنش).';
+      else if (op === 'max' || op === 'min') { var it = (res.items || [])[0]; t = (op === 'max' ? 'بیشترین ' : 'کمترین ') + kind + ' پروژهٔ ' + nm + ' ' + basis + (it ? ': «' + it.desc + '» با ' + M(it.amount) + '.' : '.'); }
+      else if (op === 'rows') t = N(res.count) + ' تراکنش برای پروژهٔ ' + nm + ' ' + basis + '؛ جمع مبلغ‌ها ' + M(res.sum) + '.';
+      else if (op === 'breakdown') t = 'پروژهٔ ' + nm + ' ' + basis + ' به تفکیک دسته:';
+      else if (tab) t = (tab === 'income' ? 'درآمد' : 'خرج') + ' پروژهٔ ' + nm + ' ' + basis + ': ' + M(res.sum) + ' (' + N(res.count) + ' تراکنش).';
+      else t = 'پروژهٔ ' + nm + ' ' + basis + ' (' + N(res.count) + ' تراکنش)؛ نوع را نگفتی، پس جدا می‌گویم:\nهزینه: ' + M(res.expenseSum) + '\nدرآمد: ' + M(res.incomeSum) + '\nمانده: ' + M(res.balance);
+      var notes = [];
+      if (res.later && res.later.count) notes.push(N(res.later.count) + ' تراکنش بعد از امروز هم برای این پروژه ثبت شده (جمع ' + M(res.later.sum) + ') که در این عدد نیامده.');
+      if (res.before && res.before.count) notes.push(N(res.before.count) + ' تراکنش بدون روز در ماه‌های پیش از اولین تراکنش تاریخ‌دار پروژه هست (جمع ' + M(res.before.sum) + ') که بیرون از بازه ماند و در این عدد نیست.');
+      if (res.undated && res.undated.count) notes.push(N(res.undated.count) + ' تراکنش ماه جاری تاریخ نامشخص دارد (جمع ' + M(res.undated.sum) + ') و جدا شمرده شد؛ در این عدد نیست.');
+      if (res.incomplete) notes.push(N(res.incomplete) + ' ردیف ناقص (بدون مبلغ) شمرده نشد.');
+      return t + (notes.length ? '\n' + notes.join(' ') : '');
+    }
+    /* اجرای یک برنامهٔ اعتبارسنجی‌شده؛ تنها نقطهٔ اجرای ابزار در مسیر موتور جدید (hkAsstFinish) */
+    function hkNluExecute(plan) {
+      var cmd = plan.cmd, fr = hkAsstFinish(cmd), tb = cmd.args && cmd.args.tab;
+      if (!fr || fr.kind !== 'result' || !fr.data) return fr;
+      if (plan.project && fr.tool === 'projects.range') {
+        var res = fr.data;
+        if (res.groups) {
+          if (plan.chart) { var cd0 = hkNluChartFrom(res, 'category', plan.label, tb); fr.tool = 'insights.chart'; fr.data = cd0; fr.text = hkNluProjectText(res, plan).replace(/\s*به تفکیک دسته:$/, '') + (cd0.total ? ' (نمودار)' : ''); return fr; }
+        } else if (plan.chart) { return fr; }
+        if (res.items) { fr.tool = 'transactions.search'; fr.data = { count: res.count, total: res.sum, incomplete: res.incomplete, items: res.items }; }
+        else if (res.groups) { fr.tool = 'transactions.group'; fr.data = { by: 'category', groups: res.groups }; }
+        fr.text = hkNluProjectText(res, plan); fr.project_range = { later: res.later, undated: res.undated, before: res.before, no_dated: res.no_dated, from: res.from, to: res.to, count: res.count, sum: res.sum, incomeSum: res.incomeSum, expenseSum: res.expenseSum, balance: res.balance, avg: res.avg };
+        return fr;
+      }
+      var mm = cmd.intent;
+      if (plan.adv && /^insights\.(advice|budget)$/.test(fr.tool) && fr.data && !fr.data.empty && plan.openYM) {
+        fr.text = 'بر پایهٔ سه ماهِ منتهی به ' + hkAsstMonthLabel(plan.openYM.y, plan.openYM.m) + ' (ماه بازِ برنامه):\n' + fr.text;
+      }
+      /* نوعِ استنتاج‌شده از داده به ابزار نمی‌رود (tab خالی)؛ ولی اگر همهٔ ردیف‌های مطابق از یک نوع‌اند، پاسخ همان یک‌خطیِ آن نوع است، نه سه‌خطی درآمد/هزینه/مانده */
+      if (fr.tool === 'transactions.aggregate' && !tb && fr.data.count > 0 && (fr.data.incomeSum === 0 || fr.data.expenseSum === 0)) {
+        var tab2 = fr.data.incomeSum === 0 ? 'expense' : 'income', c2 = Object.assign({}, cmd, { args: Object.assign({}, cmd.args, { tab: tab2 }), understood: String(cmd.understood || '').replace('همهٔ تراکنش‌ها', tab2 === 'income' ? 'درآمدها' : 'هزینه‌ها') });
+        var hd2 = hkAsstHeader(c2, true); fr.text = (hd2 ? hd2 + '\n' : '') + hkAsstSummary(cmd.tool, fr.data, c2);
+      }
+      /* ۱.۴.۵۳-آزمایشی (۴.۱): «N تای اول/بزرگ‌ترین»؛ عدد و متن مربوط به همان N ردیف نمایش‌داده‌شده است، نه همهٔ ردیف‌های مطابق */
+      if (plan.topN && fr.tool === 'transactions.search' && fr.data.items && fr.data.items.length > 1 && fr.data.items.length < fr.data.count) {
+        var tn = fr.data.items.length, shownSum = fr.data.items.reduce(function (t, x) { return t + (x.amount || 0); }, 0), srt0 = cmd.args.sort;
+        var wd = srt0 === 'amountDesc' ? 'بزرگ‌ترین' : srt0 === 'amountAsc' ? 'کوچک‌ترین' : srt0 === 'dateAsc' ? 'اولین' : 'آخرین', kd = tb === 'income' ? 'درآمدها' : tb === 'expense' ? 'خرج‌ها' : 'تراکنش‌ها';
+        fr.text = hkAsstNum(tn) + ' تا از ' + wd + ' ' + kd + (plan.label ? ' در ' + plan.label : '') + '؛ جمع این ' + hkAsstNum(tn) + ' تا: ' + hkAsstMoney(shownSum) + ' (از ' + hkAsstNum(fr.data.count) + ' تراکنش مطابق).' + (fr.data.incomplete > 0 ? '\n' + hkAsstNum(fr.data.incomplete) + ' ردیف ناقص (بدون مبلغ) شمرده نشد.' : '');
+        fr.data = Object.assign({}, fr.data, { total: shownSum, matched_total: fr.data.total });
+      }
+      /* «ماندهٔ پروژه‌ها»: مانده = درآمد − هزینهٔ هر پروژه با همهٔ تراکنش‌های ثبت‌شده (انباشته) و جمع همهٔ پروژه‌ها */
+      if (plan.projbal && fr.tool === 'projects.list' && fr.data.projects && fr.data.projects.length) {
+        var ps = fr.data.projects, totB = 0, ln = ['مانده (درآمد منهای هزینه) پروژه‌ها، با همهٔ تراکنش‌های ثبت‌شده:'];
+        ps.forEach(function (pp) { var bl = (pp.incomeSum || 0) - (pp.expenseSum || 0); totB += bl; ln.push('• ' + pp.name + ': ' + hkAsstMoney(bl) + ' (درآمد ' + hkAsstMoney(pp.incomeSum || 0) + '، هزینه ' + hkAsstMoney(pp.expenseSum || 0) + ')'); });
+        ln.push('جمع مانده همهٔ پروژه‌ها: ' + hkAsstMoney(totB));
+        fr.text = ln.join('\n'); fr.balance_all = { projects: ps.map(function (pp) { return { name: pp.name, income: pp.incomeSum || 0, expense: pp.expenseSum || 0, balance: (pp.incomeSum || 0) - (pp.expenseSum || 0) }; }), total: totB };
+      }
+      /* درخواست نمودارِ یک مقایسه: ابزار نمودار مقایسه‌ای نداریم؛ همان مقایسه می‌ماند و صادقانه گفته می‌شود */
+      if (plan.chartAsked && fr.tool === 'reports.compare') fr.text = 'نمودار مقایسهٔ دو ماه هنوز ندارم؛ همین مقایسه را به‌صورت عدد می‌گذارم:\n' + fr.text;
+      if ((mm === 'max' || mm === 'min') && fr.data.items && fr.data.items.length === 1) {
+        var it = fr.data.items[0];
+        fr.text = (mm === 'max' ? 'بیشترین ' : 'کمترین ') + (tb === 'income' ? 'درآمد' : tb === 'expense' ? 'خرج' : 'تراکنش') + (plan.label ? ' در ' + plan.label : '') + (cmd.args.text ? ' (فقط «' + cmd.args.text + '»)' : '') + ': «' + it.desc + '» با ' + hkAsstMoney(it.amount) + (it.day ? ' (' + toPersianDigits(String(it.day)) + ' ' + HK_ASST_MONTH_NAMES[it.m - 1] + ' ' + toPersianDigits(String(it.y)) + ')' : '') + '.' + ((cmd.corrections || []).length ? '\n' + cmd.corrections.map(function (c) { return '«' + c.from + '» را «' + c.to + '» در نظر گرفتم.'; }).join(' ') : '');
+      }
+      if (plan.chart && fr.data.groups) {
+        var cd = hkNluChartFrom(fr.data, plan.chart, plan.label, tb);
+        fr.tool = 'insights.chart'; fr.data = cd;
+        fr.text = cd.total ? 'اینم نمودار ' + (plan.chart === 'tab' ? 'درآمد و هزینهٔ ' : tb === 'income' ? 'درآمدِ ' : 'خرجِ ') + (cmd.args.text ? '«' + cmd.args.text + '» در ' : '') + plan.label + '؛ جمعش ' + hkAsstMoney(cd.total) + '.' : 'برای این شرط‌ها در ' + plan.label + ' چیزی ثبت نشده که نمودارش رو بکشم.';
+      }
+      return fr;
     }
 
     /* ---------- پرسش روشن‌کننده (فارسی طبیعی، بی اصطلاح فنی) ---------- */
@@ -61007,87 +61228,575 @@ function openProjectRowPicker(secId) {
       if (rs === 'txn_type_unspecified') return out('تفکیک خرج‌ها رو بگم یا درآمدها؟', ['خرج', 'درآمد']);
       if (rs === 'tab_switch_subject') { var nm = A.tab === 'income' ? 'درآمد' : 'خرج'; return out('منظورت ' + nm + 'ِ همان «' + A.term + '» است، یا کل ' + (A.tab === 'income' ? 'درآمدها' : 'خرج‌ها') + 'ی همان بازه؟', ['همون ' + A.term, 'همه‌ش']); }
       if (rs === 'entity_unknown') { var ps = []; try { ps = (loadFinancialSubjects() || []).map(function (s) { return s.name; }).filter(Boolean).slice(0, 4); } catch (e) {} return out(ps.length ? 'کدوم پروژه؟' : 'هنوز پروژه‌ای ثبت نکرده‌ای.', ps); }
+      if (rs === 'unresolved_term') { var sg = []; try { sg = hkAsstSuggest(A.term) || []; } catch (e5) { sg = []; } return out('«' + A.term + '» رو توی ردیف‌ها، دسته‌ها، پروژه‌ها و حساب‌هات پیدا نکردم. منظورت کدوم بود؟', sg); }
       if (rs === 'statement_without_request') return out('گفتی «' + r.text + '». من فقط حساب‌ها رو می‌خونم و چیزی ثبت نمی‌کنم؛ چی رو برات حساب کنم؟ مثلاً «درآمد این ماه چقدر شد؟»');
       if (rs === 'number_without_role') return out(X.number_without_role(r));
       if (X[rs]) return out(X[rs](r));
       return null;
     }
-
-    /* ---------- اجرای یک نوبت ---------- */
     function hkNluSnap(t, extra) {
       var r = (t && t.request) || {}, m = r.measure || {};
       return Object.assign({ route: t && t.gate ? t.gate.route : '', reason: t && t.gate ? (t.gate.reason || '') : '', op: m.op || null, group_by: m.group_by || [], presentation: r.presentation ? r.presentation.kind : '',
         txn_type: r.txn_type ? r.txn_type.value : '', txn_resolved: r.txn_resolved ? r.txn_resolved.value : null, subject: (r.subject || []).map(function (s) { return s.type + ':' + s.scope + (s.values && s.values.length ? ':' + s.values.join('+') : ''); }),
-        time: t && t.time ? hkNluTimeLabel(t.time) : '', resolution: r.resolution || '', speech_act: r.speech_act ? r.speech_act.kind : '' }, extra || {});
+        time: t && t.time ? hkNluTimeLabel(t.time) : '', time_kind: t && t.time ? t.time.kind : '', limit: m.limit || null, resolution: r.resolution || '', speech_act: r.speech_act ? r.speech_act.kind : '', unresolved: (r.unresolved_terms || []).map(function (u) { return u.text || ''; }) }, extra || {});
     }
-    function hkNluAsk(q) {
-      if (!hkNluReady()) return null;
-      var raw = String(q || '').trim();
-      if (/^نظر\s*[:：]/.test(raw)) return hkNluFbComment(raw.replace(/^نظر\s*[:：]\s*/, ''));
-      if (!_hkNlu.S || Date.now() - _hkNlu.at > 900000) _hkNlu.S = HKNLU2.newState();
-      var S = _hkNlu.S, snap = JSON.stringify(S), t, plan, why = '';
-      var back = function (w) { try { _hkNlu.S = JSON.parse(snap); } catch (e) { hkNluReset(); } hkAsstTraceStep('nlu2_fallback', { reason: w, interp: t ? hkNluSnap(t) : null }); return null; };
-      try {
-        t = HKNLU2.turn(raw, HKNLU.worldFromApp(), S);
-        var g = t.gate;
-        if (g.route === 'clarify') {
-          if (g.reason === 'not_understood') return back('not_understood');
-          var cr = hkNluClarify(t); if (!cr) return back('clarify_without_text:' + g.reason);
-          HKNLU2.commit(S, t, null); _hkNlu.at = Date.now(); hkNluOldCtxReset();
-          cr.engine = 'nlu2'; cr.nlu = hkNluSnap(t); hkAsstTraceStep('nlu2', { interp: cr.nlu });
-          return cr;
-        }
-        if (g.route !== 'execute') return back('route:' + g.route);
-        plan = hkNluPlan(t); if (!plan) return back('no_plan:' + (t.request.measure.op || 'none'));
-      } catch (e) { return back('exception:' + String(e && e.message || e)); }
-      /* از این‌جا ابزار اجرا می‌شود: حداکثر یک بار و بی بازگشت به موتور دیگر */
-      var fr, executed = false;
-      try {
-        executed = true;
-        fr = hkAsstFinish(plan.cmd);
-        /* بیشترین/کمترین: خود ردیف و مبلغش در جملهٔ اصلی */
-        var mm = plan.cmd.intent; if ((mm === 'max' || mm === 'min') && fr && fr.kind === 'result' && fr.data && fr.data.items && fr.data.items.length === 1) {
-          var it = fr.data.items[0], tb = plan.cmd.args.tab;
-          fr.text = (mm === 'max' ? 'بیشترین ' : 'کمترین ') + (tb === 'income' ? 'درآمد' : tb === 'expense' ? 'خرج' : 'تراکنش') + (plan.label ? ' در ' + plan.label : '') + (plan.cmd.args.text ? ' (فقط «' + plan.cmd.args.text + '»)' : '') + ': «' + it.desc + '» با ' + hkAsstMoney(it.amount) + (it.day ? ' (' + toPersianDigits(String(it.day)) + ' ' + HK_ASST_MONTH_NAMES[it.m - 1] + ' ' + toPersianDigits(String(it.y)) + ')' : '') + '.' + ((plan.cmd.corrections || []).length ? '\n' + plan.cmd.corrections.map(function (c) { return '«' + c.from + '» را «' + c.to + '» در نظر گرفتم.'; }).join(' ') : '');
-        }
-        if (plan.chart && fr && fr.kind === 'result' && fr.data && fr.data.groups) {
-          var cd = hkNluChartFrom(fr.data, plan.chart, plan.label, plan.cmd.args.tab);
-          fr.tool = 'insights.chart'; fr.data = cd;
-          fr.text = cd.total ? 'اینم نمودار ' + (plan.chart === 'tab' ? 'درآمد و هزینهٔ ' : plan.cmd.args.tab === 'income' ? 'درآمدِ ' : 'خرجِ ') + (plan.cmd.args.text ? '«' + plan.cmd.args.text + '» در ' : '') + plan.label + '؛ جمعش ' + hkAsstMoney(cd.total) + '.' : 'برای این شرط‌ها در ' + plan.label + ' چیزی ثبت نشده که نمودارش رو بکشم.';
-        }
-      } catch (e2) { fr = { role: 'bot', kind: 'text', text: 'نشد این را حساب کنم. یه بار دیگه، با جملهٔ دیگری بپرس.' }; why = String(e2 && e2.message || e2); }
-      try {
-        var d = fr && fr.data, empty = !!(d && ((d.count === 0) || (d.groups && !d.groups.length) || (d.total === 0 && d.items)));
-        HKNLU2.commit(S, t, fr && fr.kind === 'result' ? { empty: empty } : { error: true }); _hkNlu.at = Date.now();
-        hkNluOldCtxReset(); hkAsstSetTarget(fr); hkAsstMissedLog(raw, fr);
-        fr.engine = 'nlu2'; fr.nlu = hkNluSnap(t, { tool: plan.cmd.tool, args: plan.cmd.args, executed: executed, error: why || null });
-        hkAsstTraceStep('nlu2', { interp: fr.nlu });
-      } catch (e3) {}
-      return fr;
+    /* ===== ۱.۴.۵۳-آزمایشی: حافظهٔ مرجع واحد گفتگو، آداپتور Legacy و نگهبان اجرا =====
+       طرح: «آزمایش موتور جدید دستیار» (کلید _asstNluExp؛ پیش‌فرض خاموش). با کلید خاموش هیچ تابعی از این فایل صدا زده نمی‌شود.
+       یک منبع حقیقت: HK_CONV (فقط RAM، حداکثر ۱۵ دقیقه، وابسته به scope_key فضای دادهٔ فعال).
+       متغیرهای قدیمی دستیار (_hkAsstCtx، _hkAsstChainState، _hkAsstPending، _hkAsstLastTarget، _hkAsstLastList، _hkAsstGuide) حافظهٔ مستقل نیستند:
+       آداپتور آن‌ها را پیش از هر نوبت از HK_CONV می‌سازد (hydrate) و پس از نوبت نتیجه را به همان HK_CONV برمی‌گرداند (commit).
+       «آخرین پرسش پاسخ‌داده‌شده» فقط یک رکورد است (HK_CONV.last)؛ نمای دیگرِ آن (ctx قدیمی یا Request v2) همیشه از همان رکورد مشتق می‌شود، ذخیره‌شدهٔ جدا نیست. */
+    var HK_CONV_TTL = 900000;
+    var HK_CONV = null;
+    function hkConvHash(s) { var h = 5381, i; s = String(s || ''); for (i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; return 'h-' + h.toString(36); }
+    /* شناسهٔ فضای دادهٔ فعال: کلید ذخیرهٔ خانواده (یا «local») + حساب مشترک؛ شناسهٔ دستگاه کافی نیست */
+    function hkConvScopeKey() {
+      var s = '';
+      try { s = familyStorageKey(familyCode) + '|' + (typeof sharedAccountId !== 'undefined' ? sharedAccountId : ''); } catch (e) { s = 'unknown'; }
+      return hkConvHash(s);
+    }
+    function hkConvNew(scope, reason) {
+      return { v: 1, scope: scope, born: Date.now(), at: Date.now(), turn: 0, seq: 0, last: null, pending: null, correction: null, ask: null, alias: {},
+        legacy: { pending: null, target: null, list: null, guide: null, chain: null, chainSeq: -1 }, resets: reason ? [{ reason: reason, at: Date.now() }] : [] };
+    }
+    function hkConvReset(reason) {
+      HK_CONV = hkConvNew(hkConvScopeKey(), reason || 'manual');
+      /* متغیرهای قدیمی فقط نمای آداپتورند؛ با پاک شدن حافظهٔ مرجع آن‌ها هم پاک می‌شوند */
+      try { _hkAsstCtx = null; _hkAsstPending = null; _hkAsstLastTarget = null; _hkAsstLastList = null; _hkAsstGuide = null; hkAsstChainReset(); } catch (e) {}
+      return HK_CONV;
+    }
+    /* حافظهٔ معتبر؛ با تغییر فضای داده یا پایان عمر پاک می‌شود */
+    function hkConvGet() {
+      var sc = hkConvScopeKey();
+      if (!HK_CONV) HK_CONV = hkConvNew(sc, 'init');
+      else if (HK_CONV.scope !== sc) hkConvReset('scope_change');
+      else if (Date.now() - HK_CONV.at > HK_CONV_TTL) hkConvReset('expired');
+      return HK_CONV;
+    }
+    function hkConvStable(o) {
+      if (o == null || typeof o !== 'object') return JSON.stringify(o === undefined ? null : o);
+      if (Array.isArray(o)) return '[' + o.map(hkConvStable).join(',') + ']';
+      return '{' + Object.keys(o).sort().map(function (k) { return JSON.stringify(k) + ':' + hkConvStable(o[k]); }).join(',') + '}';
     }
 
-    /* ---------- بازخورد آزمایش (فقط محلی) ---------- */
-    function hkNluMask(s) { return String(s == null ? '' : s).replace(/[0-9۰-۹][0-9۰-۹٬,.]{3,}/g, '#').slice(0, 220); }
-    function hkNluFbList() { try { var a = JSON.parse(localStorage.getItem(HK_NLU_FB_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
-    function hkNluFbSave(a) { try { localStorage.setItem(HK_NLU_FB_KEY, JSON.stringify(a.slice(-200))); } catch (e) {} }
-    function hkNluFbLog(q, msg, good) {
+    /* ---------- نمای قدیمی (ctx) و نمای v2 (Request) از «آخرین پاسخ» ---------- */
+    var HK_CONV_CTX_TOOLS = /^(transactions\.(aggregate|search|group)|insights\.(overview|top|trend|chart|monthavg|share))$/;
+    function hkConvCtxFromCmd(cmd) {
+      if (!cmd || !cmd.tool || !HK_CONV_CTX_TOOLS.test(cmd.tool)) return null;
+      return { tool: cmd.tool, args: Object.assign({}, cmd.args || {}), explain: cmd.explain || '', intent: cmd.intent || '', yearExplicit: !!cmd.yearExplicit, catAmb: cmd.catAmb || null, at: Date.now() };
+    }
+    function hkConvReqFromCtx(ctx) {
+      if (!ctx || !/^(transactions\.(aggregate|search|group)|insights\.chart)$/.test(ctx.tool || '')) return null;
+      var a = ctx.args || {}, op = 'sum', gb = [], lim = null, sort = null, pres = 'default';
+      if (ctx.tool === 'transactions.aggregate') op = ctx.explain === 'count' ? 'count' : ctx.explain === 'avg' ? 'avg' : 'sum';
+      else if (ctx.tool === 'transactions.search') { op = 'rows'; lim = a.limit || null; sort = a.sort || null; if (a.limit === 1 && /^amount(Desc|Asc)$/.test(a.sort || '')) op = a.sort === 'amountDesc' ? 'max' : 'min'; }
+      else { op = 'breakdown'; gb = ['category']; if (ctx.tool === 'insights.chart') pres = 'chart'; }
+      var subj = [];
+      if (a.text) subj.push({ type: 'row_term', scope: 'one', values: [String(a.text)], origin: 'context' });
+      else if (a.textAny && a.textAny.length) subj.push({ type: 'row_term', scope: 'many', values: a.textAny.slice(), origin: 'context' });
+      if (a.cats && a.cats.length) subj.push({ type: 'category', scope: a.cats.length > 1 ? 'many' : 'one', values: a.cats.slice(), origin: 'context' });
+      if (a.project) subj.push({ type: 'project', scope: 'one', values: [String(a.project)], origin: 'context' });
+      var time = { kind: 'unspecified', origin: null };
+      if (a.month && a.year) time = { kind: 'month', y: a.year, m: a.month, origin: 'explicit' };
+      else if (a.year && !a.dateFrom) time = { kind: 'year', y: a.year, origin: 'explicit' };
+      else if (!a.year && !a.month && !a.dateFrom) time = { kind: 'all', origin: 'explicit' };
+      var amt = {}; ['Eq', 'Min', 'Max', 'Gt', 'Lt'].forEach(function (k) { if (a['amount' + k] != null) amt[k.toLowerCase()] = a['amount' + k]; });
+      return { v: 2, text: '', speech_act: { kind: 'question' }, measure: { op: op, compare: null, group_by: gb, limit: lim, sort: sort, idx: null }, presentation: { kind: pres, origin: 'context' },
+        txn_type: { value: a.tab === 'income' || a.tab === 'expense' ? a.tab : 'unspecified', origin: 'context' }, subject: subj, exclude: [], amount: amt, time: time,
+        dependency: { kind: 'standalone', reasons: [] }, correction: null, ambiguity: [], meta: null, v1: null, evidence: [], unresolved: [] };
+    }
+    function hkConvLastReq(c) { var L = c && c.last; if (!L) return null; if (L.req) return L.req; if (L.ctx && !L.reqDerived) { L.reqDerived = true; L.req = hkConvReqFromCtx(L.ctx); } return L.req || null; }
+    function hkConvLastCtx(c) { var L = c && c.last; return L && L.ctx ? L.ctx : null; }
+    /* spec کمینهٔ Chain از آخرین پاسخ (Chain فقط binding، slots و resume را از spec قبلی می‌خواند) */
+    function hkConvChainPrev(c) {
+      var ctx = hkConvLastCtx(c); if (!ctx) return null;
+      var b = { tool: ctx.tool, args: Object.assign({}, ctx.args), explain: ctx.explain, intent: ctx.intent, yearExplicit: !!ctx.yearExplicit, catAmb: ctx.catAmb || null, followUps: [] };
+      var sl = null; try { sl = hkAsstSpecSlots(b.args, b); } catch (e) { sl = null; }
+      return { action: 'run_tool', intent: b.intent, binding: b, slots: sl, resume: null };
+    }
+
+    /* ---------- آداپتور Legacy ---------- */
+    function hkConvHydrate(c) {
+      var ctx = hkConvLastCtx(c);
+      _hkAsstCtx = ctx ? Object.assign({}, ctx, { at: c.last.at }) : null;
+      _hkAsstPending = c.legacy.pending; _hkAsstLastTarget = c.legacy.target; _hkAsstLastList = c.legacy.list; _hkAsstGuide = c.legacy.guide;
+      var ch = c.legacy.chain;
+      if (!ch || c.legacy.chainSeq !== c.seq) ch = { prev: hkConvChainPrev(c), at: c.last ? c.last.at : 0 };
+      _hkAsstChainState = ch;
+      c.legacy.hyd = { ctx: _hkAsstCtx, prev: ch.prev };
+    }
+    /* پس از اجرای مسیر قدیمی: اگر پاسخ داده‌ای داد، همان رکورد مرجع به‌روز می‌شود */
+    function hkConvCommitLegacy(c, reply) {
+      var h = c.legacy.hyd || {}, changed = (_hkAsstCtx !== h.ctx) || (_hkAsstChainState && _hkAsstChainState.prev !== h.prev);
+      if (changed) {
+        c.seq++;
+        var ctx = _hkAsstCtx && _hkAsstCtx.tool ? _hkAsstCtx : null, d = reply && reply.data;
+        c.last = { src: 'legacy', seq: c.seq, at: Date.now(), ctx: ctx, req: null, empty: !!(d && (d.count === 0 || (d.groups && !d.groups.length) || (d.items && !d.items.length && d.total === 0))), mentions: [], reply_id: reply && reply.reply_id || null };
+        c.legacy.chain = _hkAsstChainState; c.legacy.chainSeq = c.seq;
+      }
+      hkConvSaveScratch(c);
+    }
+    function hkConvSaveScratch(c) { c.legacy.pending = _hkAsstPending; c.legacy.target = _hkAsstLastTarget; c.legacy.list = _hkAsstLastList; c.legacy.guide = _hkAsstGuide; c.at = Date.now(); }
+    /* پس از پاسخ موتور جدید: رکورد مرجع از همان فرمان اجراشده و Request ساخته می‌شود؛ زمینهٔ Chain دیگر معتبر نیست (seq) */
+    function hkConvCommitAnswer(c, info) {
+      c.seq++;
+      c.last = { src: 'v2', seq: c.seq, at: Date.now(), ctx: hkConvCtxFromCmd(info.cmd), req: info.req || null, empty: !!info.empty, mentions: info.mentions || [], reply_id: info.reply_id || null, turn: c.turn };
+      c.pending = null; hkConvSaveScratch(c);
+    }
+    /* وضعیت V2 برای همین نوبت (نما از رکورد مرجع؛ پس از نوبت دوباره به رکورد برمی‌گردد) */
+    function hkConvV2State(c) {
+      var L = c.last, req = hkConvLastReq(c), S = HKNLU2.newState();
+      S.turn = c.turn; S.pending = c.pending;
+      if (req) S.last = { req: req, turn: L.turn || c.turn - 1, empty: !!L.empty, mentions: L.mentions || [] };
+      return S;
+    }
+
+    /* ---------- نگهبان اجرای ابزار ---------- */
+    var _hkExecG = null;
+    function hkExecGuardBegin(turnId) {
+      if (_hkExecG) hkExecGuardEnd();
+      var orig = window.hkAsstExec, g = { turn: turnId, orig: orig, map: {}, real: [], blocked: 0 };
+      window.hkAsstExec = function (name, args) {
+        var key = name + '|' + hkConvStable(args || {});
+        if (Object.prototype.hasOwnProperty.call(g.map, key)) { g.blocked++; return JSON.parse(JSON.stringify(g.map[key])); }
+        var out = orig(name, args);
+        g.map[key] = out; g.real.push({ tool: name, key: key });
+        return out;
+      };
+      _hkExecG = g; return g;
+    }
+    function hkExecGuardEnd() {
+      var g = _hkExecG; if (!g) return null;
+      window.hkAsstExec = g.orig; _hkExecG = null;
+      var seen = {}, dup = 0; g.real.forEach(function (r) { if (seen[r.key]) dup++; seen[r.key] = 1; });
+      return { turn: g.turn, real: g.real.length, blocked: g.blocked, duplicate_real: dup, tools: g.real.map(function (r) { return r.tool; }) };
+    }
+    /* ===== ۱.۴.۵۳-آزمایشی: مسیریاب نیت (Intent Router) + هستهٔ اجرای امن (فقط با «آزمایش موتور جدید دستیار») =====
+       یک درخواست = یک تصمیم Router (منجمد) = یک مسیر. لایه‌های پایین‌تر فقط می‌توانند «نمی‌توانم» بگویند (Decline)، نه مسیر را عوض کنند.
+       مسیرهای غیرمالی با همان کد و متن Legacy پاسخ می‌گیرند (hkAsstAskLegacy پس از تأیید خشکِ تحلیلگر)؛ فقط مسیرهای مالی به موتور جدید می‌رسند.
+       همهٔ ابزارها فقط‌خواندنی‌اند؛ پیش از اجرا اعتبارسنجی (validatePlan) و هر ابزار با آرگومان یکسان حداکثر یک بار اجرا می‌شود (نگهبان 18t). */
+    var HK_ROUTES = ['finance_query', 'conversation', 'navigation', 'app_setting', 'write_operation', 'refusal', 'correction', 'clarification', 'date_time_meta', 'unknown'];
+    var HK_ROUTE_BOOT = Math.random().toString(36).slice(2, 7), _hkRouteN = 0;
+    function hkRouteNorm(q) { return hkAsstNorm(q).replace(/[،,؟?!.؛:"«»()\/]/g, ' ').replace(/\s+/g, ' ').trim(); }
+    var HK_RT_NAVV = /(^| )(برو|ببر|بریم|ببرم|ببرمت|برگرد|برگردم|برگردیم|بازگرد|باز کن|بازکن|بازش کن|هدایت کن|هدایتم کن|منو ببر|بیا)( |$)/;
+    var HK_RT_NAVW = { 'برگرد': 1, 'برگردم': 1, 'برگردیم': 1, 'بازگرد': 1, 'برو': 1, 'ببر': 1, 'بریم': 1, 'ببرم': 1, 'ببرمت': 1, 'بیا': 1, 'هدایت': 1, 'هدایتم': 1, 'منو': 1 };
+    var HK_RT_DATE = /(^| )(تاریخ|تاریخی|ساعت|امروز چندمه|چندمه|چندم|چه روزی|چه روزیه|چه ماهی|چه ماهیه|چه سالی|روز هفته)( |$)/;
+    var HK_RT_FINN = /(خرج|هزینه|مخارج|درآمد|درامد|دخل|تراکنش|ردیف|پروژه|قرض|بدهی|طلب|مبلغ|جمع|مجموع|تعداد|میانگین|بیشترین|کمترین|موجودی|مانده|قسط|بودجه|پس ?انداز|کارت|حساب)/;
+    var HK_RT_CHATIN = /(بتونیم|می ?تونیم|میتونیم|می ?توانیم|میتوانیم|بیا) .*(صحبت|حرف|گپ|چت)|(صحبت|حرف|گپ) (بزنیم|کنیم)/;
+    var HK_RT_WEALTH = /(پولدار|ثروتمند|میلیونر|پول در|سرمایه گذاری|ثروت)/;
+    var HK_RT_WRITE = /(^| )(حذف|پاک|پاکش|ویرایش|ثبتش|اضافه|ثبت کن|وارد کن|ایجاد کن|عوض کن|تغییر بده|اصلاح کن|تنظیم کن|کنسل کن|لغو کن|بنویس|ذخیره کن)( |$)/;
+    var HK_RT_CORR = /^(نه|نخیر|اشتباه)\b.*(منظور|بود|نبود)|(^| )(منظورم|منظور من)( |$)|اشتباه (فهمیدی|گرفتی|شد)|درست نفهمیدی|اینطور نبود|این نبود/;
+    /* «نقش» واژه‌ها: دستور و پرکننده؛ هرگز عبارت جست‌وجو نیستند */
+
+    /* پاسخ به پرسش روشن‌کنندهٔ در انتظار فقط وقتی «شبیه پاسخ» باشد؛ پرسش تازه پرسش تازه است (پرسش در انتظار می‌ماند تا ۱۵ دقیقه) */
+    /* پیام فقط تغییر ماه است («مهر چطور؟»، «آذر چی؟»): نه پاسخ به پرسش در انتظار و نه پرسش تازه */
+    function hkCoreIsMonthTok(w) { try { return hkAsstMonthsIn(w).length > 0; } catch (e) { return false; } }
+    var HK_CORE_TIME_FILL = /^(چطور|چطوره|چی|چیه|چقدر|چقدره|چقد|و|هم|برای|پس|اگه|اگر|بود|شد|رو|را)$/;
+    function hkCoreTimeOnly(T) {
+      var ws = String(T || '').split(' ').filter(Boolean); if (!ws.length || ws.length > 4) return false;
+      var months = ws.filter(hkCoreIsMonthTok); if (!months.length) return false;
+      return ws.every(function (w) { return hkCoreIsMonthTok(w) || HK_CORE_TIME_FILL.test(w) || HK_CORE_TIME_FILL.test(hkAsstKey(w)); });
+    }
+    function hkRouteLooksLikeAnswer(T, c) {
+      var words = T ? T.split(' ') : []; if (!words.length || words.length > 4) return false;
+      if (c.correction && c.correction.kind === 'project_pick') { try { return hkAsstSubjects().some(function (s) { return T.split(' ').some(function (w) { return hkAsstKey(w) === hkAsstKey(s.name); }) || hkAsstKey(T) === hkAsstKey(s.name); }); } catch (e) { return false; } }
+      var A = c.ask;
+      if (A && A.reason === 'unresolved_term' && hkCoreTimeOnly(T)) return false;
+      if (A) {
+        var hasFin = HK_RT_FINN.test(T) || /[0-9۰-۹]/.test(T), months = 0; try { months = hkAsstMonthsIn(T).length; } catch (eM) { months = 0; }
+        if (A.reason === 'unresolved_term' || A.reason === 'typo_tie') return !hasFin && !months;
+        if (A.reason === 'number_without_role') return /(تعداد|مبلغ|تومان|تومن|پول)/.test(T);
+        if (A.reason === 'entity_unknown') { try { return hkAsstSubjects().some(function (s) { return T.split(' ').some(function (w) { return hkAsstKey(w) === hkAsstKey(s.name); }); }); } catch (eE) { return false; } }
+      }
+      var P = c.pending && c.pending.req && c.pending.req.ambiguity && c.pending.req.ambiguity[0]; if (!P) return false;
+      if (P.reason === 'tab_ambiguous' || P.reason === 'txn_type_unspecified') return /(خرج|هزینه|مخارج|برداشت|درآمد|درامد|واریز|دریافتی)/.test(T);
+      if (P.reason === 'tab_switch_subject') return /(همون|همین|همان|کل|همه|همش|تمام)/.test(T);
+      return false;
+    }
+    function hkRouteProbeLegacy(q) {
+      var spec = null; try { spec = hkAsstAnalyze(q, { prev: null }); } catch (e) { spec = null; }
+      return spec;
+    }
+    function hkRouteOwnNav(T) {
+      if (!HK_RT_NAVV.test(T)) return null;
+      var words = T.split(' ').filter(function (w) { return w && !HK_ASST_NAV_FILL[w] && !HK_RT_NAVW[w]; }), P = words.join(' ');
+      if (!P) return { nav: null, P: '' };
+      var nav = null; try { nav = hkAsstFindNav(P); } catch (e) { nav = null; }
+      return { nav: nav, P: P };
+    }
+    /* تصمیم Router؛ خروجی منجمد */
+    function hkRoute(q, c) {
+      var T = hkRouteNorm(q), ev = [];
+      var R = function (route, conf, reason, extra) { return Object.freeze(Object.assign({ v: 1, route: route, confidence: conf, reason: reason, evidence: ev.slice(), alternatives: [] }, extra || {})); };
+      var words = T ? T.split(' ') : [], hasFin = HK_RT_FINN.test(T);
+      if (/^نظر\s*[:：]/.test(String(q).trim())) { ev.push({ rule: 'R-FB-COMMENT' }); return R('conversation', 1, 'feedback_comment'); }
+      /* ۱) نوشتن: بدون استثنا رد می‌شود (جملهٔ پرسشیِ دارای سنجه مثل «اضافه خرج چقدر بود» نوشتن نیست) */
+      var measureQ = /(چقدر|چند|جمع|مجموع|میانگین|تعداد)/.test(T);
+      if (HK_RT_WRITE.test(T) && !(measureQ && !/(کن|بده|بکن)( |$)/.test(T))) { ev.push({ rule: 'R-WRITE' }); return R('write_operation', 0.95, 'write_verb'); }
+      /* ۲) ناوبری با فعل ناوبری و مقصد شناخته‌شده، پیش از هر ابزار مالی */
+      var on = hkRouteOwnNav(T);
+      if (on && on.nav) { ev.push({ rule: 'R-NAV-OWN', target: on.nav.id }); return R('navigation', 0.95, 'nav_verb+known_target', { target: { kind: 'nav', id: on.nav.id } }); }
+      var spec = hkRouteProbeLegacy(q), act = spec && spec.action, why = spec && spec.trace ? (spec.trace.filter(function (t) { return t.slot === 'action'; }).map(function (t) { return t.detail || ''; }).join(' ')) : '';
+      if (act === 'app_action') { ev.push({ rule: 'R-LEGACY-APP' }); return R('app_setting', 0.9, 'legacy_app_action'); }
+      /* «نشونم بده/بیار» با نشانهٔ مالی (خرج، دسته…) درخواست نمایش داده است، نه رفتن به بخش؛ فقط فعل صریح ناوبری یا جملهٔ بی نشانهٔ مالی ناوبری می‌شود */
+      if (act === 'navigate' && (HK_RT_NAVV.test(T) || !hasFin)) { ev.push({ rule: 'R-LEGACY-NAV' }); return R('navigation', 0.9, 'legacy_navigate'); }
+      if (on && !on.nav && on.P) { ev.push({ rule: 'R-NAV-UNKNOWN-TARGET' }); return R('navigation', 0.6, 'nav_verb_unknown_target'); }
+      /* ۳) تاریخ و ساعت */
+      if (HK_RT_DATE.test(T) && !HK_RT_FINN.test(T.replace(/(^| )(تاریخ|ساعت)( |$)/g, ' '))) { ev.push({ rule: 'R-DATE' }); return R('date_time_meta', 0.9, 'date_time_question'); }
+      if (act === 'chat' && /(^|:)(DATE|TIME|DLEFT)/.test(why)) { ev.push({ rule: 'R-LEGACY-DATE' }); return R('date_time_meta', 0.9, 'legacy_date_chat'); }
+      if (act === 'refuse' && /write_operation/.test(JSON.stringify(spec.clarification || '') + why)) return R('write_operation', 0.9, 'legacy_write');
+      /* ۳.۴) درخواست مشاورهٔ پس‌انداز (چطور پس‌انداز کنم / چطوری پول کنار بذارم) = advice، نه گزارش عمومی و نه ابزار savings */
+      if (hkNluAdvisoryKind(q)) { ev.push({ rule: 'R-ADVISORY' }); return R('finance_query', 0.85, 'savings_advice'); }
+      if (hkNluSavingsStatus(q)) { ev.push({ rule: 'R-SAVINGS-STATUS' }); return R('finance_query', 0.85, 'savings_status'); }
+      if (hkNluForecastAsk(q)) { ev.push({ rule: 'R-FORECAST' }); return R('finance_query', 0.85, 'forecast'); }
+      /* ۳.۵) پرسش دربارهٔ علتِ پرسشِ خود دستیار («چرا این سؤال رو از من می‌پرسی؟»): گفتگوست، نه درخواست مالی و نه پاسخ به پرسش در انتظار */
+      if (/(^| )(چرا|برای چی|واسه چی|به چه دلیل)( |$).*(س[وؤ]ال|پرسش).*(می ?پرسی|میپرسی|می ?پرسید|می ?کنی)|^(چرا|برای چی|واسه چی) (می ?پرسی|میپرسی|می ?پرسید)( |$)/.test(T) && !hasFin) { ev.push({ rule: 'R-WHY-ASKED' }); return R('conversation', 0.9, 'why_asked'); }
+      /* ۳.۸) تغییر فقط ماه در میانهٔ پرسشِ «واژهٔ ناشناخته»: همان پرسش (و واژه) می‌ماند (۴.۳) */
+      if (c && c.ask && c.ask.reason === 'unresolved_term' && hkCoreTimeOnly(T)) { ev.push({ rule: 'R-ASK-TIME' }); return R('clarification', 0.8, 'ask_time_change'); }
+      /* ۴) اصلاح */
+      if (HK_RT_CORR.test(T)) { ev.push({ rule: 'R-CORR' }); return R('correction', 0.85, 'user_correction'); }
+      /* ۵) گفتگو و رد */
+      if (HK_RT_CHATIN.test(T) || (HK_RT_WEALTH.test(T) && !/(خرج|هزینه|درآمد|تراکنش|پروژه)/.test(T))) { ev.push({ rule: 'R-CHAT-OWN' }); return R('conversation', 0.85, 'chat_or_advice_out_of_scope'); }
+      if (act === 'chat') { ev.push({ rule: 'R-LEGACY-CHAT' }); return R('conversation', 0.9, 'legacy_chat'); }
+      if (act === 'refuse') { ev.push({ rule: 'R-LEGACY-REFUSE' }); return R('refusal', 0.9, 'legacy_refuse'); }
+      /* ۶) پاسخ به پرسش روشن‌کنندهٔ در انتظار؛ تغییر فقط ماه در میانهٔ پرسشِ «واژهٔ ناشناخته» همان پرسش را نگه می‌دارد (۴.۳) */
+      if (c && hkRouteLooksLikeAnswer(T, c)) { ev.push({ rule: 'R-PENDING' }); return R('clarification', 0.85, 'answers_pending'); }
+      /* ۷) مالی */
+      var codes = []; try { codes = hkAsstPreCodes(T) || []; } catch (e) { codes = []; }
+      var finCodes = codes.filter(function (cd) { return HK_ASST_CHAT_CODES.indexOf(cd) < 0; });
+      var dataHit = false; try { var dw = hkAsstDataWords(); dataHit = words.some(function (w) { var k = hkAsstKey(w); return dw.some(function (d) { return d.key === k; }); }); } catch (e2) { dataHit = false; }
+      var follow = c && c.last && /(^| )(فقط|حالا|هم|همش|همه|تمام|کل|اونا|اینا|همون|همین)( |$)|(ش|شون|شو)( |$)/.test(T);
+      if (hasFin || finCodes.length || dataHit || /[0-9۰-۹]/.test(T) || follow) { ev.push({ rule: 'R-FIN', codes: finCodes.length, data: dataHit }); return R('finance_query', hasFin || finCodes.length ? 0.9 : 0.7, 'finance_markers'); }
+      ev.push({ rule: 'R-NONE' }); return R('unknown', 0.3, 'no_rule');
+    }
+
+    /* ---------- ساخت پاسخ‌ها ---------- */
+    function hkCoreReply(dec, o, turnId) {
+      var r = Object.assign({ role: 'bot', kind: 'text', text: '', suggestions: [], final: true, engine: 'core' }, o || {});
+      r.reply_id = 'r-' + turnId; r.route = dec.route;
+      r.nlu = Object.assign({ route: dec.route, reason: dec.reason, confidence: dec.confidence, decision_id: 'd-' + turnId }, r.nlu || {});
+      return r;
+    }
+    function hkCoreAsk0(msg) { return { role: 'bot', kind: 'text', text: msg.text, suggestions: msg.sug || [], chipRaw: true, final: true, decision: 'ask' }; }
+
+    /* ---------- اعتبارسنجی پیش از اجرا (Safety Layer) ---------- */
+    function hkCoreValidate(plan, dec) {
+      var v = [], t = plan && plan.cmd && HK_ASST_TOOLS[plan.cmd.tool], a = (plan && plan.cmd && plan.cmd.args) || {};
+      if (!t || t.readOnly !== true) v.push('S1_tool_not_allowed');
+      if (['finance_query', 'clarification', 'correction'].indexOf(dec.route) < 0) v.push('S2_route_mismatch');
+      if (t) Object.keys(a).forEach(function (k) { if (t.args.indexOf(k) < 0) v.push('S3_arg_not_allowed:' + k); });
+      var bad = false;
+      [a.text].concat(a.textAny || []).forEach(function (s) { String(s || '').split(/\s+/).forEach(function (w) { if (w && (HKNLU2.ROLE.cmd.test(hkAsstKey(w)) || HKNLU2.ROLE.fill.test(hkAsstKey(w)))) bad = true; }); });
+      if (bad) v.push('S4_role_word_in_search');
+      if (a.month != null && (a.month < 1 || a.month > 12)) v.push('S5_bad_month');
+      if (a.dateFrom && a.dateTo && hkAsstDateKey(a.dateFrom) > hkAsstDateKey(a.dateTo)) v.push('S5_bad_range');
+      if (a.amountMin != null && a.amountMax != null && a.amountMin > a.amountMax) v.push('S5_bad_amount_range');
+      if (a.project) { var ok = false; try { ok = hkAsstSubjects().some(function (s) { return s.name === a.project || s.id === a.project; }); } catch (e) { ok = false; } if (!ok) v.push('S6_unknown_project'); }
+      return v;
+    }
+
+    /* ---------- پرسش در انتظار عمومی: بازنویسیِ پرسش اصلی با پاسخ و اجرای دوبارهٔ کامل (بی ابزار پیش از تکمیل) ---------- */
+    function hkCoreReplaceToken(q, termKey, repl) {
+      var done = false, out = String(q).split(/(\s+)/).map(function (w) { if (!done && w.trim() && hkAsstKey(w.replace(/[،,؟?!.؛:"«»()]/g, '')) === termKey) { done = true; return w.replace(/[^،,؟?!.؛:"«»()]+/, repl); } return w; }).join('');
+      return done ? out : null;
+    }
+    function hkCoreAskRewrite(T, c) {
+      var A = c.ask; if (!A) return null;
+      if (A.reason === 'unresolved_term' || A.reason === 'typo_tie') return hkCoreReplaceToken(A.q, hkAsstKey(A.term), T);
+      if (A.reason === 'number_without_role') {
+        var tag = /تعداد/.test(T) ? ' تا' : /(مبلغ|تومان|تومن|پول)/.test(T) ? ' تومن' : ''; if (!tag || !A.num) return null;
+        return hkCoreReplaceToken(A.q, hkAsstKey(A.num), A.num + tag);
+      }
+      if (A.reason === 'entity_unknown') {
+        var pick = null; try { pick = hkAsstSubjects().filter(function (s) { return T.split(' ').some(function (w) { return hkAsstKey(w) === hkAsstKey(s.name); }); })[0]; } catch (e) { pick = null; }
+        return pick ? String(A.q).replace(/(^|\s)(یه|یک|یکی)?\s*پروژه(?=\s|$)/, '$1پروژه ' + pick.name) : null;
+      }
+      return null;
+    }
+    /* ۱.۴.۵۴: اصلاح املایی مبهم: اگر دو واژهٔ دادهٔ کاربر هم‌فاصله‌اند حدس نمی‌زنیم */
+    function hkCoreTypoTie(r) {
+      var cs = r.corrections || [], dw = []; if (!cs.length) return null;
+      try { dw = hkAsstDataWords(); } catch (e) { return null; }
+      for (var i = 0; i < cs.length; i++) {
+        var fk = hkAsstKey(cs[i].from), best = 9, list = [];
+        dw.forEach(function (d) { var x = hkAsstDist(fk, d.key, 2); if (x <= 2) { if (x < best) { best = x; list = [d.word]; } else if (x === best && list.indexOf(d.word) < 0) list.push(d.word); } });
+        if (list.length > 1) return { from: cs[i].from, options: list.slice(0, 4) };
+      }
+      return null;
+    }
+
+    /* ---------- مالی ---------- */
+    function hkCoreApplyAlias(q, c) {
+      var al = c && c.alias, out = q; if (!al) return out;
+      Object.keys(al).forEach(function (k) { var x = hkCoreReplaceToken(out, k, al[k]); if (x) out = x; });
+      return out;
+    }
+    function hkCoreAdvice(q, dec, c, turnId, cx) {
+      var plan = hkNluAdvicePlan(hkNluAdvisoryKind(q) || 'advice', q);
+      if (!plan) return hkCoreReply(dec, hkCoreAsk0({ text: 'ماه بازِ برنامه را نتوانستم بخوانم؛ یک ماه را باز کن و دوباره بپرس.' }), turnId);
+      var viol = hkCoreValidate(plan, dec);
+      if (viol.length) { cx.violations = viol; return hkCoreReply(dec, hkCoreAsk0({ text: 'نتونستم درخواستت رو با اطمینان بفهمم؛ یه بار دیگه دقیق‌تر بگو.' }), turnId); }
+      var fr = hkNluExecute(plan);
+      hkConvCommitAnswer(c, { cmd: plan.cmd, req: null, empty: !!(fr && fr.data && fr.data.empty), mentions: [], reply_id: 'r-' + turnId });
+      hkConvSaveScratch(c);
+      fr.reply_id = 'r-' + turnId; fr.route = dec.route; fr.engine = 'core';
+      fr.nlu = { route: dec.route, reason: dec.reason, confidence: dec.confidence, decision_id: 'd-' + turnId, tool: plan.cmd.tool, args: plan.cmd.args, executed: true, op: 'advice' };
+      return fr;
+    }
+    function hkCoreFinance(q, dec, c, turnId, cx) {
+      var S, t, g, r;
+      if (dec.reason === 'savings_advice') return hkCoreAdvice(q, dec, c, turnId, cx);
+      /* وضعیت پس‌انداز و پیش‌بینی: همان ابزارهای savings/forecast (خواندنی) از مسیر Chain؛ بدون تفسیر مالی عمومی */
+      if (dec.reason === 'savings_status' || dec.reason === 'forecast') return hkCoreFallbackChain(q, dec, c, turnId, cx, dec.reason);
+      q = hkCoreApplyAlias(q, c);
+      /* خطای موتور فهم پیش از هر اجرا: همان مسیر مالی با Chain (بی تکرار؛ ابزار هنوز اجرا نشده) */
+      try { S = hkConvV2State(c); t = HKNLU2.turn(q, HKNLU.worldFromApp(), S); g = t.gate; r = t.request; } catch (eU) { return hkCoreFallbackChain(q, dec, c, turnId, cx, 'exception:' + String(eU && eU.message || eU).slice(0, 60)); }
+      cx.interp = hkNluSnap(t);
+      /* Router مالی گفته؛ اگر لایهٔ فهم چیز دیگری می‌گوید فقط «نمی‌توانم» است، نه تغییر مسیر */
+      if (g.route === 'clarify') {
+        if (g.reason === 'not_understood') return hkCoreFallbackChain(q, dec, c, turnId, cx, 'not_understood');
+        var cr = hkNluClarify(t);
+        if (!cr) return hkCoreFallbackChain(q, dec, c, turnId, cx, 'clarify_no_text:' + g.reason);
+        HKNLU2.commit(S, t, null); c.pending = S.pending;   /* پرسش در انتظار برای پاسخ بعدی؛ رکورد «آخرین پاسخ» دست نمی‌خورد */
+        c.ask = null;
+        if (g.reason === 'number_without_role') { var nm = /[0-9۰-۹][0-9۰-۹٬,.٫]*/.exec(q); if (nm) c.ask = { reason: 'number_without_role', q: q, num: nm[0] }; }
+        else if (g.reason === 'entity_unknown') c.ask = { reason: 'entity_unknown', q: q };
+        return hkCoreReply(dec, Object.assign(cr, { kind: 'text' }), turnId);
+      }
+      if (g.route !== 'execute') return hkCoreReply(dec, hkCoreAsk0({ text: 'این را با اطمینان نفهمیدم؛ می‌شه دقیق‌تر بگی چی رو حساب کنم؟' }), turnId);
+      /* واژهٔ نه در داده و نه در واژگان: هرگز بی‌صدا جست‌وجو یا حذف نمی‌شود؛ پیش از اجرا می‌پرسد */
+      if ((r.unresolved_terms || []).length) {
+        var ut = r.unresolved_terms[0].text, sg = []; try { sg = hkAsstSuggest(ut) || []; } catch (eS) { sg = []; }
+        cx.declined = 'unresolved_term'; cx.unresolved = r.unresolved_terms.map(function (u) { return u.text; }); c.ask = { reason: 'unresolved_term', q: q, term: ut };
+        return hkCoreReply(dec, hkCoreAsk0({ text: '«' + ut + '» رو توی ردیف‌ها، دسته‌ها، پروژه‌ها و حساب‌هات پیدا نکردم. منظورت کدوم بود؟', sug: sg }), turnId);
+      }
+      var tie = hkCoreTypoTie(r);
+      if (tie) { cx.declined = 'typo_tie'; c.ask = { reason: 'typo_tie', q: q, term: tie.from }; return hkCoreReply(dec, hkCoreAsk0({ text: '«' + tie.from + '» به چند واژهٔ ثبت‌شده شبیه است؛ منظورت کدوم بود؟', sug: tie.options }), turnId); }
+      var plan = hkNluPlan(t);
+      if (!plan) return hkCoreFallbackChain(q, dec, c, turnId, cx, 'no_plan:' + (r.measure.op || 'none'));
+      var viol = hkCoreValidate(plan, dec);
+      if (viol.length) { cx.violations = viol; return hkCoreReply(dec, hkCoreAsk0({ text: 'نتونستم درخواستت رو با اطمینان بفهمم؛ یه بار دیگه دقیق‌تر بگو (مثلاً «خرج اسنپ این ماه»).' }), turnId); }
+      var fr = hkNluExecute(plan);
+      var d = fr && fr.data, empty = !!(d && ((d.count === 0) || (d.groups && !d.groups.length) || (d.total === 0 && d.items)));
+      HKNLU2.commit(S, t, fr && fr.kind === 'result' ? { empty: empty } : { error: true });
+      var mentions = (S.last && S.last.mentions) || [];
+      hkConvCommitAnswer(c, { cmd: plan.cmd, req: t.request, empty: empty, mentions: mentions, reply_id: 'r-' + turnId });
+      try { hkAsstSetTarget(fr); hkAsstMissedLog(q, fr); } catch (e) {}
+      hkConvSaveScratch(c);
+      fr.reply_id = 'r-' + turnId; fr.route = dec.route; fr.engine = 'core';
+      fr.nlu = Object.assign({ route: dec.route, reason: dec.reason, confidence: dec.confidence, decision_id: 'd-' + turnId }, hkNluSnap(t, { tool: plan.cmd.tool, args: plan.cmd.args, executed: true }));
+      return fr;
+    }
+    /* موتور فهم نتوانست؛ همان مسیر مالی با موتور Chain (از همان حافظهٔ مرجع) تا جایی که فقط داده می‌خواند */
+    function hkCoreFallbackChain(q, dec, c, turnId, cx, why) {
+      cx.fallback = why;
+      var spec = hkRouteProbeLegacy(q), act = spec && spec.action, side = spec && (spec.app_actions || []);
+      if (act === 'chat' || act === 'refuse' || act === 'navigate' || act === 'app_action' || (side && side.some(function (x) { return x && x.kind !== 'open_target'; }))) {
+        cx.declined = 'legacy_wants_non_finance:' + act;
+        return hkCoreReply(dec, hkCoreAsk0({ text: 'منظورت را کامل نفهمیدم. می‌خوای دربارهٔ خرج، درآمد، پروژه یا قرض‌هات چیزی بپرسی؟ مثلاً «خرج این ماه چقدر شد؟»', sug: HK_ASST_EXAMPLES_TEXT() }), turnId);
+      }
+      var rep = null;
+      try { rep = hkAsstAskChain(q); } catch (e) { rep = null; }
+      if (!rep && side && side.some(function (x) { return x && x.kind === 'open_target'; })) { try { rep = hkAsstAskLegacy(q); } catch (e2) { rep = null; } }
+      if (!rep) return hkCoreReply(dec, hkCoreAsk0({ text: 'منظورت را کامل نفهمیدم؛ می‌شه جور دیگری بپرسی؟ مثلاً «خرج اسنپ این ماه».', sug: HK_ASST_EXAMPLES_TEXT() }), turnId);
+      rep.reply_id = 'r-' + turnId; rep.route = dec.route; rep.engine = rep.engine || 'chain';
+      rep.nlu = Object.assign({ route: dec.route, reason: dec.reason, confidence: dec.confidence, decision_id: 'd-' + turnId, via: 'chain_fallback', fallback: why }, rep.nlu || {});
+      return rep;
+    }
+
+    /* ---------- اصلاح و پاسخ روشن‌کننده ---------- */
+    function hkCoreCorrection(q, dec, c, turnId, cx) {
+      var T = hkRouteNorm(q), last = hkConvLastReq(c);
+      if (!last) return hkCoreReply(dec, hkCoreAsk0({ text: 'دربارهٔ کدوم پرسش؟ اول سؤالت رو بپرس، بعد هر وقت خواستی بگو «منظورم … بود».' }), turnId);
+      var names = []; try { names = hkAsstSubjects().map(function (s) { return s.name; }); } catch (e) { names = []; }
+      if (/پروژه/.test(T) && /(دیگه|دیگر|دیگری|نبود|اشتباه|غلط)/.test(T)) {
+        c.correction = { kind: 'project_pick', frame: JSON.parse(JSON.stringify(last)), options: names, at: Date.now() };
+        return hkCoreReply(dec, hkCoreAsk0({ text: names.length ? 'کدوم پروژه رو می‌خواستی؟' : 'هنوز پروژه‌ای ثبت نکرده‌ای.', sug: names.slice(0, 6) }), turnId);
+      }
+      var fr = JSON.parse(JSON.stringify(last)), changed = false;
+      if (/ماه (قبل|پیش|گذشته)/.test(T)) { var o = HKNLU.worldFromApp().open, pm = o.m === 1 ? 12 : o.m - 1, py = o.m === 1 ? o.y - 1 : o.y; fr.time = { kind: 'month', y: py, m: pm, origin: 'explicit' }; changed = true; }
+      else if (/(^| )(درآمد|درامد)( |$)/.test(T)) { fr.txn_type = { value: 'income', origin: 'word' }; changed = true; }
+      else if (/(^| )(خرج|هزینه)( |$)/.test(T)) { fr.txn_type = { value: 'expense', origin: 'word' }; changed = true; }
+      if (!changed) return hkCoreReply(dec, hkCoreAsk0({ text: 'چی رو اشتباه فهمیدم؟ بگو منظورت کدوم ماه، نوع (خرج یا درآمد) یا پروژه بود.' }), turnId);
+      return hkCoreRunFrame(q, fr, dec, c, turnId, cx, 'correction');
+    }
+    function hkCoreRunFrame(q, req, dec, c, turnId, cx, via) {
+      req.ambiguity = []; req.resolution = via;
+      var tm = HKNLU2.time(req, HKNLU.worldFromApp()), t = { request: req, gate: { route: 'execute', via: via }, time: tm, state_turn: c.turn };
+      cx.interp = hkNluSnap(t);
+      var plan = hkNluPlan(t);
+      if (!plan) return hkCoreReply(dec, hkCoreAsk0({ text: 'این را نتونستم با همان شرط‌ها دوباره حساب کنم؛ سؤالت رو کامل بپرس.' }), turnId);
+      var viol = hkCoreValidate(plan, dec);
+      if (viol.length) { cx.violations = viol; return hkCoreReply(dec, hkCoreAsk0({ text: 'نتونستم درخواستت رو با اطمینان بفهمم؛ یه بار دیگه دقیق‌تر بگو.' }), turnId); }
+      var fr = hkNluExecute(plan), d = fr && fr.data, empty = !!(d && ((d.count === 0) || (d.groups && !d.groups.length) || (d.total === 0 && d.items)));
+      hkConvCommitAnswer(c, { cmd: plan.cmd, req: req, empty: empty, mentions: [], reply_id: 'r-' + turnId });
+      try { hkAsstSetTarget(fr); } catch (e) {}
+      hkConvSaveScratch(c);
+      fr.reply_id = 'r-' + turnId; fr.route = dec.route; fr.engine = 'core';
+      fr.nlu = Object.assign({ route: dec.route, reason: dec.reason, confidence: dec.confidence, decision_id: 'd-' + turnId }, hkNluSnap(t, { tool: plan.cmd.tool, args: plan.cmd.args, executed: true }));
+      return fr;
+    }
+    function hkCoreClarification(q, dec, c, turnId, cx) {
+      if (dec.reason === 'ask_time_change' && c.ask) {
+        /* واژهٔ ناشناخته و پرسش اصلی می‌مانند؛ فقط ماه عوض می‌شود. تا معنای واژه روشن نشود چیزی اجرا نمی‌شود. */
+        var Tm = hkRouteNorm(q).split(' ').filter(hkCoreIsMonthTok), kept = String(c.ask.q).split(/\s+/).filter(function (w) { return w && !hkCoreIsMonthTok(w); });
+        c.ask.q = kept.concat(Tm).join(' ');
+        return hkCoreReply(dec, hkCoreAsk0({ text: 'هنوز نگفتی «' + c.ask.term + '» یعنی چی؛ بگو تا برای ' + Tm.join(' ') + ' حساب کنم.' }), turnId);
+      }
+      var rq = hkCoreAskRewrite(hkRouteNorm(q), c);
+      if (rq) {
+        var A = c.ask; c.ask = null; cx.rewrote = A.reason;
+        var rr = hkCoreFinance(rq, dec, c, turnId, cx);
+        /* معنای تأییدشدهٔ واژهٔ ناشناخته (فقط وقتی پاسخ واقعاً اجرا شد) تا پایان همین گفتگو و همین فضای داده می‌ماند؛ بی ماندگاری و بی انتقال بین فضاها */
+        if (A.reason === 'unresolved_term' && rr && rr.tool && A.term) { var ak = hkAsstKey(A.term), av = hkRouteNorm(q); if (ak && av && av.split(' ').length <= 4 && !HK_RT_WRITE.test(av)) { c.alias = c.alias || {}; c.alias[ak] = av; } }
+        return rr;
+      }
+      var cor = c.correction;
+      if (cor && cor.kind === 'project_pick') {
+        var T = hkRouteNorm(q), pick = null; try { pick = hkAsstSubjects().filter(function (s) { return hkAsstKey(s.name) === hkAsstKey(T) || T.split(' ').some(function (w) { return hkAsstKey(w) === hkAsstKey(s.name); }); })[0]; } catch (e) { pick = null; }
+        if (pick) {
+          var fr = cor.frame; c.correction = null;
+          fr.subject = (fr.subject || []).filter(function (s) { return s.type !== 'project'; }).concat([{ type: 'project', scope: 'one', values: [pick.name], origin: 'message' }]);
+          if (fr.time && fr.time.origin === 'policy') fr.time = { kind: 'unspecified', origin: null };
+          return hkCoreRunFrame(q, fr, dec, c, turnId, cx, 'clarified');
+        }
+        c.correction = null;
+      }
+      return hkCoreFinance(q, dec, c, turnId, cx);
+    }
+
+    /* ---------- هستهٔ یک نوبت ---------- */
+    function hkCoreBegin() { var c = hkConvGet(); hkConvHydrate(c); return c; }
+    function hkCoreAsk(q) {
+      try { q = hkAsstColloq(q) || q; } catch (eCq) {}
+      var c = hkConvGet(), turnId = HK_ROUTE_BOOT + '-' + (++_hkRouteN), cx = {}, rep = null, dec;
+      c.turn++; hkConvHydrate(c);
+      var g = hkExecGuardBegin(turnId);
       try {
-        var n = msg.nlu || {}, a = hkNluFbList();
-        a.push({ at: new Date().toISOString().slice(0, 16), q: hkNluMask(q), verdict: good ? 'درست' : 'نادرست', interp: { route: n.route, reason: n.reason || undefined, op: n.op, by: (n.group_by || []).join(',') || undefined, pres: n.presentation, txn: n.txn_resolved || n.txn_type, subject: (n.subject || []).map(hkNluMask), time: n.time, tool: n.tool || undefined }, answer: hkNluMask(String(msg.text || '').split('\n')[0]) });
-        hkNluFbSave(a);
+        dec = hkRoute(q, c);
+        hkAsstTraceStep('router', { route: dec.route, reason: dec.reason, confidence: dec.confidence, evidence: dec.evidence });
+        var T = hkRouteNorm(q), r2;
+        switch (dec.route) {
+          case 'write_operation': rep = hkCoreReply(dec, { text: hkAsstChatReply('CHG'), decision: 'refuse', why: 'chat:CHG' }, turnId); break;
+          case 'date_time_meta':
+            /* «تاریخ و ساعت چنده؟»: هر دو را می‌گوید (قبلاً فقط تاریخ) */
+            rep = hkCoreReply(dec, { text: /تاریخ/.test(T) && /(ساعت|زمان)/.test(T) ? hkAsstChatReply('DATE', [], T) + ' ' + hkAsstChatReply('TIME', [], T) : hkAsstChatReply(/ساعت/.test(T) && !/تاریخ/.test(T) ? 'TIME' : 'DATE', [], T) }, turnId); break;
+          case 'refusal':
+            r2 = null; try { r2 = hkAsstAskChain(q); } catch (eR) { r2 = null; }
+            if (!r2 || r2.kind !== 'text') r2 = { text: 'این را نمی‌دانم؛ من فقط دربارهٔ خرج‌ها، درآمدها و حساب‌های خودت جواب می‌دهم.', decision: 'refuse', why: 'out_of_domain' };
+            rep = hkCoreReply(dec, Object.assign({}, r2, { decision: 'refuse', kind: 'text' }), turnId); break;
+          case 'navigation': case 'app_setting':
+            if (dec.route === 'navigation' && dec.target) {
+              var on = hkRouteOwnNav(T), nav = on && on.nav;
+              if (nav) { hkAsstNavGo(nav); rep = hkCoreReply(dec, { text: hkAsstPick(['باشه، «' + nav.name + '» رو باز می‌کنم.', 'حله، می‌برمت به «' + nav.name + '».']), why: 'navigate' }, turnId); break; }
+            }
+            r2 = hkAsstAskLegacy(q); rep = hkCoreReply(dec, r2, turnId); break;
+          case 'conversation':
+            if (dec.reason === 'why_asked') { var wq = c && c.ask && c.ask.q ? ' سؤالم این بود: «' + c.ask.q + '»' : ''; rep = hkCoreReply(dec, { text: 'چون مطمئن نشدم منظورت دقیقاً چیه و نمی‌خوام حدس بزنم و عددی بگم که غلط باشه. با یه جواب کوتاه، همون پرسشت رو ادامه می‌دم.' + wq }, turnId); break; }
+            if (dec.reason === 'feedback_comment') { var okc = hkFbComment(String(q).replace(/^\s*نظر\s*[:：]\s*/, '')); rep = hkCoreReply(dec, { text: okc ? 'نظرت کنار آخرین بازخورد، فقط روی همین گوشی ثبت شد (در خروجی نمی‌آید). ممنون.' : 'اول زیر یکی از پاسخ‌ها درست یا نادرست بودنش رو بزن، بعد نظرت رو بنویس.' }, turnId); break; }
+            if (/(بتونیم|می ?تونیم|میتونیم|می ?توانیم|میتوانیم|بیا) .*(صحبت|حرف|گپ|چت)|(صحبت|حرف|گپ) (بزنیم|کنیم)/.test(T)) rep = hkCoreReply(dec, { text: 'حتماً؛ گپ کوتاه اشکالی نداره. ولی کار اصلی من حساب‌کتاب خودته: خرج، درآمد، پروژه و قرض‌هات. چی تو ذهنته؟' }, turnId);
+            else if (HK_RT_WEALTH.test(T)) rep = hkCoreReply(dec, { text: 'مشاورهٔ ثروتمند شدن یا سرمایه‌گذاری از من برنمیاد. ولی می‌تونم نشونت بدم پولت کجا خرج می‌شه و چطور می‌شه کمتر خرج کرد؛ مثلاً بپرس «چطور کمتر خرج کنم؟».', sug: ['چطور کمتر خرج کنم؟'] }, turnId);
+            else { r2 = hkAsstAskLegacy(q); rep = hkCoreReply(dec, r2, turnId); }
+            break;
+          case 'correction': rep = hkCoreCorrection(q, dec, c, turnId, cx); break;
+          case 'clarification': rep = hkCoreClarification(q, dec, c, turnId, cx); break;
+          case 'finance_query': c.ask = null; rep = hkCoreFinance(q, dec, c, turnId, cx); break;
+          default: rep = hkCoreReply(dec, hkCoreAsk0({ text: 'منظورت را کامل نفهمیدم. می‌خوای دربارهٔ خرج، درآمد، پروژه یا قرض‌هات چیزی بپرسی؟ مثلاً «خرج این ماه چقدر شد؟»', sug: HK_ASST_EXAMPLES_TEXT() }), turnId);
+        }
+      } catch (e) {
+        rep = { role: 'bot', kind: 'text', text: 'یه مشکلی پیش اومد؛ دوباره امتحان کن.', final: true, engine: 'core', reply_id: 'r-' + turnId, nlu: { route: dec ? dec.route : 'unknown', reason: 'exception' } };
+        cx.error = String(e && e.message || e);
+      } finally {
+        var sm = hkExecGuardEnd();
+        if (dec && sm && sm.real > 0 && ['finance_query', 'clarification', 'correction'].indexOf(dec.route) < 0) cx.violations = (cx.violations || []).concat(['S2_route_executed_tool']);
+        if (rep) { rep.nlu = rep.nlu || {}; rep.nlu.exec = sm; Object.keys(cx).forEach(function (k) { rep.nlu[k] = cx[k]; }); }
+        try { if (rep && !(rep.kind === 'result' && rep.engine === 'core')) hkConvCommitLegacy(c, rep); else hkConvSaveScratch(c); } catch (e3) {}
+        hkAsstTraceStep('core', { route: dec && dec.route, exec: sm });
+      }
+      return rep;
+    }
+    /* ===== ۱.۴.۵۳-آزمایشی: بازخورد محلی + ناشناس‌سازی fail-closed (فقط با «آزمایش موتور جدید دستیار») =====
+       - هر پاسخ شناسهٔ پایدار دارد (reply_id = r-<boot>-<n>)؛ بازخورد به همان پاسخ وصل است.
+       - فقط روی همین دستگاه ذخیره می‌شود؛ هیچ ارسال شبکه‌ای نیست.
+       - هیچ متن خام پرسش یا پاسخ ذخیره یا خروجی گرفته نمی‌شود. خروجی فقط از «اجازه‌نامهٔ بسته» ساخته می‌شود:
+         واژه‌ای که در واژگان ثابت دستیار هست و در دادهٔ کاربر (شرح ردیف، پروژه، شخص، حساب، دستهٔ ساخت کاربر) نیست باقی می‌ماند؛
+         هر چیز دیگر («نامطمئن») حذف و با [؟] جایگزین می‌شود. هر رقم [#] می‌شود. نظر کاربر فقط محلی می‌ماند و هرگز در خروجی نمی‌آید. */
+    var HK_FB_KEY = STORAGE_KEY + '_asstNluFb2', HK_FB_OLD_KEY = STORAGE_KEY + '_asstNluFb', HK_FB_MAX = 200;
+    var HK_FB_ERRTYPES = [
+      { id: 'intent', fa: 'نیت اشتباه' }, { id: 'routing', fa: 'مسیر اشتباه' }, { id: 'slot_extraction', fa: 'مقدار اشتباه' }, { id: 'context', fa: 'زمینهٔ گفتگو' },
+      { id: 'typo', fa: 'غلط املایی' }, { id: 'tool_selection', fa: 'ابزار اشتباه' }, { id: 'calculation', fa: 'محاسبه' }, { id: 'response_rendering', fa: 'متن یا نمایش' }, { id: 'privacy', fa: 'حریم خصوصی' }];
+    var HK_ANON_STOP = /^(و|یا|با|از|به|در|تا|را|رو|که|این|آن|اون|همین|همون|من|ما|تو|برای|هم|فقط|حالا|بعد|قبل|پیش|چقدر|چند|چنده|چی|کدوم|کی|کجا|چرا|چطور|چه|ولی|اما|نه|بله|آره|اره)$/;
+    function hkFbList() { try { var a = JSON.parse(localStorage.getItem(HK_FB_KEY) || '[]'); return Array.isArray(a) ? a.filter(function (x) { return x && x.v === 2; }) : []; } catch (e) { return []; } }
+    function hkFbSave(a) { try { localStorage.setItem(HK_FB_KEY, JSON.stringify(a.slice(-HK_FB_MAX))); } catch (e) {} }
+    function hkFbClear() { try { localStorage.removeItem(HK_FB_KEY); localStorage.removeItem(HK_FB_OLD_KEY); } catch (e) {} }
+    /* واژه‌های دادهٔ کاربر (کلید نرمال‌شده)؛ هر واژه‌ای از این مجموعه هرگز در خروجی نمی‌آید */
+    function hkAnonUserWords() {
+      var set = {}, add = function (s) { String(s || '').split(/[\s‌،,.:؛\-_\/()«»"']+/).forEach(function (w) { if (w) set[hkAsstKey(w)] = 1; }); };
+      try {
+        var w = HKNLU.worldFromApp();
+        (w.projects || []).forEach(add); (w.persons || []).forEach(add); (w.accounts || []).forEach(add); (w.descriptions || []).forEach(add);
+        (w.customCategories || []).forEach(function (c) { add(c.label); add(c.id); });
       } catch (e) {}
+      try { (hkAsstDataWords() || []).forEach(function (d) { if (d && d.key) set[d.key] = 1; }); } catch (e2) {}
+      try { hkAsstAliasList().forEach(function (x) { add(x.from); add(x.to); }); } catch (e3) {}
+      return set;
     }
-    function hkNluFbComment(c) {
-      var a = hkNluFbList(), t = hkNluMask(c).slice(0, 160);
-      if (!a.length || !t) return { role: 'bot', kind: 'text', text: 'اول زیر یکی از پاسخ‌ها درست یا نادرست بودنش رو بزن، بعد نظرت رو بنویس.', final: true, engine: 'nlu2' };
-      a[a.length - 1].comment = t; hkNluFbSave(a);
-      return { role: 'bot', kind: 'text', text: 'نظرت کنار آخرین بازخورد ثبت شد. ممنون.', final: true, engine: 'nlu2' };
+    /* شکل امن یک متن: فقط واژهٔ مجاز می‌ماند؛ مطمئن نیستی ← حذف */
+    function hkAnonShape(text, userWords) {
+      var uw = userWords || hkAnonUserWords();
+      return String(text == null ? '' : text).slice(0, 300).split(/([\s‌،,؟?!.؛:"«»()\/\-]+)/).map(function (tok, i) {
+        if (i % 2 === 1) return /[«»"]/.test(tok) ? ' ' : tok;                 /* جداکننده؛ نقل‌قول بریده می‌شود */
+        if (!tok) return '';
+        if (/[0-9۰-۹٠-٩]/.test(tok)) return '[#]';
+        if (/[a-zA-Z@_]/.test(tok)) return '[؟]';
+        var k = hkAsstKey(tok);
+        if (uw[k]) return '[؟]';
+        var allowed = false;
+        try { allowed = !!hkAsstLookup(k); } catch (e) { allowed = false; }
+        if (allowed || HK_ANON_STOP.test(k) || (typeof HKNLU2 !== 'undefined' && (HKNLU2.ROLE.cmd.test(k) || HKNLU2.ROLE.fill.test(k)))) return tok;
+        return '[؟]';
+      }).join('').replace(/(\[؟\]\s*){2,}/g, '[؟] ').replace(/\s+/g, ' ').trim();
     }
-    function hkNluFbText() {
-      var a = hkNluFbList();
-      return 'بازخورد موتور آزمایشی دستیار (' + toPersianDigits(String(a.length)) + ' مورد)\n' + a.map(function (x, i) {
-        return toPersianDigits(String(i + 1)) + '. «' + x.q + '» — ' + x.verdict + '\n   برداشت: ' + JSON.stringify(x.interp) + '\n   پاسخ: ' + x.answer + (x.comment ? '\n   نظر: ' + x.comment : '');
-      }).join('\n');
+    function hkFbSnapshotSafe(n) {
+      n = n || {};
+      var subj = (n.subject || []).map(function (s) { var p = String(s).split(':'); return p[0] + ':' + (p[1] || ''); });
+      return { route: n.route || '', reason: n.reason || '', op: n.op || '', group_by: (n.group_by || []).slice(0, 2), presentation: n.presentation || '', txn_type: n.txn_resolved || n.txn_type || '',
+        subject: subj, time_kind: n.time_kind || '', limit: typeof n.limit === 'number' && n.limit <= 200 ? n.limit : null, tool: n.tool || '', executed: !!n.executed, fallback: n.fallback || '',
+        violations: (n.violations || []).map(function (v) { return String(v).split(':')[0]; }), exec_real: n.exec ? n.exec.real : null, exec_blocked: n.exec ? n.exec.blocked : null, unresolved: (n.unresolved || []).length };
+    }
+    /* رکورد بازخورد برای یک پاسخ (✓ یا ×) */
+    function hkFbRecord(msg, q, good) {
+      try {
+        var a = hkFbList(), n = msg.nlu || {}, uw = hkAnonUserWords();
+        var rid = msg.reply_id || 'r-?';
+        a = a.filter(function (x) { return x.reply_id !== rid; });
+        a.push({ v: 2, feedback_id: 'f-' + rid.slice(2), reply_id: rid, scope: hkConvScopeKey(), at: new Date().toISOString().slice(0, 10), verdict: good ? 'correct' : 'incorrect', error_type: null,
+          q_shape: hkAnonShape(q, uw), answer: { kind: msg.kind || '', tool: msg.tool || '', len: Math.min(9, Math.floor(String(msg.text || '').length / 50)) }, snapshot: hkFbSnapshotSafe(n), comment_local: '' });
+        hkFbSave(a); return rid;
+      } catch (e) { return null; }
+    }
+    function hkFbSetError(rid, type) {
+      var a = hkFbList(), ok = HK_FB_ERRTYPES.some(function (t) { return t.id === type; });
+      a.forEach(function (x) { if (x.reply_id === rid && ok) x.error_type = type; }); hkFbSave(a); return ok;
+    }
+    /* نظر کوتاه: فقط محلی؛ هرگز در خروجی نمی‌آید */
+    function hkFbComment(text) {
+      var a = hkFbList(), t = String(text || '').trim().slice(0, 160);
+      if (!a.length || !t) return false;
+      a[a.length - 1].comment_local = t; hkFbSave(a); return true;
+    }
+    /* خروجی اختیاری و ناشناس‌شده (متن آمادهٔ کپی) */
+    function hkFbExportText() {
+      var a = hkFbList(), cur = hkConvScopeKey(), mine = a.filter(function (x) { return x.scope === cur; });
+      var ver = ''; try { ver = (typeof _appInfo !== 'undefined' && _appInfo && _appInfo.name) ? String(_appInfo.name) : ''; } catch (e) {}
+      var lines = ['بازخورد موتور آزمایشی دستیار (ناشناس‌شده، فقط ساختار؛ بدون متن خام، نام، مبلغ یا شرح)', 'تعداد: ' + toPersianDigits(String(mine.length)) + (ver ? ' | نسخه: ' + ver : '')];
+      mine.forEach(function (x, i) {
+        var s = x.snapshot || {}, et = HK_FB_ERRTYPES.filter(function (t) { return t.id === x.error_type; })[0];
+        lines.push(toPersianDigits(String(i + 1)) + '. ' + x.reply_id + ' | ' + (x.verdict === 'correct' ? 'درست' : 'نادرست') + (et ? ' | خطا: ' + et.id : '') +
+          '\n   مسیر=' + s.route + (s.reason ? '(' + s.reason + ')' : '') + ' سنجه=' + (s.op || '-') + ' نوع=' + (s.txn_type || '-') + ' موضوع=' + ((s.subject || []).join(',') || '-') + ' زمان=' + (s.time_kind || '-') + (s.limit ? ' N=' + s.limit : '') + ' ابزار=' + (s.tool || '-') + (s.fallback ? ' fallback=' + s.fallback : '') +
+          '\n   پرسش(شکل): ' + x.q_shape + ' | پاسخ: ' + ((x.answer && x.answer.kind) || '') + '/' + ((x.answer && x.answer.tool) || '-') + (x.comment_local ? ' | نظر محلی دارد (در خروجی نیست)' : ''));
+      });
+      return lines.join('\n');
     }
     /* ===== ۱.۴.۲۴: دستیار هوشمند — دکمهٔ صفحهٔ اصلی و پنجرهٔ گفتگو =====
        دکمهٔ دایره‌ای (آیکون حباب درخشان) پایین-چپ صفحهٔ اصلی؛ با زدن، پنجرهٔ دستیار باز می‌شود.
@@ -61326,8 +62035,17 @@ function openProjectRowPicker(secId) {
         var fdone = function (good) {
           try { msg._feedback = good ? 'good' : 'bad'; } catch (eF) {}
           hkAsstFeedback(q, good); fb.textContent = '';
-          if (msg.nlu) hkNluFbLog(q, msg, good);
-          fb.appendChild(hkAsstEl('span', 'hk-asst-fb-t', good ? 'ممنون.' : (msg.nlu ? 'ببخشید. ثبت شد. اگه خواستی یه توضیح کوتاه بنویس که با «نظر:» شروع بشه.' : 'ببخشید. سؤالت رو ثبت کردم تا بهتر بشم. اگه یه کلمه رو اشتباه گرفتم بنویس «X یعنی Y» تا یاد بگیرم.')));
+          if (msg.nlu) {
+            var frid = hkFbRecord(msg, q, good);
+            if (!good && frid) {
+              /* نوع خطا (اختیاری)؛ فقط روی همین گوشی ثبت می‌شود */
+              fb.appendChild(hkAsstEl('span', 'hk-asst-fb-t', 'ببخشید. مشکل از کجا بود؟ (اختیاری)'));
+              var fbr = hkAsstEl('div', 'hk-asst-sugg');
+              HK_FB_ERRTYPES.forEach(function (et) { var cb = hkAsstEl('button', 'hk-asst-chip', et.fa); cb.type = 'button'; cb.addEventListener('click', function () { hkFbSetError(frid, et.id); fb.textContent = ''; fb.appendChild(hkAsstEl('span', 'hk-asst-fb-t', 'ثبت شد. اگه خواستی یه توضیح کوتاه بنویس که با «نظر:» شروع بشه.')); }); fbr.appendChild(cb); });
+              fb.appendChild(fbr); return;
+            }
+          }
+          fb.appendChild(hkAsstEl('span', 'hk-asst-fb-t', good ? 'ممنون.' : 'ببخشید. سؤالت رو ثبت کردم تا بهتر بشم. اگه یه کلمه رو اشتباه گرفتم بنویس «X یعنی Y» تا یاد بگیرم.'));
         };
         fg.addEventListener('click', function () { fdone(true); }); fx.addEventListener('click', function () { fdone(false); });
         fb.appendChild(fg); fb.appendChild(fx); bub.appendChild(fb);
@@ -61782,23 +62500,23 @@ function openProjectRowPicker(secId) {
       ntg.addEventListener('click', function () { var on = hkNluExpSet(!hkNluExpOn()); try { showToast(on ? 'موتور آزمایشی روشن شد.' : 'موتور آزمایشی خاموش شد.'); } catch (eT) {} hkAsstMgrRender(); hkAsstSetMode(); });
       nrow.appendChild(ntg); list.appendChild(nrow);
       if (nOn) {
-        var fbl = hkNluFbList(), frow = hkAsstEl('div', 'hk-asst-mrow'), finfo = hkAsstEl('div', 'hk-asst-minfo');
+        var fbl = hkFbList(), frow = hkAsstEl('div', 'hk-asst-mrow'), finfo = hkAsstEl('div', 'hk-asst-minfo');
         finfo.appendChild(hkAsstEl('div', 'hk-asst-mname', 'بازخورد موتور آزمایشی'));
-        finfo.appendChild(hkAsstEl('div', 'hk-asst-msize', toPersianDigits(String(fbl.length)) + ' مورد؛ فقط روی همین گوشی. کپی کن و بفرست.'));
+        finfo.appendChild(hkAsstEl('div', 'hk-asst-msize', toPersianDigits(String(fbl.length)) + ' مورد؛ فقط روی همین گوشی. خروجی ناشناس‌شده است؛ کپی کن و بفرست.'));
         frow.appendChild(finfo);
         var fcopy = hkAsstEl('button', 'hk-asst-clear', 'کپی'); fcopy.type = 'button';
         fcopy.addEventListener('click', function () {
-          try { navigator.clipboard.writeText(hkNluFbText()).then(function () { showToast('کپی شد.'); }, function () { showToast('کپی نشد.'); }); } catch (e) { try { showToast('کپی نشد.'); } catch (e2) {} }
+          try { navigator.clipboard.writeText(hkFbExportText()).then(function () { showToast('کپی شد.'); }, function () { showToast('کپی نشد.'); }); } catch (e) { try { showToast('کپی نشد.'); } catch (e2) {} }
         });
         var fclr = hkAsstEl('button', 'hk-asst-clear', 'پاک'); fclr.type = 'button';
-        fclr.addEventListener('click', function () { hkNluFbSave([]); hkAsstMgrRender(); });
+        fclr.addEventListener('click', function () { hkFbClear(); hkAsstMgrRender(); });
         frow.appendChild(fcopy); frow.appendChild(fclr); list.appendChild(frow);
       }
       var missed = hkAsstMissedList();
       var mrow = hkAsstEl('div', 'hk-asst-mrow');
       var minfo = hkAsstEl('div', 'hk-asst-minfo');
       minfo.appendChild(hkAsstEl('div', 'hk-asst-mname', 'سؤال‌هایی که نفهمیدم'));
-      minfo.appendChild(hkAsstEl('div', 'hk-asst-msize', toPersianDigits(String(missed.length)) + ' مورد؛ فقط روی همین گوشی. کپی کن و بفرست تا دستیار یاد بگیره.'));
+      minfo.appendChild(hkAsstEl('div', 'hk-asst-msize', toPersianDigits(String(missed.length)) + ' مورد؛ فقط روی همین گوشی. خروجی ناشناس‌شده است؛ کپی کن و بفرست.تا دستیار یاد بگیره.'));
       mrow.appendChild(minfo);
       var mcopy = hkAsstEl('button', 'hk-asst-clear', 'کپی'); mcopy.type = 'button';
       mcopy.addEventListener('click', function () {

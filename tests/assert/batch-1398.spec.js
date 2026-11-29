@@ -77,7 +77,7 @@ const allErrors = [];
   ok(!/it\.quickDesc && !it\.quickCat && !it\.quickOpen && it\.quickAt && Date\.now\(\) - it\.quickAt < 30000/.test(pol), 'شرح ثبت سریع دیگر ۳۰ ثانیه منتظر دسته نمی‌ماند');
   const K = await page.evaluate(() => {
     const n = HKCategorizer.categories.reduce((a, c) => a + (c.nkw || []).length, 0);
-    const T = { 'آش رشته': 'food', 'نان تست': 'food', 'پنیر پیتزا': 'food', 'تعویض لنت': 'transport', 'عوارضی': 'transport', 'قبض فاضلاب': 'bills', 'بسته ماهانه': 'bills', 'کاپشن پفی': 'clothing', 'لیزر صورت': 'health', 'ارتودنسی ثابت': 'health', 'شوفاژ خانه': 'home', 'اجاره خونه': 'home', 'کلاس زبان انگلیسی': 'education', 'جزوه': 'education', 'بلیط کنسرت': 'fun', 'غذای خشک گربه': 'fun', 'افطاری': 'gift', 'قسط ماهانه': 'debt', 'هارد اس اس دی': 'tech', 'اشتراک chatgpt plus': 'tech' };
+    const T = { 'آش رشته': 'food', 'نان تست': 'food', 'پنیر پیتزا': 'food', 'تعویض لنت': 'transport', 'عوارضی': 'transport', 'قبض فاضلاب': 'bills', 'بسته ماهانه': 'bills', 'کاپشن پفی': 'clothing', 'لیزر صورت': 'health', 'ارتودنسی ثابت': 'health', 'شوفاژ خانه': 'home', 'اجاره خونه': 'rent', 'کلاس زبان انگلیسی': 'education', 'جزوه': 'education', 'بلیط کنسرت': 'fun', 'غذای خشک گربه': 'fun', 'افطاری': 'gift', 'قسط ماهانه': 'debt', 'هارد اس اس دی': 'tech', 'اشتراک chatgpt plus': 'tech' };
     const bad = Object.keys(T).filter(t => { const c = HKCategorizer.classify(t); return !c || c.id !== T[t]; }).map(t => t + '→' + ((HKCategorizer.classify(t) || {}).id));
     const seen = {}; let dup = 0; HKCategorizer.categories.forEach(c => (c.nkw || []).forEach(k => { if (seen[k] && seen[k] !== c.id && k !== 'موبایل') dup++; seen[k] = seen[k] || c.id; }));
     return { n, bad, dup };

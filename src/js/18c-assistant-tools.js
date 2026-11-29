@@ -108,6 +108,8 @@
     var HK_ASST_CATKEYS = {};
     function hkAsstCatHit(r, catId) {
       if (r.cats && r.cats.indexOf(catId) >= 0) return true;
+      /* ۴.۳: «اجاره» دستهٔ مستقل است: ردیفِ مهرشده با دستهٔ اجاره فقط در همان دسته حساب می‌شود (نه «لوازم خانه» به‌خاطر واژهٔ «خانه» در شرح)، و دستهٔ اجاره فقط ردیف‌های مهرشدهٔ اجاره را می‌گیرد (نه «اجاره ماشین» که حمل‌ونقل است). سایر دسته‌ها دقیقاً مثل قبل. */
+      if (r.cats && r.cats.length && (catId === 'rent' || r.cats.indexOf('rent') >= 0)) return false;
       /* کلیدهای مترادف‌ها یک بار ساخته می‌شود (تحلیل‌ها این تابع را برای هزاران ردیف صدا می‌زنند) */
       var keys = HK_ASST_CATKEYS[catId];
       if (!keys) { keys = HK_ASST_CATKEYS[catId] = (HK_ASST_PHRASES['CAT_' + catId] || []).map(hkAsstKey).filter(function (k) { return k.length >= 3; }); }
