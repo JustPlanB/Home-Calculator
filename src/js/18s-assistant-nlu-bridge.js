@@ -103,6 +103,35 @@
       if (tm && tm.kind !== 'month' && tm.kind !== 'year') { var tl = hkNluTimeLabel(tm); if (tl) u += (u ? '، ' : '') + tl; }
       return u;
     }
+    /* ۱.۴.۵۳-آزمایشی (۴.۳): مشاوره (advice) و بودجه بر پایهٔ «ماه باز» برنامه‌اند (سه ماهِ منتهی به آن)، نه «امروز»؛ پیش‌بینی (insights.forecast) جداست و از امروز می‌آید.
+       ماه باز از خود برنامه (currentYear/currentMonth) می‌آید؛ هیچ تاریخ جایگزین یا ساختگی ساخته نمی‌شود. */
+    function hkNluOpenYM() { var y = 0, m = 0; try { y = +currentYear; m = +currentMonth; } catch (e) { y = 0; m = 0; } return (y > 1300 && m >= 1 && m <= 12) ? { y: y, m: m } : null; }
+    function hkNluAdvicePlan(kind, rawQ) {
+      var o = hkNluOpenYM(); if (!o) return null;
+      var args = kind === 'budget' ? { anchorY: o.y, anchorM: o.m } : { year: o.y, month: o.m };
+      return { adv: kind, openYM: o, cmd: { tool: kind === 'budget' ? 'insights.budget' : 'insights.advice', args: args, explain: kind === 'budget' ? 'bud' : 'adv', understood: '', corrections: [], followUps: (typeof HK_ASST_FOLLOW !== 'undefined' && HK_ASST_FOLLOW[kind === 'budget' ? 'BUD' : 'ADV']) || [], chipRaw: true, rawQ: rawQ || '', nlu: true, intent: kind } };
+    }
+    /* درخواست «مشاوره» دربارهٔ پس‌انداز (چطور پس‌انداز کنم، چطوری پول کنار بذارم، چطور سیو کنم…) = advice. پرسش دربارهٔ مبلغ/وضعیت پس‌انداز ثبت‌شده (پس‌اندازم چقدره؟) و هدف با مبلغ همچنان مسیر savings/goal قدیمی است. */
+    function hkNluAdvisoryKind(q) {
+      var T = ' ' + String(q || '').replace(/\u200c/g, ' ').replace(/[،,؟?!.؛:"«»()]/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
+      if (/[0-9۰-۹]|میلیون|میلیارد|ملیارد|هزار/.test(T)) return null;
+      var HOW = /(چطور(?!ه( |$)|م( |$)| بود| گذشت)|چطوری|چجوری|چگونه|چه جوری|چیکار کنم|چی کار کنم|(^| )(راه|راهی)( |$)|راهکار|ایده|نکته|توصیه|پیشنهاد|کمکم کن|بتونم|می ?تونم|میتونم|بهتره|باید)/;
+      var SAVE = /(پس ?انداز|کنار (بذارم|بزارم|بگذارم|بذاریم|بزاریم)|(^| )سیو|ذخیره|جمع کنم|پول جمع)/;
+      if (/پس ?انداز(م| ام| من| هام| های من| هامو)?( چقدر| چقد| چنده| چیه| چیا| چی| چطوره)|(چقدر|چقد) پس ?انداز (دارم|داریم)|ارز و طلا|طلا و ارز|(دلار|سکه|طلا|یورو)/.test(T)) return null;
+      return HOW.test(T) && SAVE.test(T) ? 'advice' : null;
+    }
+    /* پرسش دربارهٔ مبلغ/وضعیتِ پس‌اندازِ ثبت‌شده (پس‌اندازم چقدره؟) ← مسیر و ابزار savings؛ «پول/پس‌انداز» به‌تنهایی گزارش عمومی ماه نیست */
+    function hkNluSavingsStatus(q) {
+      var T = ' ' + String(q || '').replace(/\u200c/g, ' ').replace(/[،,؟?!.؛:"«»()]/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
+      if (hkNluAdvisoryKind(q)) return false;
+      return /پس ?انداز(م| ام| من| هام| های من| هامو)?( چقدره| چقدر| چقده| چقد| چنده| چیه| چیا| چی)( |$)|(چقدر|چقد) پس ?انداز (دارم|داریم|کردم|کردیم)|پس ?اندازهام|پس ?اندازهای من|پس ?انداز دارم|ارز و طلا( م| ام| من)? (چقدره|چقدر|چقده|چقد|چنده|چیه)( |$)/.test(T) && !/[0-9۰-۹]|میلیون|میلیارد|هزار/.test(T);
+    }
+    /* پیش‌بینی آینده (آخر ماه چقدر خرج می‌کنم؟) از وضعیت جاری جداست: ابزار پیش‌بینی، بر پایهٔ «امروز» */
+    function hkNluForecastAsk(q) {
+      var T = ' ' + String(q || '').replace(/\u200c/g, ' ').replace(/[،,؟?!.؛:"«»()]/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
+      if (/(بودجه|پیشنهاد|چطور|چگونه|چجوری)/.test(T)) return false;
+      return /(آخر ماه|پایان ماه|ته ماه|تا آخر ماه|تا پایان ماه|پیش ?بینی)/.test(T) || (/ماه (آینده|بعد)( |$)/.test(T) && /(چقدر|چقد)/.test(T) && /(خرج|هزینه)/.test(T) && /(می ?کنم|میکنم|می ?شه|میشه|می ?رسه)/.test(T));
+    }
     /* برنامهٔ اجرا: { cmd, chart?, label?, project? } یا null */
     function hkNluPlan(t) {
       var r = t.request, m = r.measure || {}, op = m.op, pres = (r.presentation && r.presentation.kind) || 'default';
@@ -110,6 +139,7 @@
       var tx = (r.txn_resolved && r.txn_resolved.origin !== 'data' && r.txn_resolved.value) || (r.txn_type && r.txn_type.value) || 'unspecified', tab = /^(income|expense)$/.test(tx) ? tx : null;
       var subj = r.subject || [], first = function (ty) { return subj.filter(function (s) { return s.type === ty; })[0]; };
       var base = { explain: '', corrections: (r.corrections || []).slice(0, 3), followUps: [], rawQ: r.text, nlu: true };
+      if (op === 'advice' || op === 'budget') return hkNluAdvicePlan(op, r.text);
       if (op === 'debt') { var pr = first('person'); return { cmd: Object.assign(base, { tool: 'insights.ledger', args: pr && pr.scope === 'one' && pr.values[0] ? { person: pr.values[0] } : {}, intent: 'ledger' }) }; }
       if (op === 'balance' || op === 'entity_list') {
         var pj = first('project'); if (!pj) return null;
@@ -201,6 +231,9 @@
         return fr;
       }
       var mm = cmd.intent;
+      if (plan.adv && /^insights\.(advice|budget)$/.test(fr.tool) && fr.data && !fr.data.empty && plan.openYM) {
+        fr.text = 'بر پایهٔ سه ماهِ منتهی به ' + hkAsstMonthLabel(plan.openYM.y, plan.openYM.m) + ' (ماه بازِ برنامه):\n' + fr.text;
+      }
       /* نوعِ استنتاج‌شده از داده به ابزار نمی‌رود (tab خالی)؛ ولی اگر همهٔ ردیف‌های مطابق از یک نوع‌اند، پاسخ همان یک‌خطیِ آن نوع است، نه سه‌خطی درآمد/هزینه/مانده */
       if (fr.tool === 'transactions.aggregate' && !tb && fr.data.count > 0 && (fr.data.incomeSum === 0 || fr.data.expenseSum === 0)) {
         var tab2 = fr.data.incomeSum === 0 ? 'expense' : 'income', c2 = Object.assign({}, cmd, { args: Object.assign({}, cmd.args, { tab: tab2 }), understood: String(cmd.understood || '').replace('همهٔ تراکنش‌ها', tab2 === 'income' ? 'درآمدها' : 'هزینه‌ها') });

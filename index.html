@@ -28113,6 +28113,14 @@ async function openPdfPrintWindow(){
         return best;
       }
       /* نتیجهٔ یک یا چند دسته: {id (اولی), ids, label, source} */
+      /* فقط واژه‌های اجاره و واژه‌های عمومی مسکن؛ اگر چیز دیگری از «لوازم خانه» بماند (مثل «اجاره و مبل») همان لوازم خانه است */
+      var HK_RENT_RE = /(^| )(اجاره|رهن|ودیعه)( |$)|(^| )کرایه (خونه|خانه)( |$)/;
+      var HK_RENT_FILL = { 'اجاره': 1, 'رهن': 1, 'ودیعه': 1, 'کرایه': 1, 'بها': 1, 'ماهانه': 1, 'ماه': 1, 'این': 1, 'پول': 1, 'قرارداد': 1, 'صاحبخانه': 1, 'صاحب': 1, 'خانه': 1, 'خونه': 1, 'منزل': 1, 'مسکن': 1, 'آپارتمان': 1, 'واحد': 1, 'مغازه': 1, 'دفتر': 1, 'پیش': 1, 'پرداخت': 1, 'و': 1, 'برای': 1, 'بابت': 1, 'هر': 1, 'سال': 1, 'ساله': 1 };
+      function hkRentOnly(n) {
+        if (!HK_RENT_RE.test(n)) return false;
+        var rest = n.split(' ').filter(function (w) { return w && !HK_RENT_FILL[w]; }).join(' ');
+        return !rest || builtin(rest) !== 'home';
+      }
       function mk(ids, source) {
         ids = ids.map(al);
         ids = ids.filter(function (x, i) { return BY_ID[x] && ids.indexOf(x) === i; });
@@ -28134,6 +28142,12 @@ async function openPdfPrintWindow(){
           if (r0) return r0;
         }
         var b = builtin(n);
+        /* ۱.۴.۵۳-آزمایشی (۴.۳، تصمیم محصولی): دستهٔ اختصاصی خرجِ «اجاره» نداریم؛ ردیفی که تنها گواهش «اجاره/رهن/ودیعه» است «سایر» (بی دسته) می‌ماند، نه «لوازم خانه».
+           دستهٔ ساخت کاربر با نام «اجاره» اگر باشد همان گرفته می‌شود. فقط دسته‌بندی خودکار ردیف‌های تازه؛ ردیف‌های قبلاً مهرشده و انتخاب خود کاربر (دیکشنری) دست نمی‌خورد. */
+        if (b === 'home' && hkRentOnly(n)) {
+          var rc = null; CATS.forEach(function (c) { if (c.custom && !rc && String(c.label || '').indexOf('اجاره') >= 0) rc = c.id; });
+          b = rc;
+        }
         if (b) return mk([b], 'builtin');
         /* کلماتی که کاربر حداقل دو بار در یک دسته قرار داده (فقط برای شرح‌هایی که دیکشنری داخلی نمی‌شناسد) */
         var ws = words(n), wBest = null, wN = 1;
@@ -55420,7 +55434,8 @@ function openProjectRowPicker(secId) {
       if (r.cats && r.cats.indexOf(catId) >= 0) return true;
       /* کلیدهای مترادف‌ها یک بار ساخته می‌شود (تحلیل‌ها این تابع را برای هزاران ردیف صدا می‌زنند) */
       var keys = HK_ASST_CATKEYS[catId];
-      if (!keys) { keys = HK_ASST_CATKEYS[catId] = (HK_ASST_PHRASES['CAT_' + catId] || []).map(hkAsstKey).filter(function (k) { return k.length >= 3; }); }
+      /* ۴.۳ (تصمیم محصولی): واژه‌های اجاره فقط برای «فهمیدن پرسش» مترادف لوازم خانه می‌مانند؛ ردیفِ بی دستهٔ ذخیره‌شده با شرح «اجاره» به‌خاطر آن‌ها «لوازم خانه» حساب نمی‌شود (سایر است) */
+      if (!keys) { keys = HK_ASST_CATKEYS[catId] = (HK_ASST_PHRASES['CAT_' + catId] || []).filter(function (p) { return !(catId === 'home' && /اجاره|کرایه خانه|کرایه خونه|رهن|ودیعه/.test(String(p))); }).map(hkAsstKey).filter(function (k) { return k.length >= 3; }); }
       var hay = hkAsstKey(r.desc + ' ' + r.section);
       for (var i = 0; i < keys.length; i++) if (hay.indexOf(keys[i]) >= 0) return true;
       return false;
@@ -56140,6 +56155,8 @@ function openProjectRowPicker(secId) {
     /* بازهٔ پرسیده‌شده: ماه، سال، یا چند ماه اخیر؛ پیش‌فرض ماه جاری. «prev» بازهٔ هم‌اندازهٔ قبلی برای مقایسه است */
     function hkAsstPeriodOf(a) {
       a = a || {};
+      /* ۴.۳: بودجه با ماه باز (anchorY/anchorM، فقط موتور جدید) بازهٔ همان ماه است؛ Legacy این آرگومان‌ها را نمی‌فرستد */
+      if (a.anchorY && a.anchorM && !a.year && !a.month) a = Object.assign({}, a, { year: a.anchorY, month: a.anchorM });
       var cy = hkAsstCY(), cm = hkAsstCM();
       if (a.dateFrom) {
         var df = String(a.dateFrom).split('-'), n = Math.max(1, (cy - (+df[0])) * 12 + (cm - (+df[1])) + 1);
@@ -56384,9 +56401,11 @@ function openProjectRowPicker(secId) {
       }
     };
     HK_ASST_TOOLS['insights.budget'] = {
-      readOnly: true, args: ['context'],
+      readOnly: true, args: ['context', 'anchorY', 'anchorM'],
       run: function (a) {
-        var months = hkAsstRecentMonths(3, a), live = months.filter(function (x) { return x.count > 0; });
+        /* ۴.۳: فقط موتور جدید anchorY/anchorM (ماه باز) می‌فرستد؛ سه ماهِ منتهی به همان ماه. بی آن‌ها دقیقاً مثل قبل (Legacy؛ year/month در متن همچنان نادیده است) */
+        var months; if (a.anchorY && a.anchorM) { months = []; for (var bi = 2; bi >= 0; bi--) { var bym = hkAsstAddMonths(a.anchorY, a.anchorM, -bi); months.push(hkAsstMonthTotals(bym.y, bym.m, a)); } } else months = hkAsstRecentMonths(3, a);
+        var live = months.filter(function (x) { return x.count > 0; });
         if (!live.length) return { empty: true };
         var income = hkAsstAvgOver(months, 'income');
         var allRows = []; live.forEach(function (x) { allRows = allRows.concat(x.rows); });
@@ -61033,6 +61052,35 @@ function openProjectRowPicker(secId) {
       if (tm && tm.kind !== 'month' && tm.kind !== 'year') { var tl = hkNluTimeLabel(tm); if (tl) u += (u ? '، ' : '') + tl; }
       return u;
     }
+    /* ۱.۴.۵۳-آزمایشی (۴.۳): مشاوره (advice) و بودجه بر پایهٔ «ماه باز» برنامه‌اند (سه ماهِ منتهی به آن)، نه «امروز»؛ پیش‌بینی (insights.forecast) جداست و از امروز می‌آید.
+       ماه باز از خود برنامه (currentYear/currentMonth) می‌آید؛ هیچ تاریخ جایگزین یا ساختگی ساخته نمی‌شود. */
+    function hkNluOpenYM() { var y = 0, m = 0; try { y = +currentYear; m = +currentMonth; } catch (e) { y = 0; m = 0; } return (y > 1300 && m >= 1 && m <= 12) ? { y: y, m: m } : null; }
+    function hkNluAdvicePlan(kind, rawQ) {
+      var o = hkNluOpenYM(); if (!o) return null;
+      var args = kind === 'budget' ? { anchorY: o.y, anchorM: o.m } : { year: o.y, month: o.m };
+      return { adv: kind, openYM: o, cmd: { tool: kind === 'budget' ? 'insights.budget' : 'insights.advice', args: args, explain: kind === 'budget' ? 'bud' : 'adv', understood: '', corrections: [], followUps: (typeof HK_ASST_FOLLOW !== 'undefined' && HK_ASST_FOLLOW[kind === 'budget' ? 'BUD' : 'ADV']) || [], chipRaw: true, rawQ: rawQ || '', nlu: true, intent: kind } };
+    }
+    /* درخواست «مشاوره» دربارهٔ پس‌انداز (چطور پس‌انداز کنم، چطوری پول کنار بذارم، چطور سیو کنم…) = advice. پرسش دربارهٔ مبلغ/وضعیت پس‌انداز ثبت‌شده (پس‌اندازم چقدره؟) و هدف با مبلغ همچنان مسیر savings/goal قدیمی است. */
+    function hkNluAdvisoryKind(q) {
+      var T = ' ' + String(q || '').replace(/\u200c/g, ' ').replace(/[،,؟?!.؛:"«»()]/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
+      if (/[0-9۰-۹]|میلیون|میلیارد|ملیارد|هزار/.test(T)) return null;
+      var HOW = /(چطور(?!ه( |$)|م( |$)| بود| گذشت)|چطوری|چجوری|چگونه|چه جوری|چیکار کنم|چی کار کنم|(^| )(راه|راهی)( |$)|راهکار|ایده|نکته|توصیه|پیشنهاد|کمکم کن|بتونم|می ?تونم|میتونم|بهتره|باید)/;
+      var SAVE = /(پس ?انداز|کنار (بذارم|بزارم|بگذارم|بذاریم|بزاریم)|(^| )سیو|ذخیره|جمع کنم|پول جمع)/;
+      if (/پس ?انداز(م| ام| من| هام| های من| هامو)?( چقدر| چقد| چنده| چیه| چیا| چی| چطوره)|(چقدر|چقد) پس ?انداز (دارم|داریم)|ارز و طلا|طلا و ارز|(دلار|سکه|طلا|یورو)/.test(T)) return null;
+      return HOW.test(T) && SAVE.test(T) ? 'advice' : null;
+    }
+    /* پرسش دربارهٔ مبلغ/وضعیتِ پس‌اندازِ ثبت‌شده (پس‌اندازم چقدره؟) ← مسیر و ابزار savings؛ «پول/پس‌انداز» به‌تنهایی گزارش عمومی ماه نیست */
+    function hkNluSavingsStatus(q) {
+      var T = ' ' + String(q || '').replace(/\u200c/g, ' ').replace(/[،,؟?!.؛:"«»()]/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
+      if (hkNluAdvisoryKind(q)) return false;
+      return /پس ?انداز(م| ام| من| هام| های من| هامو)?( چقدره| چقدر| چقده| چقد| چنده| چیه| چیا| چی)( |$)|(چقدر|چقد) پس ?انداز (دارم|داریم|کردم|کردیم)|پس ?اندازهام|پس ?اندازهای من|پس ?انداز دارم|ارز و طلا( م| ام| من)? (چقدره|چقدر|چقده|چقد|چنده|چیه)( |$)/.test(T) && !/[0-9۰-۹]|میلیون|میلیارد|هزار/.test(T);
+    }
+    /* پیش‌بینی آینده (آخر ماه چقدر خرج می‌کنم؟) از وضعیت جاری جداست: ابزار پیش‌بینی، بر پایهٔ «امروز» */
+    function hkNluForecastAsk(q) {
+      var T = ' ' + String(q || '').replace(/\u200c/g, ' ').replace(/[،,؟?!.؛:"«»()]/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
+      if (/(بودجه|پیشنهاد|چطور|چگونه|چجوری)/.test(T)) return false;
+      return /(آخر ماه|پایان ماه|ته ماه|تا آخر ماه|تا پایان ماه|پیش ?بینی)/.test(T) || (/ماه (آینده|بعد)( |$)/.test(T) && /(چقدر|چقد)/.test(T) && /(خرج|هزینه)/.test(T) && /(می ?کنم|میکنم|می ?شه|میشه|می ?رسه)/.test(T));
+    }
     /* برنامهٔ اجرا: { cmd, chart?, label?, project? } یا null */
     function hkNluPlan(t) {
       var r = t.request, m = r.measure || {}, op = m.op, pres = (r.presentation && r.presentation.kind) || 'default';
@@ -61040,6 +61088,7 @@ function openProjectRowPicker(secId) {
       var tx = (r.txn_resolved && r.txn_resolved.origin !== 'data' && r.txn_resolved.value) || (r.txn_type && r.txn_type.value) || 'unspecified', tab = /^(income|expense)$/.test(tx) ? tx : null;
       var subj = r.subject || [], first = function (ty) { return subj.filter(function (s) { return s.type === ty; })[0]; };
       var base = { explain: '', corrections: (r.corrections || []).slice(0, 3), followUps: [], rawQ: r.text, nlu: true };
+      if (op === 'advice' || op === 'budget') return hkNluAdvicePlan(op, r.text);
       if (op === 'debt') { var pr = first('person'); return { cmd: Object.assign(base, { tool: 'insights.ledger', args: pr && pr.scope === 'one' && pr.values[0] ? { person: pr.values[0] } : {}, intent: 'ledger' }) }; }
       if (op === 'balance' || op === 'entity_list') {
         var pj = first('project'); if (!pj) return null;
@@ -61131,6 +61180,9 @@ function openProjectRowPicker(secId) {
         return fr;
       }
       var mm = cmd.intent;
+      if (plan.adv && /^insights\.(advice|budget)$/.test(fr.tool) && fr.data && !fr.data.empty && plan.openYM) {
+        fr.text = 'بر پایهٔ سه ماهِ منتهی به ' + hkAsstMonthLabel(plan.openYM.y, plan.openYM.m) + ' (ماه بازِ برنامه):\n' + fr.text;
+      }
       /* نوعِ استنتاج‌شده از داده به ابزار نمی‌رود (tab خالی)؛ ولی اگر همهٔ ردیف‌های مطابق از یک نوع‌اند، پاسخ همان یک‌خطیِ آن نوع است، نه سه‌خطی درآمد/هزینه/مانده */
       if (fr.tool === 'transactions.aggregate' && !tb && fr.data.count > 0 && (fr.data.incomeSum === 0 || fr.data.expenseSum === 0)) {
         var tab2 = fr.data.incomeSum === 0 ? 'expense' : 'income', c2 = Object.assign({}, cmd, { args: Object.assign({}, cmd.args, { tab: tab2 }), understood: String(cmd.understood || '').replace('همهٔ تراکنش‌ها', tab2 === 'income' ? 'درآمدها' : 'هزینه‌ها') });
@@ -61200,7 +61252,7 @@ function openProjectRowPicker(secId) {
       return hkConvHash(s);
     }
     function hkConvNew(scope, reason) {
-      return { v: 1, scope: scope, born: Date.now(), at: Date.now(), turn: 0, seq: 0, last: null, pending: null, correction: null, ask: null,
+      return { v: 1, scope: scope, born: Date.now(), at: Date.now(), turn: 0, seq: 0, last: null, pending: null, correction: null, ask: null, alias: {},
         legacy: { pending: null, target: null, list: null, guide: null, chain: null, chainSeq: -1 }, resets: reason ? [{ reason: reason, at: Date.now() }] : [] };
     }
     function hkConvReset(reason) {
@@ -61333,10 +61385,19 @@ function openProjectRowPicker(secId) {
     /* «نقش» واژه‌ها: دستور و پرکننده؛ هرگز عبارت جست‌وجو نیستند */
 
     /* پاسخ به پرسش روشن‌کنندهٔ در انتظار فقط وقتی «شبیه پاسخ» باشد؛ پرسش تازه پرسش تازه است (پرسش در انتظار می‌ماند تا ۱۵ دقیقه) */
+    /* پیام فقط تغییر ماه است («مهر چطور؟»، «آذر چی؟»): نه پاسخ به پرسش در انتظار و نه پرسش تازه */
+    function hkCoreIsMonthTok(w) { try { return hkAsstMonthsIn(w).length > 0; } catch (e) { return false; } }
+    var HK_CORE_TIME_FILL = /^(چطور|چطوره|چی|چیه|چقدر|چقدره|چقد|و|هم|برای|پس|اگه|اگر|بود|شد|رو|را)$/;
+    function hkCoreTimeOnly(T) {
+      var ws = String(T || '').split(' ').filter(Boolean); if (!ws.length || ws.length > 4) return false;
+      var months = ws.filter(hkCoreIsMonthTok); if (!months.length) return false;
+      return ws.every(function (w) { return hkCoreIsMonthTok(w) || HK_CORE_TIME_FILL.test(w) || HK_CORE_TIME_FILL.test(hkAsstKey(w)); });
+    }
     function hkRouteLooksLikeAnswer(T, c) {
       var words = T ? T.split(' ') : []; if (!words.length || words.length > 4) return false;
       if (c.correction && c.correction.kind === 'project_pick') { try { return hkAsstSubjects().some(function (s) { return T.split(' ').some(function (w) { return hkAsstKey(w) === hkAsstKey(s.name); }) || hkAsstKey(T) === hkAsstKey(s.name); }); } catch (e) { return false; } }
       var A = c.ask;
+      if (A && A.reason === 'unresolved_term' && hkCoreTimeOnly(T)) return false;
       if (A) {
         var hasFin = HK_RT_FINN.test(T) || /[0-9۰-۹]/.test(T), months = 0; try { months = hkAsstMonthsIn(T).length; } catch (eM) { months = 0; }
         if (A.reason === 'unresolved_term' || A.reason === 'typo_tie') return !hasFin && !months;
@@ -61380,15 +61441,21 @@ function openProjectRowPicker(secId) {
       if (HK_RT_DATE.test(T) && !HK_RT_FINN.test(T.replace(/(^| )(تاریخ|ساعت)( |$)/g, ' '))) { ev.push({ rule: 'R-DATE' }); return R('date_time_meta', 0.9, 'date_time_question'); }
       if (act === 'chat' && /(^|:)(DATE|TIME|DLEFT)/.test(why)) { ev.push({ rule: 'R-LEGACY-DATE' }); return R('date_time_meta', 0.9, 'legacy_date_chat'); }
       if (act === 'refuse' && /write_operation/.test(JSON.stringify(spec.clarification || '') + why)) return R('write_operation', 0.9, 'legacy_write');
+      /* ۳.۴) درخواست مشاورهٔ پس‌انداز (چطور پس‌انداز کنم / چطوری پول کنار بذارم) = advice، نه گزارش عمومی و نه ابزار savings */
+      if (hkNluAdvisoryKind(q)) { ev.push({ rule: 'R-ADVISORY' }); return R('finance_query', 0.85, 'savings_advice'); }
+      if (hkNluSavingsStatus(q)) { ev.push({ rule: 'R-SAVINGS-STATUS' }); return R('finance_query', 0.85, 'savings_status'); }
+      if (hkNluForecastAsk(q)) { ev.push({ rule: 'R-FORECAST' }); return R('finance_query', 0.85, 'forecast'); }
       /* ۳.۵) پرسش دربارهٔ علتِ پرسشِ خود دستیار («چرا این سؤال رو از من می‌پرسی؟»): گفتگوست، نه درخواست مالی و نه پاسخ به پرسش در انتظار */
       if (/(^| )(چرا|برای چی|واسه چی|به چه دلیل)( |$).*(س[وؤ]ال|پرسش).*(می ?پرسی|میپرسی|می ?پرسید|می ?کنی)|^(چرا|برای چی|واسه چی) (می ?پرسی|میپرسی|می ?پرسید)( |$)/.test(T) && !hasFin) { ev.push({ rule: 'R-WHY-ASKED' }); return R('conversation', 0.9, 'why_asked'); }
+      /* ۳.۸) تغییر فقط ماه در میانهٔ پرسشِ «واژهٔ ناشناخته»: همان پرسش (و واژه) می‌ماند (۴.۳) */
+      if (c && c.ask && c.ask.reason === 'unresolved_term' && hkCoreTimeOnly(T)) { ev.push({ rule: 'R-ASK-TIME' }); return R('clarification', 0.8, 'ask_time_change'); }
       /* ۴) اصلاح */
       if (HK_RT_CORR.test(T)) { ev.push({ rule: 'R-CORR' }); return R('correction', 0.85, 'user_correction'); }
       /* ۵) گفتگو و رد */
       if (HK_RT_CHATIN.test(T) || (HK_RT_WEALTH.test(T) && !/(خرج|هزینه|درآمد|تراکنش|پروژه)/.test(T))) { ev.push({ rule: 'R-CHAT-OWN' }); return R('conversation', 0.85, 'chat_or_advice_out_of_scope'); }
       if (act === 'chat') { ev.push({ rule: 'R-LEGACY-CHAT' }); return R('conversation', 0.9, 'legacy_chat'); }
       if (act === 'refuse') { ev.push({ rule: 'R-LEGACY-REFUSE' }); return R('refusal', 0.9, 'legacy_refuse'); }
-      /* ۶) پاسخ به پرسش روشن‌کنندهٔ در انتظار */
+      /* ۶) پاسخ به پرسش روشن‌کنندهٔ در انتظار؛ تغییر فقط ماه در میانهٔ پرسشِ «واژهٔ ناشناخته» همان پرسش را نگه می‌دارد (۴.۳) */
       if (c && hkRouteLooksLikeAnswer(T, c)) { ev.push({ rule: 'R-PENDING' }); return R('clarification', 0.85, 'answers_pending'); }
       /* ۷) مالی */
       var codes = []; try { codes = hkAsstPreCodes(T) || []; } catch (e) { codes = []; }
@@ -61455,8 +61522,29 @@ function openProjectRowPicker(secId) {
     }
 
     /* ---------- مالی ---------- */
+    function hkCoreApplyAlias(q, c) {
+      var al = c && c.alias, out = q; if (!al) return out;
+      Object.keys(al).forEach(function (k) { var x = hkCoreReplaceToken(out, k, al[k]); if (x) out = x; });
+      return out;
+    }
+    function hkCoreAdvice(q, dec, c, turnId, cx) {
+      var plan = hkNluAdvicePlan(hkNluAdvisoryKind(q) || 'advice', q);
+      if (!plan) return hkCoreReply(dec, hkCoreAsk0({ text: 'ماه بازِ برنامه را نتوانستم بخوانم؛ یک ماه را باز کن و دوباره بپرس.' }), turnId);
+      var viol = hkCoreValidate(plan, dec);
+      if (viol.length) { cx.violations = viol; return hkCoreReply(dec, hkCoreAsk0({ text: 'نتونستم درخواستت رو با اطمینان بفهمم؛ یه بار دیگه دقیق‌تر بگو.' }), turnId); }
+      var fr = hkNluExecute(plan);
+      hkConvCommitAnswer(c, { cmd: plan.cmd, req: null, empty: !!(fr && fr.data && fr.data.empty), mentions: [], reply_id: 'r-' + turnId });
+      hkConvSaveScratch(c);
+      fr.reply_id = 'r-' + turnId; fr.route = dec.route; fr.engine = 'core';
+      fr.nlu = { route: dec.route, reason: dec.reason, confidence: dec.confidence, decision_id: 'd-' + turnId, tool: plan.cmd.tool, args: plan.cmd.args, executed: true, op: 'advice' };
+      return fr;
+    }
     function hkCoreFinance(q, dec, c, turnId, cx) {
       var S, t, g, r;
+      if (dec.reason === 'savings_advice') return hkCoreAdvice(q, dec, c, turnId, cx);
+      /* وضعیت پس‌انداز و پیش‌بینی: همان ابزارهای savings/forecast (خواندنی) از مسیر Chain؛ بدون تفسیر مالی عمومی */
+      if (dec.reason === 'savings_status' || dec.reason === 'forecast') return hkCoreFallbackChain(q, dec, c, turnId, cx, dec.reason);
+      q = hkCoreApplyAlias(q, c);
       /* خطای موتور فهم پیش از هر اجرا: همان مسیر مالی با Chain (بی تکرار؛ ابزار هنوز اجرا نشده) */
       try { S = hkConvV2State(c); t = HKNLU2.turn(q, HKNLU.worldFromApp(), S); g = t.gate; r = t.request; } catch (eU) { return hkCoreFallbackChain(q, dec, c, turnId, cx, 'exception:' + String(eU && eU.message || eU).slice(0, 60)); }
       cx.interp = hkNluSnap(t);
@@ -61545,8 +61633,20 @@ function openProjectRowPicker(secId) {
       return fr;
     }
     function hkCoreClarification(q, dec, c, turnId, cx) {
+      if (dec.reason === 'ask_time_change' && c.ask) {
+        /* واژهٔ ناشناخته و پرسش اصلی می‌مانند؛ فقط ماه عوض می‌شود. تا معنای واژه روشن نشود چیزی اجرا نمی‌شود. */
+        var Tm = hkRouteNorm(q).split(' ').filter(hkCoreIsMonthTok), kept = String(c.ask.q).split(/\s+/).filter(function (w) { return w && !hkCoreIsMonthTok(w); });
+        c.ask.q = kept.concat(Tm).join(' ');
+        return hkCoreReply(dec, hkCoreAsk0({ text: 'هنوز نگفتی «' + c.ask.term + '» یعنی چی؛ بگو تا برای ' + Tm.join(' ') + ' حساب کنم.' }), turnId);
+      }
       var rq = hkCoreAskRewrite(hkRouteNorm(q), c);
-      if (rq) { var A = c.ask; c.ask = null; cx.rewrote = A.reason; return hkCoreFinance(rq, dec, c, turnId, cx); }
+      if (rq) {
+        var A = c.ask; c.ask = null; cx.rewrote = A.reason;
+        var rr = hkCoreFinance(rq, dec, c, turnId, cx);
+        /* معنای تأییدشدهٔ واژهٔ ناشناخته (فقط وقتی پاسخ واقعاً اجرا شد) تا پایان همین گفتگو و همین فضای داده می‌ماند؛ بی ماندگاری و بی انتقال بین فضاها */
+        if (A.reason === 'unresolved_term' && rr && rr.tool && A.term) { var ak = hkAsstKey(A.term), av = hkRouteNorm(q); if (ak && av && av.split(' ').length <= 4 && !HK_RT_WRITE.test(av)) { c.alias = c.alias || {}; c.alias[ak] = av; } }
+        return rr;
+      }
       var cor = c.correction;
       if (cor && cor.kind === 'project_pick') {
         var T = hkRouteNorm(q), pick = null; try { pick = hkAsstSubjects().filter(function (s) { return hkAsstKey(s.name) === hkAsstKey(T) || T.split(' ').some(function (w) { return hkAsstKey(w) === hkAsstKey(s.name); }); })[0]; } catch (e) { pick = null; }

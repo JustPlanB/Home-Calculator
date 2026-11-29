@@ -16,10 +16,19 @@
     /* «نقش» واژه‌ها: دستور و پرکننده؛ هرگز عبارت جست‌وجو نیستند */
 
     /* پاسخ به پرسش روشن‌کنندهٔ در انتظار فقط وقتی «شبیه پاسخ» باشد؛ پرسش تازه پرسش تازه است (پرسش در انتظار می‌ماند تا ۱۵ دقیقه) */
+    /* پیام فقط تغییر ماه است («مهر چطور؟»، «آذر چی؟»): نه پاسخ به پرسش در انتظار و نه پرسش تازه */
+    function hkCoreIsMonthTok(w) { try { return hkAsstMonthsIn(w).length > 0; } catch (e) { return false; } }
+    var HK_CORE_TIME_FILL = /^(چطور|چطوره|چی|چیه|چقدر|چقدره|چقد|و|هم|برای|پس|اگه|اگر|بود|شد|رو|را)$/;
+    function hkCoreTimeOnly(T) {
+      var ws = String(T || '').split(' ').filter(Boolean); if (!ws.length || ws.length > 4) return false;
+      var months = ws.filter(hkCoreIsMonthTok); if (!months.length) return false;
+      return ws.every(function (w) { return hkCoreIsMonthTok(w) || HK_CORE_TIME_FILL.test(w) || HK_CORE_TIME_FILL.test(hkAsstKey(w)); });
+    }
     function hkRouteLooksLikeAnswer(T, c) {
       var words = T ? T.split(' ') : []; if (!words.length || words.length > 4) return false;
       if (c.correction && c.correction.kind === 'project_pick') { try { return hkAsstSubjects().some(function (s) { return T.split(' ').some(function (w) { return hkAsstKey(w) === hkAsstKey(s.name); }) || hkAsstKey(T) === hkAsstKey(s.name); }); } catch (e) { return false; } }
       var A = c.ask;
+      if (A && A.reason === 'unresolved_term' && hkCoreTimeOnly(T)) return false;
       if (A) {
         var hasFin = HK_RT_FINN.test(T) || /[0-9۰-۹]/.test(T), months = 0; try { months = hkAsstMonthsIn(T).length; } catch (eM) { months = 0; }
         if (A.reason === 'unresolved_term' || A.reason === 'typo_tie') return !hasFin && !months;
@@ -63,15 +72,21 @@
       if (HK_RT_DATE.test(T) && !HK_RT_FINN.test(T.replace(/(^| )(تاریخ|ساعت)( |$)/g, ' '))) { ev.push({ rule: 'R-DATE' }); return R('date_time_meta', 0.9, 'date_time_question'); }
       if (act === 'chat' && /(^|:)(DATE|TIME|DLEFT)/.test(why)) { ev.push({ rule: 'R-LEGACY-DATE' }); return R('date_time_meta', 0.9, 'legacy_date_chat'); }
       if (act === 'refuse' && /write_operation/.test(JSON.stringify(spec.clarification || '') + why)) return R('write_operation', 0.9, 'legacy_write');
+      /* ۳.۴) درخواست مشاورهٔ پس‌انداز (چطور پس‌انداز کنم / چطوری پول کنار بذارم) = advice، نه گزارش عمومی و نه ابزار savings */
+      if (hkNluAdvisoryKind(q)) { ev.push({ rule: 'R-ADVISORY' }); return R('finance_query', 0.85, 'savings_advice'); }
+      if (hkNluSavingsStatus(q)) { ev.push({ rule: 'R-SAVINGS-STATUS' }); return R('finance_query', 0.85, 'savings_status'); }
+      if (hkNluForecastAsk(q)) { ev.push({ rule: 'R-FORECAST' }); return R('finance_query', 0.85, 'forecast'); }
       /* ۳.۵) پرسش دربارهٔ علتِ پرسشِ خود دستیار («چرا این سؤال رو از من می‌پرسی؟»): گفتگوست، نه درخواست مالی و نه پاسخ به پرسش در انتظار */
       if (/(^| )(چرا|برای چی|واسه چی|به چه دلیل)( |$).*(س[وؤ]ال|پرسش).*(می ?پرسی|میپرسی|می ?پرسید|می ?کنی)|^(چرا|برای چی|واسه چی) (می ?پرسی|میپرسی|می ?پرسید)( |$)/.test(T) && !hasFin) { ev.push({ rule: 'R-WHY-ASKED' }); return R('conversation', 0.9, 'why_asked'); }
+      /* ۳.۸) تغییر فقط ماه در میانهٔ پرسشِ «واژهٔ ناشناخته»: همان پرسش (و واژه) می‌ماند (۴.۳) */
+      if (c && c.ask && c.ask.reason === 'unresolved_term' && hkCoreTimeOnly(T)) { ev.push({ rule: 'R-ASK-TIME' }); return R('clarification', 0.8, 'ask_time_change'); }
       /* ۴) اصلاح */
       if (HK_RT_CORR.test(T)) { ev.push({ rule: 'R-CORR' }); return R('correction', 0.85, 'user_correction'); }
       /* ۵) گفتگو و رد */
       if (HK_RT_CHATIN.test(T) || (HK_RT_WEALTH.test(T) && !/(خرج|هزینه|درآمد|تراکنش|پروژه)/.test(T))) { ev.push({ rule: 'R-CHAT-OWN' }); return R('conversation', 0.85, 'chat_or_advice_out_of_scope'); }
       if (act === 'chat') { ev.push({ rule: 'R-LEGACY-CHAT' }); return R('conversation', 0.9, 'legacy_chat'); }
       if (act === 'refuse') { ev.push({ rule: 'R-LEGACY-REFUSE' }); return R('refusal', 0.9, 'legacy_refuse'); }
-      /* ۶) پاسخ به پرسش روشن‌کنندهٔ در انتظار */
+      /* ۶) پاسخ به پرسش روشن‌کنندهٔ در انتظار؛ تغییر فقط ماه در میانهٔ پرسشِ «واژهٔ ناشناخته» همان پرسش را نگه می‌دارد (۴.۳) */
       if (c && hkRouteLooksLikeAnswer(T, c)) { ev.push({ rule: 'R-PENDING' }); return R('clarification', 0.85, 'answers_pending'); }
       /* ۷) مالی */
       var codes = []; try { codes = hkAsstPreCodes(T) || []; } catch (e) { codes = []; }
@@ -138,8 +153,29 @@
     }
 
     /* ---------- مالی ---------- */
+    function hkCoreApplyAlias(q, c) {
+      var al = c && c.alias, out = q; if (!al) return out;
+      Object.keys(al).forEach(function (k) { var x = hkCoreReplaceToken(out, k, al[k]); if (x) out = x; });
+      return out;
+    }
+    function hkCoreAdvice(q, dec, c, turnId, cx) {
+      var plan = hkNluAdvicePlan(hkNluAdvisoryKind(q) || 'advice', q);
+      if (!plan) return hkCoreReply(dec, hkCoreAsk0({ text: 'ماه بازِ برنامه را نتوانستم بخوانم؛ یک ماه را باز کن و دوباره بپرس.' }), turnId);
+      var viol = hkCoreValidate(plan, dec);
+      if (viol.length) { cx.violations = viol; return hkCoreReply(dec, hkCoreAsk0({ text: 'نتونستم درخواستت رو با اطمینان بفهمم؛ یه بار دیگه دقیق‌تر بگو.' }), turnId); }
+      var fr = hkNluExecute(plan);
+      hkConvCommitAnswer(c, { cmd: plan.cmd, req: null, empty: !!(fr && fr.data && fr.data.empty), mentions: [], reply_id: 'r-' + turnId });
+      hkConvSaveScratch(c);
+      fr.reply_id = 'r-' + turnId; fr.route = dec.route; fr.engine = 'core';
+      fr.nlu = { route: dec.route, reason: dec.reason, confidence: dec.confidence, decision_id: 'd-' + turnId, tool: plan.cmd.tool, args: plan.cmd.args, executed: true, op: 'advice' };
+      return fr;
+    }
     function hkCoreFinance(q, dec, c, turnId, cx) {
       var S, t, g, r;
+      if (dec.reason === 'savings_advice') return hkCoreAdvice(q, dec, c, turnId, cx);
+      /* وضعیت پس‌انداز و پیش‌بینی: همان ابزارهای savings/forecast (خواندنی) از مسیر Chain؛ بدون تفسیر مالی عمومی */
+      if (dec.reason === 'savings_status' || dec.reason === 'forecast') return hkCoreFallbackChain(q, dec, c, turnId, cx, dec.reason);
+      q = hkCoreApplyAlias(q, c);
       /* خطای موتور فهم پیش از هر اجرا: همان مسیر مالی با Chain (بی تکرار؛ ابزار هنوز اجرا نشده) */
       try { S = hkConvV2State(c); t = HKNLU2.turn(q, HKNLU.worldFromApp(), S); g = t.gate; r = t.request; } catch (eU) { return hkCoreFallbackChain(q, dec, c, turnId, cx, 'exception:' + String(eU && eU.message || eU).slice(0, 60)); }
       cx.interp = hkNluSnap(t);
@@ -228,8 +264,20 @@
       return fr;
     }
     function hkCoreClarification(q, dec, c, turnId, cx) {
+      if (dec.reason === 'ask_time_change' && c.ask) {
+        /* واژهٔ ناشناخته و پرسش اصلی می‌مانند؛ فقط ماه عوض می‌شود. تا معنای واژه روشن نشود چیزی اجرا نمی‌شود. */
+        var Tm = hkRouteNorm(q).split(' ').filter(hkCoreIsMonthTok), kept = String(c.ask.q).split(/\s+/).filter(function (w) { return w && !hkCoreIsMonthTok(w); });
+        c.ask.q = kept.concat(Tm).join(' ');
+        return hkCoreReply(dec, hkCoreAsk0({ text: 'هنوز نگفتی «' + c.ask.term + '» یعنی چی؛ بگو تا برای ' + Tm.join(' ') + ' حساب کنم.' }), turnId);
+      }
       var rq = hkCoreAskRewrite(hkRouteNorm(q), c);
-      if (rq) { var A = c.ask; c.ask = null; cx.rewrote = A.reason; return hkCoreFinance(rq, dec, c, turnId, cx); }
+      if (rq) {
+        var A = c.ask; c.ask = null; cx.rewrote = A.reason;
+        var rr = hkCoreFinance(rq, dec, c, turnId, cx);
+        /* معنای تأییدشدهٔ واژهٔ ناشناخته (فقط وقتی پاسخ واقعاً اجرا شد) تا پایان همین گفتگو و همین فضای داده می‌ماند؛ بی ماندگاری و بی انتقال بین فضاها */
+        if (A.reason === 'unresolved_term' && rr && rr.tool && A.term) { var ak = hkAsstKey(A.term), av = hkRouteNorm(q); if (ak && av && av.split(' ').length <= 4 && !HK_RT_WRITE.test(av)) { c.alias = c.alias || {}; c.alias[ak] = av; } }
+        return rr;
+      }
       var cor = c.correction;
       if (cor && cor.kind === 'project_pick') {
         var T = hkRouteNorm(q), pick = null; try { pick = hkAsstSubjects().filter(function (s) { return hkAsstKey(s.name) === hkAsstKey(T) || T.split(' ').some(function (w) { return hkAsstKey(w) === hkAsstKey(s.name); }); })[0]; } catch (e) { pick = null; }

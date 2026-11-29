@@ -14,7 +14,7 @@
       return hkConvHash(s);
     }
     function hkConvNew(scope, reason) {
-      return { v: 1, scope: scope, born: Date.now(), at: Date.now(), turn: 0, seq: 0, last: null, pending: null, correction: null, ask: null,
+      return { v: 1, scope: scope, born: Date.now(), at: Date.now(), turn: 0, seq: 0, last: null, pending: null, correction: null, ask: null, alias: {},
         legacy: { pending: null, target: null, list: null, guide: null, chain: null, chainSeq: -1 }, resets: reason ? [{ reason: reason, at: Date.now() }] : [] };
     }
     function hkConvReset(reason) {
