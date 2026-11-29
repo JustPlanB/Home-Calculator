@@ -18,7 +18,10 @@
   /* فعل صرف‌شده (اول‌شخص؛ گذشته یا حال): ستاک‌های رایج مالی. فقط برای تشخیص نوع جمله؛ معنای مالی از L1 می‌آید */
   var STEMS = ['زد', 'خرید', 'فروخت', 'گرفت', 'داد', 'پرداخت', 'ریخت', 'کرد', 'رفت', 'آورد', 'برد', 'خورد', 'زن', 'خر', 'فروش', 'گیر', 'ده', 'پرداز', 'کن'];
   var VERB_RE = new RegExp('^(ن|نمی|می|ب)?(' + STEMS.join('|') + ')(م|یم)$');
-  var FUNC_W = /^(مربوط|مرتبط|بابت|درمورد|درباره|راجع|پیدا)$/;
+  /* ۱.۴.۵۳: «نقش» واژه‌ها. دستور و پرکننده هرگز عبارت جست‌وجو نیستند؛ فهرست کوچک و تست‌محور (نه فرهنگ لغت) */
+  var ROLE_CMD = /^(بشمار|بشمر|بشمرید|بگو|بگید|بده|بدید|بنویس|بکش|ببین|ببینم|نشونم|نشون|نشان|حساب|محاسبه|پیدا|فهرست|لیست)$/;
+  var ROLE_FILL = /^(عنوان|بعنوان|عنوانی|بابت|مربوط|مرتبط|درمورد|درباره|راجع|دارم|داشتم|داشته|داریم|بوده|بود|هستن|هست|هستند|میشه|میشد)$/;
+  var FUNC_W = { test: function (k) { return ROLE_CMD.test(k) || ROLE_FILL.test(k); } };
   var VERB_INC = /^(فروخت|فروش)$/, VERB_EXP = /^(زد|زن|خرید|خر|پرداخت|پرداز|خورد)$/;
   var IMPER_RE = /^(بده|بگو|بکش|کن|بکن|بیار|بفرست|بنویس|ببین|نشونم|نشون|نشان|بگید|بدید|بکشید|کنید|حساب|پیداکن)$/;
   var META_DIALOGUE_RE = /(سوال|سؤال|میپرسی|پرسیدی|میپرسید|پرسید|بپرسی|سوالو|سؤالو)/;
@@ -58,8 +61,22 @@
     }
     return R0;
   }
+  /* ۱.۴.۵۳: «همه/تمام/کل ماه‌ها» = همهٔ زمان‌ها؛ «از اول پروژه تا الان» = بازهٔ پروژه تا امروز (صریح). عبارت از متن برداشته می‌شود و زمان جدا ثبت می‌شود */
+  var ALLM_RE = /(^| )(?:در |تو |توی |برای |از )?(?:همه|تمام|کل)(?: ?ی)? ماه ?(?:ها|‌ها)(?= |$)/;
+  var PROJ_START_RE = /(^| )از (?:اول|ابتدای|ابتدا|شروع) پروژه(?: تا (?:الان|امروز|حالا|اکنون))?(?= |$)/;
+  var TIME_FILL = /^(در|تو|توی|حالا|فقط|رو|را|بگو|بده|هم|و|لطفا)$/;
+  function preTime(text) {
+    var t = String(text == null ? '' : text), time = null;
+    var m = PROJ_START_RE.exec(t);
+    if (m) { time = { kind: 'project_to_date', origin: 'explicit' }; t = t.replace(PROJ_START_RE, ' '); }
+    else { m = ALLM_RE.exec(t); if (m) { time = { kind: 'all', origin: 'explicit' }; t = t.replace(ALLM_RE, ' '); } }
+    t = t.replace(/\s+/g, ' ').trim();
+    var rest = t.split(/[\s،,؟?!.]+/).filter(function (w) { return w && !TIME_FILL.test(K(w)); });
+    return { text: t, time: time, only: !!time && !rest.length };
+  }
   function parse2(text, world) {
-    var R1 = monthYear(N.parse(text, world, { tags: true }), text, world), tags = R1.tags || [];
+    var pre = preTime(text);
+    var R1 = monthYear(N.parse(pre.text, world, { tags: true }), pre.text, world), tags = R1.tags || [];
     var R = { v: 2, text: R1.text, tokens: tags.map(function (t) { return { raw: t.raw, span: t.span }; }), speech_act: speechAct(R1, tags, String(text || '')),
       measure: { op: null, compare: null, group_by: [], limit: R1.limit || null, sort: R1.sort || null, idx: R1.idx || null }, presentation: { kind: 'default', origin: 'default' },
       txn_type: { value: 'unspecified', origin: null }, subject: [], exclude: [], amount: R1.amount || {}, time: { kind: 'unspecified', origin: null },
@@ -75,6 +92,17 @@
     /* و واژه‌های نقشی که نام ردیف نیستند («مربوط به»، «بابت»، «پیدا» در «پیدا کن»؛ ردهٔ حرف ربط مرکب E2) */
     var verbEnts = (R1.ents || []).filter(function (e) { return e.type === 'row_term' && (VERB_RE.test(K(e.v)) || FUNC_W.test(K(e.v))); });
     if (verbEnts.length) R1.ents = R1.ents.filter(function (e) { return verbEnts.indexOf(e) < 0; });
+    /* ۱.۴.۵۳: واژهٔ ناشناخته (نه در داده و نه در واژگان) عبارت جست‌وجو نمی‌شود؛ ثبت می‌شود و پرسش روشن‌کننده می‌سازد */
+    var unseen = (R1.ents || []).filter(function (e) { return e.type === 'row_term' && e.unseen; }), unresolved = [], legacyKnown = [], drop = [];
+    unseen.forEach(function (e) {
+      if (FUNC_W.test(K(e.v))) { drop.push(e); return; }                       /* واژهٔ نقشی: مصرف می‌شود */
+      /* واژه‌ای که واژگان Legacy می‌شناسد (مثل «موجودی») ناشناخته نیست؛ فهمش با Chain است */
+      var lk = null; try { lk = typeof hkAsstLookup === 'function' ? hkAsstLookup(K(e.v)) : null; } catch (eL) { lk = null; }
+      if (lk) { legacyKnown.push(e.v); drop.push(e); return; }
+      /* نه در داده، نه در واژگان: در قاب می‌ماند (معنای «نتیجهٔ صفر» مصوب مرحلهٔ C) ولی ثبت می‌شود تا لایهٔ اعتبارسنجی پیش از اجرا بپرسد */
+      unresolved.push({ text: e.v, reason: 'not_in_data_not_in_lexicon' });
+    });
+    if (drop.length) R1.ents = R1.ents.filter(function (e) { return drop.indexOf(e) < 0; });
     var vk = tags.map(function (t) { var m = VERB_RE.exec(t.k); return m ? m[2] : ''; }).filter(Boolean), vi = vk.some(function (x) { return VERB_INC.test(x); }), ve = vk.some(function (x) { return VERB_EXP.test(x); });
     if (R.txn_type.value === 'unspecified' && vi !== ve) R.txn_type = { value: vi ? 'income' : 'expense', origin: 'verb' };
     if (vk.length) R.verbs = vk;
@@ -84,6 +112,7 @@
     Object.keys(ALL_GROUP).forEach(function (ty) { if (!byType[ty] && tags.some(function (t) { return ALL_GROUP[ty].test(t.k); })) R.subject.push({ type: ty, scope: 'all', values: [], origin: 'message' }); });
     var indefIdx = tags.findIndex(function (t, i) { return has(t, 'PROJW') && tags[i - 1] && /^(یه|یک|یکی)$/.test(tags[i - 1].k); });
     if (!byType.project && indefIdx > 0) R.subject.push({ type: 'project', scope: 'unknown', values: [], origin: 'message', evidence: [tags[indefIdx - 1].raw, tags[indefIdx].raw] });
+    R.unresolved_terms = unresolved; R.legacy_known = legacyKnown;
     var allProj = R.subject.some(function (s) { return s.type === 'project' && s.scope === 'all'; });
     /* ۲) سنجه و نمایش */
     var chartCue = tags.some(function (t) { return has(t, 'OUT') && val(t, 'OUT') === 'chart'; }), tableCue = tags.some(function (t) { return PRESENT_RE.test(t.k) && /^جدول/.test(t.k); });
@@ -110,6 +139,13 @@
     /* زمان: فقط آنچه جمله گفته (پیش‌فرض‌ها کار L5) */
     if (R1.time && /^(explicit|relative_to_open)$/.test(R1.time.origin || '') && R1.time.kind !== 'compare') R.time = clone(R1.time);
     else if (R1.time && R1.time.kind === 'compare') R.time = { kind: 'unspecified', origin: null };
+    /* ۱.۴.۵۳: فرمان شمارش («بشمار اسنپ») = تعداد، نه جمع یا فهرست */
+    if (/(^| )(بشمار|بشمر|بشمرید|شمارش)( |$)/.test(String(text)) && (!R.measure.op || /^(sum|rows)$/.test(R.measure.op))) R.measure.op = 'count';
+    /* ۱.۴.۵۳: زمانِ صریحِ برداشته‌شده از متن («همه ماه‌ها»، «از اول پروژه تا الان») بر همه مقدم است */
+    if (pre.time) {
+      R.time = clone(pre.time);
+      if (pre.only && !deps) { R.dependency = { kind: 'needs_context', reasons: ['refine:time'], source: 'v2' }; deps = true; R.measure.op = null; }
+    }
     /* ابهام‌های بی‌نیاز به داده (از L2/L3) */
     /* E1-اصلاح ب و ج: ابهامِ v1 فقط fallback است. هر دلیل یک «دقت» دارد:
          ۳ = ساخت چندواژه‌ای مستند در v2 (مثل «یه پروژه»، جملهٔ خبری با فعل صرف‌شده)
@@ -120,9 +156,10 @@
     var v1Amb = R1.act === 'ask' && R1.ask ? { field: R1.ask.reason === 'two_periods' || R1.ask.reason === 'ambiguous_time' ? 'time' : R1.ask.reason === 'number_without_role' ? 'amount_or_count' : 'request', reason: R1.ask.reason, candidates: [], data_dependent: false, source: 'v1', specificity: /^(two_periods|ambiguous_time|number_without_role|tab_switch_subject|contradiction|ambiguous_amount|vague_size)$/.test(R1.ask.reason) ? 2 : 0 } : null;
     var v2Amb = [];
     if (R.speech_act.kind === 'statement' && !deps) v2Amb.push({ field: 'intent', reason: 'statement_without_request', candidates: ['query', 'other'], data_dependent: false, source: 'v2', specificity: 3, evidence: R.speech_act.verb ? [R.speech_act.verb.form] : [] });
+    if (legacyKnown.length) v2Amb.push({ field: 'intent', reason: 'not_understood', candidates: [], data_dependent: false, source: 'v2', specificity: 5, evidence: legacyKnown });
     var unk = R.subject.filter(function (s) { return s.scope === 'unknown'; })[0];
     if (unk) v2Amb.push({ field: 'subject', reason: 'entity_unknown', candidates: [], data_dependent: false, source: 'v2', specificity: 3, evidence: unk.evidence || [] });
-    var v2Decided = !!R.measure.op || (deps && R.presentation.kind !== 'default') || /^(statement|meta_dialogue)$/.test(R.speech_act.kind) || v2Amb.length;
+    var v2Decided = !!R.measure.op || !!(pre.time && pre.only) || (deps && R.presentation.kind !== 'default') || /^(statement|meta_dialogue)$/.test(R.speech_act.kind) || v2Amb.length;
     if (v1Amb) {
       var consumed = v1Amb.reason === 'number_without_role' && v2Amb.some(function (a) { return (a.evidence || []).some(function (w) { return (R1.unresolved || []).some(function (u) { return u.kind === 'number_without_role' && N._key(u.text) === N._key(w); }); }); });
       if (v1Amb.specificity === 0 && v2Decided) R.v1_ambiguity_dropped = { reason: v1Amb.reason, why: 'v2_has_reading' };
@@ -233,6 +270,10 @@
     var T = N.Context.timePolicy, out1 = STOCK[req.measure.op] || 'number';
     if (req.measure.compare && req.measure.compare.items && req.measure.compare.items.length) return { kind: 'compare', items: req.measure.compare.items.map(function (x) { return T({ output: 'number', time: x }, world); }), origin: 'explicit' };
     var t = req.time && req.time.kind !== 'unspecified' ? req.time : null;
+    /* ۱.۴.۵۳ (سیاست قطعی): سؤال دربارهٔ یک پروژه بی بازهٔ صریح ← از اولین تراکنش تاریخ‌دارِ همان پروژه تا امروز (فقط سنجه‌های غیرانباشته؛ سایر گزارش‌ها بی‌تغییر) */
+    var pj = (req.subject || []).filter(function (s) { return s.type === 'project' && s.scope === 'one' && s.values && s.values.length === 1; })[0];
+    if (t && t.kind === 'project_to_date') return { kind: 'project_to_date', origin: t.origin || 'explicit', range: null };
+    if (!t && pj && /^(sum|count|avg|max|min|rows|breakdown)$/.test(req.measure.op || '')) return { kind: 'project_to_date', origin: 'policy:project', range: null };
     return T({ output: out1, time: t }, world);
   }
   function turn(text, world, S) {
@@ -246,5 +287,5 @@
     var mentions = ((S.last && S.last.mentions) || []).concat((t.request.subject || []).filter(function (s) { return !SUBJ.test(s.type); })).slice(-6);
     S.last = { req: clone(t.request), turn: S.turn, empty: !!result.empty, mentions: mentions }; S.pending = null; return S;
   }
-  root.HKNLU2 = { version: 2, parse: parse2, newState: newState, resolve: resolve2, gate: gate2, time: time2, turn: turn, commit: commit };
+  root.HKNLU2 = { ROLE: { cmd: ROLE_CMD, fill: ROLE_FILL }, version: 2, parse: parse2, newState: newState, resolve: resolve2, gate: gate2, time: time2, turn: turn, commit: commit };
 })(typeof window !== 'undefined' ? window : this);

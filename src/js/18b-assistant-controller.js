@@ -262,10 +262,11 @@
       var q = String(text || '').trim();
       if (!q) return { role: 'bot', kind: 'text', text: 'چیزی ننوشتی. مثلاً: «بیمه تویوتا را پیدا کن».' };
       hkAsstTraceBegin(q);
+      if (hkNluExpOn() && hkNluReady()) hkConvGet();   /* ۱.۴.۵۳-آزمایشی: با تغییر فضای داده پیش از هر چیز زمینه پاک شود */
       var gs = hkAsstGuideStep(q);
       if (gs) { hkAsstTraceStep('guide', { note: 'گام‌به‌گام راهنما' }); return hkAsstTraceEnd(gs); }
       /* ۱.۴.۵۲-آزمایشی: فقط با «آزمایش موتور جدید دستیار» روشن (18s)؛ null یعنی بی اجرای ابزار به همین مسیر فعلی برمی‌گردد */
-      if (hkNluExpOn()) { var nr = hkNluAsk(q); if (nr) return hkAsstTraceEnd(nr); }
+      if (hkNluExpOn() && hkNluReady()) return hkAsstTraceEnd(hkCoreAsk(q));
       /* ۱.۴.۵۰: گفتار محاوره‌ای و غلط‌های تایپی رایج پیش از هر تحلیلی یکسان می‌شوند (هر دو موتور) */
       var q0 = q;
       try { q = hkAsstColloq(q) || q; } catch (eCq) {}
@@ -279,11 +280,11 @@
          بازگشت به موتور قبلی: hkAsstSetEngine('legacy') (کلید داخلی، در رابط دیده نمی‌شود). */
       if ((engine || hkAsstEngine()) === 'chain') {
         var cr = hkAsstAskChain(q);
-        if (cr) { hkAsstTraceStep('chain_answered', {}); return hkAsstTraceEnd(hkNluOldAnswered(withNotes(cr))); }
+        if (cr) { hkAsstTraceStep('chain_answered', {}); return hkAsstTraceEnd(withNotes(cr)); }
         var tc = _hkAsstTrace && _hkAsstTrace.chain, cm = tc && tc.match, why = tc ? (tc.error ? 'exception' : (cm && cm.clarification && cm.clarification.reason) || (cm && cm.status) || 'unknown') : 'no_chain_trace';
         hkAsstTraceStep('chain_handoff_to_legacy', { reason: why });
       } else hkAsstTraceStep('engine_legacy_selected', {});
-      return hkAsstTraceEnd(hkNluOldAnswered(withNotes(hkAsstAskLegacy(q))));
+      return hkAsstTraceEnd(withNotes(hkAsstAskLegacy(q)));
     }
     /* مسیر قبلی دستیار (بی‌تغییر): پس از مرحلهٔ راهنمای گام‌به‌گام */
     function hkAsstAskLegacy(q) {
