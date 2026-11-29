@@ -76,15 +76,15 @@ async function open(opts) {
     try { _hkAsstCtx = null; _hkAsstPending = null; _hkAsstLastTarget = null; _hkAsstLastList = null; hkAsstChainReset(); } catch (e) {}
     try { if (HK_CONV) hkConvReset('test_load'); } catch (e) {}
     return { cy: currentYear, cm: currentMonth, today: getTodayPersian() };
-  }, { spec: FX[name] });
+  }, { spec: typeof name === 'string' ? FX[name] : name });
   const flag = (on) => page.evaluate((on) => { hkNluExpSet(on); return hkNluExpOn(); }, on);
   // پرسش‌های پشت‌سرهم؛ خروجی فشرده و بی‌اثر بر دادهٔ برنامه
   const ask = (qs) => page.evaluate((qs) => qs.map((q) => {
     let r; try { r = hkAsstAsk(q); } catch (e) { return { q, err: String(e && e.stack || e).slice(0, 400) }; }
     const n = r.nlu || {}, d = r.data || {};
     return { q, route: r.route || '', kind: r.kind, tool: r.tool || '', args: (r.cmd && r.cmd.args) || null, text: String(r.text || ''), sug: r.suggestions || [], reply_id: r.reply_id || '', engine: r.engine || '', why: n.reason || '',
-      data: { sum: d.sum, count: d.count, total: d.total, expenseSum: d.expenseSum, incomeSum: d.incomeSum, balance: d.balance, items: d.items ? d.items.map((i) => ({ desc: i.desc, amount: i.amount, y: i.y, m: i.m, day: i.day })) : null, groups: d.groups ? d.groups.map((g) => ({ key: g.key, sum: g.sum, count: g.count })) : null,
-        a: d.a ? { expenseSum: d.a.expenseSum, incomeSum: d.a.incomeSum } : null, b: d.b ? { expenseSum: d.b.expenseSum, incomeSum: d.b.incomeSum } : null, later: d.later || null, undated: d.undated || null, from: d.from || null, to: d.to || null, chart: d.items && d.by ? d.items.map((i) => ({ label: i.label, sum: i.sum })) : null },
+      data: { avg: d.avg, max: d.max, min: d.min, sum: d.sum, count: d.count, total: d.total, expenseSum: d.expenseSum, incomeSum: d.incomeSum, balance: d.balance, items: d.items ? d.items.map((i) => ({ desc: i.desc, amount: i.amount, y: i.y, m: i.m, day: i.day })) : null, groups: d.groups ? d.groups.map((g) => ({ key: g.key, sum: g.sum, count: g.count })) : null,
+        a: d.a ? { expenseSum: d.a.expenseSum, incomeSum: d.a.incomeSum } : null, b: d.b ? { expenseSum: d.b.expenseSum, incomeSum: d.b.incomeSum } : null, later: d.later || null, undated: d.undated || null, before: d.before || null, no_dated: d.no_dated, from: d.from || null, to: d.to || null, chart: d.items && d.by ? d.items.map((i) => ({ label: i.label, sum: i.sum })) : null },
       project_range: r.project_range || null, exec: n.exec || null, nlu: { route: n.route, reason: n.reason, op: n.op, time_kind: n.time_kind, fallback: n.fallback, violations: n.violations, declined: n.declined, via: n.via }, nav: (window.__nav || []).slice(), jump: (window.__jump || []).slice() };
   }), qs);
   const resetNav = () => page.evaluate(() => { window.__nav = []; window.__jump = []; });

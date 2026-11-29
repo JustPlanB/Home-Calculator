@@ -18,11 +18,19 @@ function loadHeldout() {
   if (h !== man.sha256) throw new Error('held-out تغییر کرده است (sha256 نمی‌خواند)؛ این مجموعه قفل است.');
   return JSON.parse(Buffer.from(raw, 'base64').toString('utf8')).map((c) => Object.assign({ hidden: true }, c));
 }
+/* ۱.۴.۵۴: مجموعهٔ مستقل قفل‌شده (فقط خواندن؛ هش بررسی می‌شود، هیچ فایلی در independent/ نوشته نمی‌شود؛ نتیجه فقط «اجرای رگرسیون» است، نه سنجش مستقل تازه) */
+function loadIndependent() {
+  const d = path.join(__dirname, 'independent'), L = JSON.parse(fs.readFileSync(path.join(d, 'LOCK.json'), 'utf8')), sh = (f) => crypto.createHash('sha256').update(fs.readFileSync(path.join(d, f))).digest('hex');
+  if (sh('inbox.json') !== L.inbox_sha256 || sh('labels.json') !== L.labels_sha256) throw new Error('جمله‌ها یا برچسب‌های مستقل پس از قفل تغییر کرده‌اند.');
+  const lab = {}; JSON.parse(fs.readFileSync(path.join(d, 'labels.json'), 'utf8')).forEach((l) => { lab[l.id] = l; });
+  return JSON.parse(fs.readFileSync(path.join(d, 'inbox.json'), 'utf8')).map((c) => ({ id: c.id, fam: 'independent', turns: c.turns.map((t, i) => Object.assign({ q: t.q }, lab[c.id].turns[i])) }));
+}
 function load(set) {
   if (set === 'real') return require('./cases/real-35.js');
   if (set === 'families') return require('./cases/families.js');
   if (set === 'multiturn') return require('./cases/multiturn.js');
   if (set === 'heldout') return loadHeldout();
+  if (set === 'independent') return loadIndependent();
   throw new Error('مجموعهٔ ناشناخته: ' + set);
 }
 const blank = () => { const o = { n: 0, pass: 0 }; DIMS.forEach((d) => { o[d] = { ok: 0, bad: 0, na: 0 }; }); return o; };
