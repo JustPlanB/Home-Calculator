@@ -72,7 +72,7 @@ const rowsA = ORA.rows('A');
   await C('generic_words', 'G01', 'عنوان نان', (r) => rec(r[0].args && r[0].args.text === 'نان', 'text=نان', r[0].args));
   await C('generic_words', 'G02', 'بشمار نان', (r) => rec(r[0].args && r[0].args.text === 'نان' && /تراکنش/.test(r[0].text) && !/تومان/.test(r[0].text.split('\n')[0].replace(/تراکنش.*/, '')), 'شمارش نان', r[0].text));
   await C('generic_words', 'G03', 'بگو خرج اسنپ آذر', (r) => rec(r[0].args && r[0].args.text === 'اسنپ', 'text=اسنپ بی «بگو»', r[0].args));
-  await C('generic_words', 'G04', 'بابت بنزین چقدر دادم', (r) => rec(r[0].args && r[0].args.text === 'بنزین' && r[0].args.tab === 'expense', 'بنزین، خرج', r[0].args));
+  await C('generic_words', 'G04', 'بابت بنزین چقدر دادم', (r) => rec(r[0].args && r[0].args.text === 'بنزین' && !r[0].args.tab, 'بنزین؛ نوع فقط از داده ⇒ tab خالی (تصمیم ۴.۱؛ پیش‌تر expense)', r[0].args));
   await C('generic_words', 'G05', 'مربوط به رستوران آذر', (r) => rec(r[0].args && r[0].args.text === 'رستوران', 'text=رستوران', r[0].args));
   await C('generic_words', 'G06', 'لطفاً جمع خرج‌های نان رو بگو', (r) => rec(r[0].args && r[0].args.text === 'نان' && !/لطفا/.test(JSON.stringify(r[0].args)), 'text=نان بی «لطفاً»', r[0].args));
   // ---------- حافظهٔ چندنوبتی ----------
