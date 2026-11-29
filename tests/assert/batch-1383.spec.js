@@ -68,11 +68,11 @@ const allErrors = [];
       cart: /circle cx="9" cy="19"/.test(HK_CAT_ICONS.in_sale) && /M13\.2 12\.6V7\.8/.test(HK_CAT_ICONS.in_sale), medal: /circle cx="12" cy="9\.5" r="3\.6"/.test(HK_CAT_ICONS.in_bonus),
       house: /M10 20v-6h4v6/.test(HK_CAT_ICONS.home), heart: /M12 10v5M9\.5 12\.5h5/.test(HK_CAT_ICONS.health),
       mig1: (HKCategorizer.classify('پرده اتاق') || {}).id, mig2: ((HKCategorizer.classify('ماسک صورت') || {}).ids || []).join(','),
-      kw1: (HKCategorizer.classify('اجاره خانه') || {}).id, kw2: (HKCategorizer.classify('آرایشگاه') || {}).id, p2pCol: HK_CAT_COLORS.p2p };
+      kw1: (HKCategorizer.classify('یخچال') || {}).id, kwRent: HKCategorizer.classify('اجاره خانه'), kw2: (HKCategorizer.classify('آرایشگاه') || {}).id, p2pCol: HK_CAT_COLORS.p2p };
   });
   ok(ct.ids.indexOf('housing') < 0 && ct.ids.indexOf('care') < 0 && ct.home === 'لوازم خانه' && ct.health === 'سلامت و بهداشت', '«مسکن»→«لوازم خانه» و «آرایش و بهداشت»→«سلامت و بهداشت» یکی شدند');
   ok(ct.house && ct.heart, 'لوازم خانه با آیکون خانه، سلامت و بهداشت با آیکون قلب');
-  ok(ct.mig1 === 'home' && ct.mig2 === 'health' && ct.kw1 === 'home' && ct.kw2 === 'health', 'شرح‌های یادگرفته و کلیدواژه‌های قبلی به دستهٔ تازه رفتند');
+  ok(ct.mig1 === 'home' && ct.mig2 === 'health' && ct.kw1 === 'home' && ct.kw2 === 'health' && ct.kwRent === null, 'شرح‌های یادگرفته و کلیدواژه‌های قبلی به دستهٔ تازه رفتند (تصمیم ۴.۳: «اجاره خانه» دیگر «لوازم خانه» نیست و بی دسته می‌ماند)');
   ok(!ct.dupS.length, 'هیچ دو دسته‌ای (مخارج + درآمد) یک شکل نیستند' + (ct.dupS.length ? ': ' + ct.dupS.join('، ') : ''));
   ok(!ct.dupC.length && ct.p2pCol === '#ff453a', 'هیچ دو دسته‌ای هم‌رنگ نیستند؛ جیب به جیب رنگ خودش' + (ct.dupC.length ? ': ' + ct.dupC.join('، ') : ''));
   ok(ct.inGift === 'هدیه و کمک' && ct.giftSame, '«هدیه و کمک» در درآمد و مخارج مشترک (اسم، آیکون، رنگ)');

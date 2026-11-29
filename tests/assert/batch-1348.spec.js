@@ -78,7 +78,7 @@ function ok(cond, msg) { if (cond) { passed++; console.log('  ✓ ' + msg); } el
     try { closePersonDetail(); } catch (e) {}
     return { fixDesc: flRow && flRow.desc, statsSrc: pages.stats.onTap.toString() };
   }, title);
-  ok(nav.fixDesc === 'زرشکپلو', 'اسلاید «خرج بدون دسته» → اسکرول و هایلایت همان ردیف (' + nav.fixDesc + ')');
+  ok(nav.fixDesc === 'اجاره', 'اسلاید «خرج بدون دسته» → اسکرول و هایلایت اولین ردیف بی دسته؛ طبق تصمیم ۴.۳ «اجاره» بی دسته (سایر) است، پس پیش از «زرشکپلو» می‌آید (' + nav.fixDesc + ')');
   ok(/mode:\s*['"]daily['"]/.test(nav.statsSrc) && /focus:\s*['"]stCmp['"]/.test(nav.statsSrc), 'اسلاید آمار → منوی آمار روی تب ماه و بخش مقایسه');
   const st = await p.evaluate(async (t) => {
     const w = ms => new Promise(r => setTimeout(r, ms));

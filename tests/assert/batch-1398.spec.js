@@ -77,13 +77,14 @@ const allErrors = [];
   ok(!/it\.quickDesc && !it\.quickCat && !it\.quickOpen && it\.quickAt && Date\.now\(\) - it\.quickAt < 30000/.test(pol), 'شرح ثبت سریع دیگر ۳۰ ثانیه منتظر دسته نمی‌ماند');
   const K = await page.evaluate(() => {
     const n = HKCategorizer.categories.reduce((a, c) => a + (c.nkw || []).length, 0);
-    const T = { 'آش رشته': 'food', 'نان تست': 'food', 'پنیر پیتزا': 'food', 'تعویض لنت': 'transport', 'عوارضی': 'transport', 'قبض فاضلاب': 'bills', 'بسته ماهانه': 'bills', 'کاپشن پفی': 'clothing', 'لیزر صورت': 'health', 'ارتودنسی ثابت': 'health', 'شوفاژ خانه': 'home', 'اجاره خونه': 'home', 'کلاس زبان انگلیسی': 'education', 'جزوه': 'education', 'بلیط کنسرت': 'fun', 'غذای خشک گربه': 'fun', 'افطاری': 'gift', 'قسط ماهانه': 'debt', 'هارد اس اس دی': 'tech', 'اشتراک chatgpt plus': 'tech' };
+    const T = { 'آش رشته': 'food', 'نان تست': 'food', 'پنیر پیتزا': 'food', 'تعویض لنت': 'transport', 'عوارضی': 'transport', 'قبض فاضلاب': 'bills', 'بسته ماهانه': 'bills', 'کاپشن پفی': 'clothing', 'لیزر صورت': 'health', 'ارتودنسی ثابت': 'health', 'شوفاژ خانه': 'home', 'آیفون تصویری': 'home', 'کلاس زبان انگلیسی': 'education', 'جزوه': 'education', 'بلیط کنسرت': 'fun', 'غذای خشک گربه': 'fun', 'افطاری': 'gift', 'قسط ماهانه': 'debt', 'هارد اس اس دی': 'tech', 'اشتراک chatgpt plus': 'tech' };
     const bad = Object.keys(T).filter(t => { const c = HKCategorizer.classify(t); return !c || c.id !== T[t]; }).map(t => t + '→' + ((HKCategorizer.classify(t) || {}).id));
     const seen = {}; let dup = 0; HKCategorizer.categories.forEach(c => (c.nkw || []).forEach(k => { if (seen[k] && seen[k] !== c.id && k !== 'موبایل') dup++; seen[k] = seen[k] || c.id; }));
-    return { n, bad, dup };
+    return { n, bad, dup, rentNone: !HKCategorizer.classify('اجاره خونه') };
   });
   ok(K.n >= 4000, 'بانک کلمه بیش از ۴۰۰۰ (' + K.n + ')');
   ok(!K.bad.length, 'شرح‌های نمونهٔ تازه درست دسته‌بندی شدند' + (K.bad.length ? ' — ' + K.bad.join('، ') : ''));
+  ok(K.rentNone, 'تصمیم ۴.۳: «اجاره خونه» دستهٔ «لوازم خانه» نمی‌گیرد (سایر)');
   ok(!K.dup, 'هیچ کلمه‌ای در دو دسته نیست');
   const parts = fs.readFileSync(path.join(root, 'src', 'parts.txt'), 'utf8').split('\n').filter(Boolean);
   ok(parts.every(f => /02b-lock-bio-img|03-balance\.css/.test(f) || fs.statSync(path.join(root, 'src', f)).size <= 100000), 'هیچ بخشی بزرگ‌تر از ۱۰۰ک نشد');
