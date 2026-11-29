@@ -59,3 +59,8 @@ NODE_PATH=$(npm root -g) node tests/nlu-regress/run.js --index www/index.html # 
 - برداشت «وابسته به گفتگو» درست است اگر نوبت واقعاً وابسته باشد (نشانهٔ `dep` در پرونده‌ها) و فیلدهایی که خودِ جمله گفته با انتظار بخواند.
 - ستون «فعلی» همان بُعدهای request و time موتور ۱.۴.۵۱ از `baseline/v1.4.51.json` است.
 - نتیجهٔ ثبت‌شده: `baseline/shadow-hk-nlu-v1.json`.
+
+## نسخهٔ scorer (۴.۲)
+- پیش‌فرض `--scorer 1` همان `lib/score.js` است (مرجع همهٔ baselineها؛ دست‌نخورده، هش در `assistant`/`nlu-scorer-v11.spec.js` ثابت می‌شود).
+- `--scorer 1.1` از `lib/score-v11.js` استفاده می‌کند: فقط `compare_by_tab`، `balance_all`، درخواست نمودار (`presentation`) و تفکیک `args_ok`/`answer_ok` را اضافه می‌کند؛ همهٔ نوبت‌های دیگر دقیقاً همان v1 هستند (`v1_pass` در هر رکورد).
+- نتیجهٔ v1 و v1.1 غیرقابل‌ترکیب نیستند ولی باید جدا گزارش شوند؛ baselineهای قدیمی را فقط با v1 مقایسه کنید.

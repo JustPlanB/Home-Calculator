@@ -68,6 +68,7 @@ function runTurns(pg, turns) {
           cats: Array.isArray(d.cats) ? d.cats.map((c) => ({ id: c.id, label: c.label, sum: c.sum, share: c.share })) : null,
           groups: Array.isArray(d.groups) ? d.groups.map((g) => ({ key: g.key, sum: g.sum, count: g.count })) : null,
           a: d.a || null, b: d.b || null, list: Array.isArray(d.list) ? d.list : null, projects: Array.isArray(d.projects) ? d.projects.map((p) => p.name) : null,
+          projectsFull: Array.isArray(d.projects) ? d.projects.map((p) => ({ name: p.name, incomeSum: p.incomeSum, expenseSum: p.expenseSum })) : null,
           item: d.item || null, found: d.found
         },
         selIds: ch.match && ch.match.selection && !ch.match.selection.ids_truncated ? ch.match.selection.ids : null
