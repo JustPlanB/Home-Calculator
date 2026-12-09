@@ -152,14 +152,11 @@ const ACC = 'ملت';
     enqueueBankSms(s1); enqueueBankSms(s2); enqueueBankSms(s3); await w(400);
     out.first = pendingSmsEntry && pendingSmsEntry.raw === s1;
     await confirm(); out.d1 = dlg();
-    /* دومی «بعداً»، سومی ثبت */
+    /* ۱.۴.۵۵: صف «بعداً» نیست؛ دومی و سومی به ترتیب ثبت می‌شوند و مغایرتی پیش نمی‌آید */
     out.second = pendingSmsEntry && pendingSmsEntry.raw === s2;
-    closeSmsConfirmModal('later'); await w(400);
+    await confirm(); out.d2 = dlg();
     out.third = pendingSmsEntry && pendingSmsEntry.raw === s3;
-    await confirm(); out.d3 = dlg(); out.t3 = toasts.slice(-3).join(' | ');
-    /* دومی از فهرست ثبت‌نشده‌ها */
-    smsLaterOpen(smsLaterLoad()[0]); await w(400);
-    await confirm(); out.d2 = dlg(); out.t2 = toasts.slice(-3).join(' | ');
+    await confirm(); out.d3 = dlg();
     out.end = (globalAccountBalances() || {})[ACC];
     /* مغایرت واقعی هنوز هشدار می‌دهد */
     const s4 = 'بانک ملت\nبرداشت ' + rial(50000) + '\nمانده ' + rial(base - 600000 - 50000 - 7000) + '\n' + dt + '-13:00';
@@ -169,8 +166,7 @@ const ACC = 'ملت';
     return out;
   }, ACC);
   ok(rc.first && !rc.d1 && rc.second && rc.third, 'صف به ترتیب پیامک‌ها؛ اولی بدون مغایرت ثبت شد');
-  ok(!rc.d3 && /قبلی این حساب هنوز ثبت نشده/.test(rc.t3), 'سومی قبل از دومی: هشدار مغایرت نیامد، فقط پیام کوتاه «' + rc.t3.split(' | ').find(x => /قبلی/.test(x)) + '»');
-  ok(!rc.d2 && /جابه‌جا/.test(rc.t2), 'دومی بعد از سومی: هشدار نیامد، پیام کوتاه «' + rc.t2.split(' | ').find(x => /جابه‌جا/.test(x)) + '»');
+  ok(!rc.d2 && !rc.d3, 'دومی و سومی به ترتیب: هشدار مغایرت نیامد');
   ok(rc.end === rc.base - 600000, 'موجودی نهایی درست است (بدون ردیف اختلاف اضافه)');
   ok(rc.d4, 'مغایرت واقعی همچنان هشدار می‌دهد');
   } else console.log('  (روز ' + _dayNow + ' ماه: بخش تطبیق ترتیب پیامک‌ها رد شد)');
