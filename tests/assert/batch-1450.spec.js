@@ -15,7 +15,7 @@ function ok(c, m) { if (c) { passed++; console.log('  ✓ ' + m); } else { faile
   await page.goto(INDEX); await page.waitForTimeout(1800);
   const R = await page.evaluate(() => {
     const t = hkMainTitle() || 'من', o = {};
-    const mk = (id, day, desc, amt, acc) => ({ id, day: String(day), time: '10:0' + id.slice(1), desc, amount: amt, status: 'paid', account: acc || '', deletedAt: null, createdAt: 1, updatedAt: 1 });
+    const mk = (id, day, desc, amt, acc) => ({ id, day: String(day), time: '10:0' + id.slice(1), desc, amount: amt, status: 'paid', account: acc || 'کارت ملت' /* ۱.۴.۵۵: تکراری فقط با کارت یکسان */, deletedAt: null, createdAt: 1, updatedAt: 1 });
     const setRows = (rows) => { const pd = emptyPeriodData(); pd.expense.sections = [{ id: 'E', title: t, rows }]; pd.income.sections = [{ id: 'I', title: t, rows: [] }]; periodData = pd; };
     const oldAsk = window.askConfirm; window.askConfirm = function (msg, yes) { try { yes(); } catch (e) {} };
     const run = (idSel) => { const all = HKAlerts.duplicates(t); spDismissDupPrompt(t, idSel === 'first' ? all[0].id : idSel); return HKAlerts.duplicates(t); };

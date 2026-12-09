@@ -36,7 +36,7 @@ async function fresh(b) {
     const vis = () => [...document.querySelectorAll('.hk-page')].filter(x => x.getClientRects().length);
     const hd = () => { const p = vis()[0]; const h = p && p.querySelector('.hk-pg-hd, .feature-sheet-bar'); const bk = h && h.querySelector('.hk-pg-back'), t = h && (h.querySelector('.hk-pg-t') || h.querySelector('.fs-title'));
       if (!bk || !t) return null; const rb = bk.getBoundingClientRect(), rt = t.getBoundingClientRect(); return { title: t.textContent.trim(), right: rb.right > innerWidth - 60, order: rb.left > rt.left, top: rb.top < 90 }; };
-    for (const [n, a] of [['openPrefsModal'], ['openSubjectsModal'], ['openTrashModal'], ['openSavingsModal'], ['openUserRemindersModal'], ['openBankAccountsModal'], ['openStatsSheet'], ['openRecurringFromMenu'], ['askBackupParts'], ['openSmsLaterModal']]) {
+    for (const [n, a] of [['openPrefsModal'], ['openSubjectsModal'], ['openTrashModal'], ['openSavingsModal'], ['openUserRemindersModal'], ['openBankAccountsModal'], ['openStatsSheet'], ['openRecurringFromMenu'], ['askBackupParts']]) {
       window[n](a); await w(900);
       out[n] = hd();
       /* زدن آیکون بک = همان بک */
@@ -56,7 +56,7 @@ async function fresh(b) {
     onBackGuard(); await w(400);
     return out;
   });
-  const names = { openPrefsModal: 'شخصی‌سازی', openSubjectsModal: 'پروژه‌ها', openTrashModal: 'سطل زباله', openSavingsModal: 'پس‌انداز', openUserRemindersModal: 'یادآور', openBankAccountsModal: 'انتخاب حساب بانکی', openStatsSheet: 'آمار', openRecurringFromMenu: 'درآمدهای ثابت', askBackupParts: 'پشتیبان‌گیری', /* ۱.۴.۳: نام صفحه همان نام منو */ openSmsLaterModal: 'پیامک‌های ثبت‌نشده' };
+  const names = { openPrefsModal: 'شخصی‌سازی', openSubjectsModal: 'پروژه‌ها', openTrashModal: 'سطل زباله', openSavingsModal: 'پس‌انداز', openUserRemindersModal: 'یادآور', openBankAccountsModal: 'انتخاب حساب بانکی', openStatsSheet: 'آمار', openRecurringFromMenu: 'درآمدهای ثابت', askBackupParts: 'پشتیبان‌گیری', /* ۱.۴.۳: نام صفحه همان نام منو */ };
   const bad = Object.keys(names).filter(n => !(H[n] && H[n].title === names[n] && H[n].right && H[n].order && H[n].top && H[n + '_closed']));
   ok(!bad.length, 'بالای هر صفحه سمت راست: اول آیکون بک، جلویش نام صفحه؛ زدنش صفحه را می‌بندد' + (bad.length ? ' — ' + bad.map(n => n + ':' + JSON.stringify(H[n])).join(' ') : ''));
   ok(H.noGhostHome, 'بازگشت به صفحهٔ اصلی بی ورق خوردن (مثل قبل)');
@@ -89,11 +89,6 @@ async function fresh(b) {
     const rb = document.querySelector('#hkRecapOv .hk-rc-box'), rcs = getComputedStyle(rb);
     out.recap = rb.getBoundingClientRect().width >= innerWidth - 1 && rcs.boxShadow === 'none' && rcs.borderRadius === '0px' && /ماهی که گذشت/.test((document.querySelector('#hkRecapOv .hk-pg-t') || {}).textContent);
     onBackGuard(); await w(600);
-    /* پیامک‌های ثبت‌نشده: کل صفحه */
-    openSmsLaterModal(); await w(700);
-    const sp = document.querySelector('#smsLaterOv .backup-pick-panel').getBoundingClientRect();
-    out.later = sp.width >= innerWidth - 1 && sp.height >= innerHeight - 1;
-    onBackGuard(); await w(600);
     /* سطل زباله: فهرست تا پایین */
     openTrashModal(); await w(700);
     out.trash = getComputedStyle(document.getElementById('trashList')).maxHeight === 'none';
@@ -109,7 +104,7 @@ async function fresh(b) {
   ok(Z.sub.page && Z.sub.anim && Z.subFull && /ویلا شمال|دفتر/.test(Z.subTitle || ''), 'زدن یک پروژه: صفحهٔ کامل با ورق خوردن و نام پروژه بالای آن (' + Z.subTitle + ')');
   ok(Z.backToList, 'بازگشت از پروژه: همان فهرست پروژه‌ها');
   ok(Z.recap, '«ماهی که گذشت»: باکس بزرگ بیرونی برداشته شد، کارت‌ها روی صفحه');
-  ok(Z.later && Z.trash && Z.stats, 'پیامک‌های ثبت‌نشده کل صفحه؛ سطل زباله تا پایین؛ آمار با پس‌زمینهٔ بقیهٔ صفحه‌ها');
+  ok(Z.trash && Z.stats, 'سطل زباله تا پایین؛ آمار با پس‌زمینهٔ بقیهٔ صفحه‌ها');
 
   console.log('• «حساب‌های من»، فیلدهای «… جدید»، یادآور، دکمه‌ها');
   const F = await page.evaluate(async () => {

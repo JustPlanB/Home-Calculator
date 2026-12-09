@@ -124,7 +124,10 @@ function confirmSmsEntry() {
         var _isPlanPay = !!(descInp && descInp.getAttribute('data-plan-id')) || (_pbAttr && _pbAttr !== '[]');
         if (!window._smsDupBypass && !_isPlanPay) {
           var _dupHit = HKAlerts.findSimilarBeforeSave(targetPd, tab, amount, day, bank, desc);
-          if (_dupHit) {
+          if (_dupHit && window._smsDismissing) {
+            /* ۱.۴.۵۵: بازگشت/بیرون باکس هیچ‌وقت تراکنشی را رد نمی‌کند؛ ثبت می‌شود و در شرح نوشته می‌شود «احتمال تکراری بودن» */
+            desc = desc + ' (احتمال تکراری بودن)';
+          } else if (_dupHit) {
             var _dupYes = function () { window._smsDupBypass = true; try { confirmSmsEntry(); } finally { window._smsDupBypass = false; } };
             /* ۱.۳.۶۴: دو تراکنش زیر هم برای مقایسه (پیامک تازه / ثبت قبلی)؛ تفاوت‌ها پررنگ */
             try {

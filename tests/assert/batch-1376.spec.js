@@ -35,7 +35,7 @@ async function fresh(b, vh) {
     /* فیلد واقعی ویرایش ردیف */
     hkOpenRowEdit({ row: Object.assign(emptyRow('expense'), {}), tab: 'expense', sec: exp, isNew: true }); await w(300);
     const ds = document.querySelector('#hkRowEdit .hk-re-desc');
-    ds.focus(); ds.value = 'س'; ds.dispatchEvent(new Event('input', { bubbles: true })); await w(50);
+    ds.focus(); ds.value = 'س'; ds.dispatchEvent(new Event('input', { bubbles: true })); await w(200); /* ۱.۴.۵۵: نمایش پیشنهاد ۷۰ms دیرتر (تایپ روان) */
     const pop = document.getElementById('hkDescSug'), items = pop ? [...pop.querySelectorAll('.hk-desc-sug-it')].map(x => x.textContent) : [];
     pop.querySelector('.hk-desc-sug-it').click(); await w(50);
     const picked = ds.value, gone = !document.getElementById('hkDescSug');

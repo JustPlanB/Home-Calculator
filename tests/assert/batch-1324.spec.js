@@ -169,51 +169,37 @@ const ACC = 'ملت مصنوعی';
     const w = ms => new Promise(r => setTimeout(r, ms));
     const isOpen = () => document.getElementById('smsConfirmModal').classList.contains('open');
     const out = {};
-    out.rejectLabel = (document.getElementById('smsConfirmReject') || {}).textContent;
+    out.noReject = !document.getElementById('smsConfirmReject') && !document.getElementById('menuSmsLater');
     window.__q.push({ text: 'بانک ملت\nبرداشت 250,000\nمانده 9,000,000\n05/07/21-10:15', sender: '+98700', nid: 501 });
     document.dispatchEvent(new Event('visibilitychange')); await w(900);
     out.shown = isOpen() && pendingSmsEntry && pendingSmsEntry.nid === 501;
-    /* بازگشت = بعداً */
-    onBackGuard(); await w(400);
-    out.later = !isOpen() && smsLaterLoad().length === 1 && window.__handled.indexOf(501) >= 0;
-    out.badge = (document.getElementById('smsLaterBadge') || {}).textContent;
+    /* بازگشت = ثبت با عنوان پیش‌فرض (از ۱.۴.۵۵ صف «بعداً» نیست) */
+    onBackGuard(); await w(700);
+    out.registered = !isOpen() && window.__handled.indexOf(501) >= 0 && smsLaterLoad().length === 0;
     document.dispatchEvent(new Event('visibilitychange')); await w(900);
     out.notAgain = !isOpen();
-    /* باز کردن از فهرست */
-    openSmsLaterModal(); await w(200);
-    out.listItems = document.querySelectorAll('#smsLaterOv .sms-later-item').length;
-    out.itemText = (document.querySelector('#smsLaterOv .sms-later-item') || {}).textContent || '';
-    document.querySelector('#smsLaterOv .sms-later-item').click(); await w(400);
-    out.reopened = isOpen() && smsLaterLoad().length === 1;
-    /* زدن بیرون باکس = بعداً (هنوز در فهرست) */
-    const m = document.getElementById('smsConfirmModal');
-    m.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); m.click(); await w(300);
-    out.outsideLater = !isOpen() && smsLaterLoad().length === 1;
-    /* «رد»: از فهرست برداشته می‌شود */
-    openSmsLaterModal(); await w(150); document.querySelector('#smsLaterOv .sms-later-item').click(); await w(300);
-    document.getElementById('smsConfirmReject').click(); await w(300);
-    out.rejected = !isOpen() && smsLaterLoad().length === 0 && (document.getElementById('smsLaterBadge') || {}).style.display === 'none';
-    /* پیامکی که در پس‌زمینه رسید و در صف ماند، با آمدن نرم‌افزار نشان داده می‌شود */
+    /* پیامک بعدی: زدن بیرون باکس هم ثبت است */
     window.__q.push({ text: 'بانک ملت\nواریز 1,000,000\nمانده 10,000,000\n05/07/21-11:00', sender: '+98700', nid: 502 });
     document.dispatchEvent(new Event('visibilitychange')); await w(900);
     out.second = isOpen() && pendingSmsEntry && pendingSmsEntry.nid === 502;
-    closeSmsConfirmModal('reject'); await w(200);
+    const m = document.getElementById('smsConfirmModal');
+    m.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); m.click(); await w(700);
+    out.outside = !isOpen() && window.__handled.indexOf(502) >= 0 && smsLaterLoad().length === 0;
     return out;
   });
-  ok(sm.rejectLabel === 'انصراف', 'دکمهٔ دوم باکس ثبت تراکنش (از ۱.۳.۲۸ «انصراف»، قبلاً «رد»)');
+  ok(sm.noReject, 'دکمهٔ «انصراف» و منوی «پیامک‌های ثبت‌نشده» دیگر نیستند');
   ok(sm.shown, 'پیامک نیتیو با آمدن نرم‌افزار (از ویجت/نوتیف) باکس ثبت را باز کرد');
-  ok(sm.later && sm.badge === '۱', 'بازگشت = «بعداً»: پیامک در «پیامک‌های ثبت‌نشده» ماند و عدد قرمز ۱ در منو');
-  ok(sm.notAgain, 'همان پیامک در بازگشت بعدی دوباره خودبه‌خود باز نشد (در فهرست است)');
-  ok(sm.listItems === 1 && /ملت/.test(sm.itemText) && /۲۵,۰۰۰/.test(sm.itemText), 'فهرست پیامک‌های ثبت‌نشده: ' + sm.itemText.replace(/\s+/g, ' ').trim());
-  ok(sm.reopened, 'زدن روی مورد فهرست، همان باکس ثبت تراکنش را باز کرد');
-  ok(sm.outsideLater, 'زدن بیرون باکس هم «بعداً» است و پیامک در فهرست می‌ماند');
-  ok(sm.rejected, '«رد» پیامک را از فهرست برداشت');
+  ok(sm.registered, 'بازگشت = ثبت با عنوان پیش‌فرض؛ چیزی در صف نماند');
+  ok(sm.notAgain, 'همان پیامک دوباره باز نشد');
   ok(sm.second, 'پیامک بعدی هم در بازگشت به نرم‌افزار نشان داده شد');
+  ok(sm.outside, 'زدن بیرون باکس هم ثبت است');
 
   /* ۱.۳.۸۶+: تایپ مستقیم در جدول برداشته شد (ویرایش فقط از لانگ‌پرس ← ویرایش)؛ پس صفحه‌کلید با ضربه روی جدول باز نمی‌شود */
   console.log('• جدول: ضربه روی خانهٔ خالی صفحه‌کلید باز نمی‌کند');
   const kb = await p.evaluate(async () => {
     const w = ms => new Promise(r => setTimeout(r, ms));
+    /* ثبت‌های پیامکی بالا خانهٔ خالی را پر کرده‌اند؛ یک ردیف خالی تازه */
+    periodData.expense.sections.find(x => x.title === 'سارا').rows.push(emptyRow('expense'));
     openPersonDetail('سارا', 'expense'); await w(500);
     const tr = [...document.querySelectorAll('.person-detail-table tbody tr')].find(t => { const d = t.querySelector('input'); return d && !d.value; });
     const cells = [tr.querySelector('input'), tr.querySelector('textarea.pd-desc'), tr.querySelector('.pd-amt')];

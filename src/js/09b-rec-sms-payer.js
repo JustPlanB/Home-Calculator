@@ -567,17 +567,12 @@
             sugBox._keepOpen = true;
             return;
           }
-          /* در غیر این صورت — شرح‌های پرتکرار از درآمد و مخارج */
+          /* در غیر این صورت — همان منبع واحد پیشنهاد شرح (همهٔ ماه‌ها و سال‌های همان نوع؛ بی قسط/اقساط) */
           var freq = [];
-          try { freq = collectFrequentDescs(20) || []; } catch (eF) { freq = []; }
-          /* ۱.۳.۴۸: شرح‌های خودکارِ ردیف اختلاف («مجموع … ثبت‌نشده در این بازه»، کارمزد) پیشنهاد نمی‌شوند */
-          freq = freq.filter(function (s) { return !/ثبت‌نشده در این بازه|کارمزد \/ اختلاف جزئی/.test(String(s)); });
-          if (t) {
-            var tNorm = t.toLowerCase();
-            freq = freq.filter(function(s) {
-              return String(s).indexOf(t) >= 0 || String(s).toLowerCase().indexOf(tNorm) >= 0;
-            });
-          }
+          try {
+            var _sTab = (document.getElementById('smsConfirmType') || {}).value === 'income' ? 'income' : 'expense';
+            freq = t ? hkDescSuggestList(_sTab, t, '', 10) : hkDescTop(_sTab, 10);
+          } catch (eF) { freq = []; }
           /* درآمد ثابتِ شناخته‌شده برای این پیامک: نامش همیشه اول فهرست */
           try {
             var _rn = recSmsSuggestNames();

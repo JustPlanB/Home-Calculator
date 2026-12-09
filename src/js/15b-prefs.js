@@ -4,6 +4,8 @@
     function hkPrefSet(k, v) { var o = hkPrefs(); o[k] = v; try { localStorage.setItem(HK_PREF_KEY, JSON.stringify(o)); } catch (e) {} hkApplyPrefs(); }
     /* ترتیب ردیف‌ها فقط وقتی کاربر انتخاب کرده اعمال می‌شود (پیش‌فرض دست نمی‌خورد) */
     function hkSortDir() { return hkPrefs().sort === 'new' ? -1 : 1; }
+    /* ۱.۴.۵۵: شمارهٔ ردیف؛ «جدید بالا» → بالاترین ردیف (جدیدترین) آخرین شماره را دارد و با ثبت ردیف تازه شمارهٔ بقیه عوض نمی‌شود */
+    function hkRowNum(sec, idx) { return hkSortDir() === -1 ? ((sec && sec.rows ? sec.rows.length : 0) - idx) : idx + 1; }
     function hkApplyRowSort(sec) {
       var p = hkPrefs().sort; if (!p || !sec || !Array.isArray(sec.rows)) return;
       var dir = p === 'new' ? -1 : 1;

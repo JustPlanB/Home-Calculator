@@ -220,9 +220,9 @@
       }
       unlockBodyScroll();
     }
-    /* ===== پیامک‌های ثبت‌نشده («بعداً») =====
-       بستن باکس ثبت تراکنش با بازگشت یا زدن بیرون باکس = «بعداً»: پیامک گم نمی‌شود و در «پیامک‌های ثبت‌نشده» (منوی کناری) می‌ماند.
-       فقط «ثبت» یا «رد» پیامک را از این فهرست برمی‌دارد. */
+    /* ===== صف داخلی پیامک‌های در انتظار (۱.۴.۵۵: منوی «پیامک‌های ثبت‌نشده» برداشته شد) =====
+       باکس ثبت دیگر «انصراف» ندارد: ثبت، بازگشت و زدن بیرون همه ثبت می‌کنند (hkSmsDismiss). فقط وقتی تراکنش دیگری
+       همان لحظه باکس را می‌خواهد، پیامک بازِ فعلی اینجا می‌ماند و بعد از بسته شدن باکس خودکار دوباره باز می‌شود. */
     var SMS_LATER_KEY = STORAGE_KEY + '_smsLater';
     function smsLaterLoad() {
       var a = [];
@@ -254,43 +254,6 @@
       var n = smsLaterLoad().length, b = document.getElementById('smsLaterBadge');
       if (b) { b.textContent = n ? toPersianDigits(String(n)) : ''; b.style.display = n ? '' : 'none'; }
     }
-    /* فهرست «پیامک‌های ثبت‌نشده»: با زدن هر مورد همان باکس ثبت تراکنش باز می‌شود */
-    function openSmsLaterModal() {
-      try { if (typeof closeSideMenu === 'function') closeSideMenu(); } catch (eC) {}
-      var old = document.getElementById('smsLaterOv'); if (old) old.remove();
-      var ov = document.createElement('div'); ov.id = 'smsLaterOv'; ov.className = 'backup-pick-overlay hk-enc-ov';
-      ov._hkCancel = function () { ov.remove(); };
-      ov.addEventListener('click', function (e) { if (e.target === ov) ov.remove(); });
-      var list = smsLaterLoad();
-      var html = '<div class="backup-pick-panel sms-later-panel" role="dialog"><div class="backup-pick-title">پیامک‌های ثبت‌نشده</div>';
-      if (!list.length) html += '<div class="sms-later-empty">پیامک ثبت‌نشده‌ای نیست</div>';
-      else {
-        html += '<div class="sms-later-hint">پیامک‌هایی که باکس ثبتشان با بازگشت یا زدن بیرون باکس بسته شد. با زدن هر مورد، باکس ثبت تراکنش باز می‌شود.</div><div class="sms-later-list">';
-        list.forEach(function (x, i) {
-          var pr = null; try { pr = parseBankSms(x.raw); } catch (eP) {}
-          var inc = pr && pr.type === 'income';
-          var d = new Date(Number(x.at) || Date.now()), j = '';
-          try { j = hkJStr(hkJalaliOfTs(d.getTime())); } catch (eJ) {}
-          var hm = toPersianDigits(String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'));
-          var bank = ''; try { bank = (pr && (matchSelectedBank(pr.bank) || pr.bank)) || ''; } catch (eB) {}
-          html += '<button type="button" class="sms-later-item" data-i="' + i + '"><span class="sli-top"><span class="sli-bank">' + escapeHtml(bank || 'پیامک بانکی') + ' · ' + (inc ? 'واریز' : 'برداشت') + '</span>' +
-            '<span class="sli-amt ' + (inc ? 'inc' : 'exp') + '">' + (pr && pr.amount ? formatNum(pr.amount) : '—') + '</span></span>' +
-            '<span class="sli-date">' + (j ? j + ' · ' : '') + hm + '</span></button>';
-        });
-        html += '</div>';
-      }
-      html += '<div class="backup-pick-actions"><button type="button" class="backup-pick-cancel" id="smsLaterClose">بستن</button></div></div>';
-      ov.innerHTML = html;
-      document.body.appendChild(ov);
-      ov.querySelector('#smsLaterClose').onclick = function () { ov.remove(); };
-      ov.querySelectorAll('.sms-later-item').forEach(function (b) {
-        b.onclick = function () {
-          var x = list[parseInt(b.getAttribute('data-i'), 10)];
-          ov.remove();
-          if (x) smsLaterOpen(x);
-        };
-      });
-    }
     function smsLaterOpen(x) {
       if (!x || !x.raw) return;
       if (typeof isSmsConfirmOpen === 'function' && isSmsConfirmOpen()) return;
@@ -303,6 +266,20 @@
       pendingSmsEntry = parsed;
       openSmsConfirmModal(parsed);
       try { showSmsSenderWarning(parsed); } catch (eW) {}
+    }
+    /* بازگشت / زدن بیرون باکس: بی‌شرح ثبت می‌شود (عنوان‌های پیش‌فرض)؛ شرحِ نوشته‌شده فقط با دکمهٔ «ثبت» می‌ماند */
+    function hkSmsDismiss() {
+      if (!isSmsConfirmOpen()) return;
+      var d = document.getElementById('smsConfirmDesc');
+      if (d) { d.value = ''; ['data-plan-id', 'data-plan-index', 'data-plan-batch'].forEach(function (a) { d.removeAttribute(a); }); }
+      window._smsDismissing = true;
+      try { confirmSmsEntry(); } catch (e) { try { showToast(String(e)); } catch (e2) {} } finally { window._smsDismissing = false; }
+    }
+    function hkSmsLaterNext() {
+      try {
+        if (isSmsConfirmOpen() || pendingSmsEntry) return;
+        var L = smsLaterLoad(); if (L.length) smsLaterOpen(L[L.length - 1]);
+      } catch (e) {}
     }
     (function () {
       function bindLater() {
@@ -318,10 +295,11 @@
         m.addEventListener('click', function (e) {
           if (e.target !== m || !downOut) return;
           downOut = false;
-          if (isSmsConfirmOpen()) closeSmsConfirmModal('later');
+          if (isSmsConfirmOpen()) hkSmsDismiss();
         });
       }
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bindLater); else bindLater();
+      setTimeout(hkSmsLaterNext, 3000);
     })();
     /* پیامک‌های ثبت‌شدهٔ اخیر (برای تشخیص ثبت جابه‌جا در تطبیق موجودی) */
     var SMS_DONE_KEY = STORAGE_KEY + '_smsDoneLog';
@@ -344,8 +322,8 @@
           var v = Number(x.v) || 0; if ((v > 0 ? 1 : -1) !== sg) return;
           if (Math.abs(Math.abs(v) - A) > Math.max(A, 1) * 0.01) return;
           if ((x.y && x.y !== cur.y) || (x.m && x.m !== cur.m)) return;
-          if (rd && x.d && Math.abs(x.d - rd) > 1) return;
-          if (row.account && x.bank && x.bank !== row.account) return;
+          if (!rd || !x.d || x.d !== rd) return;
+          if (!row.account || !x.bank || x.bank !== row.account) return;
           hit = x;
         });
         return hit;
@@ -390,7 +368,7 @@
       var _pe = pendingSmsEntry;
       try {
         if (_pe) {
-          if (mode === 'later') { smsLaterAdd(_pe); try { showToast('در «پیامک‌های ثبت‌نشده» ماند'); } catch (eT) {} }
+          if (mode === 'later') { smsLaterAdd(_pe);  }
           else smsLaterRemove(_pe.raw);
           if (!mode) smsDoneLogAdd(_pe);
         }
@@ -404,6 +382,7 @@
       } catch (eH) {}
       pendingSmsEntry = null;
       setTimeout(function () { try { processNextSmsInQueue(); } catch (e) {} try { cancelHandledSmsNotifications(); } catch (e3) {} }, 150);
+      setTimeout(hkSmsLaterNext, 700);
     }
     async function pasteSmsFromClipboard() {
       try {

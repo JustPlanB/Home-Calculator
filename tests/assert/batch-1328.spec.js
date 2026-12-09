@@ -94,7 +94,6 @@ async function page(b, inbox) {
     return { inst: seg && seg.querySelector('button.active') && seg.querySelector('button.active').dataset.mode, pick: pick && pick.value, meta: (document.getElementById('smsPlanPickMeta') || {}).textContent || '', rej: (document.getElementById('smsConfirmReject') || {}).textContent };
   });
   /* ۱.۳.۴۶: اقساط خاموش است → باکس دیگر روی «پرداخت قسط» باز نمی‌شود */ ok(live.inst !== 'installment' && !/قسط شناخته شد/.test(live.meta), 'اقساط خاموش: باکس ثبت پیامک روی «پرداخت قسط» باز نشد');
-  ok(live.rej === 'انصراف', 'دکمهٔ «رد» حالا «انصراف» است');
 
   /* ---------- منوی کشویی، پوشهٔ شخصی ---------- */
   console.log('• منوی کشویی و پوشهٔ شخصی');

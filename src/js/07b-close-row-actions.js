@@ -143,16 +143,21 @@
     function hkGregStr(y, m, d) { if (!y || !m || !d) return ''; var g = hkJ2G(y, m, d); return g[2] + ' ' + HK_GM[g[1] - 1] + ' ' + g[0]; }
     /* ===== ۱.۳.۷۶: پیشنهاد شرح — از اولین حرف، شرح‌های قبلی همان نوع (درآمد/خرج) به ترتیب بیشترین استفاده.
        ردیف‌های همهٔ ماه‌ها شمرده می‌شوند؛ زدن پیشنهاد = همان متن در فیلد ===== */
-    var _hkDescFreq = { at: 0, map: null };
+    var _hkDescFreq = { at: 0, map: null, dirty: false };
+    var HK_DESC_SUG_SKIP = /قسط|اقساط|معوق|پیش‌?پرداخت|احتمال تکراری بودن|ثبت‌نشده در این بازه|کارمزد \/ اختلاف جزئی/;
+    function hkDescFreqDirty() { _hkDescFreq.dirty = true; }
     function hkDescNorm(t) { return String(t || '').replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/‌/g, ' ').replace(/\s+/g, ' ').trim(); }
     function hkDescFreq() {
-      if (_hkDescFreq.map && Date.now() - _hkDescFreq.at < 15000) return _hkDescFreq.map;
+      /* ۱.۴.۵۵: کش تا وقتی داده عوض نشده می‌ماند؛ بعد از تغییر حداکثر هر ۱٫۵ ثانیه تازه می‌شود (تایپ کند نشود) */
+      if (_hkDescFreq.map && (!_hkDescFreq.dirty || Date.now() - _hkDescFreq.at < 1500)) return _hkDescFreq.map;
       var m = { income: {}, expense: {} };
       var walk = function (pd) {
         ['income', 'expense'].forEach(function (tab) {
           ((pd && pd[tab] && pd[tab].sections) || []).forEach(function (sec) {
             (sec.rows || []).forEach(function (r) {
               if (!r || r.deletedAt) return; var d = hkDescNorm(r.desc); if (d.length < 2 || d.length > 60) return;
+              /* پیشنهاد شرح: هیچ عبارت مرتبط با قسط/اقساط، شرح‌های خودکار و عنوان‌های پیش‌فرض بانکی */
+              if (HK_DESC_SUG_SKIP.test(d) || d === 'واریز بانکی' || d === 'برداشت بانکی') return;
               var o = m[tab][d] || (m[tab][d] = { t: String(r.desc).trim(), n: 0 }); o.n++;
             });
           });
@@ -160,10 +165,10 @@
       };
       try { Object.keys(archive || {}).forEach(function (k) { walk(archive[k]); }); } catch (e) {}
       try { walk(periodData); } catch (e2) {}
-      _hkDescFreq = { at: Date.now(), map: m };
+      _hkDescFreq = { at: Date.now(), map: m, dirty: false };
       return m;
     }
-    function hkDescSuggestList(tab, q, cur) {
+    function hkDescSuggestList(tab, q, cur, lim) {
       var nq = hkDescNorm(q); if (!nq) return [];
       var all = hkDescFreq()[tab === 'income' ? 'income' : 'expense'] || {}, out = [];
       Object.keys(all).forEach(function (k) {
@@ -172,7 +177,14 @@
         out.push({ t: all[k].t, n: all[k].n, s: i === 0 ? 0 : (k.indexOf(' ' + nq) >= 0 ? 1 : 2) });
       });
       out.sort(function (a, b) { return (a.s - b.s) || (b.n - a.n) || a.t.length - b.t.length; });
-      return out.slice(0, 5).map(function (x) { return x.t; });
+      return out.slice(0, lim || 5).map(function (x) { return x.t; });
+    }
+    /* بدون متن (فوکوس): پرتکرارترین شرح‌های همان نوع از همهٔ ماه‌ها و سال‌ها */
+    function hkDescTop(tab, n) {
+      var all = hkDescFreq()[tab === 'income' ? 'income' : 'expense'] || {};
+      return Object.keys(all).map(function (k) { return all[k]; })
+        .sort(function (a, b) { return (b.n - a.n) || a.t.length - b.t.length; })
+        .slice(0, n || 10).map(function (x) { return x.t; });
     }
     function hkDescSuggestClose() { var p = document.getElementById('hkDescSug'); if (p) p.remove(); }
     function hkAttachDescSuggest(inp, tab, onPick) {
@@ -199,10 +211,11 @@
         else { pop.style.top = Math.max(4, r.top - ph - 4) + 'px'; pop.style.bottom = 'auto'; }
         if (parseFloat(pop.style.left) + pop.offsetWidth > innerWidth - 8) pop.style.left = Math.max(8, innerWidth - 8 - pop.offsetWidth) + 'px';
       };
-      inp.addEventListener('input', show);
+      var _sugT = 0;
+      inp.addEventListener('input', function () { clearTimeout(_sugT); _sugT = setTimeout(show, 70); });
       inp.addEventListener('blur', function () { setTimeout(function () { var p = document.getElementById('hkDescSug'); if (p && p._for === inp) p.remove(); }, 120); });
     }
-    try { Object.assign(window, { hkDescSuggestList: hkDescSuggestList, hkAttachDescSuggest: hkAttachDescSuggest, hkDescFreq: hkDescFreq }); } catch (eWd) {}
+    try { Object.assign(window, { hkDescSuggestList: hkDescSuggestList, hkAttachDescSuggest: hkAttachDescSuggest, hkDescFreq: hkDescFreq, hkDescFreqDirty: hkDescFreqDirty, hkDescTop: hkDescTop }); } catch (eWd) {}
     function hkOpenRowEdit(ctx) {
       var row = ctx.row, tab = ctx.tab, fromPlan = !!row.fromPlanId;
       var old = document.getElementById('hkRowEdit'); if (old) old.remove();

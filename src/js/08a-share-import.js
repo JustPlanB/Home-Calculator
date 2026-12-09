@@ -607,7 +607,7 @@ container.innerHTML = '';
         tdN.className = 'pd-num-cell';
         const numSpan = document.createElement('span');
         numSpan.className = 'pd-num';
-        numSpan.textContent = toPersianDigits(String(idx + 1));
+        numSpan.textContent = toPersianDigits(String(hkRowNum(sec, idx)));
         tdN.appendChild(numSpan);
         tr.appendChild(tdN);
 
@@ -994,7 +994,7 @@ container.innerHTML = '';
           hkOpenRowActions(tr, {
             canDelete: true,
             onDelete: () => { deleteRow(); },
-            onEdit: () => { if (preApp) { lockedMsg(tdDesc); return; } hkOpenRowEdit({ row: row, tab: tab, title: title, sec: sec, num: idx + 1, onSaved: sortAndRebuild, onAtt: markAtt }); },
+            onEdit: () => { if (preApp) { lockedMsg(tdDesc); return; } hkOpenRowEdit({ row: row, tab: tab, title: title, sec: sec, num: hkRowNum(sec, idx), onSaved: sortAndRebuild, onAtt: markAtt }); },
             onNormal: row.reconGap ? () => { row.reconGap = false; row.updatedAt = Date.now(); tr.classList.remove('recon-gap'); try { persistCurrent(); } catch (eP) {} try { scheduleSave(); } catch (eS) {} } : null
           });
         });

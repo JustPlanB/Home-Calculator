@@ -513,15 +513,15 @@
       try { localStorage.setItem(HK_SMS_LEARN_KEY, JSON.stringify(L.slice(-30))); } catch (e) {}
       return true;
     }
-    /* آیتم منو فقط وقتی فهرست خالی نیست (زیر «پیامک‌های ثبت‌نشده») */
+    /* آیتم منو فقط وقتی فهرست خالی نیست (بالای «ثبت پیامک») */
     function hkSmsUnreadMenu() {
       var n = hkSmsUnreadLoad().length, el = document.getElementById('menuSmsUnread');
       if (!n) { if (el) el.remove(); return; }
       if (!el) {
-        var after = document.getElementById('menuSmsLater'); if (!after || !after.parentNode) return;
+        var after = document.getElementById('menuSmsImport'); if (!after || !after.parentNode) return;
         el = document.createElement('button'); el.className = 'menu-item'; el.id = 'menuSmsUnread'; el.type = 'button';
         el.onclick = function () { try { closeSideMenu(); } catch (e) {} hkOpenSmsUnread(); };
-        after.parentNode.insertBefore(el, after.nextSibling);
+        after.parentNode.insertBefore(el, after);
       }
       el.innerHTML = '<i class="hk-mi" style="--c:#ffd60a"><svg viewBox="0 0 24 24"><path d="M4.5 5h15A1.5 1.5 0 0 1 21 6.5v9a1.5 1.5 0 0 1-1.5 1.5H9.5L5 20.5V17h-.5A1.5 1.5 0 0 1 3 15.5v-9A1.5 1.5 0 0 1 4.5 5z"/><path d="M10 9.2a2 2 0 1 1 2.6 1.9c-.4.2-.6.5-.6 1v.3M12 13.9v.1"/></svg></i>پیامک‌های نفهمیده <b class="hk-unread-n">' + toPersianDigits(String(n)) + '</b>';
     }
