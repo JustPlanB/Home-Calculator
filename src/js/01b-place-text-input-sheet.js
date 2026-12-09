@@ -1108,6 +1108,7 @@ function onPeriodChange() {
     }
     function scheduleSave() {
       touchLocal();
+      try { if (typeof hkDescFreqDirty === 'function') hkDescFreqDirty(); } catch (eDf) {}
       try { flushUiAfterChange(); } catch (eF) {}
       clearTimeout(saveTimer);
       /* ذخیره بعد از مکث کوتاه در تایپ (نه بعد از هر حرف)؛ هنگام رفتن نرم‌افزار به پس‌زمینه فوراً ذخیره می‌شود */

@@ -679,7 +679,7 @@
           if (ov.id === 'userRemindersModal' && typeof closeUserRemindersModal === 'function') { closeUserRemindersModal(); return true; }
           if (ov.id === 'familyModal' && typeof closeFamilyModal === 'function') { closeFamilyModal(); return true; }
           if (ov.id === 'smsImportModal' && typeof closeSmsImportModal === 'function') { closeSmsImportModal(); return true; }
-          if (ov.id === 'smsConfirmModal' && typeof closeSmsConfirmModal === 'function') { closeSmsConfirmModal('later'); return true; }
+          if (ov.id === 'smsConfirmModal' && typeof closeSmsConfirmModal === 'function') { hkSmsDismiss(); return true; }
           ov.classList.remove('open');
           return true;
         }

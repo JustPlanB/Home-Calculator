@@ -169,7 +169,7 @@ function ok(cond, msg) { if (cond) { passed++; console.log('  ✓ ' + msg); } el
     out.closed = !document.getElementById('smsBulkOv');
     return out;
   });
-  ok(mn.first === 'menuSmsLater', '«پیامک‌های ثبت‌نشده» اولین آیتم «حساب‌ها و پیامک»');
+  ok(mn.first === 'menuSmsImport', '«ثبت تکی و گروهی پیامک‌ها» اولین آیتم «حساب‌ها و پیامک» (از ۱.۴.۵۵ منوی «پیامک‌های ثبت‌نشده» برداشته شد)');
   ok(!mn.newRow && mn.rows === 40 && mn.more && mn.after > 40, 'شِیر: «ردیف تازه» برداشته شد؛ ۴۰ ردیف + «بیشتر» برای قدیمی‌ترها');
   ok(mn.lab === 'حساب جدید:' && /8, 181, 245/.test(mn.onCol), 'ثبت گروهی: «حساب جدید:» و آبی دور پوشهٔ تیک‌خورده همان آبی');
   ok(mn.backToRange && mn.closed, 'ثبت گروهی: «بستن» بعد از آمدن پوشه‌ها به انتخاب بازه برمی‌گردد؛ بار دوم می‌بندد');

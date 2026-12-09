@@ -435,7 +435,7 @@ final class HkWidgetDraw {
     java.util.ArrayList<String[]> rows=new java.util.ArrayList<>();
     try{
       org.json.JSONArray a=new org.json.JSONArray(d.accounts==null?"[]":d.accounts);
-      for(int i=0;i<a.length();i++){ org.json.JSONObject o=a.optJSONObject(i); if(o!=null) rows.add(new String[]{o.optString("l",""), o.optString("b","—"), o.optBoolean("n",false)?"1":"0", o.optBoolean("t",false)?"1":"0", dots(o.optJSONArray("p"))}); }
+      for(int i=0;i<a.length();i++){ org.json.JSONObject o=a.optJSONObject(i); /* ۱.۴.۵۵: کارتی که موجودی‌اش صفر است در ویجت نمی‌آید (موجودی کل می‌ماند) */ if(o!=null && o.has("v") && o.optLong("v")==0L && !o.optBoolean("t",false)) continue; if(o!=null) rows.add(new String[]{o.optString("l",""), o.optString("b","—"), o.optBoolean("n",false)?"1":"0", o.optBoolean("t",false)?"1":"0", dots(o.optJSONArray("p"))}); }
     }catch(Exception ignored){}
     boolean empty=rows.isEmpty();
     int n=(empty?1:rows.size())+1; /* + خرج امروز */

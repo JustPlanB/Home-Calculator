@@ -182,7 +182,7 @@ const REM = JSON.stringify([{ id: 'r1', title: 'اجارهٔ خانه', y: 1405,
     const w = ms => new Promise(r => setTimeout(r, ms));
     const tt = hkMainTitle(), exp = findSectionByTitle('expense', tt), inc = findSectionByTitle('income', tt);
     inc.rows = [Object.assign(emptyRow('income'), { day: '1', desc: 'حقوق', amount: 30000000, status: 'paid' })];
-    exp.rows = [Object.assign(emptyRow('expense'), { day: '5', desc: 'سوپرمارکت', amount: 450000, status: 'paid' }), Object.assign(emptyRow('expense'), { day: '9', desc: 'نان', amount: 30000, status: 'paid' }), Object.assign(emptyRow('expense'), { day: '5', desc: 'سوپرمارکت', amount: 450000, status: 'paid' })];
+    exp.rows = [Object.assign(emptyRow('expense'), { day: '5', desc: 'سوپرمارکت', amount: 450000, status: 'paid', account: 'کارت ملت' }), Object.assign(emptyRow('expense'), { day: '9', desc: 'نان', amount: 30000, status: 'paid' }), Object.assign(emptyRow('expense'), { day: '5', desc: 'سوپرمارکت', amount: 450000, status: 'paid', account: 'کارت ملت' })];
     persistCurrent(); touchLocal(); await saveArchive(); renderHomeCards(); await w(700);
     const el = document.querySelector('#homeSmartBox .pc-smart-box');
     const warn = el._spPages.find(p => p.key === 'warn'), txt = warn.html.replace(/<[^>]+>/g, '|');

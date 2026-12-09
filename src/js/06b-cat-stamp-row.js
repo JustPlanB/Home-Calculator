@@ -340,7 +340,11 @@
         var r = hkOpeningResync(true, true);
         try { if (r.changes.length) localStorage.setItem(STORAGE_KEY + '_openingFixNotice', hkOpeningNoticeText(r)); } catch (e) {}
         return r.changes.length;
-      } }
+      } },
+      { v: 6, name: 'حذف صف «پیامک‌های ثبت‌نشده» (منو برداشته شد؛ از این پس هر پیامکی که باکسش بسته شود، ثبت می‌شود)', run: function () {
+        try { localStorage.removeItem(STORAGE_KEY + '_smsLater'); } catch (e) {}
+        return 0;
+      } },
     ];
     /* ۱.۴.۲۳: یک قاعدهٔ واحد برای شناسهٔ ردیف‌ها. فقط ردیفی که id ندارد شناسه می‌گیرد؛ بقیهٔ فیلدها دست‌نخورده.
        همان را هم تبدیل شمارهٔ ۴ اجرا می‌کند و هم هر بار پیش از ذخیره (getBundle) — تا ردیف بی‌شناسه‌ای از بکاپ یا از جای دیگر نماند. */
@@ -602,7 +606,8 @@
               var A = Number(a.amount) || 0, B = Number(b.amount) || 0;
               if (A < 1000 || Math.abs(A - B) > Math.max(A, B) * 0.01) continue;
               var accA = (a.account || '').trim(), accB = (b.account || '').trim();
-              if (accA && accB && accA !== accB) continue;
+              /* ۱.۴.۵۵: فقط همان کارت (هر دو کارت‌دار) و همان روز */
+              if (!accA || !accB || accA !== accB) continue;
               var da = spDay(a), db = spDay(b);
               var sms = (!!a.viaSms) !== (!!b.viaSms);
               var dd = (da && db) ? Math.abs(da - db) : (da || db ? 99 : 0);
@@ -610,7 +615,7 @@
               /* فقط وقتی متن شرح‌ها دقیقاً یکی باشد (پس از یکسان‌سازی فاصله و حروف عربی/فارسی) */
               var na = HKCategorizer.normalize(a.desc), nb = HKCategorizer.normalize(b.desc);
               if (!na || na !== nb) continue;
-              var hit = sameDay || dd <= 2;
+              var hit = sameDay;
               if (!hit) continue;
               var id = 'dup:' + rowKeyN(tab, a) + '|' + rowKeyN(tab, b);
               if (dis[id] || dis['dup:' + rowKeyN(tab, b) + '|' + rowKeyN(tab, a)] || dis['dup:' + rowKeyS(tab, a) + '|' + rowKeyS(tab, b)] || dis['dup:' + rowKey(tab, a, i) + '|' + rowKey(tab, b, j)]) continue;
@@ -770,11 +775,11 @@
             if (r.fromRecurringId && r.status !== 'paid') return;
             var A = Number(r.amount) || 0;
             if (Math.abs(A - amount) > Math.max(A, amount) * 0.01) return;
+            /* ۱.۴.۵۵: تکراری فقط وقتی هر دو از یک کارت و در دقیقاً یک روز باشند (کارت یا روز خالی = تکراری نیست) */
             var acc = (r.account || '').trim();
-            if (acc && account && acc !== account) return;
+            if (!acc || !account || acc !== account) return;
             var d = spDay(r), dd = parseInt(day, 10) || 0;
-            if (d && dd && Math.abs(d - dd) > 1) return;
-            if (!d && dd && !similarDesc(r.desc, desc)) return;
+            if (!d || !dd || d !== dd) return;
             hit = { row: r, section: sec.title || '' };
           });
         });

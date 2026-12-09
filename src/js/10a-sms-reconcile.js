@@ -308,6 +308,11 @@
         }
         var snap = snapNow();
         var chk = snap ? hkReconPrecheck(snap) : null;
+        if (chk && window._smsDismissing) {
+          /* ۱.۴.۵۵: بازگشت/بیرون باکس هیچ تراکنشی را رها نمی‌کند؛ مغایرت هم خودکار با ردیف اختلاف جبران می‌شود تا موجودی کارت همیشه با آخرین پیامک برابر بماند */
+          window._hkReconPass = { add: true, snap: snap, diff: chk.diff };
+          return wrapped.apply(self, args);
+        }
         if (chk) {
           hkShowReconcileWarning(snap, chk.appBal, chk.diff, function (choice) {
             if (choice === 'back') return;               /* برگشت به باکس ثبت پیامک؛ چیزی ثبت نمی‌شود */

@@ -143,8 +143,8 @@ const allErrors = [];
     const w = ms => new Promise(r => setTimeout(r, ms));
     const t = hkMainTitle(), ex = periodData.expense.sections.find(q => q.title === t);
     ex.rows = [
-      Object.assign(emptyRow('expense'), { day: '5', desc: 'بنزین', amount: 400000, status: 'paid' }),
-      Object.assign(emptyRow('expense'), { day: '5', desc: 'بنزین', amount: 400000, status: 'paid' })
+      Object.assign(emptyRow('expense'), { day: '5', desc: 'بنزین', amount: 400000, status: 'paid', account: 'کارت ملت' }),
+      Object.assign(emptyRow('expense'), { day: '5', desc: 'بنزین', amount: 400000, status: 'paid', account: 'کارت ملت' })
     ];
     persistCurrent(); renderAll();
     const o = { n0: HKAlerts.duplicates(t).length };

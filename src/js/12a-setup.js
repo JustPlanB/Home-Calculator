@@ -598,7 +598,7 @@
         row.className = 'bank-custom-row';
         const inp = document.createElement('input');
         inp.type = 'text'; inp.id = 'bankCustomName'; inp.maxLength = 30; inp.autocomplete = 'off';
-        inp.placeholder = 'نام بانک (دلخواه)';
+        inp.placeholder = 'نام بانک (دلخواه)/موجودی نقدی';
         inp.setAttribute('enterkeyhint', 'done');
         inp.className = 'hk-bank-custom-in';
         const addBtn = document.createElement('button');
@@ -709,9 +709,15 @@
       document.body.appendChild(editor);
       const inp = editor.querySelector('#bankAddNameInput');
       const balInp = editor.querySelector('#bankAddBalInput');
+      /* ۱.۴.۵۵: حساب پیامکی موجودی را از «مانده»ی آخرین پیامک می‌گیرد؛ فیلد موجودی اولیه فقط برای حساب‌های دستی (بدون پیامک) نمایش داده می‌شود */
+      const _hkAutoBal = !!(isEdit && acc && acc.srcName);
+      if (_hkAutoBal && balInp) {
+        balInp.style.display = 'none';
+        const _lbl = balInp.previousElementSibling; if (_lbl) _lbl.style.display = 'none';
+      }
       /* مغایرت: اگر موجودی اول ماهِ ذخیره‌شده با موجودی اولیهٔ این حساب فرق دارد، آشکارا نشان بده */
       try {
-        if (isEdit && balInp) {
+        if (isEdit && balInp && !_hkAutoBal) {
           const _lb = accountLabel(acc), _st = storedCreationOpening(acc, _lb), _cy = accountCreationYM(acc);
           if (_st != null && _st !== initBal) {
             const note = document.createElement('div');

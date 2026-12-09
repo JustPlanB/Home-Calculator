@@ -1081,36 +1081,5 @@
 
 
     
-    function collectFrequentDescs(limit) {
-      limit = limit || 12;
-      const counts = {};
-      function add(s) {
-        s = (s || '').trim();
-        if (!s || s.length < 2) return;
-        /* هیچ شرح مرتبط با اقساط در ساجست عمومی نباشد */
-        if (/قسط/.test(s) || /اقساط/.test(s) || /معوق/.test(s) || /پیش‌پرداخت/.test(s)) return;
-        if (s === 'واریز بانکی' || s === 'برداشت بانکی') return;
-        counts[s] = (counts[s] || 0) + 1;
-      }
-      function scanPd(pd) {
-        if (!pd) return;
-        ['income', 'expense'].forEach(function(tab) {
-          ((pd[tab] && pd[tab].sections) || []).forEach(function(sec) {
-            (sec.rows || []).forEach(function(r) {
-              if (r && r.desc) add(r.desc);
-            });
-          });
-        });
-      }
-      try { scanPd(periodData); } catch (e0) {}
-      try {
-        Object.keys(archive || {}).forEach(function(k) {
-          try { scanPd(archive[k]); } catch (e1) {}
-        });
-      } catch (e2) {}
-      return Object.keys(counts).sort(function(a, b) {
-        return counts[b] - counts[a] || a.localeCompare(b, 'fa');
-      }).slice(0, limit);
-    }
 
 
