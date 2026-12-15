@@ -12,7 +12,7 @@ import com.getcapacitor.annotation.PermissionCallback;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-@CapacitorPlugin(name="BankSms", permissions={@Permission(strings={Manifest.permission.RECEIVE_SMS},alias="sms"),@Permission(strings={Manifest.permission.READ_SMS},alias="smsread")})
+@CapacitorPlugin(name="BankSms", permissions={@Permission(strings={Manifest.permission.RECEIVE_SMS},alias="sms"),@Permission(strings={Manifest.permission.READ_SMS},alias="smsread"),@Permission(strings={"android.permission.POST_NOTIFICATIONS"},alias="notif")})
 public class BankSmsPlugin extends Plugin {
   private static final String PREFS=BankSmsReceiver.PREFS, QUEUE=BankSmsReceiver.QUEUE;
   @com.getcapacitor.PluginMethod public void requestPermission(PluginCall call){
@@ -102,12 +102,16 @@ public class BankSmsPlugin extends Plugin {
     call.resolve(r);
   }
   /** درخواست دوبارهٔ دسترسی اعلان (اندروید ۱۳+) */
-  @com.getcapacitor.PluginMethod public void requestNotif(PluginCall call){
+  @com.getcapacitor.PluginMethod public void requestNotif(final PluginCall call){
     try{
-      if(android.os.Build.VERSION.SDK_INT>=33 && getActivity()!=null && getContext().checkSelfPermission("android.permission.POST_NOTIFICATIONS")!=android.content.pm.PackageManager.PERMISSION_GRANTED) getActivity().requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"},4202);
-      call.resolve();
+      if(android.os.Build.VERSION.SDK_INT<33 || getActivity()==null || getContext().checkSelfPermission("android.permission.POST_NOTIFICATIONS")==android.content.pm.PackageManager.PERMISSION_GRANTED){ call.resolve(); return; }
+      /* از مسیر خود کاپاسیتور (هم‌ردیف با پیامک): تا بسته شدن پنجره منتظر می‌ماند و درخواست دیگری آن را نمی‌اندازد */
+      new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable(){ public void run(){
+        try{ requestPermissionForAlias("notif", call, "notifPerm"); }catch(Exception e){ call.resolve(); }
+      }}, 500);
     }catch(Exception e){ call.resolve(); }
   }
+  @PermissionCallback private void notifPerm(PluginCall call){ call.resolve(); }
   /** باز کردن صفحهٔ مربوط در تنظیمات گوشی (اعلان‌ها یا مجوزهای برنامه؛ ردیف «مجوزها» در برخی گوشی‌ها برجسته می‌شود) */
   @com.getcapacitor.PluginMethod public void openPermSettings(PluginCall call){
     String which=call.getString("which","sms");
