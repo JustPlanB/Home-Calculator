@@ -159,7 +159,7 @@ async function newPage(b, list) {
     let gaps = 0; (periodData.expense.sections || []).forEach(s => (s.rows || []).forEach(r => { if (r.reconGap) gaps++; }));
     return { s1, s2, gaps, bal: globalAccountBalances()['ملت'] };
   });
-  ok(/^۰ تراکنش ثبت شد/.test(again.s2) && !/ردیف اختلاف/.test(again.s2) && again.gaps === 1 && again.bal === 2260000, 'ثبت دوباره همان بازه: هیچ ردیف یا ردیف اختلاف تکراری اضافه نشد');
+  ok(/^۱\.\s*۰ تراکنش ثبت شد/.test(again.s2) && !/ردیف اختلاف/.test(again.s2) && again.gaps === 1 && again.bal === 2260000, 'ثبت دوباره همان بازه: هیچ ردیف یا ردیف اختلاف تکراری اضافه نشد');
 
   console.log('• اشکال‌های کوچک');
   const ui = await p.evaluate(async () => {

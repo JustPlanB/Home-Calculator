@@ -36,6 +36,6 @@ const { chromium } = require('playwright');
   await p.screenshot({ path: 'bulk2.png' });
   console.log('end', await p.evaluate(() => ({ ov: !!document.getElementById('smsBulkOv'), bal: JSON.stringify(globalAccountBalances()), rows: Object.keys(archive).concat(['cur']).map(k => { const pd = k === 'cur' ? periodData : archive[k]; let n = 0, g = 0; ['income','expense'].forEach(t => ((pd[t]||{}).sections||[]).forEach(s => (s.rows||[]).forEach(r => { if (r.fromSmsBulk) n++; if (r.reconGap) g++; }))); return k + ':' + n + '/' + g; }).filter(x => !/:0\/0$/.test(x)) })));
   // برگرداندن
-  await p.click('.hk-bulk-undo'); await p.waitForTimeout(400);
+  await p.evaluate(() => document.querySelector('.hk-bulk-undo').click()); await p.waitForTimeout(400);
   console.log('undo', await p.evaluate(() => ({ bal: JSON.stringify(globalAccountBalances()), accs: selectedAccountLabels() })));
   console.log(errs); await b.close(); })();
