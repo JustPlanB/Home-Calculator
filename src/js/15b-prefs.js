@@ -391,17 +391,17 @@
         /* ۱.۴.۳: «گزارش اشکال» پنهان — با هفت بار زدن روی عنوان «شخصی‌سازی» پیدا می‌شود */
         var dgVis = false; try { dgVis = localStorage.getItem('hk_diag_vis') === '1' || (window.hkDiagOn && window.hkDiagOn()); } catch (eDv) {}
         if (dgVis && window.hkDiagSet) {
-          var g5 = grp(body, 'گزارش اشکال');
-          var r1 = swRow(g5, null, 'ثبت گزارش اشکال', window.hkDiagOn(), function (v) { window.hkDiagSet(v); try { showToast(v ? 'گزارش اشکال روشن شد؛ کار را تکرار کنید تا ایراد دیده شود' : 'گزارش اشکال خاموش شد'); } catch (e) {} }, 'diag');
-          r1.classList.add('hk-pf-diag');
+          var g5 = grp(body);
           /* ۱.۴.۵۷: راه پنهان کردن دوبارهٔ این بخش (بعد از هفت بار زدن روشن شده بود و راه برگشت نداشت) */
-          var rv = swRow(g5, null, 'نمایش این بخش', true, function (v) {
+          var rv = swRow(g5, null, 'گزارش اشکال', true, function (v) {
             if (v) return;
             try { localStorage.removeItem('hk_diag_vis'); } catch (eV0) {}
             try { if (window.hkDiagOn && window.hkDiagOn()) window.hkDiagSet(false); } catch (eV1) {}
             render();
           }, 'diagVis');
           rv.classList.add('hk-pf-diag');
+          var r1 = swRow(g5, null, 'ثبت گزارش اشکال', window.hkDiagOn(), function (v) { window.hkDiagSet(v); try { showToast(v ? 'گزارش اشکال روشن شد؛ کار را تکرار کنید تا ایراد دیده شود' : 'گزارش اشکال خاموش شد'); } catch (e) {} }, 'diag');
+          r1.classList.add('hk-pf-diag');
           var r2 = rowEl(g5, null, 'کپی گزارش', 'button'); r2.dataset.k = 'diagCopy'; r2.onclick = function () { window.hkDiagCopy(); };
           var r3 = rowEl(g5, null, 'پاک کردن گزارش', 'button'); r3.dataset.k = 'diagClear'; r3.onclick = function () { window.hkDiagClear(); try { showToast('گزارش پاک شد'); } catch (e) {} };
         }

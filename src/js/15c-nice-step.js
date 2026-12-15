@@ -817,7 +817,6 @@
       if (_amtBoot) _amtBoot._hbcBusy = false;
       if (typeof updateHomeBalanceCircle === 'function') updateHomeBalanceCircle(true);
     } catch (eHbcBoot) {}
-    requestNotifPermission();
     try {
       // بعد از نوتیف (و پیامک در Capacitor)، منوی انتخاب حساب اولین‌بار
       if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.BankSms) {
