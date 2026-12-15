@@ -973,7 +973,18 @@
             smsPollTimer = setInterval(function () { try { pollPendingSms(); } catch (e) {} }, 4000);
             setTimeout(function () { try { pollPendingSms(); } catch (e) {} }, 800);
           } catch (e) {}
-          /* درخواست مجوزها فقط از زنجیرهٔ اولین ورود (پیامک ← اعلان) انجام می‌شود؛ درخواست هم‌زمان پنجرهٔ اعلان را می‌اندازد */
+          setTimeout(function () {
+            try {
+              const p = BankSms.requestPermission && BankSms.requestPermission();
+              if (p && typeof p.finally === 'function') {
+                p.finally(function () {
+                  try { pollPendingSms(); } catch (e) {}
+                });
+              } else if (p && typeof p.then === 'function') {
+                p.then(function () { try { pollPendingSms(); } catch (e) {} }, function () {});
+              }
+            } catch (e) {}
+          }, 1200);
         } catch (e) {}
       }
       if (document.readyState === 'complete' || document.readyState === 'interactive') {

@@ -817,15 +817,13 @@
       if (_amtBoot) _amtBoot._hbcBusy = false;
       if (typeof updateHomeBalanceCircle === 'function') updateHomeBalanceCircle(true);
     } catch (eHbcBoot) {}
+    requestNotifPermission();
     try {
       // بعد از نوتیف (و پیامک در Capacitor)، منوی انتخاب حساب اولین‌بار
       if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.BankSms) {
         const BankSms = window.Capacitor.Plugins.BankSms;
         Promise.resolve()
           .then(() => BankSms.requestPermission())
-          .catch(() => {})
-          /* ۱.۴.۵۷: همان اول، بعد از پیامک، مجوز اعلان هم خواسته می‌شود */
-          .then(() => (BankSms.requestNotif ? BankSms.requestNotif() : null))
           .catch(() => {})
           .finally(() => {
             try { maybeShowFirstRunBankSetup(); } catch (e) {}
