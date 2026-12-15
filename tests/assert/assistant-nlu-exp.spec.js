@@ -50,8 +50,8 @@ function ok(c, m, extra) { if (c) { passed++; console.log('  ✓ ' + m); } else 
   ok(t2[1].tool === 'transactions.search' && t2[1].args.text === 'بنزین' && t2[1].args.tab === 'expense', 'جدول همان پرسش: ردیف‌های بنزین (فیلترها حفظ شد)', t2[1]);
   ok(t2[2].tool === 'insights.chart' && t2[2].total === 100000, 'نمودار همان پرسش، بی از دست رفتن فیلتر', t2[2]);
 
-  const u = await ask(['یه پروژه', 'فروختم'], true);
-  ok(u[0].kind === 'text' && !u[0].tool && u[0].ex === 0 && u[0].engine === 'core', '«یه پروژه» عدد نیست؛ پرسش «کدوم پروژه؟»، بی اجرا', u[0]);
+  const u = await ask(['یه تنخواه', 'فروختم'], true);
+  ok(u[0].kind === 'text' && !u[0].tool && u[0].ex === 0 && u[0].engine === 'core', '«یه تنخواه» عدد نیست؛ پرسش «کدوم تنخواه؟»، بی اجرا', u[0]);
   ok(u[1].kind === 'text' && !u[1].tool && u[1].ex === 0 && u[1].engine === 'core', '«فروختم» تنها درخواست مالی نیست؛ بی اجرا', u[1]);
 
   console.log('— بازگشت امن و یک‌بار اجرا');
@@ -69,7 +69,7 @@ function ok(c, m, extra) { if (c) { passed++; console.log('  ✓ ' + m); } else 
   ok(JSON.stringify(off2.map((r) => [r.tool, r.args])) === JSON.stringify(off1.map((r) => [r.tool, r.args])), 'پس از روشن و خاموش کردن، رفتار موتور فعلی همان قبل است', [off1.map((r) => r.tool), off2.map((r) => r.tool)]);
   const dataAfter = await snap(), dA = JSON.parse(dataBefore), dB = JSON.parse(dataAfter);
   const diffs = Object.keys(dA.ls).concat(Object.keys(dB.ls)).filter((k, i, x) => x.indexOf(k) === i && dA.ls[k] !== dB.ls[k]).concat(['archive', 'periodData', 'subj'].filter((k) => JSON.stringify(dA[k]) !== JSON.stringify(dB[k])));
-  ok(!diffs.length, 'هیچ دادهٔ مالی یا تنظیمی تغییر نکرد (localStorage، بایگانی، ماه باز، پروژه‌ها)', diffs);
+  ok(!diffs.length, 'هیچ دادهٔ مالی یا تنظیمی تغییر نکرد (localStorage، بایگانی، ماه باز، تنخواه‌ها)', diffs);
 
   console.log('— بازخورد محلی و رابط');
   ok(net.length === 0, 'هیچ درخواست شبکه‌ای از دستیار فرستاده نشد', net.slice(0, 3));

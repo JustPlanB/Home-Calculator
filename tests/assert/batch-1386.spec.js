@@ -74,7 +74,7 @@ const allErrors = [];
     o.cleaned = !hkCatUserMap('Color')[c.id] && !hkCatUserMap('Icon')[c.id];
     return o;
   });
-  ok(cat.unpaid === '#ffec0a', 'رنگ پرداخت‌نشده/دریافت‌نشده #ffec0a (' + cat.unpaid + ')');
+  ok(String(cat.unpaid).toLowerCase() === '#ffc800', 'رنگ پرداخت‌نشده/دریافت‌نشده #FFC800 (' + cat.unpaid + ')');
   ok(cat.dupFood && cat.dupSalary && cat.dupSpace && !cat.fresh, 'اسم تکراری (حتی با فاصلهٔ اضافه، مخارج یا درآمد) شناخته می‌شود');
   ok(cat.debtHidden && !cat.pencil, '«اقساط و وام» در انتخاب دسته نیست؛ مداد ویرایش هم نیست');
   ok(cat.enterDone && cat.dupMsg && cat.dupNotMade, 'دستهٔ تکراری ساخته نمی‌شود و پیام می‌دهد؛ دکمهٔ صفحه‌کلید «تمام»');

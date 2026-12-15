@@ -809,7 +809,7 @@ container.innerHTML = '';
             'box-shadow:0 8px 24px rgba(0,0,0,0.5);pointer-events:auto;'
           );
           [
-            { v: 'paid', label: paidLabel, color: (document.documentElement.getAttribute('data-theme') === 'light' ? '#17834a' : '#9ee858') },
+            { v: 'paid', label: paidLabel, color: (document.documentElement.getAttribute('data-theme') === 'light' ? '#17834a' : '#CCFF00') },
             { v: 'unpaid', label: unpaidLabel, color: '#ff6b4a' }
           ].forEach(opt => {
             const it = document.createElement('div');
@@ -998,7 +998,7 @@ container.innerHTML = '';
             onNormal: row.reconGap ? () => { row.reconGap = false; row.updatedAt = Date.now(); tr.classList.remove('recon-gap'); try { persistCurrent(); } catch (eP) {} try { scheduleSave(); } catch (eS) {} } : null
           });
         });
-        /* هایلایت ماژیکی پروژه روی ردیف جزئیات کارت */
+        /* هایلایت ماژیکی تنخواه روی ردیف جزئیات کارت */
         try {
           var fcRow = (typeof rowFinancialContext === 'function') ? rowFinancialContext(row) : (row && row.financialContext);
           if (fcRow && (fcRow.accountType === 'project' || fcRow.classification === 'third_party') &&
@@ -1047,11 +1047,11 @@ container.innerHTML = '';
       hint.textContent = 'برای ویرایش یا حذف، انگشت را روی ردیف نگه دارید';
       box.appendChild(hint);
 
-      /* دکمه + : TAP=شخصی | کشیدن افقی=پروژه */
+      /* دکمه + : TAP=شخصی | کشیدن افقی=تنخواه */
       var fabWrap = document.createElement('div');
       fabWrap.className = 'row-add-fab-wrap';
       fabWrap.innerHTML =
-        '<div class="row-add-track" aria-hidden="true"><span class="row-add-track-label">پروژه</span>' +
+        '<div class="row-add-track" aria-hidden="true"><span class="row-add-track-label">تنخواه</span>' +
           window.rowAddArrowSvg() + '</div>' +
         '<button type="button" class="row-add-fab" aria-label="افزودن ردیف">' +
           '<svg viewBox="0 0 24 24"><path class="fab-plus" d="M12 5v14M5 12h14"/><path class="fab-check" d="M5 12.5l4.5 4.5L19 7.5"/></svg>' +
@@ -1071,13 +1071,13 @@ container.innerHTML = '';
           try {
             var fn = window.openProjectRowPicker || openProjectRowPicker;
             if (typeof fn === 'function') fn(sec.id);
-            else showToast('انتخاب پروژه در دسترس نیست', 'warn');
+            else showToast('انتخاب تنخواه در دسترس نیست', 'warn');
           } catch (eP) {
-            try { showToast('خطا در باز کردن پروژه‌ها', 'warn'); } catch (e2) {}
+            try { showToast('خطا در باز کردن تنخواه‌ها', 'warn'); } catch (e2) {}
           }
         }
       });
-      /* ۱.۳.۷۱: افزودن ردیف (معمولی/پروژه) فقط از «+» صفحهٔ اصلی؛ دکمهٔ این منو برداشته شد */
+      /* ۱.۳.۷۱: افزودن ردیف (معمولی/تنخواه) فقط از «+» صفحهٔ اصلی؛ دکمهٔ این منو برداشته شد */
       if (tab !== 'income' && tab !== 'expense') box.appendChild(fabWrap);
 
       page.appendChild(box);

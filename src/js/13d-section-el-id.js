@@ -33,7 +33,7 @@
       if (ov) ov.remove();
     }
     
-    /** دکمه +: بیضی بنفش ثابت. TAP ساده روی + = ردیف عادی | اسلاید دایره تا انتهای بیضی = ردیف پروژه.
+    /** دکمه +: بیضی بنفش ثابت. TAP ساده روی + = ردیف عادی | اسلاید دایره تا انتهای بیضی = ردیف تنخواه.
      * هر اسلایدی (حتی اگر برگردد) هرگز ردیف عادی نمی‌سازد. */
     function bindVerticalProjectAdd(wrap, opts) {
       opts = opts || {};
@@ -122,7 +122,7 @@
 
         if (wasDrag) {
           resetVisual(true);
-          /* فقط اگر تا انتها رسیده و همان‌جا رها شده → ردیف پروژه. برگشتن = هیچ ردیفی */
+          /* فقط اگر تا انتها رسیده و همان‌جا رها شده → ردیف تنخواه. برگشتن = هیچ ردیفی */
           if (armed && typeof opts.onProject === 'function') {
             try { opts.onProject(); } catch (eP) {}
           }
@@ -161,14 +161,14 @@ function openProjectRowPicker(secId) {
         });
       } catch (e) { projects = []; }
       if (!projects.length) {
-        try { showToast('ابتدا از منوی پروژه‌ها یک پروژه بسازید', 'warn'); } catch (eT) {}
+        try { showToast('ابتدا از منوی تنخواه‌ها یک تنخواه بسازید', 'warn'); } catch (eT) {}
         return;
       }
       var ov = document.createElement('div');
       ov.id = 'projectRowPickerOverlay';
       ov.className = 'proj-row-picker-overlay';
-      ov.innerHTML = '<div class="proj-row-picker-panel" role="dialog" aria-label="انتخاب پروژه">' +
-        '<div class="proj-row-picker-title">انتخاب پروژه</div>' +
+      ov.innerHTML = '<div class="proj-row-picker-panel" role="dialog" aria-label="انتخاب تنخواه">' +
+        '<div class="proj-row-picker-title">انتخاب تنخواه</div>' +
         '<div class="proj-row-picker-list" id="projRowPickerList"></div>' +
         '<button type="button" class="proj-row-picker-cancel" id="projRowPickerCancel">انصراف</button>' +
         '</div>';
@@ -182,7 +182,7 @@ function openProjectRowPicker(secId) {
         btn.type = 'button';
         btn.className = 'proj-row-picker-item';
         btn.style.setProperty('--proj-accent', accent);
-        btn.innerHTML = '<span>' + escapeHtml(s.name || 'پروژه') + '</span>';
+        btn.innerHTML = '<span>' + escapeHtml(s.name || 'تنخواه') + '</span>';
         btn.addEventListener('click', function(e) {
           e.preventDefault();
           e.stopPropagation();
@@ -204,7 +204,7 @@ function openProjectRowPicker(secId) {
           }
           closeProjectRowPicker();
           addRow(secId, 1, { financialContext: fc });
-          /* بعد از ثبت ردیف پروژه، سوئیچ روی پروژه می‌ماند تا کاربر برگرداند */
+          /* بعد از ثبت ردیف تنخواه، سوئیچ روی تنخواه می‌ماند تا کاربر برگرداند */
         });
         list.appendChild(btn);
       });
@@ -238,7 +238,7 @@ function openProjectRowPicker(secId) {
         try { window.appHaptic(20); } catch (eV) {}
         try { if (typeof onLong === 'function') onLong(e); } catch (eL) {
           try { console.warn('longpress', eL); } catch (e2) {}
-          try { showToast('خطا در باز کردن پروژه‌ها', 'warn'); } catch (e3) {}
+          try { showToast('خطا در باز کردن تنخواه‌ها', 'warn'); } catch (e3) {}
         }
       }
       function arm(e, x, y, id) {

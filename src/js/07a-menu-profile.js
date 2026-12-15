@@ -776,11 +776,11 @@
       var old = document.getElementById('hkAddPop'); if (old) { old.remove(); return; }
       var ov = document.createElement('div'); ov.id = 'hkAddPop'; ov.className = 'hk-add-ov'; ov.setAttribute('data-hk-back', '1');
       var box = document.createElement('div'); box.className = 'hk-add-pop';
-      /* ۱.۳.۷۱: بالای دکمه‌ها اسم پروژه‌ها (پرکاربردتر اول) با رنگشان؛ یکی را بزنی، ردیف تازه از قبل مال همان پروژه است */
+      /* ۱.۳.۷۱: بالای دکمه‌ها اسم تنخواه‌ها (پرکاربردتر اول) با رنگشان؛ یکی را بزنی، ردیف تازه از قبل مال همان تنخواه است */
       var pick = '', pjs = hkAddProjects();
       if (pjs.length) {
         var pw = document.createElement('div'); pw.className = 'hk-add-pj';
-        pw.innerHTML = '<div class="hk-add-pjl">برای پروژه؟</div>';
+        pw.innerHTML = '<div class="hk-add-pjl">برای تنخواه؟</div>';
         var chips = document.createElement('div'); chips.className = 'hk-add-chips';
         pjs.forEach(function (sb) {
           var c = document.createElement('button'); c.type = 'button'; c.className = 'hk-add-chip'; c.dataset.id = sb.id;
@@ -811,7 +811,7 @@
         var r = btn.getBoundingClientRect(), bw = box.offsetWidth, bh = box.offsetHeight;
         /* ۱.۳.۶۸: درست بالای «+» (هم‌محور با آن)، روی باکس بالایی؛ به دایرهٔ موجودی نمی‌رسد */
         var bc = document.getElementById('homeBalanceCircle'), br = bc ? bc.getBoundingClientRect() : null;
-        /* پهنای باکس طوری که به دایرهٔ موجودی نرسد (اسم پروژه‌ها در چند خط می‌شکنند) */
+        /* پهنای باکس طوری که به دایرهٔ موجودی نرسد (اسم تنخواه‌ها در چند خط می‌شکنند) */
         /* ۱.۳.۷۲: باکس چسبیده به خود «+» باز می‌شود: گوشهٔ پایین‌چپش روی گوشهٔ راستِ بالای دایرهٔ «+» */
         bw = box.offsetWidth; bh = box.offsetHeight;
         box.classList.add('hk-add-anch');
@@ -828,7 +828,7 @@
       return list.map(function (s, i) {
         var meta = null; try { meta = getProjectHighlightMeta(s.highlightColor); } catch (e3) {}
         var k = rec.indexOf(s.id);
-        return { id: s.id, name: s.name || 'پروژه', accent: (meta && meta.accent) || '#d000ff', o: k >= 0 ? k : 1000 + i };
+        return { id: s.id, name: s.name || 'تنخواه', accent: (meta && meta.accent) || '#d000ff', o: k >= 0 ? k : 1000 + i };
       }).sort(function (a, b) { return a.o - b.o; });
     }
     function hkHomeAddRow(tab, projId) {

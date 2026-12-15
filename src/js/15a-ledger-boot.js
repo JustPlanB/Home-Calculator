@@ -740,7 +740,7 @@
         );
         menu.classList.add('hk-led-menu');
         [
-          { v: 'credit', label: 'بستانکار', color: (document.documentElement.getAttribute('data-theme') === 'light' ? '#17834a' : '#9ee858') },
+          { v: 'credit', label: 'بستانکار', color: (document.documentElement.getAttribute('data-theme') === 'light' ? '#17834a' : '#CCFF00') },
           { v: 'debt', label: 'بدهکار', color: '#ff6b4a' }
         ].forEach(opt => {
           const it = document.createElement('div');
@@ -952,7 +952,7 @@
     })();
     /* ۱.۳.۵۲: دکمهٔ شناور اسکرول جدول درآمد/مخارج (کانتینر واقعی = .person-detail-scroll):
        بالا یا وسط لیست → فلش دوتایی پایین (رفتن به انتهای واقعی)، در انتها → فلش بالا (رفتن به ابتدا)؛
-       لیست کوتاه/خالی → پنهان. جایش گوشهٔ پایین کادر، کنار ردیف «+ پروژه» (روی مبلغ‌ها و دکمه‌ها نمی‌افتد) */
+       لیست کوتاه/خالی → پنهان. جایش گوشهٔ پایین کادر، کنار ردیف «+ تنخواه» (روی مبلغ‌ها و دکمه‌ها نمی‌افتد) */
     (function () {
       var fab = null, raf = 0;
       var CHEV = '<span class="fab-rot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7l5 5 5-5"/><path d="M7 12.5l5 5 5-5"/></svg></span>';

@@ -94,8 +94,10 @@ public class BankSmsPlugin extends Plugin {
       boolean sms = android.os.Build.VERSION.SDK_INT<23 || getContext().checkSelfPermission(Manifest.permission.RECEIVE_SMS)==android.content.pm.PackageManager.PERMISSION_GRANTED;
       boolean notif = androidx.core.app.NotificationManagerCompat.from(getContext()).areNotificationsEnabled();
       if(android.os.Build.VERSION.SDK_INT>=33) notif = notif && getContext().checkSelfPermission("android.permission.POST_NOTIFICATIONS")==android.content.pm.PackageManager.PERMISSION_GRANTED;
-      r.put("sms",sms); r.put("notif",notif);
-    }catch(Exception e){ r.put("sms",false); r.put("notif",false); }
+      boolean readSms = android.os.Build.VERSION.SDK_INT<23 || getContext().checkSelfPermission(Manifest.permission.READ_SMS)==android.content.pm.PackageManager.PERMISSION_GRANTED;
+      boolean mic = android.os.Build.VERSION.SDK_INT<23 || getContext().checkSelfPermission(Manifest.permission.RECORD_AUDIO)==android.content.pm.PackageManager.PERMISSION_GRANTED;
+      r.put("sms",sms); r.put("notif",notif); r.put("smsRead",readSms); r.put("mic",mic);
+    }catch(Exception e){ r.put("sms",false); r.put("notif",false); r.put("smsRead",false); r.put("mic",false); }
     call.resolve(r);
   }
   /** درخواست دوبارهٔ دسترسی اعلان (اندروید ۱۳+) */

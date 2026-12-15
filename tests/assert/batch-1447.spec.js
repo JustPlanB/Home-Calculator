@@ -15,9 +15,9 @@ function ok(c, m) { if (c) { passed++; console.log('  ✓ ' + m); } else { faile
   // ۲) سفر امسال به‌جز اقامت
   const trip = ref(I, { tab: 'expense', year: cy, pred: x => /^سفر/.test(x.desc) });
   r = await A('هزینه‌های سفر امسال رو به‌جز اقامت نشون بده.'); ok(r[0].args.excludeText && r[0].args.excludeText.indexOf('اقامت') >= 0 && r[0].args.year === cy && has(r[0].text, trip.sum), 'سفر امسال بدون اقامت: excludeText و عدد ' + trip.sum);
-  // ۳) درآمد پروژه سه ماه اخیر
+  // ۳) درآمد تنخواه سه ماه اخیر
   const projInc = ref(I, { tab: 'income', ym: [ym(I, 0), ym(I, -1), ym(I, -2)], pred: x => !!x.project });
-  r = await A('درآمد پروژه‌هام توی سه ماه اخیر چقدر بوده؟'); ok(r[0].args.tab === 'income' && r[0].args.context === 'project' && !!r[0].args.dateFrom && has(r[0].text, projInc.sum) && /از .* تا /.test(r[0].text) && !/\d{4}-\d/.test(r[0].text), 'درآمد پروژه‌ای سه ماه اخیر: ' + projInc.sum + ' و بازه با نام ماه');
+  r = await A('درآمد تنخواه‌هام توی سه ماه اخیر چقدر بوده؟'); ok(r[0].args.tab === 'income' && r[0].args.context === 'project' && !!r[0].args.dateFrom && has(r[0].text, projInc.sum) && /از .* تا /.test(r[0].text) && !/\d{4}-\d/.test(r[0].text), 'درآمد تنخواه‌ای سه ماه اخیر: ' + projInc.sum + ' و بازه با نام ماه');
   r = await A('سه ماه اخیرم چقدر خرج کردم'); ok(!!r[0].args.dateFrom && r[0].kind === 'result', '«اخیرم» (پسوند ملکی) بازه است نه واژهٔ ناشناخته');
   // ۴) مقایسه
   const cur = ref(I, { tab: 'expense', ym: [ym(I, 0)] }), d = cur.sum - prev.sum;

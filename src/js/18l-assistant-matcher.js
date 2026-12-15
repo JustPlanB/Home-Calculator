@@ -7,7 +7,7 @@
     var HK_ASST_MATCH_VERSION = 1;
     function hkAsstMatchRef(r) { return { id: r.id, key: r.key, tab: r.tab, sec: r.secId, idx: r.idx }; }
     function hkAsstMatchRefKey(r) { return r.key + '|' + r.secId + '|' + r.idx + '|' + r.tab + '|' + r.id; }
-    /* واژه در دادهٔ کاربر شناخته است؟ (واژهٔ کامل، با جمع/عامیانهٔ ساده؛ فرهنگ لغت؛ پروژه) */
+    /* واژه در دادهٔ کاربر شناخته است؟ (واژهٔ کامل، با جمع/عامیانهٔ ساده؛ فرهنگ لغت؛ تنخواه) */
     function hkAsstMatchWordKnown(w, tokenPool) {
       var k = hkAsstKey(w); if (k.length < 2 || /\d/.test(w)) return 'number_or_short';
       try { if (hkAsstLookup(k)) return 'lexicon'; } catch (e) {}
@@ -81,17 +81,17 @@
           try { near = hkAsstSuggest(u0.word) || []; } catch (eS) {}
           var chips = near.map(function (n) { try { return hkAsstRepl(spec.text, u0.word, n); } catch (e3) { return ''; } }).filter(function (x) { return x && x !== spec.text; }).slice(0, 3);
           M.status = 'clarify';
-          M.clarification = { needed: true, reason: 'unknown_term', term: u0.word, side: u0.side, question: (u0.side === 'exclude.terms' ? 'نمی‌دونم «' + u0.word + '» رو کجای ردیف‌ها، دسته‌ها یا پروژه‌هات پیدا کنم تا کنارش بذارم. منظورت چیه؟' : 'منظورت از «' + u0.word + '» چیه؟ این اسم توی ردیف‌ها، دسته‌ها، پروژه‌ها و حساب‌هات نیست.'), suggestions: chips };
+          M.clarification = { needed: true, reason: 'unknown_term', term: u0.word, side: u0.side, question: (u0.side === 'exclude.terms' ? 'نمی‌دونم «' + u0.word + '» رو کجای ردیف‌ها، دسته‌ها یا تنخواه‌هات پیدا کنم تا کنارش بذارم. منظورت چیه؟' : 'منظورت از «' + u0.word + '» چیه؟ این اسم توی ردیف‌ها، دسته‌ها، تنخواه‌ها و حساب‌هات نیست.'), suggestions: chips };
           M.resume = { q: spec.text, term: u0.word };
-          M.conditions.push({ slot: u0.side, value: u0.term, outcome: 'unknown', how: 'واژه در فرهنگ لغت، پروژه‌ها و واژه‌های ردیف‌ها (واژهٔ کامل) نیست', data_basis: 'همهٔ ماه‌ها' });
+          M.conditions.push({ slot: u0.side, value: u0.term, outcome: 'unknown', how: 'واژه در فرهنگ لغت، تنخواه‌ها و واژه‌های ردیف‌ها (واژهٔ کامل) نیست', data_basis: 'همهٔ ماه‌ها' });
           T('unknown_term', u0); M.selection = { basis: 'none', refs: [], incomplete_refs: [], empty: true }; M.exec = null; return M;
         }
         if (unknown.length) { M.warnings.push({ code: 'explicit_search_unknown_term', terms: unknown.map(function (u) { return u.word; }) }); T('unknown_term', 'جست‌وجوی صریح؛ واژه‌های ناشناخته مجاز: ' + unknown.map(function (u) { return u.word; }).join('،')); }
-        /* ۳) پروژه و حساب (فقط اگر تحلیل‌گر گذاشته باشد) */
+        /* ۳) تنخواه و حساب (فقط اگر تحلیل‌گر گذاشته باشد) */
         if (spec.slots.include.project) {
           var okP = false; try { okP = !!hkAsstFindSubject(spec.slots.include.project) || hkAsstSubjects().some(function (s) { return s.key === hkAsstKey(spec.slots.include.project); }); } catch (e4) {}
-          if (!okP) { M.status = 'clarify'; M.clarification = { needed: true, reason: 'unknown_project', term: spec.slots.include.project, question: 'پروژه‌ای به نام «' + spec.slots.include.project + '» ندارم؛ کدام پروژه؟', suggestions: [] }; M.exec = null; T('project', 'ناشناخته'); return M; }
-          M.conditions.push({ slot: 'include.project', value: spec.slots.include.project, outcome: 'resolved', how: 'نام پروژه در فهرست پروژه‌ها' , data_basis: 'پروژه‌ها' });
+          if (!okP) { M.status = 'clarify'; M.clarification = { needed: true, reason: 'unknown_project', term: spec.slots.include.project, question: 'تنخواه‌ای به نام «' + spec.slots.include.project + '» ندارم؛ کدام تنخواه؟', suggestions: [] }; M.exec = null; T('project', 'ناشناخته'); return M; }
+          M.conditions.push({ slot: 'include.project', value: spec.slots.include.project, outcome: 'resolved', how: 'نام تنخواه در فهرست تنخواه‌ها' , data_basis: 'تنخواه‌ها' });
         }
         if (spec.slots.include.account) {
           var ak = hkAsstNorm(spec.slots.include.account), okA = rows.some(function (r) { return hkAsstNorm(r.account).indexOf(ak) >= 0; });
@@ -117,7 +117,7 @@
         (spec.slots.include.any_terms || []).forEach(function (t) { addC('include.any_terms', t, 'عضو اجتماع «و/یا»: واژهٔ کامل در شرح یا بخش ردیف', { text: t }); });
         (spec.slots.include.cats || []).forEach(function (c) { addC('include.cats', c, 'برچسب دستهٔ ذخیره‌شده روی ردیف یا مترادف دسته در شرح', { cats: [c] }, { cats_join: spec.slots.include.cats_join }); });
         if (spec.slots.include.status) addC('include.status', spec.slots.include.status, 'وضعیت پرداخت ردیف', { status: spec.slots.include.status });
-        if (spec.slots.include.context) addC('include.context', spec.slots.include.context, 'ردیف شخصی/پروژه‌ای', { context: spec.slots.include.context });
+        if (spec.slots.include.context) addC('include.context', spec.slots.include.context, 'ردیف شخصی/تنخواه‌ای', { context: spec.slots.include.context });
         (spec.slots.exclude.terms || []).forEach(function (t) {
           var ws = hkAsstNorm(t).split(' ').map(hkAsstKey).filter(Boolean), gone = inScope.filter(function (r) { return hkAsstHasPhrase(hkAsstRowTokens(r), ws); });
           M.conditions.push({ slot: 'exclude.terms', value: t, outcome: gone.length ? 'applied' : 'no_rows', how: 'ردیفی که عبارت (پشت‌سرهم، واژهٔ کامل) را در شرح/بخش دارد کنار می‌رود', data_basis: 'ردیف‌های همین بازه و نوع', removed_hits: gone.filter(function (r) { return r.amount !== 0; }).length });

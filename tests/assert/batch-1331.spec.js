@@ -1,6 +1,6 @@
 // نسخهٔ ۱.۳.۳۱: منوی جستجو (بی منوی ماه/سال، فقط محور مبلغ زیر شرح با ۰ سمت چپ، دوازده ماه + جدول ماه‌ها)،
 // ثبت گروهی (کارت مقصد سر جایش، حرکت نرم بازه، بک اندروید)، قسط‌های هم‌مبلغ و پرداخت چند قسط با هم،
-// باکس هوشمند (کارهای انجام‌شده پایین، قرض، فاصلهٔ نکته‌ها)، پروژه فقط در ماه خودش، پیوست عکس/صدا. فقط دادهٔ مصنوعی.
+// باکس هوشمند (کارهای انجام‌شده پایین، قرض، فاصلهٔ نکته‌ها)، تنخواه فقط در ماه خودش، پیوست عکس/صدا. فقط دادهٔ مصنوعی.
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
@@ -75,7 +75,7 @@ async function page(b, inbox) {
   ok(se.zeroLeft && se.handles, '۰ سمت چپ محور و حد آخر سمت راست');
   ok(se.opts.length === 13 && se.opts[0] === 'همهٔ ماه‌ها' && se.opts[1] === 'فروردین' && se.opts[12] === 'اسفند', '«ماه»: همهٔ ماه‌ها + فروردین تا اسفند');
   ok(se.msShown && /۱۴۰۵/.test(se.msTitle) && se.msRows.length === 2 && se.msRows[0][0] === 'شهریور' && se.msRows[1][0] === 'مهر', 'جدول ماه‌های ۱۴۰۵ (فقط ماه‌های دارای ردیف؛ ۱۴۰۴ نیامد): ' + se.msRows.map(r => r[0]).join('، '));
-  ok(se.msRows[0][1] === '۵۰,۰۰۰,۰۰۰' && se.msRows[0][2] === '۱۴۷,۰۰۰,۰۰۰' && /۹۷,۰۰۰,۰۰۰/.test(se.msRows[0][3]) && se.msTotal[0] === 'جمع سال' && se.msTotal[1] === '۱۰۰,۰۰۰,۰۰۰' && se.msColor === 'rgb(158, 232, 88)', 'هر ماه: درآمد / مخارج / مانده؛ ردیف جمع سال');
+  ok(se.msRows[0][1] === '۵۰,۰۰۰,۰۰۰' && se.msRows[0][2] === '۱۴۷,۰۰۰,۰۰۰' && /۹۷,۰۰۰,۰۰۰/.test(se.msRows[0][3]) && se.msTotal[0] === 'جمع سال' && se.msTotal[1] === '۱۰۰,۰۰۰,۰۰۰' && se.msColor === 'rgb(204, 255, 0)', 'هر ماه: درآمد / مخارج / مانده؛ ردیف جمع سال');
   ok(se.picked === '6' && se.msHidden && se.foot.length === 2 && /درآمد کل شهریور/.test(se.foot[0]) && /مخارج کل شهریور/.test(se.foot[1]) && se.resN === 21 && se.years.join() === '۱۴۰۵', 'فیلتر یک ماه: جدول ماه‌ها پنهان؛ درآمد کل و خرج کل همان ماه (' + se.resN + ' ردیف)');
 
   /* ---------- ثبت گروهی ---------- */
@@ -166,7 +166,7 @@ async function page(b, inbox) {
   ok(ins.extra === 4 && ins.mordad.concat(ins.shahrivar).every(x => !/^p[ab]:/.test(x)) && ins.paid.join() === '2,2' && !/پرداخت قسط شناخته شد/.test(ins.sum), 'ثبت گروهی: هر چهار برداشت ردیف معمولی شد؛ هیچ قسطی خودکار پرداخت‌شده نشد (' + ins.paid.join() + ')');
 
   }
-  console.log('• باکس هوشمند، پروژه، پیوست');
+  console.log('• باکس هوشمند، تنخواه، پیوست');
   const s = await page(b, []); s.on('pageerror', e => errors.push(e.message));
   await s.goto(INDEX); await s.waitForTimeout(1600);
   const sm = await s.evaluate(async () => {
@@ -195,11 +195,11 @@ async function page(b, inbox) {
     /* فاصلهٔ نکته‌ها */
     const tp = document.createElement('div'); tp.className = 'sp-scroll sp-tips'; tp.innerHTML = '<div class="sp-tipbox">a</div><div class="sp-tipbox">b</div>'; document.body.appendChild(tp);
     out.tipGap = getComputedStyle(tp).rowGap; out.tipPad = getComputedStyle(tp.firstChild).paddingTop; tp.remove();
-    /* پروژه فقط در ماه خودش */
+    /* تنخواه فقط در ماه خودش */
     selectedBankAccounts.push({ id: 'bm', bank: 'بانک ملی', label: 'ملی', openingBalance: 0, createdAt: { y: 1405, m: 1, d: 1 } }); saveBankAccountsSelection();
     loadFinancialSubjects().push({ id: 'pj1', name: 'ساختمان', highlightColor: PROJECT_HIGHLIGHT_PALETTE[0].id }); saveFinancialSubjects();
     const sh = JSON.parse(JSON.stringify(periodData));
-    sh.income.sections = [{ id: 's1', title: 'سارا', rows: [Object.assign(emptyRow('income'), { day: '5', desc: 'واریز پروژه', amount: 9000000, status: 'paid', account: 'ملی', financialContext: { subjectId: 'pj1', accountType: 'project', classification: 'third_party', fundingSource: 'subject' } })] }];
+    sh.income.sections = [{ id: 's1', title: 'سارا', rows: [Object.assign(emptyRow('income'), { day: '5', desc: 'واریز تنخواه', amount: 9000000, status: 'paid', account: 'ملی', financialContext: { subjectId: 'pj1', accountType: 'project', classification: 'third_party', fundingSource: 'subject' } })] }];
     sh.expense.sections = [{ id: 's1', title: 'سارا', rows: [] }];
     archive['1405-6'] = sh; saveArchive();
     out.projMehr = hkAccountProjectColors('ملی').length;
@@ -221,7 +221,7 @@ async function page(b, inbox) {
   ok(sm.ledger.n === 1 && /«علی» به «من» .*بدهکار است|«من» به «علی» .*بدهکار است/.test(sm.ledger.html.replace(/<[^>]+>/g, '')) /* ۱.۳.۳۵: «x به y مبلغ بدهکار است» */ && /طلب و بدهی/.test(sm.ledger.html), 'قرضی که نامش با کارت جور نیست هم در باکس هوشمند دیده می‌شود');
   ok(sm.ledger2.debt === 500000, 'نام کارت با فاصلهٔ اضافه («سارا ») هم شناخته می‌شود (بدهی ' + sm.ledger2.debt + ')');
   ok(sm.tipGap === '18px' && sm.tipPad === '3px', 'بین نکته‌ها فاصله (۱۸px) تا حرکت/همزهٔ نکتهٔ بعد در نکتهٔ قبلی دیده نشود');
-  ok(sm.projMehr === 1 && sm.cashMehr === 0 && sm.cumMehr === 9000000 && sm.projSh === 1 && sm.cashSh === 9000000, '۱.۳.۵۴: پروژهٔ تسویه‌نشدهٔ شهریور در مهر هم با دایرهٔ رنگی کنار موجودی ملی می‌ماند (جمع از ابتدا)');
+  ok(sm.projMehr === 1 && sm.cashMehr === 0 && sm.cumMehr === 9000000 && sm.projSh === 1 && sm.cashSh === 9000000, '۱.۳.۵۴: تنخواهٔ تسویه‌نشدهٔ شهریور در مهر هم با دایرهٔ رنگی کنار موجودی ملی می‌ماند (جمع از ابتدا)');
   ok(sm.att.open && !sm.att.beta && sm.att.btns.join('،') === 'دوربین،گالری،صدا' && sm.att.cam, 'زدن گیرهٔ ستون فایل: پنجرهٔ پیوست (بی برچسب «آزمایشی») با گرفتن عکس / گالری / ضبط صدا');
 
   /* عکس بزرگ → فشرده */

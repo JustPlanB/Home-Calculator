@@ -20,7 +20,7 @@ ok(v(DSL.sum('expense', DSL.M(8), [DSL.term('بنزین')])) === 49730 + 120000 
 ok(v(DSL.sum('expense', DSL.M(8), [DSL.term('پیتزا')])) === 0, 'پیتزای خرج آبان = ۰ (نتیجهٔ صفر واقعی)');
 ok(v(DSL.debt('بابا')) === 315650000, 'قرض بابا = ۳۱۵,۶۵۰,۰۰۰');
 const bal = OR.evaluate(DSL.balance('ققنوس'));
-ok(bal.income === 30000000 && bal.expense > 0 && bal.value === bal.income - bal.expense, 'ماندهٔ پروژهٔ ققنوس = درآمد − هزینه');
+ok(bal.income === 30000000 && bal.expense > 0 && bal.value === bal.income - bal.expense, 'ماندهٔ تنخواهٔ ققنوس = درآمد − هزینه');
 ok(v(DSL.max('expense', DSL.M(9))) === 168000000, 'بزرگ‌ترین خرج آذر = ۱۶۸,۰۰۰,۰۰۰');
 const lim = OR.evaluate(DSL.list('expense', DSL.M(8), [], { sort: 'amountDesc', limit: 3 }));
 ok(lim.ids.length === 3 && lim.ids.map((id) => FX.ROWS.find((r) => r.id === id).amount).every((a, i, A) => !i || A[i - 1] >= a), '«۳ تا گرون‌ترین» = سه ردیف به ترتیب نزولی');
@@ -28,7 +28,7 @@ ok(OR.evaluate(DSL.sum('expense', DSL.D(8, 15, 8, 17))).ids.every((id) => { cons
 ok(!FX.ROWS.some((r) => r.transfer && OR.evaluate(DSL.sum('expense', DSL.M(8))).ids.indexOf(r.id) >= 0), 'جیب‌به‌جیب در جمع شمرده نمی‌شود');
 
 const ba = OR.evaluate({ act: 'query', output: 'balance', time: 'stock', ents: [] });
-ok(ba.kind === 'balance_all' && ba.projects.length === FX.PROJECTS.length && ba.projects.every((p) => p.value === OR.evaluate(DSL.balance(p.project)).value), 'ماندهٔ همهٔ پروژه‌ها = ماندهٔ تک‌تک پروژه‌ها');
+ok(ba.kind === 'balance_all' && ba.projects.length === FX.PROJECTS.length && ba.projects.every((p) => p.value === OR.evaluate(DSL.balance(p.project)).value), 'ماندهٔ همهٔ تنخواه‌ها = ماندهٔ تک‌تک تنخواه‌ها');
 const cb = OR.evaluate({ act: 'query', output: 'compare', tab: null, group_by: 'tab', time: 'cmp:1405/7|1405/8', ents: [] });
 ok(cb.a.expense === v(DSL.sum('expense', DSL.M(7))) && cb.b.income === v(DSL.sum('income', DSL.M(8))), 'مقایسهٔ درآمد و هزینه جدا = جمع هر نوع در هر ماه');
 console.log('• استقلال مرجع و سیاست‌ها');
@@ -36,7 +36,7 @@ ok(!/hkAsst|HK_ASST|HKCategorizer|page\.evaluate|index\.html/.test(fs.readFileSy
 ok(JSON.stringify(OR.resolveTime('open')) === JSON.stringify({ kind: 'month', y: 1405, m: 8 }), 'پیش‌فرض و «این ماه» = ماه باز (آبان)، نه آذرِ تقویم');
 ok(OR.evaluate(DSL.sum('expense', DSL.D(6, 1, 8, 30))).ids.every((id) => { const r = FX.ROWS.find((x) => x.id === id); return r.y === 1405 && r.m >= 6 && r.m <= 8; }), '«سه ماه اخیر» = شهریور تا آبان (منتهی به ماه باز)');
 ok(OR.evaluate(DSL.list(null, 'open', [], { sort: 'amountDesc', limit: 5 })).ids.some((id) => FX.ROWS.find((x) => x.id === id).tab === 'income'), '«تراکنش» بی نام نوع = درآمد و هزینه هر دو');
-ok(OR.evaluate(DSL.debt(null)).value === FX.LEDGER.reduce((t, l) => t + l.amount, 0) && OR.evaluate(DSL.balance('ققنوس')).count > 3, 'قرض و ماندهٔ پروژه انباشته (همهٔ زمان‌ها)');
+ok(OR.evaluate(DSL.debt(null)).value === FX.LEDGER.reduce((t, l) => t + l.amount, 0) && OR.evaluate(DSL.balance('ققنوس')).count > 3, 'قرض و ماندهٔ تنخواه انباشته (همهٔ زمان‌ها)');
 ok(!JSON.stringify([require(path.join(D, 'cases', 'real-35.js')), require(path.join(D, 'cases', 'families.js')), require(path.join(D, 'cases', 'multiturn.js')), require(path.join(D, 'cases', 'multiturn-c.js'))]).includes('"tab":"*"'), 'هیچ برچسب شلِ «*» برای نوع تراکنش نمانده');
 console.log('• مجموعه‌های آزمون');
 const sets = { real: require(path.join(D, 'cases', 'real-35.js')), families: require(path.join(D, 'cases', 'families.js')), multiturn: require(path.join(D, 'cases', 'multiturn.js')) };

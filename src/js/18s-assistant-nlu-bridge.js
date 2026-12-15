@@ -15,12 +15,12 @@
       return hkNluExpOn();
     }
 
-    /* ---------- ابزار خواندنیِ «پروژه تا امروز» (فقط وقتی کلید روشن است در HK_ASST_TOOLS ثبت می‌شود) ----------
-       بازه: از اولین تراکنش «تاریخ‌دار» ثبت‌شده برای همان پروژه تا امروز (getTodayPersian). تاریخ شروع واقعی پروژه ذخیره نمی‌شود.
+    /* ---------- ابزار خواندنیِ «تنخواه تا امروز» (فقط وقتی کلید روشن است در HK_ASST_TOOLS ثبت می‌شود) ----------
+       بازه: از اولین تراکنش «تاریخ‌دار» ثبت‌شده برای همان تنخواه تا امروز (getTodayPersian). تاریخ شروع واقعی تنخواه ذخیره نمی‌شود.
        تراکنش‌های بعد از امروز در جمع نمی‌آیند و جدا گزارش می‌شوند. روز=۰: ماه گذشته ← در جمع؛ ماه جاری ← «تاریخ نامشخص» جدا؛ ماه آینده ← آینده. */
     function hkCoreProjectRangeRun(a) {
       var p = String(a.project || '').trim(), sub = hkAsstSubjects().filter(function (s) { return s.id === p || s.name === p || s.key === hkAsstKey(p); })[0];
-      if (!sub) throw new Error('پروژه‌ای با این نام پیدا نشد');
+      if (!sub) throw new Error('تنخواه‌ای با این نام پیدا نشد');
       var td; try { td = getTodayPersian(); } catch (e) { td = { y: currentYear, m: currentMonth, d: 1 }; }
       var todayKey = td.y * 10000 + td.m * 100 + td.d, curYM = td.y * 100 + td.m;
       var projRows = hkAsstFilter(hkAsstRows(), { project: sub.name }), first = null;
@@ -69,7 +69,7 @@
     }
     function hkNluTimeLabel(tm) {
       if (!tm || tm.kind === 'all') return 'همهٔ زمان‌ها';
-      if (tm.kind === 'project_to_date') return 'از اولین تراکنش ثبت‌شده برای این پروژه تا امروز';
+      if (tm.kind === 'project_to_date') return 'از اولین تراکنش ثبت‌شده برای این تنخواه تا امروز';
       if (tm.kind === 'month') return HK_ASST_MONTH_NAMES[tm.m - 1] + ' ' + toPersianDigits(String(tm.y));
       if (tm.kind === 'year') return 'سال ' + toPersianDigits(String(tm.y));
       if (tm.range) { var f = hkNluYmd(tm.range.from).split('-'), t = hkNluYmd(tm.range.to).split('-'); return 'از ' + toPersianDigits(f[2] + ' ' + HK_ASST_MONTH_NAMES[f[1] - 1]) + ' تا ' + toPersianDigits(t[2] + ' ' + HK_ASST_MONTH_NAMES[t[1] - 1]); }
@@ -155,7 +155,7 @@
         var ca = { a: { year: it[0].y, month: it[0].m }, b: { year: it[1].y, month: it[1].m } }; if (a.tab) ca.tab = a.tab; if (a.text) ca.text = a.text; if (a.cats) ca.cats = a.cats;
         return { chartAsked: pres === 'chart', cmd: Object.assign(base, { tool: 'reports.compare', args: ca, intent: 'compare', understood: '' }) };
       }
-      /* پروژه بی بازهٔ صریح: از اولین تراکنش تاریخ‌دارِ همان پروژه تا امروز (سیاست قطعی) */
+      /* تنخواه بی بازهٔ صریح: از اولین تراکنش تاریخ‌دارِ همان تنخواه تا امروز (سیاست قطعی) */
       if (t.time && t.time.kind === 'project_to_date') {
         if (!a.project || a.account || !/^(sum|count|avg|max|min|rows|breakdown)$/.test(op || '')) return null;
         var pa = Object.assign({}, a, { op: op }); if (m.limit) pa.limit = m.limit; if (m.sort) pa.sort = m.sort;
@@ -186,7 +186,7 @@
       return null;
     }
     function hkNluChartFrom(res, by, label, tab) {
-      var pal = ['#9ee858', '#32d74b', '#30d5c8', '#4f9dff', '#bf5af2', '#ffd60a', '#ff9f0a', '#8e8e93'], total = 0;
+      var pal = ['#CCFF00', '#32d74b', '#30d5c8', '#4f9dff', '#bf5af2', '#ffd60a', '#ff9f0a', '#8e8e93'], total = 0;
       var items = (res.groups || []).filter(function (g) { return g.sum > 0; }).map(function (g, i) {
         total += g.sum;
         if (by === 'category') return { label: g.key === 'income' ? 'درآمد' : hkAsstCatLabel(g.key), id: g.key, sum: g.sum, color: hkCatColor(g.key) };
@@ -198,20 +198,20 @@
       return { tab: tab || 'expense', by: 'cat', label: label, total: total, items: items };
     }
     function hkNluProjectText(res, plan) {
-      var nm = '«' + res.name + '»', basis = 'از اولین تراکنش ثبت‌شده برای این پروژه تا امروز', tab = res.tab, M = hkAsstMoney, N = hkAsstNum;
-      if (!res.from) return 'برای پروژهٔ ' + nm + ' هنوز هیچ تراکنش تاریخ‌دار ثبت نشده؛ پس بازهٔ «از اولین تراکنش ثبت‌شده تا امروز» ساخته نمی‌شود و عدد قطعی نمی‌دهم.' + (res.undated && res.undated.count ? '\n' + N(res.undated.count) + ' تراکنش بدون روز دارد؛ تا روزشان مشخص نشود در هیچ گزارشی از اولین تراکنش نمی‌آید.' : '');
+      var nm = '«' + res.name + '»', basis = 'از اولین تراکنش ثبت‌شده برای این تنخواه تا امروز', tab = res.tab, M = hkAsstMoney, N = hkAsstNum;
+      if (!res.from) return 'برای تنخواهٔ ' + nm + ' هنوز هیچ تراکنش تاریخ‌دار ثبت نشده؛ پس بازهٔ «از اولین تراکنش ثبت‌شده تا امروز» ساخته نمی‌شود و عدد قطعی نمی‌دهم.' + (res.undated && res.undated.count ? '\n' + N(res.undated.count) + ' تراکنش بدون روز دارد؛ تا روزشان مشخص نشود در هیچ گزارشی از اولین تراکنش نمی‌آید.' : '');
       var kind = tab === 'income' ? 'درآمد' : tab === 'expense' ? 'خرج' : 'تراکنش‌ها', op = res.op, t;
-      if (!res.count) t = 'برای پروژهٔ ' + nm + ' (' + basis + ') تراکنشی با این شرط ثبت نشده است.';
-      else if (op === 'count') t = 'پروژهٔ ' + nm + ' ' + basis + ': ' + N(res.count) + ' تراکنش' + (tab ? ' ' + kind : '') + '.';
-      else if (op === 'avg') t = 'پروژهٔ ' + nm + ' ' + basis + ': میانگین هر تراکنش ' + M(res.avg) + ' (از ' + N(res.count) + ' تراکنش).';
-      else if (op === 'max' || op === 'min') { var it = (res.items || [])[0]; t = (op === 'max' ? 'بیشترین ' : 'کمترین ') + kind + ' پروژهٔ ' + nm + ' ' + basis + (it ? ': «' + it.desc + '» با ' + M(it.amount) + '.' : '.'); }
-      else if (op === 'rows') t = N(res.count) + ' تراکنش برای پروژهٔ ' + nm + ' ' + basis + '؛ جمع مبلغ‌ها ' + M(res.sum) + '.';
-      else if (op === 'breakdown') t = 'پروژهٔ ' + nm + ' ' + basis + ' به تفکیک دسته:';
-      else if (tab) t = (tab === 'income' ? 'درآمد' : 'خرج') + ' پروژهٔ ' + nm + ' ' + basis + ': ' + M(res.sum) + ' (' + N(res.count) + ' تراکنش).';
-      else t = 'پروژهٔ ' + nm + ' ' + basis + ' (' + N(res.count) + ' تراکنش)؛ نوع را نگفتی، پس جدا می‌گویم:\nهزینه: ' + M(res.expenseSum) + '\nدرآمد: ' + M(res.incomeSum) + '\nمانده: ' + M(res.balance);
+      if (!res.count) t = 'برای تنخواهٔ ' + nm + ' (' + basis + ') تراکنشی با این شرط ثبت نشده است.';
+      else if (op === 'count') t = 'تنخواهٔ ' + nm + ' ' + basis + ': ' + N(res.count) + ' تراکنش' + (tab ? ' ' + kind : '') + '.';
+      else if (op === 'avg') t = 'تنخواهٔ ' + nm + ' ' + basis + ': میانگین هر تراکنش ' + M(res.avg) + ' (از ' + N(res.count) + ' تراکنش).';
+      else if (op === 'max' || op === 'min') { var it = (res.items || [])[0]; t = (op === 'max' ? 'بیشترین ' : 'کمترین ') + kind + ' تنخواهٔ ' + nm + ' ' + basis + (it ? ': «' + it.desc + '» با ' + M(it.amount) + '.' : '.'); }
+      else if (op === 'rows') t = N(res.count) + ' تراکنش برای تنخواهٔ ' + nm + ' ' + basis + '؛ جمع مبلغ‌ها ' + M(res.sum) + '.';
+      else if (op === 'breakdown') t = 'تنخواهٔ ' + nm + ' ' + basis + ' به تفکیک دسته:';
+      else if (tab) t = (tab === 'income' ? 'درآمد' : 'خرج') + ' تنخواهٔ ' + nm + ' ' + basis + ': ' + M(res.sum) + ' (' + N(res.count) + ' تراکنش).';
+      else t = 'تنخواهٔ ' + nm + ' ' + basis + ' (' + N(res.count) + ' تراکنش)؛ نوع را نگفتی، پس جدا می‌گویم:\nهزینه: ' + M(res.expenseSum) + '\nدرآمد: ' + M(res.incomeSum) + '\nمانده: ' + M(res.balance);
       var notes = [];
-      if (res.later && res.later.count) notes.push(N(res.later.count) + ' تراکنش بعد از امروز هم برای این پروژه ثبت شده (جمع ' + M(res.later.sum) + ') که در این عدد نیامده.');
-      if (res.before && res.before.count) notes.push(N(res.before.count) + ' تراکنش بدون روز در ماه‌های پیش از اولین تراکنش تاریخ‌دار پروژه هست (جمع ' + M(res.before.sum) + ') که بیرون از بازه ماند و در این عدد نیست.');
+      if (res.later && res.later.count) notes.push(N(res.later.count) + ' تراکنش بعد از امروز هم برای این تنخواه ثبت شده (جمع ' + M(res.later.sum) + ') که در این عدد نیامده.');
+      if (res.before && res.before.count) notes.push(N(res.before.count) + ' تراکنش بدون روز در ماه‌های پیش از اولین تراکنش تاریخ‌دار تنخواه هست (جمع ' + M(res.before.sum) + ') که بیرون از بازه ماند و در این عدد نیست.');
       if (res.undated && res.undated.count) notes.push(N(res.undated.count) + ' تراکنش ماه جاری تاریخ نامشخص دارد (جمع ' + M(res.undated.sum) + ') و جدا شمرده شد؛ در این عدد نیست.');
       if (res.incomplete) notes.push(N(res.incomplete) + ' ردیف ناقص (بدون مبلغ) شمرده نشد.');
       return t + (notes.length ? '\n' + notes.join(' ') : '');
@@ -246,11 +246,11 @@
         fr.text = hkAsstNum(tn) + ' تا از ' + wd + ' ' + kd + (plan.label ? ' در ' + plan.label : '') + '؛ جمع این ' + hkAsstNum(tn) + ' تا: ' + hkAsstMoney(shownSum) + ' (از ' + hkAsstNum(fr.data.count) + ' تراکنش مطابق).' + (fr.data.incomplete > 0 ? '\n' + hkAsstNum(fr.data.incomplete) + ' ردیف ناقص (بدون مبلغ) شمرده نشد.' : '');
         fr.data = Object.assign({}, fr.data, { total: shownSum, matched_total: fr.data.total });
       }
-      /* «ماندهٔ پروژه‌ها»: مانده = درآمد − هزینهٔ هر پروژه با همهٔ تراکنش‌های ثبت‌شده (انباشته) و جمع همهٔ پروژه‌ها */
+      /* «ماندهٔ تنخواه‌ها»: مانده = درآمد − هزینهٔ هر تنخواه با همهٔ تراکنش‌های ثبت‌شده (انباشته) و جمع همهٔ تنخواه‌ها */
       if (plan.projbal && fr.tool === 'projects.list' && fr.data.projects && fr.data.projects.length) {
-        var ps = fr.data.projects, totB = 0, ln = ['مانده (درآمد منهای هزینه) پروژه‌ها، با همهٔ تراکنش‌های ثبت‌شده:'];
+        var ps = fr.data.projects, totB = 0, ln = ['مانده (درآمد منهای هزینه) تنخواه‌ها، با همهٔ تراکنش‌های ثبت‌شده:'];
         ps.forEach(function (pp) { var bl = (pp.incomeSum || 0) - (pp.expenseSum || 0); totB += bl; ln.push('• ' + pp.name + ': ' + hkAsstMoney(bl) + ' (درآمد ' + hkAsstMoney(pp.incomeSum || 0) + '، هزینه ' + hkAsstMoney(pp.expenseSum || 0) + ')'); });
-        ln.push('جمع مانده همهٔ پروژه‌ها: ' + hkAsstMoney(totB));
+        ln.push('جمع مانده همهٔ تنخواه‌ها: ' + hkAsstMoney(totB));
         fr.text = ln.join('\n'); fr.balance_all = { projects: ps.map(function (pp) { return { name: pp.name, income: pp.incomeSum || 0, expense: pp.expenseSum || 0, balance: (pp.incomeSum || 0) - (pp.expenseSum || 0) }; }), total: totB };
       }
       /* درخواست نمودارِ یک مقایسه: ابزار نمودار مقایسه‌ای نداریم؛ همان مقایسه می‌ماند و صادقانه گفته می‌شود */
@@ -274,8 +274,8 @@
       if (rs === 'tab_ambiguous') return out('«' + A.term + '» هم توی خرج‌ها ثبت شده، هم توی درآمدها. کدومش رو بگم؟', ['خرج', 'درآمد']);
       if (rs === 'txn_type_unspecified') return out('تفکیک خرج‌ها رو بگم یا درآمدها؟', ['خرج', 'درآمد']);
       if (rs === 'tab_switch_subject') { var nm = A.tab === 'income' ? 'درآمد' : 'خرج'; return out('منظورت ' + nm + 'ِ همان «' + A.term + '» است، یا کل ' + (A.tab === 'income' ? 'درآمدها' : 'خرج‌ها') + 'ی همان بازه؟', ['همون ' + A.term, 'همه‌ش']); }
-      if (rs === 'entity_unknown') { var ps = []; try { ps = (loadFinancialSubjects() || []).map(function (s) { return s.name; }).filter(Boolean).slice(0, 4); } catch (e) {} return out(ps.length ? 'کدوم پروژه؟' : 'هنوز پروژه‌ای ثبت نکرده‌ای.', ps); }
-      if (rs === 'unresolved_term') { var sg = []; try { sg = hkAsstSuggest(A.term) || []; } catch (e5) { sg = []; } return out('«' + A.term + '» رو توی ردیف‌ها، دسته‌ها، پروژه‌ها و حساب‌هات پیدا نکردم. منظورت کدوم بود؟', sg); }
+      if (rs === 'entity_unknown') { var ps = []; try { ps = (loadFinancialSubjects() || []).map(function (s) { return s.name; }).filter(Boolean).slice(0, 4); } catch (e) {} return out(ps.length ? 'کدوم تنخواه؟' : 'هنوز تنخواه‌ای ثبت نکرده‌ای.', ps); }
+      if (rs === 'unresolved_term') { var sg = []; try { sg = hkAsstSuggest(A.term) || []; } catch (e5) { sg = []; } return out('«' + A.term + '» رو توی ردیف‌ها، دسته‌ها، تنخواه‌ها و حساب‌هات پیدا نکردم. منظورت کدوم بود؟', sg); }
       if (rs === 'statement_without_request') return out('گفتی «' + r.text + '». من فقط حساب‌ها رو می‌خونم و چیزی ثبت نمی‌کنم؛ چی رو برات حساب کنم؟ مثلاً «درآمد این ماه چقدر شد؟»');
       if (rs === 'number_without_role') return out(X.number_without_role(r));
       if (X[rs]) return out(X[rs](r));

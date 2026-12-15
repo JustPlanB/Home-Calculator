@@ -196,9 +196,9 @@
       h += '</tbody></table></div></div>';
       return h;
     }
-    /* ۱.۳.۹۰: رنگ‌های گزارش دُنگ همان رنگ‌های ثابت نرم‌افزار: سبز درآمد #9ee858، نارنجی مخارج #ff6b4a، آبی #08b5f5 */
-    var HK_DONG_REP_CSS = '.hk-dg-rep .st.exp{border-right-color:#ff6b4a;}.hk-dg-rep .st.acc{border-right-color:#08b5f5;}.hk-dg-rep .st.led{border-right-color:#9ee858;}.hk-dg-rep .pb.sec{border-top-color:#08b5f5;}' +
-      '.hk-dg-rep td.hk-dgr-pos{background:#9ee858;color:#111;font-weight:700;}.hk-dg-rep td.hk-dgr-neg{background:#ff6b4a;color:#111;font-weight:700;}.hk-dg-rep td.hk-dgr-zero{color:#555;font-weight:700;}';
+    /* ۱.۳.۹۰: رنگ‌های گزارش دُنگ همان رنگ‌های ثابت نرم‌افزار: سبز درآمد #CCFF00، نارنجی مخارج #ff6b4a، آبی #08b5f5 */
+    var HK_DONG_REP_CSS = '.hk-dg-rep .st.exp{border-right-color:#ff6b4a;}.hk-dg-rep .st.acc{border-right-color:#08b5f5;}.hk-dg-rep .st.led{border-right-color:#CCFF00;}.hk-dg-rep .pb.sec{border-top-color:#08b5f5;}' +
+      '.hk-dg-rep td.hk-dgr-pos{background:#CCFF00;color:#111;font-weight:700;}.hk-dg-rep td.hk-dgr-neg{background:#ff6b4a;color:#111;font-weight:700;}.hk-dg-rep td.hk-dgr-zero{color:#555;font-weight:700;}';
     /* ساخت تصویر گزارش (همان روش خروجی PDF: SVG ← بوم) */
     function hkDongReportCanvas(g, htmlFn) {
       var ready = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
@@ -335,7 +335,7 @@
           '<span class="hk-dg-cacts"><button type="button" class="hk-dg-ico hk-dg-shr" aria-label="اشتراک‌گذاری"><svg class="hk-dg-shico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.6M8.2 13.2l7.6 4.6"/></svg></button><button type="button" class="hk-dg-ico hk-dg-edit" aria-label="ویرایش اعضا و نام">' + HK_EDIT_SVG + '</button>' +
           '<button type="button" class="hk-dg-ico hk-dg-del hk-del-x" aria-label="حذف گروه">' + HK_DEL_X + '</button></span></div>';
       });
-      /* ۱.۴.۰: مثل «پروژه جدید»: فیلد «گروه جدید» + افزودن (دکمهٔ «گروه تازه» برداشته شد) */
+      /* ۱.۴.۰: مثل «تنخواه جدید»: فیلد «گروه جدید» + افزودن (دکمهٔ «گروه تازه» برداشته شد) */
       /* ۱.۴.۳: «گروه جدید» زیر آخرین گروه با آیکون بعلاوه (بی دکمهٔ افزودن/بستن) */
       h += '</div><div class="hk-newf"><input type="text" class="family-input hk-newf-in hk-dg-newin" dir="rtl" maxlength="30" enterkeyhint="done" placeholder="گروه جدید (مثلاً: سفر شمال)">' +
         '<button type="button" class="hk-newf-add hk-dg-new" aria-label="افزودن گروه"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>';

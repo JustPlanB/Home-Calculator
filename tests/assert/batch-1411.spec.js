@@ -1,4 +1,4 @@
-// ۱.۴.۱۱ — پس‌انداز (باکس و صفحهٔ جزئیات)، اشتراک پروژه/درآمد ثابت، آیکون اطلاعات، معوقه، تسویه سبز
+// ۱.۴.۱۱ — پس‌انداز (باکس و صفحهٔ جزئیات)، اشتراک تنخواه/درآمد ثابت، آیکون اطلاعات، معوقه، تسویه سبز
 const { chromium } = require('playwright');
 const INDEX = require('../lib/index-url');
 const P = 'hesabKetabArchive_v5';
@@ -27,7 +27,7 @@ function ok(c, m) { if (c) { passed++; console.log('  ✓ ' + m); } else { faile
   ok(S.h >= 88 && S.btns === 3 && S.lots === 0 && /تومان سود نسبت به قیمت خرید/.test(S.line) && S.lineUp, 'پس‌انداز: باکس ۹۰، آیکون‌ها (حذف/ویرایش/شیر)، خط سود (' + S.line + ')');
   ok(S.det && S.lotsDet === 2 && S.fab && S.back, 'ضربه روی باکس: صفحهٔ جزئیات خریدها با مربع افزودن؛ بک به فهرست برمی‌گردد');
   await page.evaluate(() => { for (let i = 0; i < 3; i++) onBackGuard(); }); await page.waitForTimeout(500);
-  /* اشتراک پروژه / درآمد ثابت و آیکون اطلاعات */
+  /* اشتراک تنخواه / درآمد ثابت و آیکون اطلاعات */
   const P = await page.evaluate(async () => {
     const w = ms => new Promise(r => setTimeout(r, ms));
     const l = loadFinancialSubjects(); l.push({ id: 'pj1', name: 'ساختمان', highlightColor: nextProjectHighlightColor(l) }); _financialSubjects = l; saveFinancialSubjects();
@@ -40,7 +40,7 @@ function ok(c, m) { if (c) { passed++; console.log('  ✓ ' + m); } else { faile
     o.recH = Math.round(document.querySelector('#recurringBox .recurring-row').getBoundingClientRect().height);
     return o;
   });
-  ok(P.pj && P.pjInfo && P.rec && P.recInfo && P.recH >= 88, 'پروژه و درآمد ثابت: آیکون شیر، آیکون اطلاعات کنار نام، ارتفاع ۹۰ (' + JSON.stringify(P) + ')');
+  ok(P.pj && P.pjInfo && P.rec && P.recInfo && P.recH >= 88, 'تنخواه و درآمد ثابت: آیکون شیر، آیکون اطلاعات کنار نام، ارتفاع ۹۰ (' + JSON.stringify(P) + ')');
   /* قرض: تسویه است سبز و نام هم‌راست با خط نارنجی؛ هینت خط‌کشی */
   await page.evaluate(() => { for (let i = 0; i < 3; i++) onBackGuard(); });
   await page.waitForTimeout(500);
@@ -54,7 +54,7 @@ function ok(c, m) { if (c) { passed++; console.log('  ✓ ' + m); } else { faile
     const hint = document.querySelector('.hk-lrel-hint'); o.hintBorder = getComputedStyle(hint).borderTopWidth; o.title = document.getElementById('featureSheetTitle').textContent;
     return o;
   });
-  ok(E.ok === 'rgb(158, 232, 88)' && E.nameRight === E.subRight && E.hintBorder === '1px', 'قرض: «تسویه است» سبز، نام هم‌راستای خط زیرش، خط‌کشی بالای هینت (' + JSON.stringify(E) + ')');
+  ok(E.ok === 'rgb(204, 255, 0)' && E.nameRight === E.subRight && E.hintBorder === '1px', 'قرض: «تسویه است» سبز، نام هم‌راستای خط زیرش، خط‌کشی بالای هینت (' + JSON.stringify(E) + ')');
   ok(errs.length === 0, 'بدون خطای JS' + (errs.length ? ': ' + errs[0] : ''));
   await b.close(); console.log('batch-1411: ' + passed + ' passed, ' + failed + ' failed'); process.exit(failed ? 1 : 0);
 })();

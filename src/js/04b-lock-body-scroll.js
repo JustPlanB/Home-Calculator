@@ -33,7 +33,7 @@
       function busy() {
         try {
           if (document.body.classList.contains('menu-open')) return true;
-          /* ۱.۴.۷: روی صفحه‌ها (قرض، پروژه‌ها، …) کشیدن از لبه منو را باز نمی‌کند: منو زیر صفحه باز می‌شد، دیده نمی‌شد و لمس‌ها را می‌گرفت */
+          /* ۱.۴.۷: روی صفحه‌ها (قرض، تنخواه‌ها، …) کشیدن از لبه منو را باز نمی‌کند: منو زیر صفحه باز می‌شد، دیده نمی‌شد و لمس‌ها را می‌گرفت */
           try { if (typeof hkLayersShown === 'function' && hkLayersShown().length) return true; } catch (eLs) {}
           if (document.querySelector('.hk-page.open, .feature-sheet.open, .hk-page[style*="flex"]')) return true;
           if (document.querySelector('.modal-overlay.open, .backup-pick-overlay, .hk-recon-ov, #recPickModal, #recArchiveModal, #recRenewModal, #hkExportModal, #recurringSheet, .tour-root')) return true;
@@ -79,7 +79,7 @@
     /* =====================================================================
        آمار (منوی همبرگری): روزانه / هفتگی / ماهانه / سالانه با فیلتر و نمودار
        داده‌ها از همهٔ ماه‌های آرشیو + ماه جاری؛ مبالغ «شخصی» با همان قاعدهٔ
-       sectionPaidUnpaidTotal (سهم پروژه حساب نمی‌شود) تا با بقیهٔ نرم‌افزار یکی باشد.
+       sectionPaidUnpaidTotal (سهم تنخواه حساب نمی‌شود) تا با بقیهٔ نرم‌افزار یکی باشد.
        ===================================================================== */
     var HKStats = (function () {
       var st = { mode: 'daily', y: 0, m: 0, card: '', type: 'both', status: 'all' };

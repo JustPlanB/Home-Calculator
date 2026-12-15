@@ -33,7 +33,7 @@ function convert(e, ctx) {
   else if (o === 'compare') { out.measure.op = 'sum'; out.measure.compare = { axis: 'time', items: e.time.replace(/^cmp:/, '').split('|') }; R('R11 مقایسه ← op=sum، compare.axis=time'); if (e.group_by === 'tab') { out.measure.group_by = ['txn_type']; R('R11b تفکیک نوع ← group_by=[txn_type]'); } }
   else if (o === 'debt') { out.measure.op = 'debt'; R('R12 قرض ← op=debt'); }
   else if (o === 'balance') { out.measure.op = 'balance'; R('R13 مانده ← op=balance'); }
-  else if (o === 'projects') { out.measure.op = 'entity_list'; R('R14 فهرست پروژه‌ها ← op=entity_list'); }
+  else if (o === 'projects') { out.measure.op = 'entity_list'; R('R14 فهرست تنخواه‌ها ← op=entity_list'); }
   else if (o === 'advice' || o === 'budget') { out.measure.op = o; R('R15 ' + o); }
   if (e.limit) { out.measure.limit = e.limit; R('R16 limit'); }
   if (e.sort && e.sort !== 'dateDesc') { out.measure.sort = e.sort; R('R16 sort'); }
@@ -53,7 +53,7 @@ function convert(e, ctx) {
   if (out.subject.length) R('R25 موجودیت‌ها ← scope one/many');
   if (e.entsAlt) { out.subjectAlt = e.entsAlt.map((alt) => { const b = {}; alt.forEach((x) => { (b[x.type] = b[x.type] || []).push(x.v); }); return Object.keys(b).map((t) => ({ type: t, scope: b[t].length > 1 ? 'many' : 'one', values: b[t] })); }); R('R25b برداشت جایگزین موجودیت (برچسب اصلی)'); }
   if (out.measure.op === 'debt' && !by.person) { out.subject.push({ type: 'person', scope: 'all', values: [] }); R('R26 قرض بی نام ← person/all'); }
-  if (out.measure.op === 'entity_list') { out.subject.push({ type: 'project', scope: 'all', values: [] }); R('R27 فهرست پروژه‌ها ← project/all'); }
+  if (out.measure.op === 'entity_list') { out.subject.push({ type: 'project', scope: 'all', values: [] }); R('R27 فهرست تنخواه‌ها ← project/all'); }
   if (out.measure.op === 'balance' && !by.project) { out.subject.push({ type: 'project', scope: 'all', values: [] }); R('R28 مانده بی نام ← project/all'); }
   if (Object.keys(e.amount || {}).length) { out.amount = e.amount; R('R29 مبلغ'); }
   if (e.time && o !== 'compare') { out.time = e.time; R('R30 زمان (همان spec؛ سیاست بی تغییر)'); }

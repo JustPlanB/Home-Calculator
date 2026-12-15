@@ -34,7 +34,7 @@
     function hkPgTipFor(page) {
       try {
         var id = page.id;
-        if (id === 'subjectsModal') return 'هر پروژه یک حساب جدا برای واریزی‌ها و مخارجش دارد. هنگام ثبت ردیف می‌توانید پروژه را انتخاب کنید؛ با زدن روی هر پروژه گزارش واریز و مخارجش باز می‌شود.';
+        if (id === 'subjectsModal') return 'هر تنخواه یک حساب جدا برای واریزی‌ها و مخارجش دارد. هنگام ثبت ردیف می‌توانید تنخواه را انتخاب کنید؛ با زدن روی هر تنخواه گزارش واریز و مخارجش باز می‌شود.';
         if (id === 'backupPickOverlay') return 'از بخش‌هایی که می‌خواهید در فایل پشتیبان باشند تیک بگذارید. فایل را جایی امن نگه دارید؛ با آن می‌توانید داده‌ها را روی همین گوشی یا گوشی دیگر برگردانید.';
         if (id === 'featureSheet' && typeof _featureActive !== 'undefined' && !page.classList.contains('hk-led-rel')) {
           if (_featureActive === 'recurring') return 'درآمدهای ثابتِ تکراری (مثل اجاره یا حقوق). برای هر ماه خودکار یک ردیف «دریافت‌نشده» ساخته می‌شود و با واریز، به همان وصل می‌شود. پوشه: آرشیو دوره‌های قبلی.';
@@ -62,7 +62,7 @@
         return;
       }
       var box = hkPageBox(page); if (!box) return;
-      /* پهنای کامل حتی وقتی قاعدهٔ خاص همان پنجره (مثلاً پروژه‌ها ۹۶vw) پهنای دیگری داده */
+      /* پهنای کامل حتی وقتی قاعدهٔ خاص همان پنجره (مثلاً تنخواه‌ها ۹۶vw) پهنای دیگری داده */
       if (!box._hkPgW) { box._hkPgW = true; ['width', 'max-width', 'min-width'].forEach(function (k, i) { box.style.setProperty(k, i === 1 ? 'none' : (i === 2 ? '0' : '100%'), 'important'); }); box.style.setProperty('margin', '0', 'important'); }
       var hd = box.querySelector(':scope > .hk-pg-hd');
       if (!hd) {
@@ -106,7 +106,7 @@
         page._hkPgIntro = intro; page._hkPgIntroKey = txt;
         Array.prototype.forEach.call(box.querySelectorAll('.hk-pg-intro-hid'), function (x) { if (x !== intro) x.classList.remove('hk-pg-intro-hid'); });
         var ib = hd.querySelector('.hk-info-btn'), sp = hd.querySelector('.hk-pg-sp');
-        /* ۱.۴.۱۱: صفحه‌هایی که متن توضیحِ خودشان را ندارند (درآمد ثابت، پروژه‌ها، قرض، پشتیبان‌گیری): آیکون اطلاعات با متن آماده */
+        /* ۱.۴.۱۱: صفحه‌هایی که متن توضیحِ خودشان را ندارند (درآمد ثابت، تنخواه‌ها، قرض، پشتیبان‌گیری): آیکون اطلاعات با متن آماده */
         var ftip = intro ? '' : hkPgTipFor(page);
         if (!intro && ftip) {
           if (!ib) { var tmp2 = document.createElement('div'); tmp2.innerHTML = hkInfoBtnHtml(ftip); ib = tmp2.firstChild; hd.insertBefore(ib, tEl.nextSibling); }
@@ -516,7 +516,7 @@
           var ic = its[0] && its[0].querySelector('.hk-mi'), my = row.querySelector('.hk-mi');
           if (ic && my && my.getAttribute('data-src') !== ic.outerHTML) { my.setAttribute('style', ic.getAttribute('style') || ''); my.innerHTML = ic.innerHTML; my.setAttribute('data-src', ic.outerHTML); }
           /* ۱.۴.۷: رنگ آیکون هر قسمت متفاوت (قبلاً چهار تا آبی‌های نزدیک به هم بودند) */
-          var GC = { sections: '#9ee858', accounts: '#ff453a', data: '#4f9dff', reports: '#bf5af2', settings: '#ff9f0a', about: '#aeaeb2' };
+          var GC = { sections: '#CCFF00', accounts: '#ff453a', data: '#4f9dff', reports: '#bf5af2', settings: '#ff9f0a', about: '#aeaeb2' };
           var gk = g.getAttribute('data-g'); if (my && GC[gk]) my.style.setProperty('--c', GC[gk]);
         });
       };
@@ -610,7 +610,7 @@
     var _hkFabHint = function (sel, def) { var e = document.querySelector(sel); return (e && e.placeholder) || def; };
     function hkFabAction(page) {
       var id = page.id;
-      if (id === 'subjectsModal') return { l: 'پروژه جدید', f: function () { hkFabAsk('پروژه جدید', _hkFabHint('#subjectNewName', 'پروژه جدید'), '#subjectNewName', function () { addSubjectFromModal(); }); } };
+      if (id === 'subjectsModal') return { l: 'تنخواه جدید', f: function () { hkFabAsk('تنخواه جدید', _hkFabHint('#subjectNewName', 'تنخواه جدید'), '#subjectNewName', function () { addSubjectFromModal(); }); } };
       if (id === 'savingsModal') return (typeof _hkSvDet !== 'undefined' && _hkSvDet) ? { l: 'خرید جدید', f: function () { openSavingsEditor(null, hkSvDetPre()); } } : { l: 'پس‌انداز جدید', f: function () { hkSavNewFromField(); } };
       if (id === 'userRemindersModal') return { l: 'یادآور جدید', f: function () { hkUrNewFromField(); } };
       if (id === 'hkDong') {

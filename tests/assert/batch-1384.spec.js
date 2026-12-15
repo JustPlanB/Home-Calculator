@@ -17,7 +17,7 @@ const allErrors = [];
   ok(jav.length === 24 && jav.every(f => /^package ir\.hesabketab\.app;/.test(fs.readFileSync(path.join(root, 'android-src', f), 'utf8'))), '۲۴ کلاس جاوا (۱.۳.۸۶: دو کلاس ویجت پشته‌ای حذف شد؛ ۱.۴.۲: تنظیمات ویجت؛ ۱.۴.۳: ویجت یک‌خطی) در android-src با بستهٔ درست');
   ok(!/=`package \$\{pkg\}/.test(pa) && (pa.match(/readJava\('/g) || []).length === 24 && pa.split('\n').length < 800, 'patch-android.js دیگر کد جاوا را در متن ندارد (فقط کپی می‌کند)');
   const cl = fs.readFileSync(path.join(root, 'CLAUDE.md'), 'utf8');
-  ok(/android-src/.test(cl) && /HK_MIGRATIONS/.test(cl) && /سلامت و بهداشت `#16a34a`/.test(cl) && /جیب به جیب `#ff453a`/.test(cl), 'دستورات پروژه: جای کد بومی، تبدیل‌های داده، رنگ‌های تازه');
+  ok(/android-src/.test(cl) && /HK_MIGRATIONS/.test(cl) && /سلامت و بهداشت `#16a34a`/.test(cl) && /جیب به جیب `#ff453a`/.test(cl), 'دستورات تنخواه: جای کد بومی، تبدیل‌های داده، رنگ‌های تازه');
   ok(fs.existsSync(path.join(root, 'docs', 'android-device-checklist-fa.md')), 'فهرست چک روی گوشی واقعی');
 
   const b = await chromium.launch();

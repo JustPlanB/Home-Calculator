@@ -14,7 +14,7 @@
    سیاست‌ها (تصمیم کاربر، مرحله‌های ۱ و A):
      - بی بازهٔ صریح ← ماه باز نرم‌افزار (OPEN). «این ماه» = ماه باز (نه ماه تقویم دستگاه). «ماه قبل» = ماه پیش از ماه باز.
      - «N ماه اخیر» = N ماهِ منتهی به ماه باز، با خود ماه باز (بازهٔ r:…).
-     - مقدارهای انباشته (ماندهٔ قرض، ماندهٔ پروژه، فهرست پروژه‌ها) ← 'stock' (همهٔ زمان‌ها) مگر بازهٔ صریح.
+     - مقدارهای انباشته (ماندهٔ قرض، ماندهٔ تنخواه، فهرست تنخواه‌ها) ← 'stock' (همهٔ زمان‌ها) مگر بازهٔ صریح.
      - «تراکنش» بی نام نوع = هر دو نوع (tab: null)؛ «خرج/هزینه» یا «درآمد» = همان نوع.
      - عبارت زمانی ذاتاً دوپهلو ← act: 'ask'. */
 const FX = require('./fixture.js');
@@ -83,7 +83,7 @@ function evaluate(q) {
     return { kind: 'debt', list, value: list.reduce((t, l) => t + l.amount, 0) };
   }
   if (out === 'balance' && !(q.ents || []).some((e) => e.type === 'project')) {
-    /* ماندهٔ همهٔ پروژه‌ها (انباشته، همهٔ زمان‌ها): برای هر پروژه درآمد، هزینه و مانده */
+    /* ماندهٔ همهٔ تنخواه‌ها (انباشته، همهٔ زمان‌ها): برای هر تنخواه درآمد، هزینه و مانده */
     const per = FX.PROJECTS.map((name) => { const b = evaluate(Object.assign({}, q, { ents: [{ type: 'project', v: name }] })); return { project: name, income: b.income, expense: b.expense, value: b.value, count: b.count }; });
     return { kind: 'balance_all', projects: per, value: per.reduce((t, x) => t + x.value, 0) };
   }

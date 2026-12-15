@@ -141,14 +141,14 @@
           var Mc = Object.assign({}, raw.args, { tab: L.args.tab }); if (L.args.cats) Mc.cats = L.args.cats; if (L.args.text) Mc.text = L.args.text; if (L.args.context) Mc.context = L.args.context;
           return Object.assign({}, raw, { args: Mc, memory: true });
         }
-        /* ۱.۴.۴۶: «و درآمد؟»: فقط نوع عوض می‌شود؛ بازه، پروژه، حساب و زمینهٔ سؤال قبلی می‌ماند و شرط‌های مخصوص یک نوع (دسته، کلمه) کنار می‌رود */
+        /* ۱.۴.۴۶: «و درآمد؟»: فقط نوع عوض می‌شود؛ بازه، تنخواه، حساب و زمینهٔ سؤال قبلی می‌ماند و شرط‌های مخصوص یک نوع (دسته، کلمه) کنار می‌رود */
         if (L && Date.now() - L.at <= 900000 && raw && raw.tabSwap && raw.args && raw.args.tab && /^transactions\.(aggregate|search)$/.test(raw.tool || '') && /^transactions\.(aggregate|search)$/.test(L.tool)) {
           var Ms = Object.assign({}, L.args); Ms.tab = raw.args.tab;
           ['text', 'textAny', 'unionCats', 'cats', 'excludeText', 'excludeCats', 'sort', 'limit', 'amountEq', 'amountMin', 'amountMax', 'amountGt', 'amountLt', 'status'].forEach(function (k) { delete Ms[k]; });
           var os = { tool: 'transactions.aggregate', args: Ms, explain: raw.explain || 'sum', corrections: raw.corrections || [], intent: raw.intent || 'sum', yearExplicit: L.yearExplicit, follow: false, memory: true };
           os.understood = hkAsstUnderstood(os.intent || 'sum', Ms); return os;
         }
-        /* ۱.۴.۵۰: پالایش پاسخ قبلی: بازه، نوع، دسته/کلمه، پروژه و حساب قبلی می‌ماند و فقط شرط/عملیات تازه اضافه یا جایگزین می‌شود */
+        /* ۱.۴.۵۰: پالایش پاسخ قبلی: بازه، نوع، دسته/کلمه، تنخواه و حساب قبلی می‌ماند و فقط شرط/عملیات تازه اضافه یا جایگزین می‌شود */
         if (L && Date.now() - L.at <= 900000 && raw && raw.filterRefine && /^transactions\.(aggregate|search)$/.test(raw.tool || '') && /^transactions\.(aggregate|search|group)$/.test(L.tool)) {
           var Nf = raw.args || {}, Mf = Object.assign({}, L.args); delete Mf.by;
           ['amountEq', 'amountMin', 'amountMax', 'amountGt', 'amountLt', 'status', 'account', 'sort', 'limit'].forEach(function (k) { if (Nf[k] != null) Mf[k] = Nf[k]; });
@@ -172,7 +172,7 @@
         var anaph = !!raw.anaphora && !hasE && (L.tool === 'transactions.aggregate' || L.tool === 'transactions.search');
         if (!hasT && !hasE && !anaph) return raw;
         var spec = HK_ASST_INTENT_SPEC[L.intent];
-        if (spec && !spec.carry.length) return raw;          /* قصدهایی که چیزی منتقل نمی‌کنند (مثل خلاصهٔ پروژه) */
+        if (spec && !spec.carry.length) return raw;          /* قصدهایی که چیزی منتقل نمی‌کنند (مثل خلاصهٔ تنخواه) */
         if (spec && hasE && spec.carry.indexOf('entity') < 0) return raw;
         if (spec && hasT && spec.carry.indexOf('time') < 0) return raw;
         if (hasT) { TK.forEach(function (k) { delete M[k]; }); TK.forEach(function (k) { if (N[k] != null) M[k] = N[k]; }); if (N.month && !raw.yearExplicit && L.args.year && L.yearExplicit) M.year = L.args.year; }
@@ -223,7 +223,7 @@
           items = ct.list.map(function (o) { return { label: o.label, id: o.id, sum: o.sum, share: o.share, color: (typeof hkCatColor === 'function' ? hkCatColor(o.id) : '#08b5f5') }; });
         } else {
           var gm = {}; rows.forEach(function (r) { var k = r.section || r.desc || '—'; gm[k] = (gm[k] || 0) + r.amount; total += r.amount; });
-          var pal = ['#9ee858', '#32d74b', '#30d5c8', '#4f9dff', '#bf5af2', '#ffd60a', '#ff9f0a', '#8e8e93'];
+          var pal = ['#CCFF00', '#32d74b', '#30d5c8', '#4f9dff', '#bf5af2', '#ffd60a', '#ff9f0a', '#8e8e93'];
           items = Object.keys(gm).map(function (k) { return { label: k, sum: gm[k], share: total ? gm[k] / total : 0 }; }).sort(function (x, y2) { return y2.sum - x.sum; }).map(function (o, i) { o.color = pal[i % pal.length]; return o; });
         }
         if (items.length > 8) { var rest = items.slice(7), rs = rest.reduce(function (t, o) { return t + o.sum; }, 0); items = items.slice(0, 7).concat([{ label: 'سایر', sum: rs, share: total ? rs / total : 0, color: '#8e8e93' }]); }
@@ -237,7 +237,7 @@
     }
     function hkAsstChartIntent(T) {
       if (!/نمودار|چارت|گراف|نمایش گرافیکی|پای چارت/.test(T)) return null;
-      /* ۱.۴.۵۱: «نمودارش رو بکش» / «نمودار همین» بی بازهٔ تازه: نمودار همان پاسخ قبلی (همان نوع، بازه، دسته، پروژه) */
+      /* ۱.۴.۵۱: «نمودارش رو بکش» / «نمودار همین» بی بازهٔ تازه: نمودار همان پاسخ قبلی (همان نوع، بازه، دسته، تنخواه) */
       var LC = _hkAsstCtx, explicitT = hkAsstMonthsIn(T).length || /(این|همین) ماه|ماه (جاری|قبل|پیش|گذشته)|امسال|پارسال|این سال|سال (قبل|گذشته|پیش)|[0-9۰-۹]{4}|روزانه|ماهانه|هر ماه|سالانه/.test(T);
       if (LC && Date.now() - LC.at <= 900000 && /^transactions\.(aggregate|search|group)$|^insights\.chart$/.test(LC.tool) && !explicitT && /(نمودار|چارت|گراف)(ش|شو|شون|شم)|(همین|همون|همان)/.test(T) && !hkAsstTabIn(T)) {
         var P = LC.args || {}, ca = { tab: P.tab === 'income' ? 'income' : 'expense', by: 'cat' };

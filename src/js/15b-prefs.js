@@ -79,7 +79,7 @@
     })();
     /* ===== ۱.۳.۶۸: دو میان‌بر بالای دایرهٔ موجودی (شخصی‌سازی‌شدنی) — فقط آیکن، هم‌سبک «+» و جستجو ===== */
     var HK_DOCK_ITEMS = {
-      projects: { label: 'پروژه‌ها', go: function () { openSubjectsModal(); }, svg: '<path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4.4l1.8 2h8.8A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/>' },
+      projects: { label: 'تنخواه‌ها', go: function () { openSubjectsModal(); }, svg: '<path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4.4l1.8 2h8.8A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/>' },
       recurring: { label: 'درآمد ثابت', go: function () { openRecurringFromMenu(); }, svg: '<path d="M19 9.5a7.5 7.5 0 0 0-13-3"/><path d="M5.6 3v3.6h3.6"/><path d="M5 14.5a7.5 7.5 0 0 0 13 3"/><path d="M18.4 21v-3.6h-3.6"/><circle cx="12" cy="12" r="2.8"/>' },
       ledger: { label: 'قرض', go: function () { switchTabFromMenu('ledger'); }, svg: '<path d="M4 8.5h14.5l-3.4-3.4"/><path d="M20 15.5H5.5l3.4 3.4"/>' },
       /* ۱.۳.۸۹: دُنگ (همان آیکون منو) */
@@ -201,7 +201,7 @@
       box.appendChild(list);
       document.body.appendChild(ov);
     }
-    var HK_SP_LABELS = { overview: 'خلاصهٔ ماه', inst: 'کارت‌های قسط', dong: 'دُنگ', savings: 'پس‌انداز', reminders: 'یادآورها', stats: 'آمار', todo: 'کارهای من', ledger: 'قرض', categories: 'دسته‌ها', projects: 'پروژه‌ها', upcoming: 'سررسیدها', jump: 'بیشترین جهش', biggest: 'بزرگ‌ترین خرج', fix: 'تکمیل اطلاعات', insight: 'نکته‌ها' };
+    var HK_SP_LABELS = { overview: 'خلاصهٔ ماه', inst: 'کارت‌های قسط', dong: 'دُنگ', savings: 'پس‌انداز', reminders: 'یادآورها', stats: 'آمار', todo: 'کارهای من', ledger: 'قرض', categories: 'دسته‌ها', projects: 'تنخواه‌ها', upcoming: 'سررسیدها', jump: 'بیشترین جهش', biggest: 'بزرگ‌ترین خرج', fix: 'تکمیل اطلاعات', insight: 'نکته‌ها' };
     /* ===== ۱.۳.۷۱: شخصی‌سازی تازه — هم‌سبک منوی ویرایش ردیف: گروه‌ها با عنوان کوچک، ردیف‌های یکدست با «مقدار ›»،
        کلید روشن/خاموش، و صفحهٔ دوم برای انتخاب‌ها و اسلایدها (فلش برگشت). تنظیم‌ها همان تنظیم‌های قبلی‌اند. ===== */
     var HK_PF_IC = {
@@ -215,9 +215,10 @@
       privacy: '<path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><path d="M4 4l16 16"/>',
       sms: '<path d="M4.5 4.5h15A1.5 1.5 0 0 1 21 6v9.5a1.5 1.5 0 0 1-1.5 1.5H10l-4.2 3.5V17H4.5A1.5 1.5 0 0 1 3 15.5V6a1.5 1.5 0 0 1 1.5-1.5z"/>',
       remind: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.6 2H4.4z"/><path d="M10 21a2.1 2.1 0 0 0 4 0"/>',
+      perm: '<path d="M12 3.5l7 2.8v5.4c0 4.2-2.9 7.6-7 8.8-4.1-1.2-7-4.6-7-8.8V6.3z"/><path d="M9 12l2.2 2.2L15.5 10"/>',
       recap: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'
     };
-    var HK_PF_COL = { newcat: '#08b5f5', font: '#5e5ce6', start: '#30b0c7', sort: '#8e8e93', dock: '#08b5f5', slides: '#34c759', cats: '#ff9f0a', privacy: '#636366', sms: '#ff6b4a', remind: '#e6b12c', recap: '#af52de' };
+    var HK_PF_COL = { newcat: '#08b5f5', font: '#5e5ce6', start: '#30b0c7', sort: '#8e8e93', dock: '#08b5f5', slides: '#34c759', cats: '#ff9f0a', privacy: '#636366', sms: '#ff6b4a', remind: '#e6b12c', recap: '#af52de', perm: '#08b5f5' };
     /* ترتیب اسلایدهای باکس هوشمند (اولویت کاربر)؛ اسلایدهای ثابت مثل هشدار و «+» سر جایشان می‌مانند */
     function hkSpOrderKeys() {
       var o = hkPrefs().spOrder, all = Object.keys(HK_SP_LABELS);
@@ -300,6 +301,7 @@
       var SORT = [['old', 'قدیمی بالا'], ['new', 'جدید بالا']], START = [['home', 'خانه'], ['expense', 'مخارج'], ['income', 'درآمد']];
       var lab = function (arr, v) { var f = arr.filter(function (x) { return x[0] === v; })[0]; return f ? f[1] : arr[0][1]; };
       var pages = {
+        perm: function () { return { title: 'دسترسی‌ها', build: function (body) { hkPrefsPermBuild(body, grp, rowEl, chev); } }; },
         /* ۱.۴.۳: مثل «اندازه و نوع فونت» گوشی: بالا پیش‌نمایش نوشته و عدد فارسی، پایین نوار با سه پله (کوچک / معمولی / بزرگ) بین «آ» کوچک و بزرگ */
         font: function () { return { title: 'اندازه فونت', build: function (body) {
           body.classList.add('hk-fz-body');
@@ -388,6 +390,8 @@
         swRow(g4, 'remind', 'یادآورها', p.nRemind !== false, function (v) { hkPrefSet('nRemind', v); try { scheduleNativeReminders(); } catch (e) {} }, 'nRemind');
         swRow(g4, 'recap', '«ماهی که گذشت» اول هر ماه', p.nRecap !== false, function (v) { hkPrefSet('nRecap', v); }, 'nRecap');
         swRow(g4, 'privacy', 'مخفی کردن مبالغ', !!p.privacy, function (v) { hkPrefSet('privacy', v); }, 'privacy');
+        var g6 = grp(body, 'دسترسی‌ها');
+        goRow(g6, 'perm', 'دسترسی‌ها', '', function () { stack.push('perm'); render(); }, 'perm');
         /* ۱.۴.۳: «گزارش اشکال» پنهان — با هفت بار زدن روی عنوان «شخصی‌سازی» پیدا می‌شود */
         var dgVis = false; try { dgVis = localStorage.getItem('hk_diag_vis') === '1' || (window.hkDiagOn && window.hkDiagOn()); } catch (eDv) {}
         if (dgVis && window.hkDiagSet) {
@@ -884,7 +888,7 @@
       var sec = (ensureLedger().sections || []).find(function (s) { return s.id === secId; }); if (!sec) return;
       hkDongShareMenu(btn, sec, hkLedShare);
     }
-    /* ===== ۱.۴.۱۱: اشتراک‌گذاری عمومی (متن / عکس / PDF) برای باکس پروژه، پس‌انداز و درآمد ثابت ===== */
+    /* ===== ۱.۴.۱۱: اشتراک‌گذاری عمومی (متن / عکس / PDF) برای باکس تنخواه، پس‌انداز و درآمد ثابت ===== */
     /* tables: [{ head, cols: [{h, w}], rows: [[سلول…]] }] */
     function hkRepHtml(title, line, tables) {
       var E = escapeHtml, td = hkDongToday();
@@ -917,7 +921,7 @@
       var b = document.createElement('button'); b.type = 'button'; b.className = 'hk-dg-ico hk-gen-shr ' + (cls || ''); b.title = 'اشتراک‌گذاری'; b.setAttribute('aria-label', 'اشتراک‌گذاری'); b.innerHTML = HK_SHARE_SVG;
       return b;
     }
-    /* --- پروژه --- */
+    /* --- تنخواه --- */
     function hkProjRows(s) {
       var rep = {}; try { rep = computeSubjectReport(s.id) || {}; } catch (e) {}
       var fd = function (key, day) { var p = String(key || '').split('-'), y = p[0] || '', m = parseInt(toEnglishDigits(String(p[1] || '0')), 10) || 0, d = parseInt(toEnglishDigits(String(day || '')), 10) || 0; if (!y) return '—'; return toPersianDigits(y + '/' + String(m).padStart(2, '0') + (d ? '/' + String(d).padStart(2, '0') : '')); };
@@ -926,14 +930,14 @@
       return { rep: rep, inn: rows.filter(function (x) { return x.tab === 'income'; }).map(mapR), out: rows.filter(function (x) { return x.tab === 'expense'; }).map(mapR),
         dep: Number(rep.received) || 0, exp: Number(rep.totalExpense != null ? rep.totalExpense : rep.totalCost) || 0 };
     }
-    function hkProjLine(s, r) { var net = r.dep - r.exp; return net > 0 ? 'پروژه ' + s.name + ' ' + formatNum(net) + ' تومان طلب دارد' : (net < 0 ? 'پروژه ' + s.name + ' ' + formatNum(-net) + ' تومان بدهکار است' : 'پروژه ' + s.name + ' تسویه است'); }
+    function hkProjLine(s, r) { var net = r.dep - r.exp; return net > 0 ? 'تنخواه ' + s.name + ' ' + formatNum(net) + ' تومان طلب دارد' : (net < 0 ? 'تنخواه ' + s.name + ' ' + formatNum(-net) + ' تومان بدهکار است' : 'تنخواه ' + s.name + ' تسویه است'); }
     var hkProjShare = hkMakeShareFn({
       pdf: function (s) { return hkShareExportPdf('projects', { projects: [s.id] }); },
-      img: function (s) { return hkShareExportImage('projects', { projects: [s.id] }, '', 'پروژه ' + s.name); },
-      title: function (s) { return 'پروژه ' + s.name; },
-      text: function (s) { var r = hkProjRows(s), L = ['پروژه ' + s.name, hkProjLine(s, r), 'جمع واریزی: ' + formatNum(r.dep) + ' تومان', 'جمع مخارج: ' + formatNum(r.exp) + ' تومان', '', 'واریزی‌ها:'];
+      img: function (s) { return hkShareExportImage('projects', { projects: [s.id] }, '', 'تنخواه ' + s.name); },
+      title: function (s) { return 'تنخواه ' + s.name; },
+      text: function (s) { var r = hkProjRows(s), L = ['تنخواه ' + s.name, hkProjLine(s, r), 'جمع واریزی: ' + formatNum(r.dep) + ' تومان', 'جمع مخارج: ' + formatNum(r.exp) + ' تومان', '', 'واریزی‌ها:'];
         r.inn.forEach(function (x) { L.push(x[0] + ' | ' + x[1] + ' | ' + x[2]); }); L.push('', 'مخارج:'); r.out.forEach(function (x) { L.push(x[0] + ' | ' + x[1] + ' | ' + x[2]); }); return L.join('\n'); },
-      html: function (s) { var r = hkProjRows(s), cols = [{ h: 'تاریخ', w: '22%' }, { h: 'شرح' }, { h: 'مبلغ', w: '22%' }, { h: 'حساب', w: '20%' }]; return hkRepHtml('پروژه ' + s.name, hkProjLine(s, r), [{ head: 'واریزی‌ها', cols: cols, rows: r.inn }, { head: 'مخارج', cols: cols, rows: r.out }]); }
+      html: function (s) { var r = hkProjRows(s), cols = [{ h: 'تاریخ', w: '22%' }, { h: 'شرح' }, { h: 'مبلغ', w: '22%' }, { h: 'حساب', w: '20%' }]; return hkRepHtml('تنخواه ' + s.name, hkProjLine(s, r), [{ head: 'واریزی‌ها', cols: cols, rows: r.inn }, { head: 'مخارج', cols: cols, rows: r.out }]); }
     });
     /* --- پس‌انداز (گروه G از _savGroups) --- */
     function hkSavLine(G) { if (G.pnl == null) return G.price ? 'قیمت خرید ثبت نشده' : 'قیمت روز وارد نشده'; return formatNum(Math.abs(Math.round(G.pnl))) + ' تومان ' + (G.pnl >= 0 ? 'سود' : 'زیان') + ' نسبت به قیمت خرید'; }

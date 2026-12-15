@@ -24,4 +24,4 @@
 
 ## نیازمند بازبین مستقل یا دسترسی به اپ
 - **بازبین انسانی/نویسندهٔ مستقل:** `primary_group` سه paid؛ trap/typo علامت‌خورده؛ ۸۷۵ رکورد `pending_human_review`؛ Holdout و fx-B؛ تأیید tab استنباطی compare.
-- **دسترسی به اپ (اجرای مستقل و تأییدشده):** `hkAsstFilter` روی fixture؛ `cats/catKey`، `financialContext`/پروژه، Intl/تقویم و کش ۱۰ دقیقه‌ای؛ شکل واقعی `final_message` و رفتار legacy؛ تأیید اینکه ۲۶ نمونه واقعاً به legacy واگذار می‌شوند؛ رفتار فعلی paid و group.
+- **دسترسی به اپ (اجرای مستقل و تأییدشده):** `hkAsstFilter` روی fixture؛ `cats/catKey`، `financialContext`/تنخواه، Intl/تقویم و کش ۱۰ دقیقه‌ای؛ شکل واقعی `final_message` و رفتار legacy؛ تأیید اینکه ۲۶ نمونه واقعاً به legacy واگذار می‌شوند؛ رفتار فعلی paid و group.

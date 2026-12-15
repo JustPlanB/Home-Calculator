@@ -17,7 +17,7 @@ const allErrors = [];
   ok(/static int capColor\(int pct, boolean light\)/.test(pa) && /if\(pct<15\) return expC\(light\)/.test(pa) && /if\(pct<30\) return 0xFFFF9F0A/.test(pa) && /if\(pct<50\)/.test(pa), 'کپسول: زیر ۵۰ زرد، زیر ۳۰ نارنجی، زیر ۱۵ قرمز، وگرنه سبز');
   ok(/d\.pct=\(!sp\.contains\("balRaw"\) \|\| base<=0\) \? -1/.test(pa) && /monthSpentRaw/.test(pa), 'درصد = موجودی از «موجودی + خرج‌های پرداخت‌شدهٔ ماه»؛ بی داده = کپسول خالی');
   ok(/R-w\*0\.15f, L\+w\*0\.41f, L\+w\*0\.23f/.test(pa) && /Paint\.Align\.RIGHT\);\s*fitSize\(pd, date/.test(pa) && /Paint\.Align\.LEFT\);\s*fitSize\(pa, amount/.test(pa), 'ویجت تراکنش‌ها: شرح پهن‌تر، تاریخ راست‌چین، مبلغ چپ‌چین');
-  ok(/\(pc&0x00FFFFFF\)\|0x42000000/.test(pa) && /markerPath\(/.test(pa) && /o\.optString\("p", null\)/.test(pa), 'ردیف پروژه در ویجت: همان شکل ماژیک و شفافیت ۰٫۲۶ نرم‌افزار (۱.۴.۱۳)');
+  ok(/\(pc&0x00FFFFFF\)\|0x42000000/.test(pa) && /markerPath\(/.test(pa) && /o\.optString\("p", null\)/.test(pa), 'ردیف تنخواه در ویجت: همان شکل ماژیک و شفافیت ۰٫۲۶ نرم‌افزار (۱.۴.۱۳)');
   ok(/hk_wt_eye2/.test(pa) && /hk_w_eye2/.test(pa) && /android:id="@\+id\/hk_wt_eye2"/.test(patch) && /android:id="@\+id\/hk_w_eye2"/.test(patch), 'چشم ویجت: جای لمس بزرگ‌تر و تاریخ کنار آن هم همان کار');
   ok((patch.match(/android:targetCellWidth="5"/g) || []).length === 4, 'ویجت‌ها تا آخرین ستون صفحه پهن می‌شوند');
 
@@ -78,7 +78,7 @@ const allErrors = [];
     return o;
   });
   ok(M.rows.join('|') === 'بخش‌ها|حساب‌ها و پیامک|پشتیبان و داده|گزارش‌ها|تنظیمات|درباره' && M.itemsHidden, 'منو: فقط شش ردیف کلی (' + M.rows.length + ')');
-  ok(/درآمدهای ثابت، پروژه‌ها، قرض/.test(M.sub) && M.keep, 'زیر هر ردیف نام چند منو با طوسی؛ باکس نام کاربر و جستجو سر جایشان');
+  ok(/درآمدهای ثابت، تنخواه‌ها، قرض/.test(M.sub) && M.keep, 'زیر هر ردیف نام چند منو با طوسی؛ باکس نام کاربر و جستجو سر جایشان');
   ok(M.inside.length === 6 && M.inside[0] === 'درآمدهای ثابت' && M.lines && M.head === 'بخش‌ها' && M.otherGone, 'زدن ردیف = صفحهٔ همان قسمت با همهٔ گزینه‌ها و خط باریک بینشان');
   ok(M.back, 'بک گوشی به فهرست قسمت‌ها برمی‌گردد (منو باز می‌ماند)');
   ok(M.opens, 'گزینه‌های داخل قسمت مثل قبل کار می‌کنند');
@@ -128,8 +128,8 @@ const allErrors = [];
     out.gone = !vis(fs.querySelector(':scope > .hk-fab'));
     return out;
   });
-  ok(['proj', 'sav', 'rem', 'dong'].every(k => F[k].fab && !F[k].newf && F[k].bg), 'پروژه‌ها، پس‌انداز، یادآور و دُنگ: مربع آبی گوشهٔ پایین راست؛ فیلد «… جدید» نیست');
-  ok(F.proj.label === 'پروژه جدید' && F.sav.label === 'پس‌انداز جدید' && F.rem.label === 'یادآور جدید' && F.dong.label === 'گروه جدید' && F.grp.label === 'خرج جدید', 'هر مربع کار همان صفحه را می‌کند');
+  ok(['proj', 'sav', 'rem', 'dong'].every(k => F[k].fab && !F[k].newf && F[k].bg), 'تنخواه‌ها، پس‌انداز، یادآور و دُنگ: مربع آبی گوشهٔ پایین راست؛ فیلد «… جدید» نیست');
+  ok(F.proj.label === 'تنخواه جدید' && F.sav.label === 'پس‌انداز جدید' && F.rem.label === 'یادآور جدید' && F.dong.label === 'گروه جدید' && F.grp.label === 'خرج جدید', 'هر مربع کار همان صفحه را می‌کند');
   ok(F.led.fab && !F.led.top && F.led.label === 'رابطهٔ جدید' && F.rec.fab && !F.rec.top && F.rec.label === 'درآمد ثابت جدید' && F.gone, 'قرض و درآمد ثابت: «+» بالای صفحه برداشته شد و مربع پایین آمد');
   ok(F.led.row[0] === 58 && F.led.row[1] === 58, 'قرض: «ردیف جدید» داخل رابطهٔ باز همان مربع آبی گوشهٔ صفحه (' + F.led.row.slice(0, 2).join('×') + ')');
   const icAll = ['proj', 'sav', 'rem', 'dong', 'rec'].map(k => F[k].ic);
@@ -173,7 +173,7 @@ const allErrors = [];
 
   console.log('• ردیف‌های ویجت');
   const W = await page.evaluate(() => { hkPrefSet('sort', 'old'); return hkWidgetTxRows('expense').map(x => x.t + ':' + (x.p || '')); });
-  ok(W.join('|') === 'بنزین:|تاکسی:|نان:|سیمان:#d000ff', 'ردیف پروژه رنگ هایلایت خودش را به ویجت می‌دهد (' + W.join('، ') + ')');
+  ok(W.join('|') === 'بنزین:|تاکسی:|نان:|سیمان:#d000ff', 'ردیف تنخواه رنگ هایلایت خودش را به ویجت می‌دهد (' + W.join('، ') + ')');
 
   await b.close();
   const errs = allErrors.filter(e => !/ResizeObserver/.test(e));

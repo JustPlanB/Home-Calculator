@@ -556,7 +556,7 @@
 
     /* =====================================================================
        اعلان‌های هوشمند (HKAlerts) — کاملاً محلی و قطعی، بدون AI
-       سه نوع: dup (تشخیص تکرار/خطا، مهم‌ترین) · analysis (تحلیل مالی) · project (پروژه)
+       سه نوع: dup (تشخیص تکرار/خطا، مهم‌ترین) · analysis (تحلیل مالی) · project (تنخواه)
        هر اعلان شناسهٔ ثابتِ رویداد دارد؛ هر بار از روی داده‌ها دوباره محاسبه می‌شود،
        پس اگر شرطش دیگر برقرار نباشد خودبه‌خود حذف می‌شود. نمایشِ «یک‌باره» (toast)
        با دفتر alertsShown در localStorage کنترل می‌شود تا با هر بار باز شدن نرم‌افزار تکرار نشود.
@@ -698,8 +698,8 @@
         return out;
       }
 
-      /* ۲) پروژه‌ها: مستقیماً از computeSubjectReport (همان محاسبهٔ گزارش پروژه) */
-      /* پروژه‌ها فقط با تراکنش‌های ماهِ انتخاب‌شده؛ ماهی که پروژه تراکنشی ندارد، چیزی نشان داده نمی‌شود */
+      /* ۲) تنخواه‌ها: مستقیماً از computeSubjectReport (همان محاسبهٔ گزارش تنخواه) */
+      /* تنخواه‌ها فقط با تراکنش‌های ماهِ انتخاب‌شده؛ ماهی که تنخواه تراکنشی ندارد، چیزی نشان داده نمی‌شود */
       function projects(title) {
         var ids = {}, t = (title || '').trim();
         try {
@@ -716,13 +716,13 @@
             });
           });
         } catch (e) {}
-        /* ۱.۳.۶۹: وضعیت کلی هر پروژه (از اول تا امروز)، نه فقط این ماه: جمع واریزی، جمع مخارج و مانده/بدهی.
-           پروژه‌ای نمایش داده می‌شود که این ماه تراکنش دارد یا از قبل مانده/بدهی دارد */
+        /* ۱.۳.۶۹: وضعیت کلی هر تنخواه (از اول تا امروز)، نه فقط این ماه: جمع واریزی، جمع مخارج و مانده/بدهی.
+           تنخواه‌ای نمایش داده می‌شود که این ماه تراکنش دارد یا از قبل مانده/بدهی دارد */
         var out = [];
         try {
           (loadFinancialSubjects() || []).forEach(function (sub) {
             if (!sub || !sub.id || sub.id === 'personal') return;
-            /* جمع از اول تا همین ماهِ باز (نه ماه‌های بعد)؛ پیش از شروع پروژه چیزی نشان داده نمی‌شود */
+            /* جمع از اول تا همین ماهِ باز (نه ماه‌های بعد)؛ پیش از شروع تنخواه چیزی نشان داده نمی‌شود */
             var rec = 0, exp = 0, curN = currentYear * 100 + currentMonth;
             try {
               var rep = computeSubjectReport(sub.id);
@@ -737,8 +737,8 @@
             var lines = ['جمع واریزی ' + spAmt(rec) + '، جمع مخارج ' + spAmt(exp)], p = 35, state;
             if (net < 0) { lines.push(spAmt(-net) + ' تومان بدهکار است.'); p = 55; state = 'over'; }
             else if (net > 0) { lines.push(spAmt(net) + ' تومان از واریزی باقی مانده.'); state = 'left'; }
-            else { lines.push('پروژه تسویه است.'); state = 'even'; }
-            out.push({ id: 'proj:' + sub.id + ':' + state, type: 'project', p: p, abs: Math.abs(net), title: 'پروژه ' + sub.name, text: lines.join(' '), sid: sub.id, lines: lines });
+            else { lines.push('تنخواه تسویه است.'); state = 'even'; }
+            out.push({ id: 'proj:' + sub.id + ':' + state, type: 'project', p: p, abs: Math.abs(net), title: 'تنخواه ' + sub.name, text: lines.join(' '), sid: sub.id, lines: lines });
           });
         } catch (eP) {}
         return out.sort(function (a, b) { return b.p - a.p || b.abs - a.abs; }).slice(0, 3);
@@ -788,7 +788,7 @@
       return { forCard: forCard, duplicates: duplicates, analysis: analysis, projects: projects, notify: notify, dismiss: dismiss, findSimilarBeforeSave: findSimilarBeforeSave };
     })();
 
-    /* همهٔ داده‌های لازم صفحه‌ها یک‌بار محاسبه می‌شود (از توابع موجود پروژه) */
+    /* همهٔ داده‌های لازم صفحه‌ها یک‌بار محاسبه می‌شود (از توابع موجود تنخواه) */
     function spCollect(title) {
       var tot = personTotals(title);
       var expSec = findSectionByTitle('expense', title);
@@ -981,7 +981,7 @@
         items.push('<div class="sp-l">قسط «' + spEsc(x.name) + '»</div><div class="sp-v sp-under"><span' + (x.days <= 1 ? ' class="neg"' : '') + '>' + spDaysLabel(x.days) + '</span>، ' + spAmt(x.amount) + ' تومان</div>');
       });
       if (!upcoming.length && late.length) items.push('<div class="sp-l">مبلغ قسط</div><div class="sp-v sp-under">' + spAmt(late[0].amount) + ' تومان</div>');
-      /* ۱.۳.۶۸: هر اسلاید فقط یک موضوع؛ «پروژهٔ فعال» در اسلاید پروژه‌هاست */
+      /* ۱.۳.۶۸: هر اسلاید فقط یک موضوع؛ «تنخواهٔ فعال» در اسلاید تنخواه‌هاست */
       if (!items.length) return null;
       return spHead('تعهدات') + spItems(items);
     }
@@ -1022,17 +1022,18 @@
       if (!D.cats.list.length || D.cats.total <= 0) return null;
       var html = '';
       D.cats.items.forEach(function (c) {
+        if (!(c.pct > 0)) return; /* ۱.۴.۵۶: دسته‌های صفر درصد نشان داده نمی‌شوند */
         html += '<div class="sp-cat"><div class="sp-row"><span class="sp-l">' + spEsc(c.label) + '</span><span class="sp-v">' + spPct(c.pct) + '</span></div>' +
           '<div class="sp-bar thin"><i data-w="' + c.pct + '"></i></div></div>';
       });
-      return spHead('دسته‌بندی برداشت') + '<div class="sp-scroll' + (D.cats.items.length > 4 ? ' sp-more' : '') + '">' + html + '</div>';
+      return spHead('دسته‌بندی برداشت') + '<div class="sp-scroll' + (D.cats.items.filter(function (c) { return c.pct > 0; }).length > 4 ? ' sp-more' : '') + '">' + html + '</div>';
     }
-    /* ۵) پروژه‌ها — از گزارش پروژه */
+    /* ۵) تنخواه‌ها — از گزارش تنخواه */
     function spPageProjects(D) {
       var ps = D.alerts.filter(function (a) { return a.type === 'project'; });
       if (!ps.length) return null;
-      /* ۱.۳.۴۸: هر پروژه یک نمای کامل (چند پروژه = اسکرول عمودی مثل «نکات»)؛ عنوان به رنگ پروژه، همهٔ متن‌ها هم‌اندازه */
-      return spHead('پروژه‌ها') + '<div class="sp-scroll sp-tips sp-projs">' + ps.slice(0, 3).map(function (a) {
+      /* ۱.۳.۴۸: هر تنخواه یک نمای کامل (چند تنخواه = اسکرول عمودی مثل «نکات»)؛ عنوان به رنگ تنخواه، همهٔ متن‌ها هم‌اندازه */
+      return spHead('تنخواه‌ها') + '<div class="sp-scroll sp-tips sp-projs">' + ps.slice(0, 3).map(function (a) {
         var col = '';
         try { var sub = getSubjectById(a.sid); var mt = sub && getProjectHighlightMeta(sub.highlightColor); if (mt && mt.accent) col = mt.accent; } catch (eC) {}
         var ls = (a.lines && a.lines.length) ? a.lines : [a.text];

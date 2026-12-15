@@ -76,7 +76,7 @@
           if (res.card.unpaid > 0) notes.push(hkAsstMoney(res.card.unpaid) + ' از این ' + (isE ? 'پرداخت‌نشده' : 'دریافت‌نشده') + ' است.');
           if (res.card.allTotal !== res.card.total) {
             var why = [];
-            if (res.card.projectRows) why.push(hkAsstNum(res.card.projectRows) + ' ردیف پروژه‌ای');
+            if (res.card.projectRows) why.push(hkAsstNum(res.card.projectRows) + ' ردیف تنخواه‌ای');
             if (res.card.otherSectionRows) why.push(hkAsstNum(res.card.otherSectionRows) + ' ردیف بخش‌های دیگر');
             notes.push('جمع همهٔ ردیف‌ها ' + hkAsstMoney(res.card.allTotal) + ' است' + (why.length ? ' (' + why.join(' و ') + ')' : '') + '.');
           }
@@ -101,8 +101,8 @@
       }
       if (tool === 'transactions.get') return res.found ? 'اینم جزئیاتش:' : 'این تراکنش رو پیدا نکردم.';
       if (tool === 'projects.list') {
-        if (!res.projects.length) return 'هنوز پروژه‌ای ثبت نشده.';
-        return hkAsstNum(res.projects.length) + ' تا پروژه داری:\n' + res.projects.map(function (p) {
+        if (!res.projects.length) return 'هنوز تنخواه‌ای ثبت نشده.';
+        return hkAsstNum(res.projects.length) + ' تا تنخواه داری:\n' + res.projects.map(function (p) {
           return '• ' + p.name + ': ' + hkAsstNum(p.count) + ' تراکنش، هزینه ' + hkAsstMoney(p.expenseSum) + '، درآمد ' + hkAsstMoney(p.incomeSum);
         }).join('\n');
       }
@@ -121,12 +121,12 @@
         return 'ردیف‌ها توی ' + hkAsstNum(res.count) + ' ماه ثبت شده، از ' + toPersianDigits(res.first[1] + '/' + res.first[0]) + ' تا ' + toPersianDigits(res.last[1] + '/' + res.last[0]) + '.';
       }
       if (tool === 'projects.summary') {
-        if (!res.count) return 'برای پروژهٔ «' + res.name + '» هنوز تراکنشی ثبت نشده.';
-        return 'پروژهٔ «' + res.name + '»: ' + hkAsstNum(res.count) + ' تا تراکنش\nهزینه: ' + hkAsstMoney(res.expenseSum) + '\nدرآمد: ' + hkAsstMoney(res.incomeSum) + '\nمانده: ' + hkAsstMoney(res.balance);
+        if (!res.count) return 'برای تنخواهٔ «' + res.name + '» هنوز تراکنشی ثبت نشده.';
+        return 'تنخواهٔ «' + res.name + '»: ' + hkAsstNum(res.count) + ' تا تراکنش\nهزینه: ' + hkAsstMoney(res.expenseSum) + '\nدرآمد: ' + hkAsstMoney(res.incomeSum) + '\nمانده: ' + hkAsstMoney(res.balance);
       }
       if (tool === 'transactions.group') {
         if (!res.groups.length) return 'تراکنشی برای گروه‌بندی پیدا نکردم.';
-        var gtxt = 'اینم به تفکیک ' + ({ month: 'ماه', section: 'بخش', category: 'دسته', account: 'حساب', tab: 'نوع', context: 'پروژه/شخصی' })[res.by] + ':';
+        var gtxt = 'اینم به تفکیک ' + ({ month: 'ماه', section: 'بخش', category: 'دسته', account: 'حساب', tab: 'نوع', context: 'تنخواه/شخصی' })[res.by] + ':';
         if (cmd && /^(top|low)group$/.test(cmd.explain || '')) {
           var gl = res.groups.slice().sort(function (x, y) { return cmd.explain === 'topgroup' ? y.sum - x.sum : x.sum - y.sum; })[0];
           var gk = res.by === 'month' ? (function (k) { var q = String(k).split('-'); return HK_ASST_MONTH_NAMES[(+q[1]) - 1] + ' ' + hkAsstNum(+q[0]); })(gl.key) : gl.key;
@@ -200,7 +200,7 @@
       try { near = hkAsstSuggest(unk[0]) || []; } catch (e3) {}
       var phrase = unk.join(' ');
       var chips = near.map(function (n) { return hkAsstRepl(rawQ, phrase, n); }).filter(function (x) { return x && x !== rawQ; }).slice(0, 3);
-      var txt = inEx ? 'نمی‌دونم «' + phrase + '» رو کجای ردیف‌ها، دسته‌ها یا پروژه‌هات پیدا کنم تا کنارش بذارم. منظورت چیه؟' : 'منظورت از «' + phrase + '» چیه؟ این اسم توی ردیف‌ها، دسته‌ها، پروژه‌ها و حساب‌هات نیست.';
+      var txt = inEx ? 'نمی‌دونم «' + phrase + '» رو کجای ردیف‌ها، دسته‌ها یا تنخواه‌هات پیدا کنم تا کنارش بذارم. منظورت چیه؟' : 'منظورت از «' + phrase + '» چیه؟ این اسم توی ردیف‌ها، دسته‌ها، تنخواه‌ها و حساب‌هات نیست.';
       return { role: 'bot', kind: 'text', text: txt, suggestions: chips, chipRaw: true, final: true, decision: 'ask', unknown: [phrase] };
     }
     function hkAsstFinish(cmd) {
@@ -251,7 +251,7 @@
       /* اگر خودش یک دستور/سؤال مستقل است («سلام»، «موجودی»، «این ماه چقدر خرج کردم») پاسخِ واژه حساب نمی‌شود */
       var pr; try { pr = hkAsstSemantic(rep); } catch (e) { return ''; }
       if (!pr || !pr.__frame || pr.intentCode) return '';
-      /* پاسخِ واژه فقط یک «موجودیت» است (کلمه/دسته/پروژه)؛ اگر زمان، نوع، مبلغ یا وضعیت دارد سؤال تازه است («ماه قبل چی؟») */
+      /* پاسخِ واژه فقط یک «موجودیت» است (کلمه/دسته/تنخواه)؛ اگر زمان، نوع، مبلغ یا وضعیت دارد سؤال تازه است («ماه قبل چی؟») */
       if (Object.keys(pr.args || {}).some(function (k) { return ['text', 'textAny', 'unionCats', 'cats', 'project', 'context'].indexOf(k) < 0; })) return '';
       var out = hkAsstRepl(P.q, P.term, rep);
       _hkAsstPending = null;

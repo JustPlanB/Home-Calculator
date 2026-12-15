@@ -341,7 +341,7 @@ public class BankSmsReceiver extends BroadcastReceiver {
     /* ۱.۳.۶۴: رنگ عملیات: عنوان و رنگ اعلان، واریز سبز و برداشت قرمز (پس‌زمینهٔ کامل را اندروید فقط برای موزیک/تماس اجازه می‌دهد) */
     if(!personal && sg!=0){
       try{
-        int col=sg>0?0xFF9EE858:0xFFFF6B4A; /* ۱.۳.۹۸: رنگ‌های نرم‌افزار (واریز سبز، برداشت نارنجی)؛ دکمه و نوار «ثبت سریع» هم این رنگ را می‌گیرند */
+        int col=sg>0?0xFFCCFF00:0xFFFF6B4A; /* ۱.۳.۹۸: رنگ‌های نرم‌افزار (واریز سبز، برداشت نارنجی)؛ دکمه و نوار «ثبت سریع» هم این رنگ را می‌گیرند */
         android.text.SpannableString st=new android.text.SpannableString(title);
         st.setSpan(new android.text.style.ForegroundColorSpan(col),0,st.length(),android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         st.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD),0,st.length(),android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);

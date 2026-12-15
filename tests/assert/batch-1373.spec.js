@@ -1,5 +1,5 @@
 // ۱.۳.۷۳: منوی میان‌برها مات و از اول؛ میان‌بر سطل زباله قرمز با تکان در؛ عرض ماه/سال و جا شدن روز و تاریخ؛
-// جدول درآمد/مخارج دو ردیف کمتر + دایرهٔ اسکرول؛ باکس «+» با پروژه‌های زیر هم؛ باز/بسته شدن روابط قرض (بازنویسی)؛
+// جدول درآمد/مخارج دو ردیف کمتر + دایرهٔ اسکرول؛ باکس «+» با تنخواه‌های زیر هم؛ باز/بسته شدن روابط قرض (بازنویسی)؛
 // خروجی‌ها (تاریخ شمسی/میلادی و ساعت، قرض کامل، آرشیو درآمد ثابت)؛ برچسب باکس هوشمند؛ راهنمای سه‌قدمی دور موجودی.
 // فقط دادهٔ مصنوعی در پروفایل‌های تازه و جدا.
 const { chromium } = require('playwright');
@@ -82,7 +82,7 @@ async function fresh(b, opts) {
   ok(tb.circ && tb.size === 36 && tb.mid, 'دکمهٔ اسکرول خودکار فقط فلش (بی دایره)، هم‌تراز نوشتهٔ راهنما');
   await C.ctx.close();
 
-  console.log('• باکس «+» با چند پروژه');
+  console.log('• باکس «+» با چند تنخواه');
   const D = await fresh(b);
   const ad = await D.page.evaluate(async () => {
     const w = ms => new Promise(r => setTimeout(r, ms));
@@ -101,7 +101,7 @@ async function fresh(b, opts) {
     document.getElementById('hkAddPop')._hkCancel();
     return { w: pr.width, col, firstVis, cut, scrolls, narrow };
   });
-  ok(ad.col && ad.firstVis, 'پروژه‌ها دوتایی در هر ردیف؛ اولی از بالا دیده می‌شود');
+  ok(ad.col && ad.firstVis, 'تنخواه‌ها دوتایی در هر ردیف؛ اولی از بالا دیده می‌شود');
   ok(ad.w <= 291, 'عرض باکس حداکثر ۲۹۰ (' + Math.round(ad.w) + ')');
   ok(ad.cut && ad.narrow < ad.w, 'اسم خیلی بلند با «…»؛ با اسم کوتاه باکس باریک‌تر است (' + Math.round(ad.narrow) + ')');
   await D.ctx.close();

@@ -18,7 +18,7 @@ const allErrors = [];
   const qa = pa.slice(pa.indexOf('public class HkQuickActivity'), pa.indexOf('public class HkQuickActivity') + 9000);
   ok(/R\.font\.hk_vazir_regular/.test(qa) && (qa.match(/hkVazir\(box\)/g) || []).length === 2, 'پنجرهٔ ثبت سریع پیامک هم با فونت وزیر');
   const cl = fs.readFileSync(path.join(__dirname, '..', '..', 'CLAUDE.md'), 'utf8');
-  ok(/فونت نرم‌افزار \(وزیر\) همه‌جا/.test(cl), 'قاعدهٔ فونت در دستورات پروژه');
+  ok(/فونت نرم‌افزار \(وزیر\) همه‌جا/.test(cl), 'قاعدهٔ فونت در دستورات تنخواه');
 
   const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Asia/Tehran' });

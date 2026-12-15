@@ -271,7 +271,7 @@
         { key: 'plans', label: 'اقساط' },
         { key: 'recurringIncomes', label: 'درآمدهای ثابت' },
         { key: 'selectedBankAccounts', label: 'حساب‌های بانکی' },
-        { key: 'subjects', label: 'پروژه‌ها' },
+        { key: 'subjects', label: 'تنخواه‌ها' },
         { key: 'userReminders', label: 'یادآورها' },
         { key: 'savings', label: 'پس‌انداز (ارز و طلا)' },
         { key: 'categories', label: 'دسته‌بندی برداشت' },

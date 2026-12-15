@@ -93,10 +93,10 @@ const NUM = /[۰-۹][۰-۹,]{3,}/;
   const R = await page.evaluate(() => { const sp = hkAsstAnalyze('خرج بدون بنزین این ماه'); const a = hkAsstMatch(sp); const sp2 = JSON.parse(JSON.stringify(sp)); sp2.text = 'چیز دیگری'; sp2.normalized = 'چیز دیگری'; const b = hkAsstMatch(sp2); const strip = (m) => JSON.stringify([m.status, m.exec, m.selection, m.conditions]); return strip(a) === strip(b); });
   ok(R, 'با عوض‌کردن کامل متنِ خام در spec، نتیجه عوض نمی‌شود (متن فقط برای ساخت پیشنهاد)');
   const H = await page.evaluate(() => { const base = hkAsstAnalyze('خرج این ماه'); const mk = (f) => { const s = JSON.parse(JSON.stringify(base)); f(s); return hkAsstMatch(s); };
-    const acct = mk(s => { s.binding.args.account = 'ملی'; s.slots.include.account = 'ملی'; }), noAcct = mk(s => { s.binding.args.account = 'ناموجود'; s.slots.include.account = 'ناموجود'; }), noProj = mk(s => { s.binding.args.project = 'پروژهٔ خیالی'; s.slots.include.project = 'پروژهٔ خیالی'; }), gap = mk(s => { s.gaps.push({ code: 'multi_part' }); });
+    const acct = mk(s => { s.binding.args.account = 'ملی'; s.slots.include.account = 'ملی'; }), noAcct = mk(s => { s.binding.args.account = 'ناموجود'; s.slots.include.account = 'ناموجود'; }), noProj = mk(s => { s.binding.args.project = 'تنخواهٔ خیالی'; s.slots.include.project = 'تنخواهٔ خیالی'; }), gap = mk(s => { s.gaps.push({ code: 'multi_part' }); });
     return { acct: [acct.status, acct.selection.refs.length, acct.conditions.some(c => c.slot === 'include.account' && c.outcome === 'resolved')], noAcct: [noAcct.status, noAcct.clarification && noAcct.clarification.reason], noProj: [noProj.status, noProj.clarification && noProj.clarification.reason], gap: gap.gaps.map(g => g.code) }; });
   ok(H.acct[0] === 'ready' && H.acct[1] === 2 && H.acct[2], 'حساب (دستی‌ساخته): فقط ردیف‌های آن حساب (بنزین و اسنپ در «ملی» + بدون تپسی «ملت»)');
-  ok(H.noAcct[0] === 'clarify' && H.noAcct[1] === 'unknown_account' && H.noProj[0] === 'clarify' && H.noProj[1] === 'unknown_project', 'حساب/پروژهٔ ناموجود: clarify');
+  ok(H.noAcct[0] === 'clarify' && H.noAcct[1] === 'unknown_account' && H.noProj[0] === 'clarify' && H.noProj[1] === 'unknown_project', 'حساب/تنخواهٔ ناموجود: clarify');
   ok(H.gap.indexOf('multi_part') >= 0, 'gap تحلیل‌گر بی‌تغییر منتقل می‌شود');
   // ۸) پاس‌دادن وضعیت‌های بی‌نیاز از داده + ابزارهای تحلیلی
   const P = await mt(['موجودیم چقدره؟', 'قیمت دلار چنده؟', 'هر دسته چقدر خرج شد؟', 'خرجای کوچیک چقدر شد', 'این ماه رو با ماه قبل مقایسه کن']);

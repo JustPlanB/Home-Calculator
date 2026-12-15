@@ -22,7 +22,7 @@ function ok(c, m) { if (c) { passed++; console.log('  ✓ ' + m); } else { faile
     const cur = mk([
       { tab: 'expense', id: 'E1', title: 'ماشین', rows: [row({ id: 'r_t1', day: '5', desc: 'بیمه تویوتا قسط', amount: 12000000, account: 'بانک ملی' }), row({ id: 'r_t3', day: '9', desc: 'بیمه تویوتا حذف', amount: 9000000, deletedAt: 1 })] },
       { tab: 'expense', id: 'E2', title: 'خوراکی', rows: [row({ id: 'r_f1', day: '7', desc: 'خرید نان', amount: 50000, account: 'کیف پول' })] },
-      { tab: 'expense', id: 'E3', title: 'پروژه ساخت', rows: [row({ id: 'r_p1', day: '8', desc: 'مصالح', amount: 3000000, financialContext: { classification: 'third_party', accountType: 'project', subjectId: 's1', subjectName: 'پروژه الف' } })] },
+      { tab: 'expense', id: 'E3', title: 'تنخواه ساخت', rows: [row({ id: 'r_p1', day: '8', desc: 'مصالح', amount: 3000000, financialContext: { classification: 'third_party', accountType: 'project', subjectId: 's1', subjectName: 'تنخواه الف' } })] },
       { tab: 'expense', id: 'E4', title: 'انتقال', rows: [row({ id: 'r_x1', day: '10', desc: 'انتقال به کارت', amount: 5000000, p2p: true })] },
       { tab: 'income', id: 'I1', title: 'حقوق', rows: [row({ id: 'r_i1', day: '1', desc: 'حقوق آبان', amount: 80000000, account: 'بانک ملی' })] }
     ]);
@@ -61,7 +61,7 @@ function ok(c, m) { if (c) { passed++; console.log('  ✓ ' + m); } else { faile
     o.p_sumThisMonth = P1('جمع هزینه‌های این ماه چقدر شده؟');
     o.p_prevMonth = P1('ماه قبل چقدر خرج کردم؟');
     o.p_span = P1('هزینه خوراکی توی شش ماه گذشته چقدر بوده؟');
-    o.p_groupProj = P1('مخارج پروژه‌ها رو جداگانه نشون بده');
+    o.p_groupProj = P1('مخارج تنخواه‌ها رو جداگانه نشون بده');
     o.p_maxSpan = P1('بیشترین هزینه من توی سه ماه گذشته چی بوده؟');
     o.p_compare = P1('درآمد و هزینه این ماه رو با ماه قبل مقایسه کن');
     o.p_avg = P1('میانگین هزینه ماهانه من برای خوراکی چقدره؟');
@@ -84,8 +84,8 @@ function ok(c, m) { if (c) { passed++; console.log('  ✓ ' + m); } else { faile
   ok(R.searchTaw.total === 23000000, 'جمع مبلغ جست‌وجوی شرح ۲۳ میلیون است (۱۲ + ۱۱)');
   ok(R.searchBig.count === 3, 'مبلغ بیشتر از ده میلیون: سه ردیف (۱۲، ۱۱ و حقوق ۸۰ میلیونی)');
   ok(R.aggCurExp.count === 3 && R.aggCurExp.sum === 15050000, 'هزینه این ماه: ۳ ردیف و جمع ۱۵٫۰۵ میلیون (انتقال خود کاربر کنار رفت)');
-  ok(R.aggProj.sum === 3000000, 'مخارج پروژه: ۳ میلیون');
-  ok(R.groupCtx.groups.length === 2, 'گروه‌بندی پروژه/شخصی دو گروه دارد');
+  ok(R.aggProj.sum === 3000000, 'مخارج تنخواه: ۳ میلیون');
+  ok(R.groupCtx.groups.length === 2, 'گروه‌بندی تنخواه/شخصی دو گروه دارد');
   ok(R.cmp.a.expenseSum === 15050000 && R.cmp.b.expenseSum === 11400000, 'مقایسه: این ماه ۱۵٫۰۵ و ماه قبل ۱۱٫۴ میلیون');
   ok(R.getOk.found === true && R.getOk.item.desc === 'بیمه تویوتا قسط', 'دریافت با شناسه پایدار');
   ok(R.getDeleted.found === false, 'ردیف حذف‌شده با شناسه هم دیده نمی‌شود');
@@ -100,7 +100,7 @@ function ok(c, m) { if (c) { passed++; console.log('  ✓ ' + m); } else { faile
   ok(R.p_sumThisMonth.tool === 'transactions.aggregate' && R.p_sumThisMonth.args.tab === 'expense' && R.p_sumThisMonth.args.month === CM, 'تفسیر: جمع هزینهٔ این ماه');
   ok(R.p_prevMonth.tool === 'transactions.aggregate' && R.p_prevMonth.args.month === ((CM + 10) % 12) + 1, 'تفسیر: ماه قبل');
   ok(R.p_span.tool === 'transactions.aggregate' && (R.p_span.args.cats || []).indexOf('food') >= 0 && !!R.p_span.args.dateFrom, 'تفسیر: شش ماه گذشته + دستهٔ خوراکی');
-  ok(R.p_groupProj.tool === 'transactions.group' && R.p_groupProj.args.by === 'context', 'تفسیر: مخارج پروژه‌ها جداگانه → گروه پروژه/شخصی');
+  ok(R.p_groupProj.tool === 'transactions.group' && R.p_groupProj.args.by === 'context', 'تفسیر: مخارج تنخواه‌ها جداگانه → گروه تنخواه/شخصی');
   ok(R.p_maxSpan.tool === 'transactions.search' && R.p_maxSpan.args.sort === 'amountDesc' && R.p_maxSpan.args.limit === 1, 'تفسیر: بیشترین هزینه → مرتب نزولی، یک مورد');
   ok(R.p_compare.tool === 'reports.compare', 'تفسیر: مقایسه با ماه قبل');
   ok(R.p_avg.tool === 'transactions.aggregate' && R.p_avg.explain === 'avg' && (R.p_avg.args.cats || []).indexOf('food') >= 0, 'تفسیر: میانگین خوراکی');
@@ -118,7 +118,7 @@ function ok(c, m) { if (c) { passed++; console.log('  ✓ ' + m); } else { faile
 
   // عدم تغییر داده (تابع آرشیو و periodData قبل و بعد از همهٔ کارها)
   const before = await page.evaluate(() => JSON.stringify({ a: archive, p: periodData }));
-  await page.evaluate(() => { hkAsstAsk('جمع هزینه‌های این ماه'); hkAsstAsk('بیمه تویوتا رو سرچ کن'); hkAsstAsk('مقایسه کن'); hkAsstAsk('مخارج پروژه‌ها جداگانه'); hkAsstExec('transactions.search', { text: 'نان' }); });
+  await page.evaluate(() => { hkAsstAsk('جمع هزینه‌های این ماه'); hkAsstAsk('بیمه تویوتا رو سرچ کن'); hkAsstAsk('مقایسه کن'); hkAsstAsk('مخارج تنخواه‌ها جداگانه'); hkAsstExec('transactions.search', { text: 'نان' }); });
   const after = await page.evaluate(() => JSON.stringify({ a: archive, p: periodData }));
   ok(before === after, 'هیچ داده‌ای در اثر پرسش‌ها تغییر نکرد');
 

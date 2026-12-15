@@ -173,7 +173,7 @@
     }
     /* خط‌ها: [{c:'t'|'b'|'r', w, p:[[x,y],…]}] با مختصات ۰ تا ۱۰۰۰ (افقی) و ۰ تا ۶۲۰ (عمودی) */
     var HK_INK_W = 1000, HK_INK_H = 620;
-    function hkInkColor(c) { return c === 'b' ? '#08b5f5' : c === 'r' ? 'var(--hk-expense, #ff6b4a)' : c === 'g' ? 'var(--hk-income, #9ee858)' : c === 'o' ? 'var(--hk-personal, #ff9f0a)' : c === 'y' ? 'var(--hk-warning, #ffc531)' : 'currentColor'; }
+    function hkInkColor(c) { return c === 'b' ? '#08b5f5' : c === 'r' ? 'var(--hk-expense, #ff6b4a)' : c === 'g' ? 'var(--hk-income, #CCFF00)' : c === 'o' ? 'var(--hk-personal, #ff9f0a)' : c === 'y' ? 'var(--hk-warning, #ffc531)' : 'currentColor'; }
     function hkInkPath(pts) {
       if (!pts || !pts.length) return '';
       if (pts.length === 1) return 'M' + pts[0][0] + ' ' + pts[0][1] + 'l0.1 0';
@@ -226,7 +226,7 @@
       var pad = ov.querySelector('.hk-ink-pad'), cv = pad.querySelector('canvas'), ctx2 = cv.getContext('2d'), hint = pad.querySelector('.hk-ink-hint');
       var color = 't', penW = 6, drawing = null, scale = 1, dpr = window.devicePixelRatio || 1;
       var cssVar = function (n, d) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim() || d; };
-      var inkCol = function (c) { if (c === 't') return getComputedStyle(pad).color; if (c === 'b') return '#08b5f5'; if (c === 'g') return cssVar('--hk-income', '#9ee858'); if (c === 'o') return cssVar('--hk-personal', '#ff9f0a'); if (c === 'y') return cssVar('--hk-warning', '#ffc531'); return cssVar('--hk-expense', '#ff6b4a'); };
+      var inkCol = function (c) { if (c === 't') return getComputedStyle(pad).color; if (c === 'b') return '#08b5f5'; if (c === 'g') return cssVar('--hk-income', '#CCFF00'); if (c === 'o') return cssVar('--hk-personal', '#ff9f0a'); if (c === 'y') return cssVar('--hk-warning', '#ffc531'); return cssVar('--hk-expense', '#ff6b4a'); };
       try { cv.addEventListener('contextmenu', function (e) { e.preventDefault(); }); } catch (eCm) {}
       /* پاک‌کن و «برگشت»: پیش از هر کشیدن/پاک کردن، یک نسخه از خط‌ها نگه داشته می‌شود */
       var erasing = false, erGest = null, erAt = null, hist = [], ER_R = 16;
@@ -641,7 +641,7 @@
         return;
       }
       while (f > 0.92 && over()) { f -= 0.04; pg.style.setProperty('--sp-fs', f.toFixed(2)); }
-      /* صفحه‌های متنی (هشدار/پروژه‌ها): اگر جا هست، فونت بزرگ‌تر شود.
+      /* صفحه‌های متنی (هشدار/تنخواه‌ها): اگر جا هست، فونت بزرگ‌تر شود.
          ۱.۳.۶۸: در باکس هوشمندِ جدا، همهٔ اسلایدها تا جایی که جا هست درشت می‌شوند تا نوشته‌ها کل ارتفاع را پر کنند */
       var _home = !!pg.closest('#homeSmartBox');
       if ((_home || pg.querySelector('.sp-tip')) && !over()) {

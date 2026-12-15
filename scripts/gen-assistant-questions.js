@@ -5,7 +5,7 @@ const { build } = require('../tests/lib/assistant-corpus');
 const items = build();
 const TITLE = {
   sum: 'جمع هزینه و درآمد', count: 'تعداد', cat: 'دسته‌ها', search: 'پیدا کردن', amount: 'مبلغ (بالا، زیر، بین)', max: 'بیشترین', min: 'کمترین', avg: 'میانگین',
-  compare: 'مقایسه', group: 'گروه‌بندی', meta: 'دربارهٔ داده‌ها (دسته‌ها، حساب‌ها، پروژه‌ها، ماه‌ها)', insights: 'تحلیل و پیشنهاد', goal: 'هدف پس‌انداز', chat: 'گفتگوی عادی و درخواست تغییر', year: 'سال کوتاه (۴۰۳ ← ۱۴۰۳)'
+  compare: 'مقایسه', group: 'گروه‌بندی', meta: 'دربارهٔ داده‌ها (دسته‌ها، حساب‌ها، تنخواه‌ها، ماه‌ها)', insights: 'تحلیل و پیشنهاد', goal: 'هدف پس‌انداز', chat: 'گفتگوی عادی و درخواست تغییر', year: 'سال کوتاه (۴۰۳ ← ۱۴۰۳)'
 };
 const by = {}; items.forEach((i) => { (by[i.kind] = by[i.kind] || []).push(i); });
 let md = '# سؤال‌هایی که دستیار می‌فهمد\n\nاین سند را `node scripts/gen-assistant-questions.js` از روی `tests/lib/assistant-corpus.js` می‌سازد؛ آزمون `batch-1426` همهٔ ' + items.length + ' سؤال را خودکار می‌سنجد. برای گسترش، عبارت یا نیت تازه به همان فایل اضافه کن.\n\n';

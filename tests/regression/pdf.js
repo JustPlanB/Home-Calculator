@@ -13,7 +13,7 @@ const fs = require('fs');
     let id = 0; const mk = (k, d, desc, a, st, acc) => Object.assign(emptyRow(k), { id: 'r' + (id++), day: String(d), desc, amount: a, status: st, account: acc || '' });
     findSectionByTitle('expense', t).rows = Array.from({ length: 26 }, (_, i) => mk('expense', 1 + (i * 3) % 29, descs[i % descs.length] + (i > 11 ? ' ماهانه' : ''), 50000 + (i * 137000) % 2400000, i % 4 ? 'paid' : 'unpaid', i % 2 ? 'ملت حقوق' : 'ملی'));
     findSectionByTitle('expense', 'کارت نمونه').rows = Array.from({ length: 14 }, (_, i) => mk('expense', 2 + i * 2, descs[(i + 3) % descs.length], 90000 + i * 45000, i % 3 ? 'paid' : 'unpaid', 'ملی'));
-    findSectionByTitle('income', t).rows = [mk('income', 1, 'حقوق ماهانه', 38000000, 'paid', 'ملت حقوق'), mk('income', 15, 'پروژهٔ طراحی', 12000000, 'unpaid', 'ملی'), mk('income', 20, 'سود سپرده', 1800000, 'paid', 'ملی')];
+    findSectionByTitle('income', t).rows = [mk('income', 1, 'حقوق ماهانه', 38000000, 'paid', 'ملت حقوق'), mk('income', 15, 'تنخواهٔ طراحی', 12000000, 'unpaid', 'ملی'), mk('income', 20, 'سود سپرده', 1800000, 'paid', 'ملی')];
     findSectionByTitle('income', 'کارت نمونه').rows = [mk('income', 5, 'حقوق', 21000000, 'paid', 'ملی')];
     const today = getTodayPersian();
     plans.push({ id: 'pa', name: 'وام مسکن', amount: 600000000, interestRate: 18, count: 60, paidCount: 14, startYear: today.y - 1, startMonth: 3, startDay: 5 });

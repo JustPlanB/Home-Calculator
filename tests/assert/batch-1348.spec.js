@@ -1,5 +1,5 @@
-// نسخهٔ ۱.۳.۴۸: رنگ زرد پرداخت/دریافت‌نشده، اسکرول ease-in-out، اسلاید پروژه‌ها (هر پروژه یک نما)، رفتن اسلایدها به ردیف/تب مرتبط،
-// حذف دسته با ×، پنجرهٔ پروفایل، PDF/Excel بدون اقساط و ستون «نام» درآمد ثابت، باکس ویرایش ردیف (معمولی/پروژه). فقط دادهٔ مصنوعی.
+// نسخهٔ ۱.۳.۴۸: رنگ زرد پرداخت/دریافت‌نشده، اسکرول ease-in-out، اسلاید تنخواه‌ها (هر تنخواه یک نما)، رفتن اسلایدها به ردیف/تب مرتبط،
+// حذف دسته با ×، پنجرهٔ پروفایل، PDF/Excel بدون اقساط و ستون «نام» درآمد ثابت، باکس ویرایش ردیف (معمولی/تنخواه). فقط دادهٔ مصنوعی.
 const { chromium } = require('playwright');
 const INDEX = require('../lib/index-url');
 
@@ -25,7 +25,7 @@ function ok(cond, msg) { if (cond) { passed++; console.log('  ✓ ' + msg); } el
     const fc = (sid, amt, tab) => Object.assign(defaultFinancialContext(), tab === 'expense' ? allocateProjectExpense(sid, amt) : { projectAmount: amt }, { subjectId: sid, accountType: 'project', classification: 'third_party' });
     const e1 = R('expense', { day: '4', desc: 'سیمان', amount: 4000000, status: 'paid' }); e1.financialContext = fc('pa', 4000000, 'expense');
     const e2 = R('expense', { day: '6', desc: 'بلیت', amount: 3000000, status: 'paid' }); e2.financialContext = fc('pb', 3000000, 'expense');
-    const i1 = R('income', { day: '3', desc: 'واریز پروژه', amount: 9000000, status: 'paid' }); i1.financialContext = fc('pa', 9000000, 'income');
+    const i1 = R('income', { day: '3', desc: 'واریز تنخواه', amount: 9000000, status: 'paid' }); i1.financialContext = fc('pa', 9000000, 'income');
     findSectionByTitle('expense', t).rows = [R('expense', { day: '2', desc: 'اجاره', amount: 7000000, status: 'paid' }), R('expense', { day: '5', desc: 'قبض برق', amount: 350000, status: 'unpaid' }), e1, e2, R('expense', { day: '9', desc: 'زرشکپلو', amount: 800000, status: 'paid' })];
     findSectionByTitle('income', t).rows = [R('income', { day: '1', desc: 'حقوق', amount: 20000000, status: 'paid' }), i1];
     persistCurrent(); renderAll();
@@ -38,11 +38,11 @@ function ok(cond, msg) { if (cond) { passed++; console.log('  ✓ ' + msg); } el
     ease: /4\s*\*\s*t\s*\*\s*t\s*\*\s*t/.test(hkSlowScrollTo.toString()),
     bulk: (() => { const el = document.querySelector('.hk-bulk-open-btn'); return el ? getComputedStyle(el).backgroundColor : ''; })()
   }));
-  ok(c.v === '#ffec0a', 'رنگ پرداخت/دریافت‌نشده: زرد (#ffec0a، ۱.۳.۸۶)');
+  ok(c.v === '#FFC800', 'رنگ پرداخت/دریافت‌نشده: زرد (#FFC800، ۱.۳.۸۶)');
   ok(c.ease, 'اسکرول خودکار با منحنی ease-in-out');
   ok(!c.bulk || c.bulk === 'rgb(230, 177, 44)', 'پس‌زمینهٔ دکمهٔ «ثبت گروهی» زرد');
 
-  console.log('• اسلاید پروژه‌ها');
+  console.log('• اسلاید تنخواه‌ها');
   const pj = await p.evaluate(async (t) => {
     const w = ms => new Promise(r => setTimeout(r, ms));
     renderHomeCards(); await w(200);
@@ -60,11 +60,11 @@ function ok(cond, msg) { if (cond) { passed++; console.log('  ✓ ' + msg); } el
       bigTitle: boxes.every(x => parseFloat(getComputedStyle(x.querySelector('.sp-pj-t')).fontSize) > parseFloat(getComputedStyle(x.querySelectorAll('.sp-tip')[1]).fontSize))
     };
   }, title);
-  ok(pj.n === 2 && pj.full, 'هر پروژه یک نمای کامل اسلاید (۲ پروژه، اسکرول عمودی) (' + pj.n + ' ' + pj.dbg + ')');
-  ok(pj.first.every(s => /^پروژه /.test(s)) && pj.second.every(s => /^جمع واریزی/.test(s)), 'اسم پروژه بالا، وضعیت کلی در خط بعد');
-  ok(pj.colored, 'عنوان «پروژه فلان» به رنگ همان پروژه');
-  /* ۱.۳.۴۹: اسم پروژه درشت‌تر، بقیهٔ متن‌ها هم‌اندازه */
-  ok(pj.sizes === 1 && pj.bigTitle, 'اسم پروژه درشت‌تر از متن زیرش؛ بقیهٔ نوشته‌ها هم‌اندازه');
+  ok(pj.n === 2 && pj.full, 'هر تنخواه یک نمای کامل اسلاید (۲ تنخواه، اسکرول عمودی) (' + pj.n + ' ' + pj.dbg + ')');
+  ok(pj.first.every(s => /^تنخواه /.test(s)) && pj.second.every(s => /^جمع واریزی/.test(s)), 'اسم تنخواه بالا، وضعیت کلی در خط بعد');
+  ok(pj.colored, 'عنوان «تنخواه فلان» به رنگ همان تنخواه');
+  /* ۱.۳.۴۹: اسم تنخواه درشت‌تر، بقیهٔ متن‌ها هم‌اندازه */
+  ok(pj.sizes === 1 && pj.bigTitle, 'اسم تنخواه درشت‌تر از متن زیرش؛ بقیهٔ نوشته‌ها هم‌اندازه');
 
   console.log('• رفتن اسلایدها به ردیف/تب مرتبط');
   const nav = await p.evaluate(async (t) => {
@@ -152,12 +152,12 @@ function ok(cond, msg) { if (cond) { passed++; console.log('  ✓ ' + msg); } el
     const row = sec.rows[0];
     hkOpenRowEdit({ row: row, tab: 'expense', title: t, sec: sec, num: 1, onSaved: function () {} }); await w(200);
     const box = document.querySelector('#hkRowEdit .hk-re-box');
-    const pj = box && [...box.querySelectorAll('.hk-re-group .hk-re-row')].filter(r => /پروژه/.test((r.querySelector('.hk-re-rl') || {}).textContent || '')).map(r => r.textContent);
+    const pj = box && [...box.querySelectorAll('.hk-re-group .hk-re-row')].filter(r => /تنخواه/.test((r.querySelector('.hk-re-rl') || {}).textContent || '')).map(r => r.textContent);
     const fits = box && box.scrollHeight <= box.clientHeight + 2;
     try { document.getElementById('hkRowEdit').remove(); } catch (e) {}
     return { pj, fits };
   }, title);
-  ok(re.pj && re.pj.length === 1, 'ویرایش ردیف: ردیف «پروژه» قابل تغییر (' + (re.pj || []).join(',') + ')');
+  ok(re.pj && re.pj.length === 1, 'ویرایش ردیف: ردیف «تنخواه» قابل تغییر (' + (re.pj || []).join(',') + ')');
   ok(re.fits, 'ویرایش ردیف: همه‌چیز بدون اسکرول دیده می‌شود');
   const sm = await p.evaluate(() => ({ inc: HK_INCOME_CATS.map(x => x.label).join('،'), keep: !document.querySelector('.hk-share-keep') && !/نگه دار تا پیامک بیاید/.test(document.body.innerHTML.replace(/<style[\s\S]*?<\/style>/g, '')) }));
   /* ۱.۳.۶۸: «تسویه قرض» جای «اضافه‌کار» */

@@ -22,7 +22,7 @@ function fixture(card1) {
   const trash = [
     { id: 'tr_syn1', type: 'row', title: 'ردیف نمونه', data: { desc: 'x', amount: 1000 }, sourceLabel: '', deletedAt: 1700000000000 },
     { id: 'tr_syn2', type: 'todo_list', title: 'فهرست نمونه', data: { id: 'l_z', title: card1, ym: '1405-1', items: [{ t: 'حذف‌شده', done: false }] }, sourceLabel: '', deletedAt: 1700000001000 },
-    { id: 'tr_syn3', type: 'project', title: 'پروژهٔ نمونه', data: { subject: { id: 'pj_syn', name: 'پروژه' } }, sourceLabel: 'منبع', deletedAt: 1700000002000 }
+    { id: 'tr_syn3', type: 'project', title: 'تنخواهٔ نمونه', data: { subject: { id: 'pj_syn', name: 'تنخواه' } }, sourceLabel: 'منبع', deletedAt: 1700000002000 }
   ];
   const sms = { 'بانک نمونه برداشت #NUM# مانده': 'ملت', 'واریز نمونه #NUM#': 'ملی', 'پیامک نمونهٔ سوم': 'تجارت' };
   return { todos, trash, sms };
@@ -96,7 +96,7 @@ const otherCounts = page => page.evaluate(() => {
   await B.page.evaluate(p => { applyBackupData(p, 'merge'); applyBackupData(p, 'merge'); }, payload); await B.page.waitForTimeout(400);
   const back2 = await read3(B.page); const cB2 = await otherCounts(B.page);
   ok(same(back2, back), 'سه کلید بعد از دو بار ادغام تغییری نکردند');
-  ok(same(cB2, cB), 'تعداد تراکنش، قسط، درآمد ثابت، یادآور، حساب، پروژه و نگاشت پیامک ثابت ماند');
+  ok(same(cB2, cB), 'تعداد تراکنش، قسط، درآمد ثابت، یادآور، حساب، تنخواه و نگاشت پیامک ثابت ماند');
   console.log('• جایگزینی دوباره: همان نتیجه');
   await B.page.evaluate(p => applyBackupData(p, 'replace'), payload); await B.page.waitForTimeout(300);
   ok(same(await read3(B.page), back), 'جایگزینی تکراری نتیجهٔ یکسان داد');

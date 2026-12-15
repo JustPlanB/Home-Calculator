@@ -1,6 +1,6 @@
 // ۱.۳.۹۹: صفحه‌ها همیشه تمام‌صفحه (بی ضربدر و فلش برگشت؛ فقط بک)، ورق خوردن آرام‌تر، صفحهٔ «حساب‌های من» هم‌شکل بقیه،
 // حساب‌های مسدود (بی undefined، اطلاعات حساب، دایرهٔ قرمز)، «مانده» در باکس ویرایش ردیف و صورت‌حساب حساب، قفل تاریخ ردیف پیامکی،
-// یک ردیف خالص برای هر پروژه، اسکرول افقی بی ویبره. فقط دادهٔ مصنوعی.
+// یک ردیف خالص برای هر تنخواه، اسکرول افقی بی ویبره. فقط دادهٔ مصنوعی.
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
@@ -16,7 +16,7 @@ const allErrors = [];
   console.log('• کد');
   ok(!/appHaptic\(8\)/.test(rd('04c-open-plan-name-sheet.js')) && !/is-armed'\);\s*try \{ window\.appHaptic/.test(rd('13d-section-el-id.js')), 'کشیدن افقی (بین تب‌ها و کشیدن ردیف) بی ویبره');
   const ib = rd('05b-bubble-accounts.js');
-  ok(/var net = \(Number\(pr\.cash\) \|\| 0\) - \(Number\(pr\.receivable\) \|\| 0\);/.test(ib) && /\(net > 0 \? 'موجودی پروژه ' : 'بدهی پروژه '\)/.test(ib) && !/'<span class="ib-name">بدهی پروژه ' \+ escapeHtml\(pr\.name\)/.test(ib), 'موجودی پروژه: برای هر پروژه یک ردیف خالص (موجودی منهای بدهی)');
+  ok(/var net = \(Number\(pr\.cash\) \|\| 0\) - \(Number\(pr\.receivable\) \|\| 0\);/.test(ib) && /\(net > 0 \? 'موجودی تنخواه ' : 'بدهی تنخواه '\)/.test(ib) && !/'<span class="ib-name">بدهی تنخواه ' \+ escapeHtml\(pr\.name\)/.test(ib), 'موجودی تنخواه: برای هر تنخواه یک ردیف خالص (موجودی منهای بدهی)');
   ok(/duration: 400/.test(rd('14-theme.js')), 'ورق خوردن صفحه‌ها آرام‌تر (۰٫۴ ثانیه)');
 
   const b = await chromium.launch();

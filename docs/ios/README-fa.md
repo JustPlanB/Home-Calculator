@@ -44,7 +44,7 @@ npx cap open ios
 
 1. آیفون را با کابل به مک وصل کنید و روی گوشی «اعتماد به این کامپیوتر» را بزنید.
 2. Xcode ← Settings ← Accounts ← «+» ← Apple ID خودتان را اضافه کنید.
-3. در پروژه: ستون چپ «App» ← زبانهٔ **Signing & Capabilities**:
+3. در تنخواه: ستون چپ «App» ← زبانهٔ **Signing & Capabilities**:
    - «Automatically manage signing» روشن.
    - Team: همان «(Personal Team)».
    - اگر خطای شناسهٔ تکراری داد، **Bundle Identifier** را به چیز یکتا عوض کنید، مثلاً `ir.hesabketab.app.sepehr`.

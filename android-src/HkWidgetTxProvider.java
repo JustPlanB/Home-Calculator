@@ -195,16 +195,16 @@ final class HkWidgetTxDraw {
     return bm;
   }
   static Bitmap row(Context ctx, int W, float k, String date, String desc, String bank, String amount, boolean inc, boolean light){ return row(ctx, W, k, date, desc, bank, amount, inc, light, false); }
-  /* ۱.۳.۸۸: پرداخت‌نشده/دریافت‌نشده به زرد نرم‌افزار (#ffec0a، تم روشن #a87a00) */
-  static int unpaidC(boolean light){ return light ? 0xFFA87A00 : 0xFFFFEC0A; }
+  /* ۱.۳.۸۸: پرداخت‌نشده/دریافت‌نشده به زرد نرم‌افزار (#FFC800، تم روشن #a87a00) */
+  static int unpaidC(boolean light){ return light ? 0xFFA87A00 : 0xFFFFC800; }
   static Bitmap row(Context ctx, int W, float k, String date, String desc, String bank, String amount, boolean inc, boolean light, boolean unpaid){ return row(ctx, W, k, date, desc, bank, amount, inc, light, unpaid, null); }
-  /* ۱.۴.۵: proj = رنگ هایلایت پروژه (مثل #d000ff) یا null */
+  /* ۱.۴.۵: proj = رنگ هایلایت تنخواه (مثل #d000ff) یا null */
   static Bitmap row(Context ctx, int W, float k, String date, String desc, String bank, String amount, boolean inc, boolean light, boolean unpaid, String proj){
     fonts(ctx);
     float rh=38*k; int H=Math.round(rh);
     Bitmap bm=Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888); Canvas cv=new Canvas(bm);
     float[] c=cols(W, k);
-    /* هایلایت پروژه: همان شکل و شفافیتِ ضربهٔ ماژیکِ نرم‌افزار (buildMarkerDataUrl در 09a: مسیر SVG در بوم ۴۰۰×۴۸، شفافیت ۰٫۲۶)،
+    /* هایلایت تنخواه: همان شکل و شفافیتِ ضربهٔ ماژیکِ نرم‌افزار (buildMarkerDataUrl در 09a: مسیر SVG در بوم ۴۰۰×۴۸، شفافیت ۰٫۲۶)،
        ارتفاع ۷۵٪ ردیف، وسط‌چین */
     if(proj!=null && proj.length()>0){
       try{

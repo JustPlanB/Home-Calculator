@@ -21,14 +21,14 @@
   /* ۱.۴.۵۳: «نقش» واژه‌ها. دستور و پرکننده هرگز عبارت جست‌وجو نیستند؛ فهرست کوچک و تست‌محور (نه فرهنگ لغت) */
   var ROLE_CMD = /^(بشمار|بشمر|بشمرید|بگو|بگید|بده|بدید|بنویس|بکش|ببین|ببینم|نشونم|نشون|نشان|حساب|محاسبه|پیدا|فهرست|لیست)$/;
   var ROLE_FILL = /^(عنوان|بعنوان|عنوانی|بابت|مربوط|مرتبط|درمورد|درباره|راجع|دارم|داشتم|داشته|داریم|بوده|بود|هستن|هست|هستند|میشه|میشد|اگه|اگر|ممکنه|ممکن|میتونی|لطفا|لطفاً|ببخشید|خواهشا|راستی|ضمنا)$/;
-  /* ۱.۴.۵۴: واژه‌های عمومی محافظت‌شده (کوچک و تست‌محور): هرگز با فاصلهٔ ویرایشی به نام ردیف/دسته/پروژهٔ کاربر تبدیل نمی‌شوند؛ به‌جایش «ناشناخته» می‌ماند و پرسیده می‌شود */
+  /* ۱.۴.۵۴: واژه‌های عمومی محافظت‌شده (کوچک و تست‌محور): هرگز با فاصلهٔ ویرایشی به نام ردیف/دسته/تنخواهٔ کاربر تبدیل نمی‌شوند؛ به‌جایش «ناشناخته» می‌ماند و پرسیده می‌شود */
   var PROTECTED = /^(پولدار|ثروتمند|فقیر|پولدارتر|پولدارها)$/;
   var FUNC_W = { test: function (k) { return ROLE_CMD.test(k) || ROLE_FILL.test(k); } };
   var VERB_INC = /^(فروخت|فروش)$/, VERB_EXP = /^(زد|زن|خرید|خر|پرداخت|پرداز|خورد)$/;
   var IMPER_RE = /^(بده|بگو|بکش|کن|بکن|بیار|بفرست|بنویس|ببین|نشونم|نشون|نشان|بگید|بدید|بکشید|کنید|حساب|پیداکن)$/;
   var META_DIALOGUE_RE = /(سوال|سؤال|میپرسی|پرسیدی|میپرسید|پرسید|بپرسی|سوالو|سؤالو)/;
   var PRESENT_RE = /^(جدول|نمودار|چارت|گراف)(ش|شو|شون|شم)?$/;
-  var ALL_GROUP = { project: /^(پروژهها|پروژههام|پروژههای|پروژههامو|همهپروژهها)$/, person: /^(قرضهام|بدهیهام|طلبهام|بدهکاریهام|قرضها|بدهیها|طلبها)$/, account: /^(حسابها|حسابهام|کارتها|کارتهام|بانکها)$/ };
+  var ALL_GROUP = { project: /^(تنخواهها|تنخواههام|تنخواههای|تنخواههامو|همهتنخواهها)$/, person: /^(قرضهام|بدهیهام|طلبهام|بدهکاریهام|قرضها|بدهیها|طلبها)$/, account: /^(حسابها|حسابهام|کارتها|کارتهام|بانکها)$/ };
 
   function speechAct(R1, tags, text) {
     var ks = tags.map(function (t) { return t.k; });
@@ -63,9 +63,9 @@
     }
     return R0;
   }
-  /* ۱.۴.۵۳: «همه/تمام/کل ماه‌ها» = همهٔ زمان‌ها؛ «از اول پروژه تا الان» = بازهٔ پروژه تا امروز (صریح). عبارت از متن برداشته می‌شود و زمان جدا ثبت می‌شود */
+  /* ۱.۴.۵۳: «همه/تمام/کل ماه‌ها» = همهٔ زمان‌ها؛ «از اول تنخواه تا الان» = بازهٔ تنخواه تا امروز (صریح). عبارت از متن برداشته می‌شود و زمان جدا ثبت می‌شود */
   var ALLM_RE = /(^| )(?:در |تو |توی |برای |از )?(?:همه|تمام|کل)(?: ?ی)? ماه ?(?:ها|‌ها)(?= |$)/;
-  var PROJ_START_RE = /(^| )از (?:اول|ابتدای|ابتدا|شروع) پروژه(?: تا (?:الان|امروز|حالا|اکنون))?(?= |$)/;
+  var PROJ_START_RE = /(^| )از (?:اول|ابتدای|ابتدا|شروع) تنخواه(?: تا (?:الان|امروز|حالا|اکنون))?(?= |$)/;
   var TIME_FILL = /^(در|تو|توی|حالا|فقط|رو|را|بگو|بده|هم|و|لطفا)$/;
   function preTime(text) {
     var t = String(text == null ? '' : text), time = null;
@@ -157,18 +157,18 @@
     }
     /* ۱.۴.۵۳: فرمان شمارش («بشمار اسنپ») = تعداد، نه جمع یا فهرست */
     if (/(^| )(بشمار|بشمر|بشمرید|شمارش)( |$)/.test(String(text)) && (!R.measure.op || /^(sum|rows)$/.test(R.measure.op))) R.measure.op = 'count';
-    /* ۱.۴.۵۳: زمانِ صریحِ برداشته‌شده از متن («همه ماه‌ها»، «از اول پروژه تا الان») بر همه مقدم است */
+    /* ۱.۴.۵۳: زمانِ صریحِ برداشته‌شده از متن («همه ماه‌ها»، «از اول تنخواه تا الان») بر همه مقدم است */
     if (pre.time) {
       R.time = clone(pre.time);
       if (pre.only && !deps) { R.dependency = { kind: 'needs_context', reasons: ['refine:time'], source: 'v2' }; deps = true; R.measure.op = null; }
     }
     /* ابهام‌های بی‌نیاز به داده (از L2/L3) */
     /* E1-اصلاح ب و ج: ابهامِ v1 فقط fallback است. هر دلیل یک «دقت» دارد:
-         ۳ = ساخت چندواژه‌ای مستند در v2 (مثل «یه پروژه»، جملهٔ خبری با فعل صرف‌شده)
+         ۳ = ساخت چندواژه‌ای مستند در v2 (مثل «یه تنخواه»، جملهٔ خبری با فعل صرف‌شده)
          ۲ = دلیل فیلدیِ v1 با شاهد مشخص (دو بازه، زمان دوپهلو، نقش عدد)
          ۰ = دلیل عمومی v1 (نفهمیدم، بی دامنه)
        دلیل عمومی v1 وقتی v2 برای همان جمله برداشتی مشخص دارد (سنجه، نمایشِ ارجاعی، نوع جمله، یا دلیل دقیق‌تر) کنار می‌رود.
-       دلیل فیلدیِ v1 کنار می‌رود فقط اگر واژهٔ شاهدش را یک ساخت دقیق‌ترِ v2 مصرف کرده باشد (مثل «یه» در «یه پروژه»). */
+       دلیل فیلدیِ v1 کنار می‌رود فقط اگر واژهٔ شاهدش را یک ساخت دقیق‌ترِ v2 مصرف کرده باشد (مثل «یه» در «یه تنخواه»). */
     var v1Amb = R1.act === 'ask' && R1.ask ? { field: R1.ask.reason === 'two_periods' || R1.ask.reason === 'ambiguous_time' ? 'time' : R1.ask.reason === 'number_without_role' ? 'amount_or_count' : 'request', reason: R1.ask.reason, candidates: [], data_dependent: false, source: 'v1', specificity: /^(two_periods|ambiguous_time|number_without_role|tab_switch_subject|contradiction|ambiguous_amount|vague_size)$/.test(R1.ask.reason) ? 2 : 0 } : null;
     var v2Amb = [];
     if (R.speech_act.kind === 'statement' && !deps) v2Amb.push({ field: 'intent', reason: 'statement_without_request', candidates: ['query', 'other'], data_dependent: false, source: 'v2', specificity: 3, evidence: R.speech_act.verb ? [R.speech_act.verb.form] : [] });
@@ -286,7 +286,7 @@
     var T = N.Context.timePolicy, out1 = STOCK[req.measure.op] || 'number';
     if (req.measure.compare && req.measure.compare.items && req.measure.compare.items.length) return { kind: 'compare', items: req.measure.compare.items.map(function (x) { return T({ output: 'number', time: x }, world); }), origin: 'explicit' };
     var t = req.time && req.time.kind !== 'unspecified' ? req.time : null;
-    /* ۱.۴.۵۳ (سیاست قطعی): سؤال دربارهٔ یک پروژه بی بازهٔ صریح ← از اولین تراکنش تاریخ‌دارِ همان پروژه تا امروز (فقط سنجه‌های غیرانباشته؛ سایر گزارش‌ها بی‌تغییر) */
+    /* ۱.۴.۵۳ (سیاست قطعی): سؤال دربارهٔ یک تنخواه بی بازهٔ صریح ← از اولین تراکنش تاریخ‌دارِ همان تنخواه تا امروز (فقط سنجه‌های غیرانباشته؛ سایر گزارش‌ها بی‌تغییر) */
     var pj = (req.subject || []).filter(function (s) { return s.type === 'project' && s.scope === 'one' && s.values && s.values.length === 1; })[0];
     if (t && t.kind === 'project_to_date') return { kind: 'project_to_date', origin: t.origin || 'explicit', range: null };
     if (!t && pj && /^(sum|count|avg|max|min|rows|breakdown)$/.test(req.measure.op || '')) return { kind: 'project_to_date', origin: 'policy:project', range: null };

@@ -1,4 +1,4 @@
-// ۱.۴.۱۳ — آیکون دُنگ، جمع جستجو با روز، مداد پروژه‌ها، خروجی درآمد ثابت (جدول آرشیو) و قرض (ردیف منفی)
+// ۱.۴.۱۳ — آیکون دُنگ، جمع جستجو با روز، مداد تنخواه‌ها، خروجی درآمد ثابت (جدول آرشیو) و قرض (ردیف منفی)
 const { chromium } = require('playwright');
 const INDEX = require('../lib/index-url');
 const P = 'hesabKetabArchive_v5';
@@ -20,13 +20,13 @@ function ok(c, m) { if (c) { passed++; console.log('  ✓ ' + m); } else { faile
   });
   ok(D.length === 3 && D.every(Boolean), 'دُنگ: سه آیکون کامل داخل باکس');
   await page.evaluate(() => { for (let i = 0; i < 3; i++) onBackGuard(); }); await page.waitForTimeout(500);
-  /* مداد پروژه‌ها خاکستری */
+  /* مداد تنخواه‌ها خاکستری */
   const P = await page.evaluate(async () => {
     const l = loadFinancialSubjects(); l.push({ id: 'pj1', name: 'ساختمان', highlightColor: nextProjectHighlightColor(l) }); _financialSubjects = l; saveFinancialSubjects();
     openSubjectsModal(); await new Promise(r => setTimeout(r, 1200));
     const sv = document.querySelector('#subjectsList .btn-edit-title svg'); return getComputedStyle(sv).stroke;
   });
-  ok(P === 'rgb(152, 152, 159)', 'پروژه‌ها: مداد ویرایش هم‌رنگ بقیه (' + P + ')');
+  ok(P === 'rgb(152, 152, 159)', 'تنخواه‌ها: مداد ویرایش هم‌رنگ بقیه (' + P + ')');
   await page.evaluate(() => { for (let i = 0; i < 3; i++) onBackGuard(); }); await page.waitForTimeout(500);
   /* خروجی قرض: ردیف منفی */
   const X = await page.evaluate(async () => {

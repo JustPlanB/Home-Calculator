@@ -187,8 +187,8 @@
         else if (c.slot === 'exclude.cats') txt = 'بدون دستهٔ «' + (HK_ASST_CAT_LABELS[v] || v) + '»';
         else if (c.slot === 'include.status') txt = v === 'unpaid' ? (tab === 'income' ? 'دریافت‌نشده' : 'پرداخت‌نشده') : 'پرداخت‌شده';
         else if (c.slot === 'include.account') txt = 'حساب «' + v + '»';
-        else if (c.slot === 'include.project') txt = 'پروژهٔ «' + v + '»';
-        else if (c.slot === 'include.context') txt = v === 'project' ? 'فقط پروژه‌ای' : 'فقط شخصی';
+        else if (c.slot === 'include.project') txt = 'تنخواهٔ «' + v + '»';
+        else if (c.slot === 'include.context') txt = v === 'project' ? 'فقط تنخواه‌ای' : 'فقط شخصی';
         else if (/^amount\./.test(c.slot)) { var mp = { min: 'حداقل', max: 'حداکثر', eq: 'دقیقاً', gt: 'بیشتر از', lt: 'کمتر از' }; txt = mp[c.slot.slice(7)] + ' ' + M(v); }
         if (txt) { scan(txt); q.push(txt); out.applied.push({ slot: c.slot, value: v, outcome: c.outcome, text: txt }); }
       });
@@ -244,8 +244,8 @@
         if (!lastDone) out.text = head + '\n' + calc.rows.map(function (r) { return '• «' + scan(r.desc) + '» — ' + M(r.amount) + ' (' + dl2(r) + ')'; }).join('\n');
         if (calc.mixed) out.figures.mixed = true;
       } else if (calc.op === 'group') {
-        var by = calc.by, BY = { month: 'ماه', section: 'بخش', account: 'حساب', tab: 'نوع', context: 'پروژه/شخصی', category: 'دسته' };
-        var gl = function (g) { if (by === 'month') { var p = g.key.split('-'); return HK_ASST_MONTH_NAMES[(+p[1]) - 1] + ' ' + N(+p[0]); } if (by === 'tab') return g.key === 'income' ? 'درآمد' : 'هزینه'; if (by === 'context') return g.key === 'project' ? 'پروژه‌ای' : 'شخصی'; if (by === 'category') return g.key === 'income' ? 'درآمد' : scan(hkAsstCatLabel(g.key)); return scan(g.key); };
+        var by = calc.by, BY = { month: 'ماه', section: 'بخش', account: 'حساب', tab: 'نوع', context: 'تنخواه/شخصی', category: 'دسته' };
+        var gl = function (g) { if (by === 'month') { var p = g.key.split('-'); return HK_ASST_MONTH_NAMES[(+p[1]) - 1] + ' ' + N(+p[0]); } if (by === 'tab') return g.key === 'income' ? 'درآمد' : 'هزینه'; if (by === 'context') return g.key === 'project' ? 'تنخواه‌ای' : 'شخصی'; if (by === 'category') return g.key === 'income' ? 'درآمد' : scan(hkAsstCatLabel(g.key)); return scan(g.key); };
         out.figures = { groups: calc.groups.map(function (g) { return { key: g.key, sum: g.sum, count: g.count }; }) };
         var gline = function (g) { return '• ' + gl(g) + ': ' + (g.mixed ? 'هزینه ' + M(g.expenseSum) + ' و درآمد ' + M(g.incomeSum) : M(g.sum)) + ' (' + N(g.count) + ' ردیف)'; };
         var ex0 = match.exec.explain;
@@ -275,7 +275,7 @@
         }
         var std = [];
         if (S.unpaidCount && tab && !statusApplied) { std.push(M(S.unpaidSum) + ' از این ' + (isInc ? 'دریافت‌نشده' : 'پرداخت‌نشده') + ' است (' + N(S.unpaidCount) + ' ردیف).'); out.figures.unpaidSum = S.unpaidSum; out.figures.unpaidCount = S.unpaidCount; }
-        if (calc.card && calc.card.total !== S.sum) { var why = []; if (calc.card.projectRows) why.push(N(calc.card.projectRows) + ' ردیف پروژه‌ای'); if (calc.card.otherSectionRows) why.push(N(calc.card.otherSectionRows) + ' ردیف بخش‌های دیگر'); std.push('طبق کارت اصلی برنامه ' + M(calc.card.total) + ' است؛ جمع همهٔ ردیف‌ها ' + M(S.sum) + (why.length ? ' (' + why.join(' و ') + ')' : '') + '.'); out.figures.cardTotal = calc.card.total; }
+        if (calc.card && calc.card.total !== S.sum) { var why = []; if (calc.card.projectRows) why.push(N(calc.card.projectRows) + ' ردیف تنخواه‌ای'); if (calc.card.otherSectionRows) why.push(N(calc.card.otherSectionRows) + ' ردیف بخش‌های دیگر'); std.push('طبق کارت اصلی برنامه ' + M(calc.card.total) + ' است؛ جمع همهٔ ردیف‌ها ' + M(S.sum) + (why.length ? ' (' + why.join(' و ') + ')' : '') + '.'); out.figures.cardTotal = calc.card.total; }
         out.__std = std;
       }
       if (calc.union && calc.union.length > 1 && !calc.mixed) {

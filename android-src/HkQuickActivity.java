@@ -66,7 +66,7 @@ public class HkQuickActivity extends Activity {
     /* ۱.۳.۶۴: عنوان به رنگ عملیات (سبز واریز / قرمز برداشت نرم‌افزار) */
     final int qsg=BankSmsReceiver.txSign(text);
     t.setText(personal?("⚠️ پیامک شخصی \u2066"+sender.replace(" ","")+"\u2069"):BankSmsReceiver.txTitle(qsg));
-    t.setTextColor(personal?0xFFFF9F0A:(qsg>0?0xFF9EE858:(qsg<0?0xFFFF6B4A:0xFFFFFFFF))); t.setTextSize(17); t.setTypeface(Typeface.DEFAULT_BOLD); rtl(t);
+    t.setTextColor(personal?0xFFFF9F0A:(qsg>0?0xFFCCFF00:(qsg<0?0xFFFF6B4A:0xFFFFFFFF))); t.setTextSize(17); t.setTypeface(Typeface.DEFAULT_BOLD); rtl(t);
     box.addView(t,full());
     if(personal){
       TextView w=new TextView(this);
@@ -83,14 +83,14 @@ public class HkQuickActivity extends Activity {
     et.setHint("بابت چی بود؟ (شرح)"); et.setHintTextColor(0xFF8E8E93); et.setTextColor(0xFFFFFFFF); et.setTextSize(19);
     et.setSingleLine(true); et.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_CAP_SENTENCES); et.setImeOptions(EditorInfo.IME_ACTION_DONE);
     /* ۱.۳.۶۴: هایلایت آبی (همان آبی نرم‌افزار) تا فیلد شرح سریع پیدا شود */
-    /* ۱.۳.۹۸: فیلد «بابت چی بود؟» به رنگ نوع تراکنش: برداشت نارنجی، واریز سبز نرم‌افزار */ int etC=qsg>0?0xFF9EE858:(qsg<0?0xFFFF6B4A:0xFF08B5F5); GradientDrawable etBg=round((etC&0x00FFFFFF)|0x26000000,14); etBg.setStroke(Math.max(2,dp(1.5f)),etC); et.setBackground(etBg); et.setPadding(dp(14),dp(12),dp(14),dp(12)); et.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL); et.setTextDirection(View.TEXT_DIRECTION_RTL); et.setTextAlignment(View.TEXT_ALIGNMENT_GRAVITY);
+    /* ۱.۳.۹۸: فیلد «بابت چی بود؟» به رنگ نوع تراکنش: برداشت نارنجی، واریز سبز نرم‌افزار */ int etC=qsg>0?0xFFCCFF00:(qsg<0?0xFFFF6B4A:0xFF08B5F5); GradientDrawable etBg=round((etC&0x00FFFFFF)|0x26000000,14); etBg.setStroke(Math.max(2,dp(1.5f)),etC); et.setBackground(etBg); et.setPadding(dp(14),dp(12),dp(14),dp(12)); et.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL); et.setTextDirection(View.TEXT_DIRECTION_RTL); et.setTextAlignment(View.TEXT_ALIGNMENT_GRAVITY);
     /* ۱.۳.۴۵: نشانگر تایپ سفید (قبلاً مشکی و نامعلوم بود) */
     if(android.os.Build.VERSION.SDK_INT>=29){ GradientDrawable cur=new GradientDrawable(); cur.setColor(0xFFFFFFFF); cur.setSize(dp(2),dp(22)); et.setTextCursorDrawable(cur); }
     LinearLayout.LayoutParams lp2=new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,dp(54)); lp2.topMargin=dp(12);
     box.addView(et,lp2);
     LinearLayout row=new LinearLayout(this); row.setOrientation(LinearLayout.HORIZONTAL); row.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
     /* ۱.۳.۴۵: دو دکمهٔ هم‌اندازه با قلم هم‌سایز؛ «ثبت» سبز مات مبالغ درآمد نرم‌افزار */
-    Button ok=new Button(this); ok.setText("ثبت"); ok.setAllCaps(false); ok.setTextColor(0xFF10200A); ok.setTextSize(15); ok.setTypeface(Typeface.DEFAULT_BOLD); ok.setBackground(round(0xD99EE858,14));
+    Button ok=new Button(this); ok.setText("ثبت"); ok.setAllCaps(false); ok.setTextColor(0xFF10200A); ok.setTextSize(15); ok.setTypeface(Typeface.DEFAULT_BOLD); ok.setBackground(round(0xD9CCFF00,14));
     Button open=new Button(this); open.setText("باز کردن نرم‌افزار"); open.setAllCaps(false); open.setTextColor(0xFFFFFFFF); open.setTextSize(15); open.setTypeface(Typeface.DEFAULT_BOLD); open.setBackground(round(0xFF3A3A3C,14));
     LinearLayout.LayoutParams bl=new LinearLayout.LayoutParams(0,dp(50),1f); LinearLayout.LayoutParams bl2=new LinearLayout.LayoutParams(0,dp(50),1f); bl2.setMarginStart(dp(10));
     row.addView(ok,bl); row.addView(open,bl2);

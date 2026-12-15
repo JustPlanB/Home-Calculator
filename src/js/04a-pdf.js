@@ -274,7 +274,7 @@
        ===================================================================== */
     var HK_EXPORT_SECTIONS = [
       ['income', 'درآمدها'], ['expense', 'مخارج'], ['ledger', 'طلب و بدهی'],
-      ['projects', 'پروژه‌ها'], ['recurring', 'درآمدهای ثابت (با آرشیو)'], ['savings', 'پس‌انداز'], ['dong', 'دُنگ'], ['accounts', 'موجودی حساب‌ها']
+      ['projects', 'تنخواه‌ها'], ['recurring', 'درآمدهای ثابت (با آرشیو)'], ['savings', 'پس‌انداز'], ['dong', 'دُنگ'], ['accounts', 'موجودی حساب‌ها']
     ];
     var HK_EXPORT_RANGES = [['month', 'این ماه'], ['3m', '۳ ماه اخیر'], ['year', 'امسال'], ['all', 'همه']];
     var _hkExportOpts = null;
@@ -338,7 +338,7 @@
       if (r === '3m') base += '-3m'; else if (r === 'year') base = 'hesab-' + currentYear; else if (r === 'all') base = 'hesab-all';
       return base;
     }
-    /* ۱.۴.۱۴: دکمهٔ شیرِ هر باکس (پروژه، پس‌انداز، درآمد ثابت، قرض، دُنگ) = همان خروجی PDF منوی گزارش‌ها، برای همان مورد و کل بازه
+    /* ۱.۴.۱۴: دکمهٔ شیرِ هر باکس (تنخواه، پس‌انداز، درآمد ثابت، قرض، دُنگ) = همان خروجی PDF منوی گزارش‌ها، برای همان مورد و کل بازه
        (درآمد ثابت: همهٔ دوره‌های قرارداد). sec = کلید بخش، only = شناسه‌های همان مورد */
     async function hkShareExportPdf(sec, only, recId) {
       var prevOpts = _hkExportOpts, prevArc = _hkRecArc;
@@ -479,7 +479,7 @@
       /* ---- خلاصهٔ کارت‌ها ---- */
       /* ۱.۳.۴۷: تک‌کاربره: جدول «خلاصهٔ کارت‌ها» لازم نیست (همان سربرگ) */
       if (order.length > 1 && (want('income') || want('expense'))) {
-        var h = '<div class="pb sec"><div class="st">خلاصهٔ کارت‌ها <small>(مبالغ شخصی؛ سهم پروژه‌ها جدا حساب شده)</small></div><table><thead><tr><th style="width:28%">کارت</th><th>درآمد</th><th>مخارج</th><th>مانده</th><th>پرداخت‌نشده</th></tr></thead><tbody>';
+        var h = '<div class="pb sec"><div class="st">خلاصهٔ کارت‌ها <small>(مبالغ شخصی؛ سهم تنخواه‌ها جدا حساب شده)</small></div><table><thead><tr><th style="width:28%">کارت</th><th>درآمد</th><th>مخارج</th><th>مانده</th><th>پرداخت‌نشده</th></tr></thead><tbody>';
         var sI = 0, sE = 0, sU = 0;
         order.forEach(function (t) {
           var c = byCard[t]; sI += c.inc; sE += c.exp; sU += c.unpaidExp;
@@ -506,7 +506,7 @@
             var cat = '';
             if (!isInc) { try { var c = HKCategorizer.classify(r.desc, r); cat = c ? c.label : ''; } catch (e) {} }
             var proj = '';
-            try { var fc = rowFinancialContext(r); if (fc && fc.subjectName && fc.subjectId !== 'personal') proj = ' <span style="color:#666">(پروژه: ' + E(fc.subjectName) + ')</span>'; } catch (e2) {}
+            try { var fc = rowFinancialContext(r); if (fc && fc.subjectName && fc.subjectId !== 'personal') proj = ' <span style="color:#666">(تنخواه: ' + E(fc.subjectName) + ')</span>'; } catch (e2) {}
             body += '<tr><td class="c">' + toPersianDigits(i + 1) + '</td>' + hkExpDateTd(r, my || currentYear, mm || currentMonth) + '<td class="c tm">' + hkExpTime(r) + '</td><td>' + E(r.desc || '') + proj + '</td>' +
               (isInc ? '' : '<td class="c">' + E(cat) + '</td>') + '<td class="c">' + E(r.account || '') + '</td><td class="n">' + pdfMoney(amt) + '</td>' +
               '<td class="c' + (paid ? '' : ' un') + '">' + (paid ? '● ' + (isInc ? 'دریافت‌شده' : 'پرداخت‌شده') : '○ ' + (isInc ? 'دریافت‌نشده' : 'پرداخت‌نشده')) + '</td></tr>';
@@ -599,7 +599,7 @@
       /* ---- قرض (۱.۳.۷۳): هر رابطه با همهٔ ردیف‌هایی که در نرم‌افزار دیده می‌شوند، تاریخ کامل، ساعت، وضعیت تسویه و مانده ---- */
       var pairs = []; try { pairs = ledgerPairNets() || []; } catch (e) {}
       var lgs = []; try { lgs = hkExpLedgerData(months); } catch (e) {}
-      /* ۱.۴.۱۴: دامنهٔ خروجیِ دکمهٔ شیرِ یک باکس (O.only): فقط همان رابطه/پروژه/پس‌انداز/گروه */
+      /* ۱.۴.۱۴: دامنهٔ خروجیِ دکمهٔ شیرِ یک باکس (O.only): فقط همان رابطه/تنخواه/پس‌انداز/گروه */
       if (O.only && O.only.ledger) { lgs = lgs.filter(function (g) { return O.only.ledger.indexOf(g.id) >= 0; }); pairs = []; }
       if ((pairs.length || lgs.length) && want('ledger')) {
         var withBy = lgs.some(function (g) { return g.withBy; });
@@ -628,7 +628,7 @@
         lh += '</tbody></table><div class="note">ردیف‌های تسویه‌نشدهٔ ماه‌های قبل هم (مثل جدول قرض در نرم‌افزار) آمده‌اند؛ ردیف تسویه‌شده در مانده حساب نمی‌شود.</div>';
         B.push({ html: lh + '</div>', split: true });
       }
-      /* ---- پروژه‌ها: واریزی‌ها، مخارج و وضعیت طلب/بدهی هر پروژه (همهٔ ماه‌ها) ---- */
+      /* ---- تنخواه‌ها: واریزی‌ها، مخارج و وضعیت طلب/بدهی هر تنخواه (همهٔ ماه‌ها) ---- */
       var subs = [];
       try { subs = (loadFinancialSubjects() || []).filter(function (x) { return x && x.id && x.id !== 'personal'; }); } catch (e) {}
       var rowDate = function (r) {
@@ -655,9 +655,9 @@
         var rep = null; try { rep = computeSubjectReport(sub.id); } catch (e) {}
         if (!rep) return;
         var dep = Number(rep.received) || 0, ex = Number(rep.totalExpense != null ? rep.totalExpense : rep.totalCost) || 0, net = dep - ex;
-        var status = net > 0 ? 'پروژه ' + pdfMoney(net) + ' تومان طلب دارد' : net < 0 ? 'پروژه ' + pdfMoney(-net) + ' تومان بدهکار است' : 'پروژه تسویه است';
+        var status = net > 0 ? 'تنخواه ' + pdfMoney(net) + ' تومان طلب دارد' : net < 0 ? 'تنخواه ' + pdfMoney(-net) + ' تومان بدهکار است' : 'تنخواه تسویه است';
         var pc = '#5b6b7a'; try { pc = getProjectHighlightMeta(sub.highlightColor).accent || pc; } catch (eC) {}
-        var head = '<div class="st" style="border-right:7px solid ' + pc + '"><span class="swatch" style="background:' + pc + '"></span>پروژهٔ ' + E(sub.name || '—') + ' <small>همهٔ ماه‌ها</small></div>' +
+        var head = '<div class="st" style="border-right:7px solid ' + pc + '"><span class="swatch" style="background:' + pc + '"></span>تنخواهٔ ' + E(sub.name || '—') + ' <small>همهٔ ماه‌ها</small></div>' +
           '<div class="kpis" style="margin-bottom:6px"><div class="kpi"><div class="l">جمع واریزی</div><div class="v">' + pdfMoney(dep) + '</div></div>' +
           '<div class="kpi"><div class="l">جمع مخارج</div><div class="v">' + pdfMoney(ex) + '</div></div>' +
           '<div class="kpi" style="flex:1.6"><div class="l">وضعیت</div><div class="v" style="direction:rtl;text-align:right;font-size:12px">' + status + '</div></div></div>';
@@ -665,7 +665,7 @@
         var outs = (rep.rows || []).filter(function (x) { return x.tab === 'expense'; });
         var depT = txTable(ins, 'واریزی‌ها', 'inc');
         B.push({ html: depT.replace('<div class="pb">', '<div class="pb sec">' + head), split: ins.length > 0 });
-        B.push({ html: txTable(outs, 'مخارج پروژه', 'exp'), split: outs.length > 0 });
+        B.push({ html: txTable(outs, 'مخارج تنخواه', 'exp'), split: outs.length > 0 });
       });
       /* ---- پس‌انداز (ارز و طلا): جدا از موجودی کل ---- */
       var sv = want('savings') ? savingsExportData() : null;

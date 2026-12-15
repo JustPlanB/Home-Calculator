@@ -22,7 +22,7 @@ const CASES = [
   ['بیمه شخص ثالث را پیدا کن', ['transactions.search'], { text: 'بیمه' }],
   ['هزینه‌های امسال به تفکیک ماه', ['transactions.group'], {}],
   ['درآمد و هزینه این ماه را با ماه قبل مقایسه کن', ['reports.compare'], {}],
-  ['پروژه‌ها را نشان بده', ['projects.list'], {}],
+  ['تنخواه‌ها را نشان بده', ['projects.list'], {}],
   ['چه حساب‌هایی دارم؟', ['accounts.list'], {}],
   ['دسته‌ها چی هستند؟', ['categories.summary'], {}],
   ['قسط‌های دی ماه را بگو', ['transactions.aggregate', 'transactions.search'], { month: 10 }],

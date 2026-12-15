@@ -39,7 +39,7 @@
        تا موتور بخش ثابت را یک بار پردازش کند و برای سؤال‌های بعدی نگه دارد (cache_prompt). هیچ دادهٔ کاربر در پرامپت نیست. */
     var HK_ASST_TOOL_HINT = {
       'transactions.aggregate': 'جمع و تعداد و میانگین', 'transactions.search': 'پیدا کردن تراکنش', 'transactions.group': 'گروه‌بندی',
-      'reports.compare': 'مقایسهٔ دو ماه', 'projects.list': 'فهرست پروژه‌ها', 'projects.summary': 'خلاصهٔ یک پروژه',
+      'reports.compare': 'مقایسهٔ دو ماه', 'projects.list': 'فهرست تنخواه‌ها', 'projects.summary': 'خلاصهٔ یک تنخواه',
       'categories.summary': 'دسته‌ها', 'accounts.list': 'حساب‌ها', 'months.summary': 'ماه‌های ثبت‌شده'
     };
     function hkAsstLocalReadOnlyTools() {

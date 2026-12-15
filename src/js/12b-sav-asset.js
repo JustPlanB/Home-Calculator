@@ -455,7 +455,7 @@
         box.appendChild(el);
       });
     }
-    /* ۱.۴.۰: فیلد «پس‌انداز جدید» و «یادآور جدید» (مثل «پروژه جدید»): نوشته + «افزودن» */
+    /* ۱.۴.۰: فیلد «پس‌انداز جدید» و «یادآور جدید» (مثل «تنخواه جدید»): نوشته + «افزودن» */
     function hkSavNewFromField() {
       var inp = document.getElementById('svNewName'), t = String(inp && inp.value || '').trim();
       var pre = {};
@@ -1437,7 +1437,7 @@
         '<div class="rec-arch-sum">' +
           '<div>جمع دریافتی<br><b class="rec-green">' + formatNum(sum) + '</b></div>' +
           '<div>دریافت‌شده<br><b class="rec-green">' + toPersianDigits(String(paid.length)) + '</b></div>' +
-          '<div>دریافت نشده<br><b style="color:var(--unpaid-c, #ffec0a);">' + toPersianDigits(String(unpaid.length)) + '</b></div>' +
+          '<div>دریافت نشده<br><b style="color:var(--unpaid-c, #FFC800);">' + toPersianDigits(String(unpaid.length)) + '</b></div>' +
         '</div></div>';
       var body = '<div style="overflow:auto;flex:1;padding:4px 10px 8px;">';
       if (folderView) {

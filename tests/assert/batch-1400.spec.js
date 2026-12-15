@@ -1,6 +1,6 @@
 // ۱.۴.۰: سربرگ صفحه‌ها (آیکون بک + نام)، زیرصفحه‌ها تمام‌صفحه با ورق خوردن، بازگشت به صفحهٔ اصلی بی ورق خوردن،
 // صفحه‌های داخل‌باکسی تمام‌صفحه (پیامک‌های ثبت‌نشده، ماهی که گذشت، سطل زباله، پشتیبان‌گیری، آمار)، خروجی دوباره پنجره،
-// «حساب‌های من» از نو، فیلدهای «… جدید»، یادآور در منو، باکس‌های یک‌شکل، درآمد ثابت مثل پروژه‌ها، قرض، رنگ پروژه‌ها،
+// «حساب‌های من» از نو، فیلدهای «… جدید»، یادآور در منو، باکس‌های یک‌شکل، درآمد ثابت مثل تنخواه‌ها، قرض، رنگ تنخواه‌ها،
 // ویرایش ردیف، حساب‌های مسدود، جیب به جیب با کارمزد. فقط دادهٔ مصنوعی.
 const fs = require('fs');
 const path = require('path');
@@ -56,13 +56,13 @@ async function fresh(b) {
     onBackGuard(); await w(400);
     return out;
   });
-  const names = { openPrefsModal: 'شخصی‌سازی', openSubjectsModal: 'پروژه‌ها', openTrashModal: 'سطل زباله', openSavingsModal: 'پس‌انداز', openUserRemindersModal: 'یادآور', openBankAccountsModal: 'انتخاب حساب بانکی', openStatsSheet: 'آمار', openRecurringFromMenu: 'درآمدهای ثابت', askBackupParts: 'پشتیبان‌گیری', /* ۱.۴.۳: نام صفحه همان نام منو */ };
+  const names = { openPrefsModal: 'شخصی‌سازی', openSubjectsModal: 'تنخواه‌ها', openTrashModal: 'سطل زباله', openSavingsModal: 'پس‌انداز', openUserRemindersModal: 'یادآور', openBankAccountsModal: 'انتخاب حساب بانکی', openStatsSheet: 'آمار', openRecurringFromMenu: 'درآمدهای ثابت', askBackupParts: 'پشتیبان‌گیری', /* ۱.۴.۳: نام صفحه همان نام منو */ };
   const bad = Object.keys(names).filter(n => !(H[n] && H[n].title === names[n] && H[n].right && H[n].order && H[n].top && H[n + '_closed']));
   ok(!bad.length, 'بالای هر صفحه سمت راست: اول آیکون بک، جلویش نام صفحه؛ زدنش صفحه را می‌بندد' + (bad.length ? ' — ' + bad.map(n => n + ':' + JSON.stringify(H[n])).join(' ') : ''));
   ok(H.noGhostHome, 'بازگشت به صفحهٔ اصلی بی ورق خوردن (مثل قبل)');
   ok(H.exportBox, 'خروجی اکسل/PDF: فقط همان دو گزینه روی صفحه، بی صفحهٔ جدا');
 
-  console.log('• زیرصفحه (یک پروژه) و صفحه‌های داخل‌باکسی');
+  console.log('• زیرصفحه (یک تنخواه) و صفحه‌های داخل‌باکسی');
   const Z = await page.evaluate(async () => {
     const w = ms => new Promise(r => setTimeout(r, ms));
     const out = {};
@@ -99,10 +99,10 @@ async function fresh(b) {
     onBackGuard(); await w(600);
     return out;
   });
-  ok(/^پروژه جدید \(مثلاً: /.test(Z.label || ''), 'پروژه‌ها: راهنمای داخل فیلد «پروژه جدید (مثلاً: …)»');
-  ok(Z.cardRaised && Z.centered, 'باکس پروژه سایه‌دار (برجسته) و نام/وضعیت وسط عمودی (' + Z.cardRaised + '/' + Z.centered + ')');
-  ok(Z.sub.page && Z.sub.anim && Z.subFull && /ویلا شمال|دفتر/.test(Z.subTitle || ''), 'زدن یک پروژه: صفحهٔ کامل با ورق خوردن و نام پروژه بالای آن (' + Z.subTitle + ')');
-  ok(Z.backToList, 'بازگشت از پروژه: همان فهرست پروژه‌ها');
+  ok(/^تنخواه جدید \(مثلاً: /.test(Z.label || ''), 'تنخواه‌ها: راهنمای داخل فیلد «تنخواه جدید (مثلاً: …)»');
+  ok(Z.cardRaised && Z.centered, 'باکس تنخواه سایه‌دار (برجسته) و نام/وضعیت وسط عمودی (' + Z.cardRaised + '/' + Z.centered + ')');
+  ok(Z.sub.page && Z.sub.anim && Z.subFull && /ویلا شمال|دفتر/.test(Z.subTitle || ''), 'زدن یک تنخواه: صفحهٔ کامل با ورق خوردن و نام تنخواه بالای آن (' + Z.subTitle + ')');
+  ok(Z.backToList, 'بازگشت از تنخواه: همان فهرست تنخواه‌ها');
   ok(Z.recap, '«ماهی که گذشت»: باکس بزرگ بیرونی برداشته شد، کارت‌ها روی صفحه');
   ok(Z.trash && Z.stats, 'سطل زباله تا پایین؛ آمار با پس‌زمینهٔ بقیهٔ صفحه‌ها');
 
@@ -144,7 +144,7 @@ async function fresh(b) {
   ok(/سکه امامی/.test(F.svPre || '') && F.urPre === 'بیمه بدنه' && F.dgPre, 'نوشتهٔ فیلد در پنجرهٔ ساخت همان‌جا آمده');
   ok(F.menuRem, 'یادآور در «بخش‌ها»ی منوی همبرگری');
 
-  console.log('• درآمد ثابت، قرض، رنگ پروژه‌ها');
+  console.log('• درآمد ثابت، قرض، رنگ تنخواه‌ها');
   const R = await page.evaluate(async () => {
     const w = ms => new Promise(r => setTimeout(r, ms));
     const out = {};
@@ -178,19 +178,19 @@ async function fresh(b) {
     out.ledFab = /inset/.test(getComputedStyle(fab).boxShadow) && getComputedStyle(fab).opacity === '1';
     out.ledMask = getComputedStyle(document.querySelector('#featureSheet .feature-sheet-body')).maskImage;
     onBackGuard(); await w(600);
-    /* رنگ پروژه‌ها: ۴ تای اول همان، بقیه پاستلی، بی تکرار */
+    /* رنگ تنخواه‌ها: ۴ تای اول همان، بقیه پاستلی، بی تکرار */
     _financialSubjects = []; for (let i = 1; i <= 17; i++) { document.getElementById('subjectNewName').value = 'پ' + i; addSubjectFromModal(); }
     const L = loadFinancialSubjects().map(s => getProjectHighlightMeta(s.highlightColor).accent);
     out.colors = L.slice(0, 4).join(',') === '#d000ff,#00e8ff,#f5ff33,#ff6a00' && new Set(L).size === L.length;
     out.pastel = L.slice(4).every(h => { const n = parseInt(h.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, bb = n & 255; return Math.min(r, g, bb) >= 140; });
     return out;
   });
-  ok(R.rec && R.recRaised, 'درآمد ثابت مثل پروژه‌ها: باکس بیرونی دیده نمی‌شود، بیش از ۷ درآمد در همان فضا اسکرول، باکس‌ها سایه‌دار (' + R.recD + '/' + R.recRaised + ')');
+  ok(R.rec && R.recRaised, 'درآمد ثابت مثل تنخواه‌ها: باکس بیرونی دیده نمی‌شود، بیش از ۷ درآمد در همان فضا اسکرول، باکس‌ها سایه‌دار (' + R.recD + '/' + R.recRaised + ')');
   ok(R.raxPage && R.raxSwipe, 'خروجی درآمد ثابت: تمام‌صفحه، بی ضربدر، نام و بک بالا؛ اکسل/PDF با کشیدن افقی');
   ok(R.ledList, 'قرض: بیش از ۴ رابطه فقط فهرست روابط اسکرول می‌شود (صفحه ثابت)');
   ok(R.ledLines, 'قرض: خط‌کشی ستون‌ها؛ قاب جدول به اندازهٔ ردیف‌ها (یک ردیف = قاب کوتاه)');
   ok(R.ledFab && (R.ledMask === 'none' || !R.ledMask), 'قرض: دکمهٔ ردیف تازه فرورفته و هیچ‌وقت کم‌رنگ');
-  ok(R.colors && R.pastel, 'رنگ پروژه‌ها: ۴ رنگ اول همان، بعدی‌ها پاستلی و هیچ دو پروژه‌ای هم‌رنگ نیست');
+  ok(R.colors && R.pastel, 'رنگ تنخواه‌ها: ۴ رنگ اول همان، بعدی‌ها پاستلی و هیچ دو تنخواه‌ای هم‌رنگ نیست');
 
   console.log('• ویرایش ردیف، حساب‌های مسدود، جیب به جیب');
   const E = await page.evaluate(async () => {

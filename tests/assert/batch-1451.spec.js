@@ -45,10 +45,10 @@ function ok(c, m) { if (c) { passed++; console.log('  ✓ ' + m); } else { faile
     applyTheme('dark');
     return o;
   });
-  ok(T.d === 'rgb(158, 232, 88)' && T.l === 'rgb(23, 131, 74)', 'دایرهٔ موجودی: رنگ مبلغ با تغییر تم بی‌درنگ عوض می‌شود (' + T.d + ' → ' + T.l + ')');
+  ok(T.d === 'rgb(204, 255, 0)' && T.l === 'rgb(23, 131, 74)', 'دایرهٔ موجودی: رنگ مبلغ با تغییر تم بی‌درنگ عوض می‌شود (' + T.d + ' → ' + T.l + ')');
   ok(T.ln === 'rgb(220, 38, 38)' && T.dn === 'rgb(255, 107, 74)', 'موجودی منفی: قرمز مخصوص هر تم (' + T.ln + ' / ' + T.dn + ')');
   ok(!T.rd || T.rd !== T.rl, 'مبلغ ردیف‌ها با تم عوض می‌شود (' + T.rd + ' → ' + T.rl + ')');
-  ok(T.v1 === '#9ee858,#ff6b4a,#ffec0a,#bc2402' && T.v2 === '#17834a,#dc2626,#a87a00,#dc2626', 'متغیرهای رنگ مبلغ ردیف‌ها در هر دو تم: ' + T.v1 + ' | ' + T.v2);
+  ok(T.v1 === '#CCFF00,#ff6b4a,#FFC800,#bc2402' && T.v2 === '#17834a,#dc2626,#a87a00,#dc2626', 'متغیرهای رنگ مبلغ ردیف‌ها در هر دو تم: ' + T.v1 + ' | ' + T.v2);
   const Pm = await page.evaluate(async () => {
     const w = ms => new Promise(r => setTimeout(r, ms)), o = {}, td = getTodayPersian();
     const c = document.getElementById('homeBalanceCircle'), lab = () => c.querySelector('.hbc-label').textContent;

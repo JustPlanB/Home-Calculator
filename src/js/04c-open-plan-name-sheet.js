@@ -708,7 +708,7 @@
       });
     }
     function hkSlideBox(el, open, setOpen, gap) { hkSlideParts(el, function () { return [el]; }, open, setOpen, gap); }
-    /* ۱.۳.۹۱: جابه‌جایی بین تب‌ها در هر باکس: اگر اندازهٔ باکس (ارتفاع یا پهنا) با تب تازه عوض شود، با همان حرکت نرم فیلد پروژه
+    /* ۱.۳.۹۱: جابه‌جایی بین تب‌ها در هر باکس: اگر اندازهٔ باکس (ارتفاع یا پهنا) با تب تازه عوض شود، با همان حرکت نرم فیلد تنخواه
        در ثبت تراکنش (۰٫۴۵ ثانیه) از اندازهٔ قبلی به اندازهٔ تازه می‌رود. تب‌های اصلی صفحه (درآمد، مخارج، …) شامل نیستند. */
     var HK_TAB_SEG = '.hk-re-seg, .sms-seg, .date-seg, .rec-due-seg, .fam-seg, .st-seg, .hk-unr-seg, [role="tablist"]';
     var HK_TAB_BOX = '.modal-box, .backup-pick-panel, [role="dialog"]';
@@ -730,7 +730,7 @@
     document.addEventListener('click', function (e) {
       var t = e.target, bt = t && t.closest ? t.closest('button, [role="tab"]') : null; if (!bt) return;
       var seg = bt.closest(HK_TAB_SEG); if (!seg) return;
-      /* اولویت دسته‌ها اندازهٔ ثابت دارد؛ شخصی/پروژهٔ ثبت تراکنش حرکت خودش را دارد */
+      /* اولویت دسته‌ها اندازهٔ ثابت دارد؛ شخصی/تنخواهٔ ثبت تراکنش حرکت خودش را دارد */
       if (seg.matches('.hk-pri-tabs, .sms-acct-seg')) return;
       var box = seg.closest(HK_TAB_BOX); if (!box) return;
       var r0 = box.getBoundingClientRect();

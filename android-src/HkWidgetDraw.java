@@ -267,8 +267,8 @@ final class HkWidgetDraw {
 
   private static int muted(Data d){ return d.light?Color.parseColor("#6e6e76"):Color.parseColor("#98989f"); }
   private static int text(Data d){ return d.light?Color.parseColor("#1c1c1e"):Color.WHITE; }
-  /* ۱.۳.۸۳: رنگ‌های ثابت نرم‌افزار (CLAUDE.md): درآمد ‎#9ee858 / روشن ‎#17834a، مخارج ‎#ff6b4a / روشن ‎#dc2626 */
-  static int incC(boolean light){ return light?0xFF17834A:0xFF9EE858; }
+  /* ۱.۳.۸۳: رنگ‌های ثابت نرم‌افزار (CLAUDE.md): درآمد ‎#CCFF00 / روشن ‎#17834a، مخارج ‎#ff6b4a / روشن ‎#dc2626 */
+  static int incC(boolean light){ return light?0xFF17834A:0xFFCCFF00; }
   static int expC(boolean light){ return light?0xFFDC2626:0xFFFF6B4A; }
   private static int balColor(Data d){
     if(d.mask) return text(d);
@@ -300,7 +300,7 @@ final class HkWidgetDraw {
   static int capColor(int pct, boolean light){
     if(pct<15) return expC(light);
     if(pct<30) return 0xFFFF9F0A;
-    if(pct<50) return light ? 0xFFE0B800 : 0xFFFFEC0A;
+    if(pct<50) return light ? 0xFFE0B800 : 0xFFFFC800;
     return incC(light);
   }
   /** سفید یا مشکیِ پرکنتراست‌تر روی یک رنگ پس‌زمینه */
@@ -471,7 +471,7 @@ final class HkWidgetDraw {
       int col=d.mask?text(d):("1".equals(r[2])?expC(d.light):incC(d.light));
       Paint vp=paint(BOLD,fit(BOLD,u*rowR,val,aw*0.52f),col,Paint.Align.LEFT);
       cv.drawText(val, padX, y+NUM_A*u, vp);
-      /* نقطه(های) رنگ پروژه درست جلوی عدد موجودی (مثل موجودی آنی نرم‌افزار) */
+      /* نقطه(های) رنگ تنخواه درست جلوی عدد موجودی (مثل موجودی آنی نرم‌افزار) */
       if(!d.mask && r.length>4 && r[4]!=null && r[4].length()>0){
         float dr=Math.max(2.2f*k, ls*0.17f), dx=padX+vp.measureText(val)+dr+5*k, dy=y+NUM_A*u-ls*0.32f;
         for(String hc: r[4].split(",")){

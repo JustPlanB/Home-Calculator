@@ -1,6 +1,6 @@
 // ۱.۴.۳: «بستن/انصراف» در هیچ‌جا نیست (برگشت همان کار را می‌کند)، فیلدهای «… جدید» با آیکون بعلاوه زیر آخرین مورد،
 // نام بالای هر صفحه = نام همان گزینه در منو، ثبت تکی/گروهی، حساب بانکی دلخواه، پرسش پیوست پشتیبان، امنیت (کلید روشن/خاموش)،
-// «اندازه فونت»، راهنماها در ⓘ، آمار (فلش‌ها، مبلغ نارنجی)، قرض، جدول پروژه، PDF درآمد ثابت، «گزارش اشکال» پنهان، ویجت‌ها. فقط دادهٔ مصنوعی.
+// «اندازه فونت»، راهنماها در ⓘ، آمار (فلش‌ها، مبلغ نارنجی)، قرض، جدول تنخواه، PDF درآمد ثابت، «گزارش اشکال» پنهان، ویجت‌ها. فقط دادهٔ مصنوعی.
 const { chromium } = require('playwright');
 const INDEX = require('../lib/index-url');
 const androidSource = require('../lib/android-src');
@@ -32,7 +32,7 @@ const allErrors = [];
     const o = {};
     const L = loadFinancialSubjects(); L.push({ id: 'pa', name: 'ویلا', highlightColor: PROJECT_HIGHLIGHT_PALETTE[1].id }); saveFinancialSubjects();
     const out = {};
-    for (const [fn, inp, ph] of [['openSubjectsModal', '#subjectNewName', 'پروژه جدید (مثلاً: سهراب/ساختمان آسمان)'], ['openSavingsModal', '#svNewName', 'پس‌انداز جدید'], ['openUserRemindersModal', '#urNewName', 'یادآور جدید'], ['openDongModal', '.hk-dg-newin', 'گروه جدید']]) {
+    for (const [fn, inp, ph] of [['openSubjectsModal', '#subjectNewName', 'تنخواه جدید (مثلاً: سهراب/ساختمان آسمان)'], ['openSavingsModal', '#svNewName', 'پس‌انداز جدید'], ['openUserRemindersModal', '#urNewName', 'یادآور جدید'], ['openDongModal', '.hk-dg-newin', 'گروه جدید']]) {
       window[fn](); await w(900);
       const pg = [...document.querySelectorAll('.hk-page')].find(x => x.getClientRects().length);
       const i = pg.querySelector(inp), row = i && i.closest('.hk-newf'), plus = row && row.querySelector('.hk-newf-add');
@@ -41,7 +41,7 @@ const allErrors = [];
       onBackGuard(); await w(700);
     }
     o.fields = out;
-    /* «+» پروژه می‌سازد */
+    /* «+» تنخواه می‌سازد */
     openSubjectsModal(); await w(800);
     document.getElementById('subjectNewName').value = 'سفر'; document.querySelector('#subjectsModal .hk-newf-add').click(); await w(400);
     o.addProj = loadFinancialSubjects().some(s => s.name === 'سفر');
@@ -73,7 +73,7 @@ const allErrors = [];
     return o;
   });
   Object.keys(A.fields).forEach(k => ok(!A.fields[k].closeVis /* ۱.۴.۵: فیلد «… جدید» جایش را به مربع آبی داد */, k + ': فیلد «… جدید» با آیکون بعلاوه، بی دکمهٔ بستن/انصراف/افزودن'));
-  ok(A.addProj /* ۱.۴.۵ */, 'زدن «+» پروژه را می‌سازد؛ فیلد درست زیر آخرین مورد است');
+  ok(A.addProj /* ۱.۴.۵ */, 'زدن «+» تنخواه را می‌سازد؛ فیلد درست زیر آخرین مورد است');
   ok(A.sms.bb.indexOf('بستن') < 0 && A.sms.sameRow && A.sms.tall, 'ثبت تکی/گروهی: «ثبت گروهی» جای «بستن»؛ جای متن بلند می‌ماند (' + A.sms.bb.join('،') + ')');
   ok(A.hidden && A.backCancel, '«انصراف» پنهان؛ دکمهٔ کنارش تمام‌عرض؛ برگشت همان کار «انصراف» را می‌کند');
   ok(A.confirmKeep, 'پرسش «بلی/خیر» دست نخورده');
@@ -158,7 +158,7 @@ const allErrors = [];
   ok(C.hiddenBefore && C.shown && C.on, '«گزارش اشکال» پنهان است و با هفت بار زدن روی عنوان پیدا می‌شود');
   ok(C.log, 'گزارش اشکال باز شدن صفحه، برگشت، ورق خوردن و لایه‌ها را ثبت می‌کند');
 
-  console.log('• آمار، قرض، پروژه، PDF درآمد ثابت');
+  console.log('• آمار، قرض، تنخواه، PDF درآمد ثابت');
   await page.evaluate(() => {
     const t = hkMainTitle(); const R = (tab, o) => Object.assign(emptyRow(tab), o);
     findSectionByTitle('expense', t).rows = [R('expense', { day: '2', desc: 'نان', amount: 1270000, status: 'paid' }), R('expense', { day: '3', desc: 'تاکسی', amount: 1450000, status: 'paid' })];
@@ -188,7 +188,7 @@ const allErrors = [];
   });
   ok(E.recPdf, 'PDF آرشیو درآمد ثابت: ستون اول «ردیف» هر درآمد؛ هر درآمد یک بلوک جدا (رنگ و خط پررنگ)');
   ok(E.led, 'قرض: جدول به اندازهٔ ردیف‌ها؛ زدن روی خانه قاب و نشانگر تایپ ندارد');
-  ok(E.proj, 'جدول پروژه: ردیف عنوان کاملاً مات (ردیف‌ها از لایش دیده نمی‌شوند)');
+  ok(E.proj, 'جدول تنخواه: ردیف عنوان کاملاً مات (ردیف‌ها از لایش دیده نمی‌شوند)');
 
   await b.close();
   const errs = allErrors.filter(m => !/ResizeObserver/.test(m));

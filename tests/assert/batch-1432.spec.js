@@ -19,7 +19,7 @@ function ok(c, m) { if (c) { passed++; console.log('  ✓ ' + m); } else { faile
     const cy = currentYear, cm = currentMonth; let py = cy, pm = cm - 1; if (pm < 1) { pm = 12; py = cy - 1; }
     const title = hkMainTitle() || 'من';
     const mk = (exp, inc) => { const pd = emptyPeriodData(); pd.expense.sections = [{ id: 'E', title: title, rows: exp }]; pd.income.sections = [{ id: 'I', title: title, rows: inc || [] }]; return pd; };
-    const proj = row({ id: 'e3', day: '4', desc: 'خرید پروژه', amount: 70000, financialContext: { classification: 'third_party', accountType: 'project', subjectId: 'p1', subjectName: 'پروژهٔ آزمون', fundingSource: 'subject', projectAmount: 70000, personalAdvanceAmount: 0 } });
+    const proj = row({ id: 'e3', day: '4', desc: 'خرید تنخواه', amount: 70000, financialContext: { classification: 'third_party', accountType: 'project', subjectId: 'p1', subjectName: 'تنخواهٔ آزمون', fundingSource: 'subject', projectAmount: 70000, personalAdvanceAmount: 0 } });
     const cur = mk([
       row({ id: 'e1', day: '2', desc: 'بنزین', amount: 100000 }),
       row({ id: 'e2', day: '3', desc: 'نان', amount: 50000, status: 'unpaid' }),
@@ -51,14 +51,14 @@ function ok(c, m) { if (c) { passed++; console.log('  ✓ ' + m); } else { faile
   ok(R.count === 3, 'فقط ردیف‌های دارای مبلغ شمرده می‌شوند (۳ از ۵ ردیف)');
   ok(R.incomplete === 1, 'ردیف ناقص (شرح بدون مبلغ) جدا گزارش می‌شود و ردیف کاملاً خالی نه');
   ok(R.unpaidE === 50000, 'مبلغ پرداخت‌نشده جدا محاسبه می‌شود');
-  ok(R.card && R.card.total === 150000 && R.card.unpaid === 50000, 'عدد کارت اصلی = همان personTotals (پرداخت‌شده+نشده، بدون ردیف پروژه‌ای)');
-  ok(R.card && R.card.allTotal === 220000 && R.card.projectRows === 1, 'جمع همهٔ ردیف‌ها و تعداد ردیف پروژه‌ای برای توضیح تفاوت');
+  ok(R.card && R.card.total === 150000 && R.card.unpaid === 50000, 'عدد کارت اصلی = همان personTotals (پرداخت‌شده+نشده، بدون ردیف تنخواه‌ای)');
+  ok(R.card && R.card.allTotal === 220000 && R.card.projectRows === 1, 'جمع همهٔ ردیف‌ها و تعداد ردیف تنخواه‌ای برای توضیح تفاوت');
   ok(R.cardInc && R.cardInc.total === 900000 && R.cardInc.unpaid === 0, 'درآمد هم طبق کارت');
   ok(R.allCount === 4 && R.minAmt === 50000, 'کمترین مبلغ، ردیف صفر را به‌حساب نمی‌آورد');
   ok(R.search.count === 4 && R.search.incomplete === 1, 'جست‌وجو هم فقط ردیف‌های دارای مبلغ را می‌شمارد و ناقص را جدا می‌گوید');
   const T1 = R.t1.text || '';
   ok(/طبق کارت اصلی/.test(T1) && /پرداخت‌نشده/.test(T1), 'پاسخ «خرج من»: عدد کارت + پرداخت‌نشده جدا');
-  ok(/ردیف پروژه‌ای/.test(T1) && /جمع همهٔ ردیف‌ها/.test(T1), 'علت تفاوت با همهٔ ردیف‌ها گفته می‌شود');
+  ok(/ردیف تنخواه‌ای/.test(T1) && /جمع همهٔ ردیف‌ها/.test(T1), 'علت تفاوت با همهٔ ردیف‌ها گفته می‌شود');
   ok(/ردیف ناقص/.test(T1), 'ردیف ناقص در پاسخ اعلام می‌شود');
   ok(/ردیف ناقص/.test(R.t2.text || '') && !/ردیف ناقص[^\n]*۰/.test(R.t2.text || ''), 'پاسخ تعداد: ردیف ناقص جدا (و فقط وقتی هست)');
   ok(/طبق همهٔ ردیف‌ها/.test(R.t3.text || '') && !/طبق کارت اصلی/.test(R.t3.text || ''), 'ماه غیر از ماه باز: مبنا صریح (همهٔ ردیف‌ها) و ادعای کارت نمی‌شود');

@@ -7,9 +7,9 @@ const argv = process.argv.slice(2), opt = (k, d) => { const i = argv.indexOf('--
 const PER = +opt('rows-per-month', 300), WORDS = ['نان', 'اسنپ', 'کافه', 'بنزین', 'رستوران', 'دارو', 'کتاب', 'سینما', 'قبض', 'اجاره', 'حقوق', 'پاداش', 'مصالح', 'کارگر', 'طراحی'];
 const rows = []; let k = 0;
 for (let mi = 0; mi < 24; mi++) { const y = 1404 + Math.floor((mi + 3) / 12), m = ((mi + 3) % 12) + 1;
-  for (let i = 0; i < PER; i++) { k++; const inc = i % 17 === 0, w = WORDS[(k * 7) % WORDS.length] + (k % 5 === 0 ? ' ' + (k % 40) : ''); rows.push([y, m, 1 + (k % 28), inc ? 'income' : 'expense', w, 1000 * (1 + (k * 13) % 900), i % 11 === 0 ? 'پروژه' + (1 + k % 4) : undefined]); } }
-const SPEC = { code: 'PERF11', rows: rows.filter((r) => true).map((r) => r[6] ? r : r.slice(0, 6)), projects: [1, 2, 3, 4].map((i) => ({ id: 'pp' + i, name: 'پروژه' + i })) };
-const QS = ['خرج این ماه چقدر شد؟', 'اسنپ چقدر شد', '۵ تا بیشترین خرج', 'مقایسه خرج مهر و آبان', 'چقدر برای پروژه پروژه1 خرج کردم؟', 'به تفکیک دسته', 'سلام', 'برو به منوی قرض', 'چه تاریخی است؟', 'چطور کمتر خرج کنم؟'];
+  for (let i = 0; i < PER; i++) { k++; const inc = i % 17 === 0, w = WORDS[(k * 7) % WORDS.length] + (k % 5 === 0 ? ' ' + (k % 40) : ''); rows.push([y, m, 1 + (k % 28), inc ? 'income' : 'expense', w, 1000 * (1 + (k * 13) % 900), i % 11 === 0 ? 'تنخواه' + (1 + k % 4) : undefined]); } }
+const SPEC = { code: 'PERF11', rows: rows.filter((r) => true).map((r) => r[6] ? r : r.slice(0, 6)), projects: [1, 2, 3, 4].map((i) => ({ id: 'pp' + i, name: 'تنخواه' + i })) };
+const QS = ['خرج این ماه چقدر شد؟', 'اسنپ چقدر شد', '۵ تا بیشترین خرج', 'مقایسه خرج مهر و آبان', 'چقدر برای تنخواه تنخواه1 خرج کردم؟', 'به تفکیک دسته', 'سلام', 'برو به منوی قرض', 'چه تاریخی است؟', 'چطور کمتر خرج کنم؟'];
 const avg = (a) => a.reduce((s, x) => s + x, 0) / a.length, p95 = (a) => a.slice().sort((x, y) => x - y)[Math.floor(a.length * 0.95)];
 (async () => {
   const h = await F.open(); const t0 = Date.now(); await h.load(SPEC); const loadMs = Date.now() - t0;
