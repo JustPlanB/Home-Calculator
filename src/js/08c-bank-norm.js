@@ -437,6 +437,8 @@
       } catch (e) {}
     }
     function hkInstCards() {
+      /* ۱.۴.۵۷: اولین باز شدن: کارت‌های قسط (که خودکار خوانده می‌شوند) تا «پیدا کن» (پایان راه‌اندازی اولیه) هیچ‌جا نشان داده نمی‌شوند */
+      try { if (localStorage.getItem(STORAGE_KEY + '_bankSetupDone') !== '1') return []; } catch (eG) {}
       var o = hkInstLoad();
       return Object.keys(o.cards).map(function (k) { return o.cards[k]; }).filter(function (c) { return c && c.log && c.log.length; })
         .sort(function (a, b) { return ((a.seq || 0) - (b.seq || 0)) || ((a.at || 0) - (b.at || 0)); });

@@ -415,7 +415,7 @@
           (fo.personal ? '<div class="hk-bulk-ptag sms-sender-warn">' + hkPersonalNoticeHtml(fo.sender) + '</div>' : '') +
           '<div class="hk-bulk-fmeta">' + toPersianDigits(String(fo.inRange.length)) + ' تراکنش · واریز ' + formatNum(inc) + ' · برداشت ' + formatNum(exp) +
           (fo.latestBal != null ? '<br>آخرین مانده در پیامک‌ها: ' + formatNum(fo.latestBal) + (fo.latestRec ? ' (' + hkJStr(fo.latestRec.j) + ')' : '') : '') +
-          (fo.unsure ? '<br><span class="hk-bulk-unsure">' + toPersianDigits(String(fo.unsure)) + ' تراکنش با ماندهٔ پیامک قبلی جور نیست (؟)؛ برای اختلاف، ردیف اختلاف ثبت می‌شود</span>' : '') +
+          (fo.unsure ? '<br><span class="hk-bulk-unsure">' + toPersianDigits(String(fo.unsure)) + ' تراکنش با مانده پیامک قبلی همخوانی ندارد. برای هرکدام از آنها یک ردیف اختلاف حساب با رنگ زرد ثبت می‌شود</span>' : '') +
           '<span class="hk-bulk-fdup"></span></div>';
         /* فهرست تراکنش‌ها فقط با اولین باز شدن پوشه ساخته می‌شود (۴۰ ردیف برای همهٔ پوشه‌ها از اول = کندی) */
         var tx = document.createElement('div'); tx.className = 'hk-bulk-tx';
@@ -542,7 +542,7 @@
       var n = 0;
       try { if (fo.checked && fo.account) n = hkBulkMarkDups([fo]); } catch (e) {}
       el.innerHTML = (n ? '<br>' + toPersianDigits(String(n)) + ' مورد از قبل ثبت شده (دوباره ثبت نمی‌شود)' : '') +
-        (fo.checked && fo.account && selectedAccountLabels().indexOf(fo.account) < 0 ? '<br>حساب «' + escapeHtml(fo.account) + '» با موجودی پیامک ساخته می‌شود' : '');
+        '';
     }
     function hkBulkOkState() {
       var ok = document.querySelector('#smsBulkOv .hk-bulk-ok');

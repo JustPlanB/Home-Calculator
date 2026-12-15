@@ -825,6 +825,9 @@
         Promise.resolve()
           .then(() => BankSms.requestPermission())
           .catch(() => {})
+          /* ۱.۴.۵۷: همان اول، بعد از پیامک، مجوز اعلان هم خواسته می‌شود */
+          .then(() => (BankSms.requestNotif ? BankSms.requestNotif() : null))
+          .catch(() => {})
           .finally(() => {
             try { maybeShowFirstRunBankSetup(); } catch (e) {}
           });

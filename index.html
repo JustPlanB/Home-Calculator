@@ -212,7 +212,7 @@ html[data-theme="light"] {
     /* نسخهٔ iOS: بخش‌های مخصوص اندروید پنهان (دسترسی پیامک و اعلان، به‌روزرسانی APK، صف پیامک‌های بعداً)؛ گزینهٔ «ثبت پیامک با میان‌برها» فقط در iOS */
     html.cap-ios { --nav-safe: env(safe-area-inset-bottom, 0px); --safe-top: env(safe-area-inset-top, 0px); }
     /* آیفون: فاصلهٔ ساعت/Dynamic Island و نوار پایین را خود CSS نرم‌افزار با env(safe-area-inset-*) می‌دهد؛ فقط viewport-fit=cover لازم بود */
-    html.cap-ios #permRowSms, html.cap-ios #permRowNotif, html.cap-ios .menu-update-btn { display: none !important; }
+    html.cap-ios #permRowSms, html.cap-ios #permRowNotif, html.cap-ios #permRowMic, html.cap-ios .menu-update-btn { display: none !important; }
     #menuIosSms { display: none; }
     html.cap-ios #menuIosSms { display: flex; }
     .hk-ios-guide ol { margin: 8px 0 0; padding-right: 20px; line-height: 1.9; font-size: var(--hk-fs-body); }
@@ -10933,6 +10933,9 @@ html[data-theme="light"] {
     .bank-sync-btn { width: 100%; padding: 9px; margin: 0 0 10px; border-radius: 8px; border: 1px solid rgba(8,181,245,0.5); background: transparent; color: #08b5f5; font-family: inherit; font-weight: 700; }
     .hk-bulk-folder { contain: layout paint; }
     .hk-bulk-sum { display: flex; flex-direction: column; gap: 8px; font-size: var(--hk-fs-small); line-height: 1.8; margin: 4px 0 14px; overflow-y: auto; }
+    /* ۱.۴.۵۷: نتیجهٔ ثبت گروهی در یک باکس؛ کارهای انجام‌شده شماره‌دار */
+    .hk-bulk-sumbox { background: var(--hk-card, rgba(255,255,255,0.06)); border: 1px solid var(--border, rgba(255,255,255,0.12)); border-radius: 14px; padding: 12px 14px; }
+    .hk-bulk-sumbox .hk-bulk-n { color: var(--muted, #8e8e93); font-weight: 700; margin-inline-end: 4px; }
     .hk-bulk-sline.ok { color: #CCFF00; font-weight: 700; } .hk-bulk-sline.bad { color: #ff6b4a; font-weight: 700; }
     html[data-theme="light"] .hk-bulk-sline.ok { color: #2f8f4e; }
     .hk-bulk-undo { flex: 1; padding: 10px; border-radius: 10px; border: 1px solid rgba(255,69,58,0.55); background: transparent; color: var(--hk-danger); font-family: inherit; font-weight: 700; }
@@ -11130,7 +11133,7 @@ html[data-theme="light"] {
     #smsConfirmMeta .sms-ro-amt { font-size: calc(var(--hk-fs-figure) * 1.3) !important; }
     #smsConfirmMeta .sms-ro-amt small { font-size: var(--hk-fs-label) !important; }
     #smsConfirmMeta .sms-ro-date { font-size: var(--hk-fs-small) !important; }
-    #smsConfirmDesc { animation: hkDescBreath 5.2s ease-in-out infinite; }
+    #smsConfirmDesc:not(:focus) { animation: hkDescBreath 5.2s ease-in-out infinite; } /* ۱.۴.۵۷: هنگام تایپ نفس‌کشیدن ایستاده (رنگ‌آمیزی دوبارهٔ هر فریم تایپ را کند می‌کرد) */
     @keyframes hkDescBreath { 0%, 100% { background-color: var(--input-bg, #2c2c2e); } 50% { background-color: color-mix(in srgb, #08b5f5 16%, var(--input-bg, #2c2c2e)); } }
     @media (prefers-reduced-motion: reduce) { #smsConfirmDesc { animation: none; } }
     .sms-newacc { margin: -2px 0 10px; }
@@ -13157,6 +13160,9 @@ html[data-theme="light"] .ib-gonow { background: #dc2626; }
 #bankAccountsModal .hk-bank-acc-drag { flex: 0 0 auto; width: 30px; height: 30px; padding: 0; border: 0; background: transparent; color: var(--muted); display: flex; align-items: center; justify-content: center; touch-action: none; cursor: grab; }
 #bankAccountsModal .hk-bank-acc-drag svg { width: 18px; height: 18px; }
 #bankAccountsModal .hk-bank-acc-row.hk-acc-dragging { position: relative; z-index: 3; background: var(--hk-surface-2, #3a3a3c); border-radius: 12px; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35); }
+
+    /* ۱.۴.۵۷: هنگام تایپ، همهٔ انیمیشن‌های بی‌پایان صفحه می‌ایستند (هر فریمشان پردازندهٔ گوشی را از تایپ می‌گرفت)؛ با بستن صفحه‌کلید ادامه می‌دهند */
+    html.hk-typing *, html.hk-typing *::before, html.hk-typing *::after { animation-play-state: paused !important; }
     /* ===== ۱.۴.۲۴: دستیار هوشمند — استایل =====
        دکمهٔ دایره‌ای پایین-چپ صفحهٔ اصلی، آیکون حباب درخشان (بی‌زمینه)، و پنجرهٔ گفتگو با رنگ‌ها و فونت موجود. */
     .hk-asst-fab { position: fixed; right: 8px; top: calc(2px + env(safe-area-inset-top, 0px)); width: 44px; height: 44px; border: 0; background: transparent; box-shadow: none; z-index: 240; display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -13334,6 +13340,18 @@ html[data-theme="light"] .ib-gonow { background: #dc2626; }
     .hky-greet-art { display: flex; justify-content: center; align-items: flex-end; gap: 10px; height: 56px; margin: 4px 0 10px; }
     .hky-greet-t { font-size: 1.3rem; font-weight: 800; color: #fff; margin-bottom: 6px; }
     .hky-greet-b { font-size: var(--hk-fs-body); color: rgba(255,255,255,0.88); line-height: 1.9; margin-bottom: 14px; }
+    /* ===== ۱.۴.۵۷: تم شب کریسمس — فقط ۲۴ تا ۲۷ دسامبر؛ کد در src/js/15e-christmas.js ===== */
+    #hkXmas { position: fixed; inset: 0; pointer-events: none; z-index: 800; overflow: hidden; contain: layout paint style; }
+    #hkXmas .hkx-sky { position: absolute; left: 0; right: 0; top: 0; height: 18%; background: linear-gradient(180deg, rgba(20,80,140,0.18), transparent); }
+    #hkXmas .hkx-tree { position: absolute; left: 4px; bottom: -6px; width: 74px; height: 104px; opacity: 0.96; }
+    #hkXmas .hkx-snow { position: absolute; top: -12px; border-radius: 50%; background: #fff; opacity: 0.7; will-change: transform; animation: hkXfall linear infinite; }
+    #hkXmas .hkx-sleigh svg { transform: scaleX(-1); }
+    #hkXmas .hkx-sleigh { position: absolute; top: 12%; left: 0; width: 190px; height: 66px; will-change: transform; animation: hkXfly 9s cubic-bezier(0.4, 0, 0.6, 1) 1 both; }
+    html[data-theme="light"] #hkXmas .hkx-sky { display: none; }
+    html[data-theme="light"] #hkXmas .hkx-snow { background: #9fb3c8; opacity: 0.85; }
+    @keyframes hkXfall { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(var(--sw, 16px), calc(100vh + 24px), 0); } }
+    @keyframes hkXfly { 0% { transform: translate3d(-220px, 30px, 0) rotate(6deg); } 35% { transform: translate3d(35vw, -14px, 0) rotate(-3deg); } 70% { transform: translate3d(70vw, 12px, 0) rotate(3deg); } 100% { transform: translate3d(calc(100vw + 40px), -20px, 0) rotate(-4deg); } }
+    @media (prefers-reduced-motion: reduce) { #hkXmas .hkx-snow { animation: none; display: none; } #hkXmas .hkx-sleigh { display: none; } }
 </style>
 </head>
 <body class="tabs-main-hidden">
@@ -13465,6 +13483,9 @@ html[data-theme="light"] .ib-gonow { background: #dc2626; }
         </button>
         <button type="button" class="menu-theme-row perm-row" id="permRowNotif" onclick="event.stopPropagation(); hkPermToggle('notif');">
           <span><i class="hk-mi" style="--c:#e6b12c"><svg viewBox="0 0 24 24"><path d="M6.5 16v-5a5.5 5.5 0 0 1 11 0v5l1.8 2H4.7zM10 20.5h4"/></svg></i>اعلان‌ها</span><span class="perm-sw" aria-hidden="true"><i></i></span>
+        </button>
+        <button type="button" class="menu-theme-row perm-row" id="permRowMic" onclick="event.stopPropagation(); hkPermToggle('mic');">
+          <span><i class="hk-mi" style="--c:#ff6b4a"><svg viewBox="0 0 24 24"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/></svg></i>میکروفون</span><span class="perm-sw" aria-hidden="true"><i></i></span>
         </button>
         </div></div>
         <div class="hk-mg" data-g="about" data-sub-extra="بروزرسانی">
@@ -24349,6 +24370,12 @@ async function openPdfPrintWindow(){
         if (el.selectionStart !== n) el.setSelectionRange(n, n);
       } catch (e) {}
     });
+    /* ۱.۴.۵۷: در حال تایپ بودن = کلاس hk-typing روی html (انیمیشن‌های بی‌پایان می‌ایستند) */
+    (function () {
+      var isTxt = function (t) { return t && (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && ['text', 'search', 'tel', 'url', 'email', 'number', 'password'].indexOf(String(t.type || 'text').toLowerCase()) >= 0)) && !t.readOnly; };
+      document.addEventListener('focusin', function (e) { if (isTxt(e.target)) document.documentElement.classList.add('hk-typing'); });
+      document.addEventListener('focusout', function (e) { if (isTxt(e.target)) setTimeout(function () { if (!isTxt(document.activeElement)) document.documentElement.classList.remove('hk-typing'); }, 60); });
+    })();
     /* هر فیلدی که با دوبار ضربه/کلیک قفلش باز می‌شود (حتی بدون رویداد dblclick مرورگر) */
     document.addEventListener('focusin', function (e) {
       var t = e.target;
@@ -34514,6 +34541,8 @@ container.innerHTML = '';
       } catch (e) {}
     }
     function hkInstCards() {
+      /* ۱.۴.۵۷: اولین باز شدن: کارت‌های قسط (که خودکار خوانده می‌شوند) تا «پیدا کن» (پایان راه‌اندازی اولیه) هیچ‌جا نشان داده نمی‌شوند */
+      try { if (localStorage.getItem(STORAGE_KEY + '_bankSetupDone') !== '1') return []; } catch (eG) {}
       var o = hkInstLoad();
       return Object.keys(o.cards).map(function (k) { return o.cards[k]; }).filter(function (c) { return c && c.log && c.log.length; })
         .sort(function (a, b) { return ((a.seq || 0) - (b.seq || 0)) || ((a.at || 0) - (b.at || 0)); });
@@ -42033,10 +42062,10 @@ if (item.type === 'recurring') {
     function hkBankSmsPlugin() { var C = window.Capacitor; return C && C.Plugins && C.Plugins.BankSms; }
     function hkPermRefresh() {
       var B = hkBankSmsPlugin();
-      if (!B || typeof B.permStatus !== 'function') { ['permRowSms', 'permRowNotif'].forEach(function (id) { var el = document.getElementById(id); if (el) el.style.display = 'none'; }); return Promise.resolve(null); }
+      if (!B || typeof B.permStatus !== 'function') { ['permRowSms', 'permRowNotif', 'permRowMic'].forEach(function (id) { var el = document.getElementById(id); if (el) el.style.display = 'none'; }); return Promise.resolve(null); }
       return B.permStatus().then(function (r) {
         var set = function (id, on) { var el = document.getElementById(id); if (el) el.classList.toggle('on', !!on); };
-        set('permRowSms', r && r.sms); set('permRowNotif', r && r.notif);
+        set('permRowSms', r && r.sms); set('permRowNotif', r && r.notif); set('permRowMic', r && r.mic);
         return r;
       }).catch(function () { return null; });
     }
@@ -42045,13 +42074,14 @@ if (item.type === 'recurring') {
       hkPermRefresh().then(function (r) {
         var on = r && r[which];
         if (on) { try { B.openPermSettings({ which: which }); } catch (e) {} showToast('برای خاموش کردن، در تنظیمات گوشی دسترسی را بردارید'); return; }
-        var ask = which === 'sms' ? (B.requestPermission && B.requestPermission()) : (B.requestNotif && B.requestNotif());
+        var HM = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.HkMedia;
+        var ask = which === 'sms' ? (B.requestPermission && B.requestPermission()) : (which === 'mic' ? (HM && HM.micPermission && HM.micPermission()) : (B.requestNotif && B.requestNotif()));
         Promise.resolve(ask).catch(function () {}).then(function () {
           setTimeout(function () {
             hkPermRefresh().then(function (r2) {
               if (r2 && r2[which]) { showToast('دسترسی داده شد'); return; }
               try { B.openPermSettings({ which: which }); } catch (e2) {}
-              showToast(which === 'sms' ? 'در تنظیمات: مجوزها › پیامک را روشن کنید' : 'در تنظیمات: اعلان‌ها را روشن کنید');
+              showToast(which === 'sms' ? 'در تنظیمات: مجوزها › پیامک را روشن کنید' : (which === 'mic' ? 'در تنظیمات: مجوزها › میکروفون را روشن کنید' : 'در تنظیمات: اعلان‌ها را روشن کنید'));
             });
           }, 900);
         });
@@ -42476,7 +42506,7 @@ if (item.type === 'recurring') {
           (fo.personal ? '<div class="hk-bulk-ptag sms-sender-warn">' + hkPersonalNoticeHtml(fo.sender) + '</div>' : '') +
           '<div class="hk-bulk-fmeta">' + toPersianDigits(String(fo.inRange.length)) + ' تراکنش · واریز ' + formatNum(inc) + ' · برداشت ' + formatNum(exp) +
           (fo.latestBal != null ? '<br>آخرین مانده در پیامک‌ها: ' + formatNum(fo.latestBal) + (fo.latestRec ? ' (' + hkJStr(fo.latestRec.j) + ')' : '') : '') +
-          (fo.unsure ? '<br><span class="hk-bulk-unsure">' + toPersianDigits(String(fo.unsure)) + ' تراکنش با ماندهٔ پیامک قبلی جور نیست (؟)؛ برای اختلاف، ردیف اختلاف ثبت می‌شود</span>' : '') +
+          (fo.unsure ? '<br><span class="hk-bulk-unsure">' + toPersianDigits(String(fo.unsure)) + ' تراکنش با مانده پیامک قبلی همخوانی ندارد. برای هرکدام از آنها یک ردیف اختلاف حساب با رنگ زرد ثبت می‌شود</span>' : '') +
           '<span class="hk-bulk-fdup"></span></div>';
         /* فهرست تراکنش‌ها فقط با اولین باز شدن پوشه ساخته می‌شود (۴۰ ردیف برای همهٔ پوشه‌ها از اول = کندی) */
         var tx = document.createElement('div'); tx.className = 'hk-bulk-tx';
@@ -42603,7 +42633,7 @@ if (item.type === 'recurring') {
       var n = 0;
       try { if (fo.checked && fo.account) n = hkBulkMarkDups([fo]); } catch (e) {}
       el.innerHTML = (n ? '<br>' + toPersianDigits(String(n)) + ' مورد از قبل ثبت شده (دوباره ثبت نمی‌شود)' : '') +
-        (fo.checked && fo.account && selectedAccountLabels().indexOf(fo.account) < 0 ? '<br>حساب «' + escapeHtml(fo.account) + '» با موجودی پیامک ساخته می‌شود' : '');
+        '';
     }
     function hkBulkOkState() {
       var ok = document.querySelector('#smsBulkOv .hk-bulk-ok');
@@ -42896,15 +42926,16 @@ if (item.type === 'recurring') {
       }).join('');
       try { var _ov = document.getElementById('smsBulkOv'); if (_ov) _ov.classList.add('hk-bulk-center'); } catch (eC) {}
       box.innerHTML = '<div class="hk-bulk-title">ثبت گروهی انجام شد</div>' +
-        '<div class="hk-bulk-sum">' + L.map(function (x) { return '<div class="hk-bulk-sline">' + escapeHtml(x) + '</div>'; }).join('') + chk + '</div>' +
-        '<div class="hk-bulk-btns"><button type="button" class="hk-bulk-ok hk-bulk-done">باشه</button><button type="button" class="hk-bulk-undo">برگرداندن این ثبت</button></div>';
+        '<div class="hk-bulk-sum hk-bulk-sumbox">' + L.map(function (x, i) { return '<div class="hk-bulk-sline"><b class="hk-bulk-n">' + toPersianDigits(String(i + 1)) + '.</b> ' + escapeHtml(x) + '</div>'; }).join('') + chk + '</div>' +
+        '<div class="hk-bulk-btns"><button type="button" class="hk-bulk-ok hk-bulk-done">باشه</button><button type="button" class="hk-bulk-undo" hidden style="display:none">برگرداندن این ثبت</button></div>';
       /* بعد از ثبت، منوی اصلی به ماهِ شروع بازه می‌رود (مثلاً ۲۰ شهریور ۱۴۰۴ ← شهریور ۱۴۰۴) */
       box.querySelector('.hk-bulk-done').onclick = function () {
         var g = _hkBulk && _hkBulk.from ? { y: _hkBulk.from.y, m: _hkBulk.from.m } : null;
         closeSmsBulkModal();
         if (g && (g.y !== currentYear || g.m !== currentMonth)) { try { navigateToPeriod(g.y, g.m); } catch (eN) {} }
       };
-      box.querySelector('.hk-bulk-undo').onclick = function () {
+      /* ۱.۴.۵۷: دکمهٔ «برگرداندن این ثبت» فعلاً نمایش داده نمی‌شود (پنهان)؛ کدش برای بعد می‌ماند */
+      var _ubtn = box.querySelector('.hk-bulk-undo'); if (_ubtn) _ubtn.onclick = function () {
         try {
           archive = JSON.parse(s.snap.archive); periodData = JSON.parse(s.snap.period);
           selectedBankAccounts = JSON.parse(s.snap.accs); smsAccountBankMap = JSON.parse(s.snap.map);
@@ -51848,6 +51879,7 @@ function openProjectRowPicker(secId) {
       document.addEventListener('selectionchange', function (ev) {
         try {
           var ae = document.activeElement;
+          if (editing(ae)) return; /* ۱.۴.۵۷: وسط تایپ هیچ کاری نیست (هر حرف یک بار این رویداد را می‌زند) */
           dropSel(ev && ev.target && ev.target.nodeType === 1 ? ev.target : null);
           if (editing(ae)) return;
           dropSel(ae);
@@ -52170,10 +52202,9 @@ function openProjectRowPicker(secId) {
       privacy: '<path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><path d="M4 4l16 16"/>',
       sms: '<path d="M4.5 4.5h15A1.5 1.5 0 0 1 21 6v9.5a1.5 1.5 0 0 1-1.5 1.5H10l-4.2 3.5V17H4.5A1.5 1.5 0 0 1 3 15.5V6a1.5 1.5 0 0 1 1.5-1.5z"/>',
       remind: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.6 2H4.4z"/><path d="M10 21a2.1 2.1 0 0 0 4 0"/>',
-      perm: '<path d="M12 3.5l7 2.8v5.4c0 4.2-2.9 7.6-7 8.8-4.1-1.2-7-4.6-7-8.8V6.3z"/><path d="M9 12l2.2 2.2L15.5 10"/>',
       recap: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'
     };
-    var HK_PF_COL = { newcat: '#08b5f5', font: '#5e5ce6', start: '#30b0c7', sort: '#8e8e93', dock: '#08b5f5', slides: '#34c759', cats: '#ff9f0a', privacy: '#636366', sms: '#ff6b4a', remind: '#e6b12c', recap: '#af52de', perm: '#08b5f5' };
+    var HK_PF_COL = { newcat: '#08b5f5', font: '#5e5ce6', start: '#30b0c7', sort: '#8e8e93', dock: '#08b5f5', slides: '#34c759', cats: '#ff9f0a', privacy: '#636366', sms: '#ff6b4a', remind: '#e6b12c', recap: '#af52de' };
     /* ترتیب اسلایدهای باکس هوشمند (اولویت کاربر)؛ اسلایدهای ثابت مثل هشدار و «+» سر جایشان می‌مانند */
     function hkSpOrderKeys() {
       var o = hkPrefs().spOrder, all = Object.keys(HK_SP_LABELS);
@@ -52256,7 +52287,6 @@ function openProjectRowPicker(secId) {
       var SORT = [['old', 'قدیمی بالا'], ['new', 'جدید بالا']], START = [['home', 'خانه'], ['expense', 'مخارج'], ['income', 'درآمد']];
       var lab = function (arr, v) { var f = arr.filter(function (x) { return x[0] === v; })[0]; return f ? f[1] : arr[0][1]; };
       var pages = {
-        perm: function () { return { title: 'دسترسی‌ها', build: function (body) { hkPrefsPermBuild(body, grp, rowEl, chev); } }; },
         /* ۱.۴.۳: مثل «اندازه و نوع فونت» گوشی: بالا پیش‌نمایش نوشته و عدد فارسی، پایین نوار با سه پله (کوچک / معمولی / بزرگ) بین «آ» کوچک و بزرگ */
         font: function () { return { title: 'اندازه فونت', build: function (body) {
           body.classList.add('hk-fz-body');
@@ -52345,14 +52375,20 @@ function openProjectRowPicker(secId) {
         swRow(g4, 'remind', 'یادآورها', p.nRemind !== false, function (v) { hkPrefSet('nRemind', v); try { scheduleNativeReminders(); } catch (e) {} }, 'nRemind');
         swRow(g4, 'recap', '«ماهی که گذشت» اول هر ماه', p.nRecap !== false, function (v) { hkPrefSet('nRecap', v); }, 'nRecap');
         swRow(g4, 'privacy', 'مخفی کردن مبالغ', !!p.privacy, function (v) { hkPrefSet('privacy', v); }, 'privacy');
-        var g6 = grp(body, 'دسترسی‌ها');
-        goRow(g6, 'perm', 'دسترسی‌ها', '', function () { stack.push('perm'); render(); }, 'perm');
         /* ۱.۴.۳: «گزارش اشکال» پنهان — با هفت بار زدن روی عنوان «شخصی‌سازی» پیدا می‌شود */
         var dgVis = false; try { dgVis = localStorage.getItem('hk_diag_vis') === '1' || (window.hkDiagOn && window.hkDiagOn()); } catch (eDv) {}
         if (dgVis && window.hkDiagSet) {
           var g5 = grp(body, 'گزارش اشکال');
           var r1 = swRow(g5, null, 'ثبت گزارش اشکال', window.hkDiagOn(), function (v) { window.hkDiagSet(v); try { showToast(v ? 'گزارش اشکال روشن شد؛ کار را تکرار کنید تا ایراد دیده شود' : 'گزارش اشکال خاموش شد'); } catch (e) {} }, 'diag');
           r1.classList.add('hk-pf-diag');
+          /* ۱.۴.۵۷: راه پنهان کردن دوبارهٔ این بخش (بعد از هفت بار زدن روشن شده بود و راه برگشت نداشت) */
+          var rv = swRow(g5, null, 'نمایش این بخش', true, function (v) {
+            if (v) return;
+            try { localStorage.removeItem('hk_diag_vis'); } catch (eV0) {}
+            try { if (window.hkDiagOn && window.hkDiagOn()) window.hkDiagSet(false); } catch (eV1) {}
+            render();
+          }, 'diagVis');
+          rv.classList.add('hk-pf-diag');
           var r2 = rowEl(g5, null, 'کپی گزارش', 'button'); r2.dataset.k = 'diagCopy'; r2.onclick = function () { window.hkDiagCopy(); };
           var r3 = rowEl(g5, null, 'پاک کردن گزارش', 'button'); r3.dataset.k = 'diagClear'; r3.onclick = function () { window.hkDiagClear(); try { showToast('گزارش پاک شد'); } catch (e) {} };
         }
@@ -53175,35 +53211,6 @@ function openProjectRowPicker(secId) {
       var dq = grid.querySelector('.bsr-desc'), di = document.getElementById('balanceSearchInput');
       if (dq) dq.classList.toggle('has-q', !!(di && di.value));
       try { hkAmtRangeSync(); } catch (eAr) {}
-    }
-    /* ۱.۴.۵۶: صفحهٔ «دسترسی‌ها» در شخصی‌سازی (از 15b-prefs.js جدا شد تا آن فایل از ۱۰۰ک کوچک‌تر بماند).
-       همهٔ دسترسی‌ها یک‌جا؛ لمس هر کلید = صفحهٔ دسترسی همان مورد در تنظیمات گوشی (وضعیت از خود گوشی خوانده می‌شود) */
-    function hkPrefsPermBuild(body, grp, rowEl, chev) {
-          var g = grp(body);
-          var B = hkBankSmsPlugin();
-          var defs = [['sms', 'sms', 'پیامک بانکی (دریافت و خواندن)'], ['notif', 'remind', 'اعلان‌ها'], ['mic', 'recap', 'میکروفون (صدا و یادداشت صوتی)']];
-          var sws = {};
-          defs.forEach(function (d) {
-            var r = rowEl(g, d[1], d[2]); r.dataset.k = 'perm-' + d[0];
-            var b = document.createElement('button'); b.type = 'button'; b.className = 'hk-pf-sw'; b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', 'false'); b.setAttribute('aria-label', d[2]);
-            r.appendChild(b); sws[d[0]] = b;
-            var go = function (e) { if (e) e.stopPropagation(); try { if (B) B.openPermSettings({ which: d[0] }); } catch (eO) {} };
-            b.onclick = go; r.onclick = function (e) { if (e.target !== b) go(e); };
-          });
-          var note = document.createElement('div'); note.className = 'hk-pf-note'; note.textContent = 'با لمس هر کلید، صفحهٔ دسترسی همان مورد در تنظیمات گوشی باز می‌شود. دوربین دسترسی جدا نمی‌خواهد؛ عکس با دوربین خود گوشی گرفته می‌شود.';
-          body.appendChild(note);
-          var more = rowEl(grp(body), null, 'همهٔ دسترسی‌ها در تنظیمات گوشی', 'button'); more.dataset.k = 'perm-all';
-          more.insertAdjacentHTML('beforeend', chev); more.onclick = function () { try { if (B) B.openPermSettings({ which: 'sms' }); } catch (eA) {} };
-          var refresh = function () {
-            if (!B || typeof B.permStatus !== 'function') { g.style.display = 'none'; return; }
-            B.permStatus().then(function (r) {
-              var st = { sms: !!(r && r.sms) && !(r && r.smsRead === false), notif: !!(r && r.notif), mic: !!(r && r.mic) };
-              Object.keys(sws).forEach(function (k) { sws[k].classList.toggle('on', st[k]); sws[k].setAttribute('aria-checked', st[k] ? 'true' : 'false'); });
-            }).catch(function () {});
-          };
-          refresh();
-          var vis = function () { if (!document.body.contains(body)) { document.removeEventListener('visibilitychange', vis); return; } if (document.visibilityState === 'visible') refresh(); };
-          document.addEventListener('visibilitychange', vis);
     }
     /* ===== اسلایدر بازهٔ مبلغ (جستجو) =====
        درجه‌ها خودکار: ۰ و عددهای گرد تا top؛ top = کوچک‌ترین عدد گردِ ≥ صدک ۹۵ مبلغ ردیف‌های کاربر (حداقل ۱ میلیون).
@@ -54032,6 +54039,9 @@ function openProjectRowPicker(secId) {
         Promise.resolve()
           .then(() => BankSms.requestPermission())
           .catch(() => {})
+          /* ۱.۴.۵۷: همان اول، بعد از پیامک، مجوز اعلان هم خواسته می‌شود */
+          .then(() => (BankSms.requestNotif ? BankSms.requestNotif() : null))
+          .catch(() => {})
           .finally(() => {
             try { maybeShowFirstRunBankSetup(); } catch (e) {}
           });
@@ -54136,6 +54146,47 @@ function openProjectRowPicker(secId) {
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
     })();
     try { window.hkYaldaActive = hkYaldaActive; window.hkYaldaGreetOnce = hkYaldaGreetOnce; } catch (eYw) {}
+    /* ===== ۱.۴.۵۷: تم شب کریسمس (نسخهٔ ۳نفره؛ پنهان، در یادداشت‌ها نمی‌آید) =====
+       فعال فقط از ۲۴ تا ۲۷ دسامبر (یک روز پیش از کریسمس تا دو روز بعد؛ تاریخ میلادی)؛ بیرون از این بازه هیچ چیزی ساخته نمی‌شود.
+       فقط تزئین: لایهٔ بی‌لمس با برف، درخت کریسمس با گوی‌های رنگی در گوشه، و بابانوئل با درشکه‌اش که هنگام باز شدن نرم‌افزار یک دور
+       بالای صفحه می‌زند و می‌رود. رنگ‌های ثابت نرم‌افزار (درآمد/مخارج) تغییر نمی‌کنند. */
+    var HKX_ART = {
+      tree: '<svg viewBox="0 0 100 140" width="100%" height="100%"><rect x="44" y="118" width="12" height="18" rx="2" fill="#7a4a24"/><path d="M50 12l-30 38h14L14 82h20L8 118h84L66 82h20L66 50h14z" fill="#1f8a4c"/><path d="M50 12l-22 30h12L22 70h16L16 100h68L62 70h16L60 42h12z" fill="#27a85c"/><path d="M50 2l3.5 8.5 9 .7-6.9 5.8 2.2 8.8L50 21l-7.8 4.8 2.2-8.8-6.9-5.8 9-.7z" fill="#ffd60a"/><circle cx="36" cy="58" r="5" fill="#ff453a"/><circle cx="62" cy="48" r="4.5" fill="#08b5f5"/><circle cx="50" cy="76" r="5.5" fill="#ffd60a"/><circle cx="28" cy="92" r="5" fill="#bf5af2"/><circle cx="72" cy="88" r="5" fill="#ff9f0a"/><circle cx="48" cy="104" r="5" fill="#ff453a"/><circle cx="66" cy="68" r="4" fill="#32d74b"/><circle cx="34" cy="76" r="4" fill="#64d2ff"/></svg>',
+      sleigh: '<svg viewBox="0 0 230 80" width="100%" height="100%"><g transform="translate(40 0)"><g fill="#8b5a2b"><ellipse cx="40" cy="42" rx="19" ry="9"/><circle cx="62" cy="34" r="6"/><path d="M56 30l-4-10M60 29l2-11M66 30l5-9" stroke="#8b5a2b" stroke-width="2" fill="none"/><rect x="26" y="48" width="3" height="14"/><rect x="34" y="49" width="3" height="14"/><rect x="46" y="49" width="3" height="14"/><rect x="53" y="48" width="3" height="14"/></g><circle cx="67" cy="34" r="2.6" fill="#ff453a"/></g>' +
+        '<path d="M112 52L96 46" stroke="#3b2a1a" stroke-width="2" fill="none"/><path d="M106 62h110c6 0 9-5 4-9" stroke="#d7b450" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M112 58h98l4-20c-14 4-26 4-40 0-14 4-26 4-40 0z" fill="#c92f2f"/><path d="M112 58h98" stroke="#7a1414" stroke-width="2"/>' +
+        '<circle cx="150" cy="30" r="12" fill="#ff453a"/><circle cx="152" cy="22" r="5.5" fill="#ffd9b0"/><path d="M143 20c2-12 14-12 17 0z" fill="#ff453a"/><circle cx="144" cy="10" r="3.5" fill="#fff"/><path d="M144 21h17" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><path d="M148 27c3 4 8 4 10 0" fill="#fff"/><rect x="158" y="34" width="14" height="22" rx="3" fill="#2f8f4e"/><rect x="176" y="40" width="12" height="16" rx="2" fill="#08b5f5"/></svg>'
+    };
+    /* ۲۴ تا ۲۷ دسامبر (ماه ۱۲ میلادی) */
+    function hkXmasActive() {
+      try { if (window.__hkXmasForce != null) return !!window.__hkXmasForce; var d = new Date(); return d.getMonth() === 11 && d.getDate() >= 24 && d.getDate() <= 27; } catch (e) { return false; }
+    }
+    function hkXmasUnmount() { var o = document.getElementById('hkXmas'); if (o) o.remove(); }
+    function hkXmasMount() {
+      if (document.getElementById('hkXmas') || !document.body) return;
+      var o = document.createElement('div'); o.id = 'hkXmas'; o.setAttribute('aria-hidden', 'true');
+      var h = '<div class="hkx-sky"></div>';
+      h += '<div class="hkx-tree">' + HKX_ART.tree + '</div>';
+      /* برف: شمارهٔ ثابت برای پراکندگی یکنواخت */
+      for (var i = 0; i < 28; i++) {
+        var left = 2 + ((i * 37) % 96), dur = 9 + ((i * 5) % 9), del = -((i * 7) % 16), sw = ((i % 2 ? 1 : -1) * (10 + (i * 3) % 24)), sz = 3 + (i % 3);
+        h += '<i class="hkx-snow" style="left:' + left + '%;width:' + sz + 'px;height:' + sz + 'px;animation-duration:' + dur + 's;animation-delay:' + del + 's;--sw:' + sw + 'px"></i>';
+      }
+      h += '<div class="hkx-sleigh">' + HKX_ART.sleigh + '</div>';
+      o.innerHTML = h; document.body.appendChild(o);
+      var sl = o.querySelector('.hkx-sleigh');
+      if (sl) sl.addEventListener('animationend', function () { try { sl.remove(); } catch (e) {} });
+    }
+    function hkXmasSync() { try { if (hkXmasActive()) hkXmasMount(); else hkXmasUnmount(); } catch (e) {} }
+    (function () {
+      function start() {
+        hkXmasSync();
+        /* نیمه‌شب/برگشت از پس‌زمینه: اگر تاریخ از بازه بیرون رفت یا وارد شد، به‌روز شود (بابانوئل فقط یک‌بار در هر باز شدن نرم‌افزار می‌آید) */
+        setInterval(hkXmasSync, 300000);
+        document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') hkXmasSync(); });
+      }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+    })();
+    try { window.hkXmasActive = hkXmasActive; window.hkXmasSync = hkXmasSync; } catch (eXw) {}
     /* ===== ۱.۳.۸۷: دنگ — تقسیم خرج‌های مشترک با دوستان =====
        جدا از حساب‌کتاب (روی موجودی، درآمد و مخارج اثری ندارد)؛ در پشتیبان کامل ذخیره می‌شود.
        داده: { groups: [{ id, name, members:[{id,name}], expenses:[{id,desc,amount,payer,shares:{id:مبلغ},mode:'eq'|'uneq',y,m,d,at}], settles:[{id,from,to,amount,y,m,d,at}] }] }
@@ -55445,6 +55496,7 @@ function openProjectRowPicker(secId) {
       document.addEventListener('selectionchange', function () {
         try {
           var a = document.activeElement;
+          if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA') && !a.readOnly) return; /* ۱.۴.۵۷: وسط تایپ هیچ کاری نیست */
           if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA') && a.readOnly && inRow(a) && a.selectionStart !== a.selectionEnd) a.setSelectionRange(a.selectionEnd, a.selectionEnd);
           var s = window.getSelection();
           if (s && !s.isCollapsed && inRow(s.anchorNode)) s.removeAllRanges();
