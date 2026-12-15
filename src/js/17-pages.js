@@ -674,6 +674,7 @@
       document.addEventListener('selectionchange', function () {
         try {
           var a = document.activeElement;
+          if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA') && !a.readOnly) return; /* ۱.۴.۵۷: وسط تایپ هیچ کاری نیست */
           if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA') && a.readOnly && inRow(a) && a.selectionStart !== a.selectionEnd) a.setSelectionRange(a.selectionEnd, a.selectionEnd);
           var s = window.getSelection();
           if (s && !s.isCollapsed && inRow(s.anchorNode)) s.removeAllRanges();

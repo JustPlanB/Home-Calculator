@@ -182,16 +182,9 @@
       'آذر', 'دی', 'بهمن', 'اسفند'
     ];
     const STORAGE_KEY = 'hesabKetabArchive_v5';
-    /* —— Supabase (حساب مشترک) — این مقادیر را فقط در کد قرار دهید؛ در UI نمایش داده نمی‌شوند —— */
-    /* Supabase — فقط اتصال و Anonymous Auth در این مرحله */
-    const SUPABASE_URL = '';
-    /* Publishable (anon) key را خودتان اینجا قرار دهید — هرگز Service Role نگذارید */
-    const SUPABASE_ANON_KEY = '';
     const SHARE_MAX_MEMBERS = 0; /* 0 = بدون سقف */
     const OWNERSHIP_LOCK_MSG = 'اطلاعات، متعلق به کاربر دیگریست و قابل تغییر نمی‌باشد';
     const PLAN_LOCK_MSG = 'برای ویرایش از بخش اقساط اقدام کنید';
-    const SUPABASE_ENABLED = false; /* ابر کاملاً غیرفعال — بدون Supabase/Firebase */
-    let supabaseClient = null;
 
     const APP_VERSION = '5.1.0';
     const APP_VERSION_FA = '۱.۳.۱۰';   /* فقط اگر نسخهٔ واقعی از اندروید خوانده نشد */
@@ -860,9 +853,7 @@
     var HK_CHEV_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
     let familyAdvancedOpen = false;
     let sharedAccountId = ''; // uuid حساب مشترک در Supabase
-    let supabaseAccessToken = '';
     let supabaseUserId = '';
-    let supabaseTokenExp = 0;
     let syncQueue = []; // صف تغییرات آفلاین برای همگام با ابر
 
     function dataTabKey() {

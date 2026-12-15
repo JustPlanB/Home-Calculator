@@ -215,10 +215,9 @@
       privacy: '<path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><path d="M4 4l16 16"/>',
       sms: '<path d="M4.5 4.5h15A1.5 1.5 0 0 1 21 6v9.5a1.5 1.5 0 0 1-1.5 1.5H10l-4.2 3.5V17H4.5A1.5 1.5 0 0 1 3 15.5V6a1.5 1.5 0 0 1 1.5-1.5z"/>',
       remind: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.6 2H4.4z"/><path d="M10 21a2.1 2.1 0 0 0 4 0"/>',
-      perm: '<path d="M12 3.5l7 2.8v5.4c0 4.2-2.9 7.6-7 8.8-4.1-1.2-7-4.6-7-8.8V6.3z"/><path d="M9 12l2.2 2.2L15.5 10"/>',
       recap: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'
     };
-    var HK_PF_COL = { newcat: '#08b5f5', font: '#5e5ce6', start: '#30b0c7', sort: '#8e8e93', dock: '#08b5f5', slides: '#34c759', cats: '#ff9f0a', privacy: '#636366', sms: '#ff6b4a', remind: '#e6b12c', recap: '#af52de', perm: '#08b5f5' };
+    var HK_PF_COL = { newcat: '#08b5f5', font: '#5e5ce6', start: '#30b0c7', sort: '#8e8e93', dock: '#08b5f5', slides: '#34c759', cats: '#ff9f0a', privacy: '#636366', sms: '#ff6b4a', remind: '#e6b12c', recap: '#af52de' };
     /* ترتیب اسلایدهای باکس هوشمند (اولویت کاربر)؛ اسلایدهای ثابت مثل هشدار و «+» سر جایشان می‌مانند */
     function hkSpOrderKeys() {
       var o = hkPrefs().spOrder, all = Object.keys(HK_SP_LABELS);
@@ -301,7 +300,6 @@
       var SORT = [['old', 'قدیمی بالا'], ['new', 'جدید بالا']], START = [['home', 'خانه'], ['expense', 'مخارج'], ['income', 'درآمد']];
       var lab = function (arr, v) { var f = arr.filter(function (x) { return x[0] === v; })[0]; return f ? f[1] : arr[0][1]; };
       var pages = {
-        perm: function () { return { title: 'دسترسی‌ها', build: function (body) { hkPrefsPermBuild(body, grp, rowEl, chev); } }; },
         /* ۱.۴.۳: مثل «اندازه و نوع فونت» گوشی: بالا پیش‌نمایش نوشته و عدد فارسی، پایین نوار با سه پله (کوچک / معمولی / بزرگ) بین «آ» کوچک و بزرگ */
         font: function () { return { title: 'اندازه فونت', build: function (body) {
           body.classList.add('hk-fz-body');
@@ -390,14 +388,20 @@
         swRow(g4, 'remind', 'یادآورها', p.nRemind !== false, function (v) { hkPrefSet('nRemind', v); try { scheduleNativeReminders(); } catch (e) {} }, 'nRemind');
         swRow(g4, 'recap', '«ماهی که گذشت» اول هر ماه', p.nRecap !== false, function (v) { hkPrefSet('nRecap', v); }, 'nRecap');
         swRow(g4, 'privacy', 'مخفی کردن مبالغ', !!p.privacy, function (v) { hkPrefSet('privacy', v); }, 'privacy');
-        var g6 = grp(body, 'دسترسی‌ها');
-        goRow(g6, 'perm', 'دسترسی‌ها', '', function () { stack.push('perm'); render(); }, 'perm');
         /* ۱.۴.۳: «گزارش اشکال» پنهان — با هفت بار زدن روی عنوان «شخصی‌سازی» پیدا می‌شود */
         var dgVis = false; try { dgVis = localStorage.getItem('hk_diag_vis') === '1' || (window.hkDiagOn && window.hkDiagOn()); } catch (eDv) {}
         if (dgVis && window.hkDiagSet) {
           var g5 = grp(body, 'گزارش اشکال');
           var r1 = swRow(g5, null, 'ثبت گزارش اشکال', window.hkDiagOn(), function (v) { window.hkDiagSet(v); try { showToast(v ? 'گزارش اشکال روشن شد؛ کار را تکرار کنید تا ایراد دیده شود' : 'گزارش اشکال خاموش شد'); } catch (e) {} }, 'diag');
           r1.classList.add('hk-pf-diag');
+          /* ۱.۴.۵۷: راه پنهان کردن دوبارهٔ این بخش (بعد از هفت بار زدن روشن شده بود و راه برگشت نداشت) */
+          var rv = swRow(g5, null, 'نمایش این بخش', true, function (v) {
+            if (v) return;
+            try { localStorage.removeItem('hk_diag_vis'); } catch (eV0) {}
+            try { if (window.hkDiagOn && window.hkDiagOn()) window.hkDiagSet(false); } catch (eV1) {}
+            render();
+          }, 'diagVis');
+          rv.classList.add('hk-pf-diag');
           var r2 = rowEl(g5, null, 'کپی گزارش', 'button'); r2.dataset.k = 'diagCopy'; r2.onclick = function () { window.hkDiagCopy(); };
           var r3 = rowEl(g5, null, 'پاک کردن گزارش', 'button'); r3.dataset.k = 'diagClear'; r3.onclick = function () { window.hkDiagClear(); try { showToast('گزارش پاک شد'); } catch (e) {} };
         }

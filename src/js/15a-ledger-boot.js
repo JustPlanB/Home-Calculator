@@ -940,6 +940,7 @@
       document.addEventListener('selectionchange', function (ev) {
         try {
           var ae = document.activeElement;
+          if (editing(ae)) return; /* ۱.۴.۵۷: وسط تایپ هیچ کاری نیست (هر حرف یک بار این رویداد را می‌زند) */
           dropSel(ev && ev.target && ev.target.nodeType === 1 ? ev.target : null);
           if (editing(ae)) return;
           dropSel(ae);

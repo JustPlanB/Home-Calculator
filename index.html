@@ -212,7 +212,7 @@ html[data-theme="light"] {
     /* نسخهٔ iOS: بخش‌های مخصوص اندروید پنهان (دسترسی پیامک و اعلان، به‌روزرسانی APK، صف پیامک‌های بعداً)؛ گزینهٔ «ثبت پیامک با میان‌برها» فقط در iOS */
     html.cap-ios { --nav-safe: env(safe-area-inset-bottom, 0px); --safe-top: env(safe-area-inset-top, 0px); }
     /* آیفون: فاصلهٔ ساعت/Dynamic Island و نوار پایین را خود CSS نرم‌افزار با env(safe-area-inset-*) می‌دهد؛ فقط viewport-fit=cover لازم بود */
-    html.cap-ios #permRowSms, html.cap-ios #permRowNotif, html.cap-ios .menu-update-btn { display: none !important; }
+    html.cap-ios #permRowSms, html.cap-ios #permRowNotif, html.cap-ios #permRowMic, html.cap-ios .menu-update-btn { display: none !important; }
     #menuIosSms { display: none; }
     html.cap-ios #menuIosSms { display: flex; }
     .hk-ios-guide ol { margin: 8px 0 0; padding-right: 20px; line-height: 1.9; font-size: var(--hk-fs-body); }
@@ -10933,6 +10933,9 @@ html[data-theme="light"] {
     .bank-sync-btn { width: 100%; padding: 9px; margin: 0 0 10px; border-radius: 8px; border: 1px solid rgba(8,181,245,0.5); background: transparent; color: #08b5f5; font-family: inherit; font-weight: 700; }
     .hk-bulk-folder { contain: layout paint; }
     .hk-bulk-sum { display: flex; flex-direction: column; gap: 8px; font-size: var(--hk-fs-small); line-height: 1.8; margin: 4px 0 14px; overflow-y: auto; }
+    /* ۱.۴.۵۷: نتیجهٔ ثبت گروهی در یک باکس؛ کارهای انجام‌شده شماره‌دار */
+    .hk-bulk-sumbox { background: var(--hk-card, rgba(255,255,255,0.06)); border: 1px solid var(--border, rgba(255,255,255,0.12)); border-radius: 14px; padding: 12px 14px; }
+    .hk-bulk-sumbox .hk-bulk-n { color: var(--muted, #8e8e93); font-weight: 700; margin-inline-end: 4px; }
     .hk-bulk-sline.ok { color: #CCFF00; font-weight: 700; } .hk-bulk-sline.bad { color: #ff6b4a; font-weight: 700; }
     html[data-theme="light"] .hk-bulk-sline.ok { color: #2f8f4e; }
     .hk-bulk-undo { flex: 1; padding: 10px; border-radius: 10px; border: 1px solid rgba(255,69,58,0.55); background: transparent; color: var(--hk-danger); font-family: inherit; font-weight: 700; }
@@ -11130,7 +11133,7 @@ html[data-theme="light"] {
     #smsConfirmMeta .sms-ro-amt { font-size: calc(var(--hk-fs-figure) * 1.3) !important; }
     #smsConfirmMeta .sms-ro-amt small { font-size: var(--hk-fs-label) !important; }
     #smsConfirmMeta .sms-ro-date { font-size: var(--hk-fs-small) !important; }
-    #smsConfirmDesc { animation: hkDescBreath 5.2s ease-in-out infinite; }
+    #smsConfirmDesc:not(:focus) { animation: hkDescBreath 5.2s ease-in-out infinite; } /* ۱.۴.۵۷: هنگام تایپ نفس‌کشیدن ایستاده (رنگ‌آمیزی دوبارهٔ هر فریم تایپ را کند می‌کرد) */
     @keyframes hkDescBreath { 0%, 100% { background-color: var(--input-bg, #2c2c2e); } 50% { background-color: color-mix(in srgb, #08b5f5 16%, var(--input-bg, #2c2c2e)); } }
     @media (prefers-reduced-motion: reduce) { #smsConfirmDesc { animation: none; } }
     .sms-newacc { margin: -2px 0 10px; }
@@ -13157,6 +13160,9 @@ html[data-theme="light"] .ib-gonow { background: #dc2626; }
 #bankAccountsModal .hk-bank-acc-drag { flex: 0 0 auto; width: 30px; height: 30px; padding: 0; border: 0; background: transparent; color: var(--muted); display: flex; align-items: center; justify-content: center; touch-action: none; cursor: grab; }
 #bankAccountsModal .hk-bank-acc-drag svg { width: 18px; height: 18px; }
 #bankAccountsModal .hk-bank-acc-row.hk-acc-dragging { position: relative; z-index: 3; background: var(--hk-surface-2, #3a3a3c); border-radius: 12px; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35); }
+
+    /* ۱.۴.۵۷: هنگام تایپ، همهٔ انیمیشن‌های بی‌پایان صفحه می‌ایستند (هر فریمشان پردازندهٔ گوشی را از تایپ می‌گرفت)؛ با بستن صفحه‌کلید ادامه می‌دهند */
+    html.hk-typing *, html.hk-typing *::before, html.hk-typing *::after { animation-play-state: paused !important; }
     /* ===== ۱.۴.۵۵: تم شب یلدا — فقط از ۲۹ آذر تا ۱ دی (روز پیش از شب یلدا تا روز پس از آن)؛ کد در src/js/15d-yalda.js ===== */
     #hkYalda { position: fixed; inset: 0; pointer-events: none; z-index: 800; overflow: hidden; contain: layout paint style; }
     #hkYalda .hky-sky { position: absolute; left: 0; right: 0; top: 0; height: 20%; background: linear-gradient(180deg, rgba(120,20,60,0.16), transparent); }
@@ -13308,6 +13314,9 @@ html[data-theme="light"] .ib-gonow { background: #dc2626; }
         </button>
         <button type="button" class="menu-theme-row perm-row" id="permRowNotif" onclick="event.stopPropagation(); hkPermToggle('notif');">
           <span><i class="hk-mi" style="--c:#e6b12c"><svg viewBox="0 0 24 24"><path d="M6.5 16v-5a5.5 5.5 0 0 1 11 0v5l1.8 2H4.7zM10 20.5h4"/></svg></i>اعلان‌ها</span><span class="perm-sw" aria-hidden="true"><i></i></span>
+        </button>
+        <button type="button" class="menu-theme-row perm-row" id="permRowMic" onclick="event.stopPropagation(); hkPermToggle('mic');">
+          <span><i class="hk-mi" style="--c:#ff6b4a"><svg viewBox="0 0 24 24"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/></svg></i>میکروفون</span><span class="perm-sw" aria-hidden="true"><i></i></span>
         </button>
         </div></div>
         <div class="hk-mg" data-g="about" data-sub-extra="بروزرسانی">
@@ -13755,15 +13764,6 @@ html[data-theme="light"] .ib-gonow { background: #dc2626; }
       </div>
     </div>
   </div>
-<div id="supabaseDebugDetail" style="word-break:break-all;opacity:.95;"></div>
-  </div>
-
-  <div class="modal-overlay" id="familyModal">
-    <div class="modal-box family-modal-box" style="max-width:340px; text-align:right;">
-      <div class="modal-msg" style="margin-bottom:12px;">حساب مشترک</div>
-      <div id="familyModalBody" style="max-height:50vh;overflow-y:auto;-webkit-overflow-scrolling:touch;margin-bottom:12px;overscroll-behavior:contain;"></div>
-      <button class="modal-btn no" style="width:100%;" type="button" onclick="closeFamilyModal()">بستن</button>
-    </div>
   </div>
 
 
@@ -14039,16 +14039,9 @@ html[data-theme="light"] .ib-gonow { background: #dc2626; }
       'آذر', 'دی', 'بهمن', 'اسفند'
     ];
     const STORAGE_KEY = 'hesabKetabArchive_v5';
-    /* —— Supabase (حساب مشترک) — این مقادیر را فقط در کد قرار دهید؛ در UI نمایش داده نمی‌شوند —— */
-    /* Supabase — فقط اتصال و Anonymous Auth در این مرحله */
-    const SUPABASE_URL = '';
-    /* Publishable (anon) key را خودتان اینجا قرار دهید — هرگز Service Role نگذارید */
-    const SUPABASE_ANON_KEY = '';
     const SHARE_MAX_MEMBERS = 0; /* 0 = بدون سقف */
     const OWNERSHIP_LOCK_MSG = 'اطلاعات، متعلق به کاربر دیگریست و قابل تغییر نمی‌باشد';
     const PLAN_LOCK_MSG = 'برای ویرایش از بخش اقساط اقدام کنید';
-    const SUPABASE_ENABLED = false; /* ابر کاملاً غیرفعال — بدون Supabase/Firebase */
-    let supabaseClient = null;
 
     const APP_VERSION = '5.1.0';
     const APP_VERSION_FA = '۱.۳.۱۰';   /* فقط اگر نسخهٔ واقعی از اندروید خوانده نشد */
@@ -14717,9 +14710,7 @@ html[data-theme="light"] .ib-gonow { background: #dc2626; }
     var HK_CHEV_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
     let familyAdvancedOpen = false;
     let sharedAccountId = ''; // uuid حساب مشترک در Supabase
-    let supabaseAccessToken = '';
     let supabaseUserId = '';
-    let supabaseTokenExp = 0;
     let syncQueue = []; // صف تغییرات آفلاین برای همگام با ابر
 
     function dataTabKey() {
@@ -16138,918 +16129,15 @@ function onPeriodChange() {
     }
 
 
-    /* ===================== Supabase Shared Account (Offline-first) ===================== */
-    function loadSyncQueue() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY + '_sync_queue');
-        syncQueue = raw ? (JSON.parse(raw) || []) : [];
-      } catch (e) { syncQueue = []; }
-    }
-    function saveSyncQueue() {
-      try { localStorage.setItem(STORAGE_KEY + '_sync_queue', JSON.stringify(syncQueue || [])); } catch (e) {}
-    }
-    function enqueueSync(op, payload) {
-      // صف فقط وقتی حساب مشترک فعال است و کاربر بعداً «ارسال به ابر» می‌زند معنا دارد
-      if (!sharedAccountId || !SUPABASE_ENABLED) return;
-      loadSyncQueue();
-      if (op === 'upsert_record' && payload && payload.id) {
-        syncQueue = syncQueue.filter(item => !(item.op === 'upsert_record' && item.payload && item.payload.id === payload.id));
-      }
-      if (op === 'delete_record' && payload && payload.id) {
-        syncQueue = syncQueue.filter(item => !(item.op === 'upsert_record' && item.payload && item.payload.id === payload.id));
-      }
-      syncQueue.push({
-        id: 'q_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7),
-        op: op,
-        payload: payload || {},
-        createdAt: Date.now(),
-        tries: 0
-      });
-      // ذخیره صف را هم سبک نگه دار — فقط هنگام ارسال به ابر flush می‌شود
-      try {
-        clearTimeout(window._syncQueueSaveTimer);
-        window._syncQueueSaveTimer = setTimeout(() => { try { saveSyncQueue(); } catch (e) {} }, 1200);
-      } catch (e) { try { saveSyncQueue(); } catch (e2) {} }
-    }
-
-    function migrateLocalRecordsForSync() {
-      Object.keys(archive || {}).forEach(pk => {
-        const pd = archive[pk];
-        if (!pd) return;
-        ['expense', 'income'].forEach(tab => {
-          const block = pd[tab];
-          if (!block || !Array.isArray(block.sections)) return;
-          block.sections.forEach(sec => {
-            if (!sec.id) sec.id = newRecordId();
-            (sec.rows || []).forEach(r => {
-              if (!r.id) r.id = newRecordId();
-              if (!r.createdAt && (r.desc || r.amount || r.day)) r.createdAt = Date.now();
-              if (!r.updatedAt) r.updatedAt = r.createdAt || 0;
-              if (r.deletedAt === undefined) r.deletedAt = null;
-            });
-          });
-        });
-        if (pd.ledger && Array.isArray(pd.ledger.sections)) {
-          pd.ledger.sections.forEach(sec => {
-            if (!sec.id) sec.id = newRecordId();
-            (sec.rows || []).forEach(r => {
-              if (!r.id) r.id = newRecordId();
-              if (!r.createdAt && (r.desc || r.amount || r.day)) r.createdAt = Date.now();
-              if (!r.updatedAt) r.updatedAt = r.createdAt || 0;
-              if (r.deletedAt === undefined) r.deletedAt = null;
-            });
-          });
-        }
-      });
-      (plans || []).forEach(p => {
-        if (!p.id) p.id = newRecordId();
-        if (!p.createdAt) p.createdAt = Date.now();
-        if (!p.updatedAt) p.updatedAt = p.createdAt;
-        if (p.deletedAt === undefined) p.deletedAt = null;
-      });
-      (recurringIncomes || []).forEach(r => {
-        if (!r.id) r.id = newRecordId();
-        if (!r.createdAt) r.createdAt = Date.now();
-        if (!r.updatedAt) r.updatedAt = r.createdAt;
-        if (r.deletedAt === undefined) r.deletedAt = null;
-      });
-    }
-
-    function collectLocalSharedRecords() {
-      migrateLocalRecordsForSync();
-      const out = [];
-      function pushRow(kind, periodKey, sectionId, sectionTitle, row) {
-        if (!row || !row.id) return;
-        const empty = !row.desc && !row.amount && !row.day && !row.name;
-        if (empty && !row.deletedAt) return;
-        out.push({
-          id: row.id,
-          account_id: sharedAccountId,
-          kind: kind,
-          period_key: periodKey || null,
-          section_id: sectionId || null,
-          section_title: sectionTitle || null,
-          payload: row,
-          created_by: row.createdBy || ownerAuthUid(),
-          created_by_name: row.createdByName || (memberName || '').trim() || null,
-          created_at: row.createdAt ? new Date(row.createdAt).toISOString() : new Date().toISOString(),
-          updated_at: row.updatedAt ? new Date(row.updatedAt).toISOString() : new Date().toISOString(),
-          deleted_at: row.deletedAt ? new Date(row.deletedAt).toISOString() : null
-        });
-      }
-      Object.keys(archive || {}).forEach(pk => {
-        const pd = archive[pk];
-        if (!pd) return;
-        ['expense', 'income'].forEach(tab => {
-          const block = pd[tab];
-          if (!block || !Array.isArray(block.sections)) return;
-          block.sections.forEach(sec => {
-            if (sec.id) {
-              out.push({
-                id: 'sec_' + sec.id + '_' + tab + '_' + pk,
-                account_id: sharedAccountId,
-                kind: tab + '_section',
-                period_key: pk,
-                section_id: sec.id,
-                section_title: sec.title || '',
-                payload: { id: sec.id, title: sec.title || '', color: sec.color || '', collapsed: !!sec.collapsed },
-                created_by: sec.createdBy || currentUserId(),
-                created_by_name: sec.createdByName || memberName || '',
-                created_at: new Date(sec.createdAt || Date.now()).toISOString(),
-                updated_at: new Date(sec.updatedAt || Date.now()).toISOString(),
-                deleted_at: sec.deletedAt ? new Date(sec.deletedAt).toISOString() : null
-              });
-            }
-            (sec.rows || []).forEach(r => pushRow(tab + '_row', pk, sec.id, sec.title || '', r));
-          });
-        });
-        if (pd.ledger && Array.isArray(pd.ledger.sections)) {
-          pd.ledger.sections.forEach(sec => {
-            if (sec.id) {
-              out.push({
-                id: 'lsec_' + sec.id + '_' + pk,
-                account_id: sharedAccountId,
-                kind: 'ledger_section',
-                period_key: pk,
-                section_id: sec.id,
-                section_title: ((sec.personA || '') + ' / ' + (sec.personB || '')),
-                payload: { id: sec.id, personA: sec.personA || '', personB: sec.personB || '', collapsed: !!sec.collapsed },
-                created_by: sec.createdBy || currentUserId(),
-                created_by_name: sec.createdByName || memberName || '',
-                created_at: new Date(sec.createdAt || Date.now()).toISOString(),
-                updated_at: new Date(sec.updatedAt || Date.now()).toISOString(),
-                deleted_at: sec.deletedAt ? new Date(sec.deletedAt).toISOString() : null
-              });
-            }
-            (sec.rows || []).forEach(r => pushRow('ledger_row', pk, sec.id, '', r));
-          });
-        }
-      });
-      (plans || []).forEach(p => {
-        if (!p || !p.id) return;
-        out.push({
-          id: p.id, account_id: sharedAccountId, kind: 'plan', period_key: null, section_id: null, section_title: null,
-          payload: p, created_by: p.createdBy || null, created_by_name: p.createdByName || null,
-          created_at: new Date(p.createdAt || Date.now()).toISOString(),
-          updated_at: new Date(p.updatedAt || Date.now()).toISOString(),
-          deleted_at: p.deletedAt ? new Date(p.deletedAt).toISOString() : null
-        });
-      });
-      (recurringIncomes || []).forEach(r => {
-        if (!r || !r.id) return;
-        out.push({
-          id: r.id, account_id: sharedAccountId, kind: 'recurring', period_key: null, section_id: null, section_title: null,
-          payload: r, created_by: r.createdBy || null, created_by_name: r.createdByName || null,
-          created_at: new Date(r.createdAt || Date.now()).toISOString(),
-          updated_at: new Date(r.updatedAt || Date.now()).toISOString(),
-          deleted_at: r.deletedAt ? new Date(r.deletedAt).toISOString() : null
-        });
-      });
-      return out;
-    }
-
-    function ensurePeriodInArchive(pk) {
-      if (!archive[pk]) archive[pk] = emptyPeriodData();
-      const pd = archive[pk];
-      if (!pd.expense) pd.expense = { sections: [], nextId: 1 };
-      if (!pd.income) pd.income = { sections: [], nextId: 1 };
-      if (!pd.ledger) pd.ledger = { sections: [], nextId: 1 };
-      return pd;
-    }
-
-    function findOrCreateSection(block, sectionId, title, color) {
-      if (!block.sections) block.sections = [];
-      let sec = block.sections.find(s => s.id === sectionId);
-      if (!sec && title) sec = block.sections.find(s => (s.title || '').trim() === (title || '').trim());
-      if (!sec) {
-        sec = { id: sectionId || newRecordId(), title: title || '', color: color || '#08b5f5', rows: [], collapsed: false };
-        block.sections.push(sec);
-      }
-      return sec;
-    }
-
-    function applyRemoteSharedRecord(rec) {
-      // returns: 'merged' | 'skipped' | 'ignored'
-      if (!rec || !rec.id) return 'ignored';
-      let payload = rec.payload;
-      if (typeof payload === 'string') {
-        try { payload = JSON.parse(payload); } catch (e) { payload = {}; }
-      }
-      if (!payload || typeof payload !== 'object') payload = {};
-
-      let kind = rec.kind || payload.kind || '';
-      if (!kind) return 'ignored';
-
-      const updatedAt = rec.updated_at ? Date.parse(rec.updated_at) : (Number(payload.updatedAt) || 0);
-      const deletedAt = rec.deleted_at ? Date.parse(rec.deleted_at) : (payload.deletedAt || null);
-
-      function mergeRowInto(arr) {
-        if (!Array.isArray(arr)) return 'ignored';
-        const id = payload.id || rec.id;
-        const idx = arr.findIndex(x => x && x.id === id);
-        const local = idx >= 0 ? arr[idx] : null;
-        // فقط اگر local واقعاً جدیدتر و دارای داده باشد رد کن
-        const localHasData = local && (local.desc || local.amount || local.day || local.name);
-        if (localHasData && (local.updatedAt || 0) > updatedAt) return 'skipped';
-        const merged = Object.assign({}, local || {}, payload, {
-          id: id,
-          day: payload.day != null ? payload.day : (local && local.day) || '',
-          desc: payload.desc != null ? payload.desc : (local && local.desc) || '',
-          amount: payload.amount != null ? payload.amount : (local && local.amount) || 0,
-          status: payload.status != null ? payload.status : (local && local.status) || '',
-          account: payload.account != null ? payload.account : (local && local.account) || '',
-          createdBy: rec.created_by || payload.createdBy || (local && local.createdBy) || '',
-          createdByName: rec.created_by_name || payload.createdByName || (local && local.createdByName) || '',
-          createdAt: payload.createdAt || (rec.created_at ? Date.parse(rec.created_at) : Date.now()),
-          updatedAt: updatedAt || Date.now(),
-          deletedAt: deletedAt
-        });
-        if (idx >= 0) arr[idx] = merged; else arr.push(merged);
-        return 'merged';
-      }
-
-      const pk = rec.period_key || payload.period_key || null;
-
-      if (kind === 'expense_row' || kind === 'income_row') {
-        const tab = kind === 'expense_row' ? 'expense' : 'income';
-        if (!pk) return 'ignored';
-        const pd = ensurePeriodInArchive(pk);
-        if (!pd[tab]) pd[tab] = { sections: [], nextId: 1 };
-        const sec = findOrCreateSection(pd[tab], rec.section_id, rec.section_title || payload._sectionTitle || '');
-        if (!sec.rows) sec.rows = [];
-        return mergeRowInto(sec.rows);
-      }
-      if (kind === 'ledger_row') {
-        if (!pk) return 'ignored';
-        const pd = ensurePeriodInArchive(pk);
-        if (!pd.ledger) pd.ledger = { sections: [], nextId: 1 };
-        let sec = (pd.ledger.sections || []).find(s => s.id === rec.section_id);
-        if (!sec && rec.section_id && hkLedGone().indexOf(rec.section_id) >= 0) return 'ignored';
-        if (!sec) {
-          sec = { id: rec.section_id || newRecordId(), personA: '', personB: '', collapsed: false, rows: [] };
-          pd.ledger.sections.push(sec);
-        }
-        if (!sec.rows) sec.rows = [];
-        return mergeRowInto(sec.rows);
-      }
-      if (kind === 'expense_section' || kind === 'income_section') {
-        const tab = kind === 'expense_section' ? 'expense' : 'income';
-        if (!pk) return 'ignored';
-        const pd = ensurePeriodInArchive(pk);
-        if (!pd[tab]) pd[tab] = { sections: [], nextId: 1 };
-        const sec = findOrCreateSection(pd[tab], rec.section_id || payload.id, payload.title || rec.section_title || '', payload.color);
-        const localHas = (sec.updatedAt || 0) > updatedAt && (sec.title || '').trim();
-        if (localHas) return 'skipped';
-        if (payload.title != null) sec.title = payload.title;
-        if (payload.color) sec.color = payload.color;
-        if (payload.collapsed != null) sec.collapsed = payload.collapsed;
-        sec.updatedAt = updatedAt || Date.now();
-        return 'merged';
-      }
-      if (kind === 'ledger_section') {
-        if (!pk) return 'ignored';
-        const pd = ensurePeriodInArchive(pk);
-        if (!pd.ledger) pd.ledger = { sections: [], nextId: 1 };
-        let sec = (pd.ledger.sections || []).find(s => s.id === (rec.section_id || payload.id));
-        if (!sec && hkLedGone().indexOf(rec.section_id || payload.id) >= 0) return 'ignored';
-        if (!sec) {
-          sec = { id: rec.section_id || payload.id || newRecordId(), personA: '', personB: '', collapsed: false, rows: [] };
-          pd.ledger.sections.push(sec);
-        }
-        if ((sec.updatedAt || 0) > updatedAt && (sec.personA || sec.personB)) return 'skipped';
-        if (payload.personA != null) sec.personA = payload.personA;
-        if (payload.personB != null) sec.personB = payload.personB;
-        if (payload.collapsed != null) sec.collapsed = payload.collapsed;
-        sec.updatedAt = updatedAt || Date.now();
-        return 'merged';
-      }
-      if (kind === 'plan') {
-        if (!Array.isArray(plans)) plans = [];
-        const idx = plans.findIndex(p => p && p.id === rec.id);
-        const local = idx >= 0 ? plans[idx] : null;
-        if (local && (local.name || local.amount) && (local.updatedAt || 0) > updatedAt) return 'skipped';
-        const merged = Object.assign({}, local || {}, payload, {
-          id: rec.id,
-          createdBy: rec.created_by || payload.createdBy || '',
-          createdByName: rec.created_by_name || payload.createdByName || '',
-          createdAt: payload.createdAt || Date.now(),
-          updatedAt: updatedAt || Date.now(),
-          deletedAt: deletedAt
-        });
-        if (idx >= 0) plans[idx] = merged; else plans.push(merged);
-        return 'merged';
-      }
-      if (kind === 'recurring') {
-        if (!Array.isArray(recurringIncomes)) recurringIncomes = [];
-        const idx = recurringIncomes.findIndex(r => r && r.id === rec.id);
-        const local = idx >= 0 ? recurringIncomes[idx] : null;
-        if (local && (local.name || local.amount) && (local.updatedAt || 0) > updatedAt) return 'skipped';
-        const merged = Object.assign({}, local || {}, payload, {
-          id: rec.id,
-          createdBy: rec.created_by || payload.createdBy || '',
-          createdByName: rec.created_by_name || payload.createdByName || '',
-          createdAt: payload.createdAt || Date.now(),
-          updatedAt: updatedAt || Date.now(),
-          deletedAt: deletedAt
-        });
-        if (idx >= 0) recurringIncomes[idx] = merged; else recurringIncomes.push(merged);
-        return 'merged';
-      }
-      return 'ignored';
-    }
-
-    function isOwnedByMe(createdBy) {
-      const cb = (createdBy || '').trim();
-      if (!cb) return true;
-      if (supabaseUserId && cb === supabaseUserId) return true;
-      if (authUid && cb === authUid) return true;
-      if (localUid && cb === localUid) return true;
-      try { if (typeof ownerAuthUid === 'function' && cb === ownerAuthUid()) return true; } catch (e) {}
-      return false;
-    }
-
-    // نام نمایشی مالک رکورد: اول createdByName خودِ رکورد، وگرنه از account_members (familyMembers) resolve کن،
-    // و فقط در نهایت «عضو» نمایش بده — هرگز این fallback داخل داده ذخیره نشود.
-    function resolveRecordAuthorName(row) {
-      if (!row) return 'عضو';
-      const nm = (row.createdByName || '').trim();
-      if (nm) return nm;
-      const cb = (row.createdBy || '').trim();
-      if (cb) {
-        if (cb === currentUserId() || cb === supabaseUserId || cb === authUid) {
-          const self = (memberName || '').trim();
-          if (self) return self;
-        }
-        if (familyMembers && familyMembers[cb] && (familyMembers[cb].name || '').trim()) {
-          return familyMembers[cb].name.trim();
-        }
-      }
-      return 'عضو';
-    }
-
-
-    function queueAllLocalRecordsForSync() {
-      if (!sharedAccountId || !SUPABASE_ENABLED) return;
-      const auth = (typeof ownerAuthUid === 'function') ? ownerAuthUid() : (supabaseUserId || authUid || currentUserId());
-      const myName = (memberName || '').trim();
-      collectLocalSharedRecords().forEach(r => {
-        const payloadOwner = (r.payload && r.payload.createdBy) || '';
-        if (!isOwnedByMe(r.created_by) && !isOwnedByMe(payloadOwner)) return;
-        // اگر رکورد مالک معتبر دارد، همان مالک را نگه دار؛ فقط رکوردهای بدون مالک
-        // با auth.uid این دستگاه صاحب‌گذاری می‌شوند.
-        r.created_by = r.created_by || payloadOwner || auth;
-        if (r.payload && typeof r.payload === 'object') {
-          if (!r.payload.createdBy) r.payload.createdBy = r.created_by;
-          if (!r.payload.createdByName && myName && r.created_by === auth) {
-            r.payload.createdByName = myName;
-          }
-        }
-        // ستون سطح‌بالای created_by_name هم باید نام واقعی باشد، نه جعلی
-        if (!r.created_by_name && myName && r.created_by === auth) r.created_by_name = myName;
-        enqueueSync('upsert_record', r);
-      });
-    }
-
-    async function pushQueuedRecordOps() {
-      const result = { sent: 0, failed: 0, lastError: '', skipped: 0 };
-      if (!SUPABASE_ENABLED || !sharedAccountId || !navigator.onLine) {
-        result.skipped = 1;
-        return result;
-      }
-      const client = await ensureSupabaseClient();
-      if (!client) {
-        result.lastError = 'کلاینت Supabase آماده نیست';
-        return result;
-      }
-      try {
-        const { data: sessWrap } = await client.auth.getSession();
-        if (sessWrap && sessWrap.session && sessWrap.session.user) {
-          supabaseUserId = sessWrap.session.user.id;
-          authUid = sessWrap.session.user.id;
-        }
-      } catch (e) {}
-      if (!supabaseUserId) {
-        try { await ensureSupabaseAuth(true); } catch (e) {}
-      }
-      if (!supabaseUserId) {
-        result.lastError = 'auth.uid خالی است';
-        return result;
-      }
-      loadSyncQueue();
-      if (!syncQueue.length) return result;
-      const left = [];
-      const auth = supabaseUserId;
-      for (let i = 0; i < syncQueue.length; i++) {
-        const item = syncQueue[i];
-        try {
-          if (item.op === 'upsert_record' && item.payload) {
-            // مالک رکورد را حفظ کن؛ قبلاً اینجا created_by همیشه با auth کاربر فعلی
-            // overwrite می‌شد و مالکیت رکوردهای کاربر اول روی دستگاه دوم خراب می‌شد.
-            const originalCreatedBy =
-              (item.payload && item.payload.created_by) ||
-              (item.payload && item.payload.payload && item.payload.payload.createdBy) ||
-              auth;
-            const originalCreatedByName =
-              (item.payload && item.payload.created_by_name) ||
-              (item.payload && item.payload.payload && item.payload.payload.createdByName) ||
-              null;
-            const row = Object.assign({}, item.payload, {
-              account_id: sharedAccountId,
-              created_by: originalCreatedBy,
-              created_by_name: originalCreatedByName
-            });
-            const { error } = await client.from('shared_records').upsert(row, { onConflict: 'id' });
-            if (error) {
-              console.error('[Sync] upsert_record failed:', error);
-              result.failed++;
-              result.lastError = formatSupabaseError(error, 'upsert failed');
-              item.tries = (item.tries || 0) + 1;
-              if (item.tries < 12) left.push(item);
-            } else {
-              result.sent++;
-            }
-          } else if (item.op === 'delete_record' && item.payload && item.payload.id) {
-            const { error } = await client.from('shared_records').upsert({
-              id: item.payload.id,
-              account_id: sharedAccountId,
-              kind: item.payload.kind || 'expense_row',
-              period_key: item.payload.period_key || null,
-              section_id: item.payload.section_id || null,
-              section_title: item.payload.section_title || null,
-              payload: item.payload.payload || { id: item.payload.id },
-              deleted_at: item.payload.deleted_at || new Date().toISOString(),
-              updated_at: new Date().toISOString(),
-              created_by: auth
-            }, { onConflict: 'id' });
-            if (error) {
-              console.error('[Sync] delete_record failed:', error);
-              result.failed++;
-              result.lastError = formatSupabaseError(error, 'upsert failed');
-              item.tries = (item.tries || 0) + 1;
-              if (item.tries < 12) left.push(item);
-            } else {
-              result.sent++;
-            }
-          } else if (item.op !== 'upsert_account_data') {
-            left.push(item);
-          }
-        } catch (e) {
-          console.error('[Sync] queue item error:', e);
-          result.failed++;
-          result.lastError = formatSupabaseError(e, 'exception');
-          item.tries = (item.tries || 0) + 1;
-          if (item.tries < 12) left.push(item);
-        }
-      }
-      syncQueue = left;
-      saveSyncQueue();
-      return result;
-    }
-
-    function formatSupabaseError(err, fallback) {
-      if (!err) return fallback || 'خطای ناشناخته';
-      try {
-        if (typeof err === 'string') return err;
-        const parts = [];
-        if (err.status || err.statusCode) parts.push('HTTP ' + (err.status || err.statusCode));
-        if (err.statusText) parts.push(String(err.statusText));
-        if (err.code) parts.push('code=' + err.code);
-        if (err.message) parts.push(err.message);
-        if (err.details) parts.push('details=' + err.details);
-        if (err.hint) parts.push('hint=' + err.hint);
-        if (err.error && err.error.message) parts.push(err.error.message);
-        if (!parts.length) parts.push(JSON.stringify(err));
-        return parts.join(' — ');
-      } catch (e) {
-        return (err && err.message) ? err.message : String(err || fallback || 'خطا');
-      }
-    }
-
-    // آخرین خطای pull برای نمایش در UI
-    let lastPullError = '';
-     async function pullAndMergeSharedRecords() {
-      return false; /* ابر حذف شد */
-
-      lastPullError = '';
-      lastPullStats = { fetched: 0, merged: 0, skipped: 0, ignored: 0 };
-      if (!SUPABASE_ENABLED || !sharedAccountId || !navigator.onLine) {
-        lastPullError = !navigator.onLine ? 'آفلاین هستید' : (!sharedAccountId ? 'account_id خالی است' : 'Supabase غیرفعال است');
-        return false;
-      }
-      const client = await ensureSupabaseClient();
-      if (!client) {
-        lastPullError = 'کلاینت Supabase آماده نیست (supabase-js بارگذاری نشد؟)';
-        return false;
-      }
-      let data, error;
-      try {
-        const res = await client.from('shared_records').select('*').eq('account_id', sharedAccountId);
-        data = res.data;
-        error = res.error;
-        if (error && res.status) error.status = error.status || res.status;
-        if (error && res.statusText) error.statusText = error.statusText || res.statusText;
-      } catch (e) {
-        lastPullError = 'Supabase exception: ' + formatSupabaseError(e, 'خطای شبکه/JS');
-        console.error('[Sync] pull exception:', e);
-        return false;
-      }
-      if (error) {
-        lastPullError = 'Supabase error: ' + formatSupabaseError(error, 'pull failed');
-        console.error('[Sync] pull failed:', error);
-        return false;
-      }
-
-      const rows = Array.isArray(data) ? data : [];
-      lastPullStats.fetched = rows.length;
-      console.log('[Sync] pull fetched', rows.length, rows);
-
-      // اسامی واقعی اعضا را از account_members بگیر تا رکوردهای بدون created_by_name به «عضو» تبدیل نشوند
-      try { await supabaseLoadMembers(); } catch (e) { console.error('[Sync] loadMembers:', e); }
-
-      rows.forEach(rec => {
-        try {
-          const st = applyRemoteSharedRecord(rec);
-          if (st === 'merged') lastPullStats.merged++;
-          else if (st === 'skipped') lastPullStats.skipped++;
-          else lastPullStats.ignored++;
-        } catch (e) {
-          console.error('[Sync] apply error', e, rec);
-          lastPullStats.ignored++;
-        }
-      });
-
-      // soft-deleted را از نمایش فیلتر کن
-      Object.keys(archive || {}).forEach(pk => {
-        const pd = archive[pk];
-        if (!pd) return;
-        ['expense', 'income'].forEach(tab => {
-          (pd[tab] && pd[tab].sections || []).forEach(sec => {
-            sec.rows = (sec.rows || []).filter(r => !r.deletedAt);
-          });
-        });
-        if (pd.ledger) {
-          (pd.ledger.sections || []).forEach(sec => {
-            sec.rows = (sec.rows || []).filter(r => !r.deletedAt);
-          });
-        }
-      });
-      plans = (plans || []).filter(p => !p.deletedAt);
-      recurringIncomes = (recurringIncomes || []).filter(r => !r.deletedAt);
-      try { saveRecurring(); 
-        try { scheduleSave(); } catch (e) {}
-        try { renderHomeCards(); } catch (e) {}
-        try {
-          if (typeof _detailContext !== 'undefined' && _detailContext && _detailContext.kind === 'income') {
-            renderPersonDetailPanel('income', _detailContext.title);
-          }
-        } catch (e) {}
-} catch (e) {}
-
-      // مهم: اول archive را ذخیره کن، بعد periodData را از archive بخوان
-      // (persistCurrent قبل از loadCurrent باعث overwrite merge با داده خالی حافظه می‌شد)
-      try { saveArchive(); } catch (e) { console.error(e); }
-      try { loadCurrent(); } catch (e) { console.error(e); }
-      try { saveArchive(); } catch (e) {}
-
-      console.log('[Sync] pull stats', lastPullStats, 'archive keys', Object.keys(archive || {}));
-      return true;
-    }
-
-    let _syncSharedRunning = false;
-    async function countServerSharedRecords() {
-      const client = getSupabaseClient();
-      if (!client || !sharedAccountId) return -1;
-      try {
-        const res = await client.from('shared_records')
-          .select('id', { count: 'exact', head: true })
-          .eq('account_id', sharedAccountId);
-        if (res.error) {
-          console.error('[Sync] count server records:', res.error);
-          lastPullError = 'Supabase count error: ' + formatSupabaseError(res.error);
-          return -1;
-        }
-        return typeof res.count === 'number' ? res.count : 0;
-      } catch (e) {
-        console.error('[Sync] count error:', e);
-        lastPullError = 'Supabase count exception: ' + formatSupabaseError(e);
-        return -1;
-      }
-    }
-
-    async function syncSharedData(manual) {
-      return false; /* ابر حذف شد */
-
-      try { loadSharedAccountLocal(); } catch (e) {}
-      if (!SUPABASE_ENABLED || !sharedAccountId) {
-        if (manual) showToast('خطا: account_id حساب مشترک خالی است');
-        return false;
-      }
-      if (!navigator.onLine) {
-        setSyncStatus('در انتظار اینترنت', 'pending');
-        if (manual) showToast('در انتظار اینترنت');
-        return false;
-      }
-      if (_syncSharedRunning) {
-        if (manual) showToast('همگام‌سازی در حال انجام است...');
-        return false;
-      }
-      _syncSharedRunning = true;
-      setSyncStatus('در حال همگام‌سازی...', 'busy');
-      try {
-        await ensureSupabaseAuth(true);
-        if (!supabaseUserId) {
-          const msg = 'خطا: auth.uid خالی است';
-          setSyncStatus(msg, 'err');
-          if (manual) showToast(msg);
-          return false;
-        }
-        migrateLocalRecordsForSync();
-        const serverCount = await countServerSharedRecords();
-        console.log('[Sync] account=', sharedAccountId, 'uid=', supabaseUserId, 'serverCount=', serverCount);
-
-        queueAllLocalRecordsForSync();
-        loadSyncQueue();
-        const queued = (syncQueue || []).length;
-        if (manual) showToast('در حال ارسال... (' + queued + ' مورد در صف)');
-
-        const pushRes = await pushQueuedRecordOps() || { sent: 0, failed: 0, lastError: '' };
-        console.log('[Sync] push result', pushRes);
-
-        if (pushRes.failed > 0 && pushRes.sent === 0 && pushRes.lastError) {
-          const msg = 'خطا: ' + pushRes.lastError;
-          setSyncStatus(msg, 'err');
-          if (manual) showToast(msg);
-        } else if (manual && pushRes.sent > 0) {
-          showToast('ارسال موفق (' + pushRes.sent + ' رکورد)');
-        } else if (manual && queued === 0) {
-          showToast('موردی برای ارسال نبود — در حال دریافت...');
-        }
-
-        if (manual) showToast('در حال دریافت...');
-        const ok = await pullAndMergeSharedRecords();
-        const pushRes2 = await pushQueuedRecordOps() || {};
-
-        loadSyncQueue();
-        if (ok) {
-          if (syncQueue && syncQueue.length) {
-            setSyncStatus('در حال همگام‌سازی...', 'busy');
-            if (manual) {
-              const err = pushRes2.lastError || pushRes.lastError || '';
-              showToast(err
-                ? ('خطا: ' + err + ' — باقی‌مانده صف: ' + syncQueue.length)
-                : ('دریافت موفق — باقی‌مانده صف: ' + syncQueue.length));
-            }
-          } else {
-            setSyncStatus('همگام شد', 'ok');
-            if (manual) showToast('دریافت موفق');
-          }
-          updateFamilyUI();
-          renderAll();
-          return true;
-        }
-        const detail = lastPullError || (pushRes && pushRes.lastError) || 'دریافت از سرور ناموفق (بدون جزئیات از Supabase)';
-        setSyncStatus('خطا: ' + detail, 'err');
-        if (manual) showToast('خطا: ' + detail);
-        return false;
-      } catch (e) {
-        console.error('[Sync] syncSharedData:', e);
-        const msg = 'خطا: ' + ((e && e.message) || e);
-        setSyncStatus(msg, 'err');
-        if (manual) showToast(msg);
-        return false;
-      } finally {
-        _syncSharedRunning = false;
-      }
-    }
-
-    let _sharedSyncDebounce = null;
-    function scheduleSharedSync() {
-      // Sync را هنگام تایپ مستقیم اجرا نکن؛ فقط یک اجرای debounce شده انجام بده.
-      // همگام‌سازی اصلی record-level است و دیگر account_data کل بسته را overwrite نمی‌کند.
-      if (!SUPABASE_ENABLED || !sharedAccountId || !navigator.onLine) return;
-      clearTimeout(_sharedSyncDebounce);
-      _sharedSyncDebounce = setTimeout(() => {
-        try { syncSharedData(false); } catch (e) { console.error('[Sync] scheduled:', e); }
-      }, 1200);
-    }
-
-    function sbHeaders(token, extra) {
-
-      const h = {
-        'apikey': SUPABASE_ANON_KEY,
-        'Content-Type': 'application/json'
-      };
-      if (token) h['Authorization'] = 'Bearer ' + token;
-      if (extra) Object.keys(extra).forEach(k => { h[k] = extra[k]; });
-      return h;
-    }
-    function getSupabaseClient() {
-      return null; // Supabase disabled
-      if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return null;
-      if (supabaseClient) return supabaseClient;
-      try {
-        if (typeof supabase === 'undefined' || typeof supabase.createClient !== 'function') {
-          console.error('[Supabase] کتابخانه supabase-js بارگذاری نشد.');
-          return null;
-        }
-        supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-          auth: {
-            persistSession: true,
-            autoRefreshToken: true,
-            detectSessionInUrl: false,
-            storage: window.localStorage
-          }
-        });
-      } catch (e) {
-        console.error('[Supabase] ساخت client ناموفق:', e);
-        return null;
-      }
-      return supabaseClient;
-    }
-
-    /* اگر تگ <script src=supabase-js> هنگام باز شدن نرم‌افزار (مثلاً بدون اینترنت) هنوز لود نشده باشد،
-       این تابع کمی صبر می‌کند و در صورت لزوم خودش دوباره اسکریپت را تزریق می‌کند تا کتابخانه لود شود،
-       به‌جای اینکه فوراً بگوید «کلاینت آماده نیست». */
-    let supabaseLibLoadPromise = null;
-    function ensureSupabaseLibLoaded() {
-      /* Supabase غیرفعال — نرم‌افزار بدون اینترنت/همگام‌سازی ابری کار می‌کند */
-      return Promise.resolve(false);
-    }
-    async function ensureSupabaseClient() {
-      if (supabaseClient) return supabaseClient;
-      const ok = await ensureSupabaseLibLoaded();
-      if (!ok) return null;
-      return getSupabaseClient();
-    }
-
-    /**
-     * فقط احراز هویت ناشناس / بازیابی session.
-     * یک client و یک کاربر — بدون ساخت حساب مشترک یا sync.
-     */
-    /* نمایش خطا فقط در صورت شکست Auth — پیام SUCCESS حذف شده */
-    function showSupabaseAuthDebug(ok, detail) {
-      if (ok) return;
-      try {
-        // Supabase غیرفعال — بدون toast / UI
-        return;
-        const box = document.getElementById('supabaseDebugBox');
-        if (!box) {
-          return;
-        }
-        box.style.borderColor = '#ef4444';
-        box.innerHTML = '<div style="font-weight:700;margin-bottom:4px;color:#ef4444;">Supabase Auth: FAILED</div>' +
-          '<div style="word-break:break-all;opacity:.95;">' + String(detail || '') + '</div>';
-        box.style.display = 'block';
-      } catch (e) {}
-    }
-
-    async function initSupabaseAuth() {
-      return null; // Supabase disabled
-      const client = await ensureSupabaseClient();
-      if (!client) {
-        const msg = !SUPABASE_ANON_KEY
-          ? 'SUPABASE_ANON_KEY is empty'
-          : (typeof supabase === 'undefined'
-              ? 'supabase-js library not loaded'
-              : 'Failed to create Supabase client');
-        console.warn('[Supabase]', msg);
-        showSupabaseAuthDebug(false, msg);
-        return null;
-      }
-      try {
-        const { data: sessionData, error: sessionError } = await client.auth.getSession();
-        if (sessionError) {
-          console.error('[Supabase] خطا در خواندن session:', sessionError.message || sessionError);
-        }
-        let session = sessionData && sessionData.session;
-        if (!session || !session.user) {
-          const { data, error } = await client.auth.signInAnonymously();
-          if (error) {
-            const msg = error.message || String(error);
-            console.error('[Supabase] Anonymous Sign-in ناموفق:', msg);
-            showSupabaseAuthDebug(false, msg);
-            return null;
-          }
-          session = data && data.session;
-        }
-        if (session && session.user && session.user.id) {
-          supabaseUserId = session.user.id;
-          authUid = session.user.id;
-          supabaseAccessToken = session.access_token || '';
-          const expSec = typeof session.expires_in === 'number' ? session.expires_in : 3600;
-          supabaseTokenExp = Date.now() + expSec * 1000;
-          if (session.expires_at) {
-            supabaseTokenExp = session.expires_at * 1000;
-          }
-          console.log('[Supabase] احراز هویت آماده. user.id =', supabaseUserId);
-          showSupabaseAuthDebug(true, 'User ID: ' + supabaseUserId);
-          return supabaseUserId;
-        }
-        const msg = 'Session received without user.id';
-        console.error('[Supabase]', msg);
-        showSupabaseAuthDebug(false, msg);
-        return null;
-      } catch (e) {
-        const msg = (e && e.message) ? e.message : String(e);
-        console.error('[Supabase] خطای غیرمنتظره در احراز هویت:', e);
-        showSupabaseAuthDebug(false, msg);
-        return null;
-      }
-    }
-
-    async function ensureSupabaseAuth(force) {
-      if (!SUPABASE_ENABLED) return { userId: currentUserId(), token: null };
-      if (!force && supabaseUserId && supabaseAccessToken && supabaseTokenExp > Date.now() + 30000) {
-        return { userId: supabaseUserId, token: supabaseAccessToken };
-      }
-      const uid = await initSupabaseAuth();
-      if (uid) {
-        return { userId: supabaseUserId, token: supabaseAccessToken || null };
-      }
-      return { userId: currentUserId(), token: null };
-    }
-
-    function persistSbSession(data) {
-      const access = data.access_token || (data.session && data.session.access_token) || '';
-      const refresh = data.refresh_token || (data.session && data.session.refresh_token) || '';
-      const user = data.user || (data.session && data.session.user) || {};
-      const uid = user.id || '';
-      const expIn = parseInt(data.expires_in || (data.session && data.session.expires_in) || '3600', 10) || 3600;
-      supabaseAccessToken = access;
-      supabaseUserId = uid;
-      supabaseTokenExp = Date.now() + expIn * 1000;
-      if (uid) {
-        authUid = uid;
-        localUid = uid;
-        try { localStorage.setItem(STORAGE_KEY + '_uid', uid); } catch (e) {}
-      }
-      try {
-        localStorage.setItem(STORAGE_KEY + '_sb_session', JSON.stringify({
-          access_token: access,
-          refresh_token: refresh,
-          user_id: uid,
-          expires_at: supabaseTokenExp
-        }));
-      } catch (e) {}
-      return { userId: uid || currentUserId(), token: access || null };
-    }
-    async function sbFetch(path, options) {
-      const auth = await ensureSupabaseAuth(false);
-      if (!auth.token) throw new Error('no-auth');
-      const url = SUPABASE_URL.replace(/\/+$/, '') + path;
-      const opts = options || {};
-      const headers = sbHeaders(auth.token, opts.headers || {});
-      const res = await fetch(url, {
-        method: opts.method || 'GET',
-        headers: headers,
-        body: opts.body ? (typeof opts.body === 'string' ? opts.body : JSON.stringify(opts.body)) : undefined
-      });
-      return res;
-    }
-    function genShareCode() {
-      // بدون O/0 و I/1/L
-      const chars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-      let s = '';
-      for (let i = 0; i < 6; i++) s += chars[Math.floor(Math.random() * chars.length)];
-      return s;
-    }
-    function saveSharedAccountLocal() {
-      try {
-        localStorage.setItem(STORAGE_KEY + '_sharedAccount', JSON.stringify({
-          account_id: sharedAccountId || '',
-          share_code: familyCode || '',
-          member_name: memberName || '',
-          member_handle: memberHandle || '',
-          user_id: supabaseUserId || authUid || localUid || '',
-          updated_at: Date.now()
-        }));
-      } catch (e) {}
-      try {
-        if ((memberHandle || '').trim()) localStorage.setItem(STORAGE_KEY + '_memberHandle', normalizeHandle(memberHandle));
-        if ((memberName || '').trim()) localStorage.setItem(STORAGE_KEY + '_memberName', (memberName || '').trim());
-      } catch (e) {}
-    }
-    function loadSharedAccountLocal() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY + '_sharedAccount');
-        if (!raw) return;
-        const o = JSON.parse(raw);
-        if (o && o.account_id) sharedAccountId = o.account_id;
-        if (o && o.share_code) familyCode = o.share_code;
-        if (o && o.member_name && !(memberName || '').trim()) memberName = o.member_name;
-        if (o && o.member_handle && !(memberHandle || '').trim()) memberHandle = o.member_handle;
-      } catch (e) {}
-      try {
-        if (!(memberHandle || '').trim()) {
-          const h = localStorage.getItem(STORAGE_KEY + '_memberHandle');
-          if (h) memberHandle = h;
-        }
-        if (!(memberName || '').trim()) {
-          const n = localStorage.getItem(STORAGE_KEY + '_memberName');
-          if (n) memberName = n;
-        }
-      } catch (e) {}
-    }
+    /* نسخهٔ بازار: همگام‌سازی ابری (Supabase/Firebase) و «خانواده» از کد حذف شده است؛ نرم‌افزار هیچ درخواست اینترنتی برای داده ندارد.
+       این دو تابع فقط برای فراخوان‌های قدیمی باقی مانده‌اند و کاری نمی‌کنند. */
+    function enqueueSync() {}
+    function scheduleSharedSync() {}
+    function startSyncLoop() {}
+    function updateFamilyUI() {}
+    function closeFamilyModal() {}
+    function scheduleRemotePush() {}
+    function registerSelfInFamily() {}
     function isLocallyOwnedRow(row) {
       if (!row || typeof row !== 'object') return false;
       const owner = (row.createdBy || '').trim();
@@ -17060,331 +16148,9 @@ function onPeriodChange() {
       if (h && rowOwnerHandle(row) === h) return true;
       return false;
     }
-    function stripForeignSharedData() {
-      let removed = 0;
-      const filterRows = (rows) => {
-        if (!Array.isArray(rows)) return rows;
-        const next = rows.filter(r => {
-          if (isLocallyOwnedRow(r)) return true;
-          removed++;
-          return false;
-        });
-        if (!next.length) next.push(typeof emptyRow === 'function' ? emptyRow() : { day: '', desc: '', amount: 0, status: 'unpaid' });
-        return next;
-      };
-      const walkPeriod = (pd) => {
-        if (!pd) return;
-        ['income', 'expense'].forEach(tab => {
-          if (!pd[tab] || !Array.isArray(pd[tab].sections)) return;
-          pd[tab].sections = pd[tab].sections.filter(sec => {
-            // بخش متعلق به دیگری را حذف کن (اگر owner دارد)
-            if (sec && (sec.createdBy || '').trim() && !isLocallyOwnedRow(sec)) {
-              removed += (sec.rows || []).length || 1;
-              return false;
-            }
-            if (sec) sec.rows = filterRows(sec.rows || []);
-            return true;
-          });
-          // بخش پیش‌فرض اجباری نیست؛ اگر خالی شد همان‌طور بماند
-        });
-        if (pd.ledger && Array.isArray(pd.ledger.sections)) {
-          pd.ledger.sections = pd.ledger.sections.filter(sec => {
-            if (sec && (sec.createdBy || '').trim() && !isLocallyOwnedRow(sec)) {
-              removed += (sec.rows || []).length || 1;
-              return false;
-            }
-            if (sec) sec.rows = filterRows(sec.rows || []);
-            return true;
-          });
-        }
-      };
-      iterAllPeriodData(function (pd) { walkPeriod(pd); });
-      // اقساط و درآمد ثابت دیگران
-      try {
-        const beforeP = (plans || []).length;
-        plans = (plans || []).filter(p => isLocallyOwnedRow(p));
-        removed += Math.max(0, beforeP - plans.length);
-      } catch (e) {}
-      try {
-        const beforeR = (recurringIncomes || []).length;
-        recurringIncomes = (recurringIncomes || []).filter(r => isLocallyOwnedRow(r));
-        removed += Math.max(0, beforeR - recurringIncomes.length);
-      } catch (e) {}
-      return removed;
-    }
-    function leaveSharedAccount() {
-      askConfirm('از حساب مشترک خارج می‌شوید؟ داده‌های دیگران (دریافتی از ابر) حذف می‌شود و فقط اطلاعات خودتان روی این دستگاه می‌ماند.', () => {
-        try {
-          const removed = stripForeignSharedData();
-          familyCode = '';
-          sharedAccountId = '';
-          familyMembers = {};
-          syncQueue = [];
-          try { saveSyncQueue(); } catch (e) {}
-          try { localStorage.removeItem(STORAGE_KEY + '_sharedAccount'); } catch (e) {}
-          try {
-            localStorage.setItem(STORAGE_KEY + '_sharedAccount', JSON.stringify({
-              account_id: '', share_code: '', member_name: memberName || '', member_handle: memberHandle || '',
-              user_id: '', updated_at: Date.now()
-            }));
-          } catch (e) {}
-          setSyncStatus('محلی', 'ok');
-          persistCurrent();
-          saveArchive();
-          updateFamilyUI();
-          try { renderFamilyModalBody(); } catch (e) {}
-          try { renderAll(); } catch (e) {}
-          showToast(removed
-            ? ('خارج شدید — ' + toPersianDigits(removed) + ' مورد دیگران حذف شد')
-            : 'از حساب مشترک خارج شدید — حالت تک‌نفره');
-        } catch (e) {
-          console.error('[leaveSharedAccount]', e);
-          showToast('خطا در خروج از حساب مشترک');
-        }
-      });
-    }
 
-    async function supabaseCreateSharedAccount() {
-      const client = getSupabaseClient();
-      if (!client) throw new Error('اتصال Supabase برقرار نشد');
-      await ensureSupabaseAuth(true);
-      if (!supabaseUserId) throw new Error('احراز هویت انجام نشده');
-      const name = (memberName || '').trim() || 'عضو';
-      const { data, error } = await client.rpc('create_shared_account', {
-        p_member_name: name
-      });
-      if (error) {
-        console.error('[Supabase] create_shared_account:', error);
-        throw new Error(error.message || 'ساخت حساب ناموفق');
-      }
-      const row = Array.isArray(data) ? data[0] : data;
-      const accountId = row && (row.account_id || row.id);
-      const shareCode = row && (row.share_code || row.shareCode);
-      if (!accountId || !shareCode) {
-        console.error('[Supabase] پاسخ ناقص create:', data);
-        throw new Error('پاسخ سرور ناقص است');
-      }
-      sharedAccountId = accountId;
-      familyCode = String(shareCode).toUpperCase();
-      saveSharedAccountLocal();
-      return { account_id: sharedAccountId, share_code: familyCode };
-    }
 
-    async function supabaseJoinSharedAccount(code) {
-      const client = getSupabaseClient();
-      if (!client) throw new Error('اتصال Supabase برقرار نشد');
-      await ensureSupabaseAuth(true);
-      if (!supabaseUserId) throw new Error('احراز هویت انجام نشده');
-      code = String(code || '').trim().toUpperCase();
-      const name = (memberName || '').trim() || 'عضو';
-      const { data, error } = await client.rpc('join_shared_account', {
-        p_share_code: code,
-        p_member_name: name
-      });
-      if (error) {
-        const msg = (error.message || String(error));
-        console.error('[Supabase] join_shared_account:', error);
-        const low = msg.toLowerCase();
-        if (/full|limit|capacity|maximum|max.?2|already.?full|پر/i.test(low)) throw new Error('full');
-        if (/not.?found|invalid|no row|unknown|کد|code/i.test(low)) throw new Error('not-found');
-        throw new Error(msg || 'پیوستن ناموفق');
-      }
-      const row = Array.isArray(data) ? data[0] : data;
-      if (row && (row.account_id || row.id)) {
-        sharedAccountId = row.account_id || row.id;
-      } else if (typeof data === 'string' && data.length > 8) {
-        sharedAccountId = data;
-      }
-      familyCode = code;
-      if (row && (row.share_code || row.shareCode)) {
-        familyCode = String(row.share_code || row.shareCode).toUpperCase();
-      }
-      if (!sharedAccountId) {
-        // بعضی RPCها فقط موفقیت برمی‌گردانند؛ کد را نگه می‌داریم
-        console.warn('[Supabase] join بدون account_id در پاسخ:', data);
-      }
-      saveSharedAccountLocal();
-      return { account_id: sharedAccountId, share_code: familyCode };
-    }
 
-    async function supabaseUpsertAccountData(bundle) {
-      if (!sharedAccountId) return false;
-      const auth = await ensureSupabaseAuth(true);
-      if (!auth.token) {
-        console.warn('[Sync] upsert account_data: no auth token');
-        return false;
-      }
-      const body = {
-        account_id: sharedAccountId,
-        payload: bundle,
-        updated_at: new Date().toISOString(),
-        updated_by: auth.userId || supabaseUserId || null
-      };
-      // Upsert یک‌مرحله‌ای
-      let res = await sbFetch('/rest/v1/account_data?on_conflict=account_id', {
-        method: 'POST',
-        headers: {
-          'Prefer': 'resolution=merge-duplicates,return=minimal'
-        },
-        body: body
-      });
-      if (res.ok) {
-        console.log('[Sync] account_data upsert OK');
-        return true;
-      }
-      // fallback: PATCH سپس POST
-      const patch = await sbFetch('/rest/v1/account_data?account_id=eq.' + encodeURIComponent(sharedAccountId), {
-        method: 'PATCH',
-        headers: { 'Prefer': 'return=minimal' },
-        body: body
-      });
-      if (patch.ok) return true;
-      const ins = await sbFetch('/rest/v1/account_data', {
-        method: 'POST',
-        headers: { 'Prefer': 'return=minimal' },
-        body: body
-      });
-      if (!ins.ok) {
-        let detail = '';
-        try { detail = await ins.text(); } catch (e) {}
-        console.error('[Sync] account_data upsert failed', ins.status, detail);
-        lastPullError = 'ارسال account_data ناموفق: HTTP ' + ins.status + (detail ? (' — ' + detail.slice(0, 120)) : '');
-        return false;
-      }
-      return true;
-    }
-    async function supabasePullAccountData() {
-      if (!sharedAccountId && familyCode && SUPABASE_ENABLED) {
-        try {
-          const res = await sbFetch('/rest/v1/accounts?share_code=eq.' + encodeURIComponent(familyCode) + '&select=id,share_code', { method: 'GET' });
-          if (res.ok) {
-            const rows = await res.json();
-            if (rows && rows[0]) sharedAccountId = rows[0].id;
-          }
-        } catch (e) {}
-      }
-      if (!sharedAccountId) {
-        lastPullError = 'account_id خالی است';
-        return false;
-      }
-      await ensureSupabaseAuth(true);
-      const res = await sbFetch('/rest/v1/account_data?account_id=eq.' + encodeURIComponent(sharedAccountId) + '&select=payload,updated_at,updated_by', { method: 'GET' });
-      if (!res.ok) {
-        let detail = '';
-        try { detail = await res.text(); } catch (e) {}
-        lastPullError = 'دریافت account_data ناموفق: HTTP ' + res.status + (detail ? (' — ' + detail.slice(0, 100)) : '');
-        console.error('[Sync] pull account_data', res.status, detail);
-        return false;
-      }
-      const rows = await res.json();
-      if (!rows || !rows[0] || !rows[0].payload) {
-        lastPullError = 'در ابر هنوز داده‌ای برای این حساب نیست — اول از دستگاه دیگر «ارسال به ابر» بزنید';
-        return false;
-      }
-      const remote = rows[0].payload;
-      applyBundle(remote);
-      const remoteAt = (remote && remote.updatedAt) || Date.parse(rows[0].updated_at) || Date.now();
-      localUpdatedAt = Math.max(localUpdatedAt || 0, remoteAt || 0);
-      try { saveArchive(); } catch (e) {}
-      try { loadCurrent(); } catch (e) {}
-      console.log('[Sync] account_data applied, archive keys', Object.keys(archive || {}));
-      return true;
-    }
-    async function supabaseLoadMembers() {
-      if (!sharedAccountId) return;
-      try {
-        const res = await sbFetch('/rest/v1/account_members?account_id=eq.' + encodeURIComponent(sharedAccountId) + '&select=user_id,display_name,created_at', { method: 'GET' });
-        if (!res.ok) return;
-        const rows = await res.json();
-        const map = {};
-        (rows || []).forEach(m => {
-          const raw = String(m.display_name || 'عضو');
-          let handle = '';
-          let name = raw;
-          if (raw.indexOf('·') >= 0) {
-            const parts = raw.split('·');
-            name = (parts[0] || '').trim() || raw;
-            handle = normalizeHandle(parts.slice(1).join('·'));
-          }
-          map[m.user_id] = {
-            name: name,
-            handle: handle,
-            joinedAt: m.created_at ? Date.parse(m.created_at) : Date.now()
-          };
-        });
-        familyMembers = map;
-      } catch (e) {}
-    }
-    async function flushSyncQueue() {
-      return; /* ابر حذف شد */
-
-      if (!SUPABASE_ENABLED || !navigator.onLine) return;
-      loadSyncQueue();
-      if (!syncQueue.length) return;
-      const left = [];
-      for (let i = 0; i < syncQueue.length; i++) {
-        const item = syncQueue[i];
-        try {
-          if (item.op === 'upsert_account_data') {
-            sharedAccountId = item.payload.account_id || sharedAccountId;
-            const ok = await supabaseUpsertAccountData(item.payload.bundle || getBundle());
-            if (!ok) { item.tries = (item.tries || 0) + 1; if (item.tries < 8) left.push(item); }
-          } else {
-            left.push(item);
-          }
-        } catch (e) {
-          item.tries = (item.tries || 0) + 1;
-          if (item.tries < 8) left.push(item);
-        }
-      }
-      syncQueue = left;
-      saveSyncQueue();
-    }
-    async function supabasePush(manual) {
-      if (!SUPABASE_ENABLED) return false;
-      try {
-        if (!sharedAccountId && familyCode) {
-          await supabasePullAccountData();
-        }
-        if (!sharedAccountId) return false;
-        registerSelfInFamily();
-        const ok = await supabaseUpsertAccountData(getBundle());
-        await flushSyncQueue();
-        if (ok) {
-          setSyncStatus('همگام با ابر' + (memberName ? ' — ' + memberName : ''), 'ok');
-          if (manual) showToast('همگام‌سازی انجام شد');
-        } else if (manual) {
-          setSyncStatus('صف آفلاین', 'err');
-          showToast('ذخیره محلی شد؛ با اینترنت همگام می‌شود');
-        }
-        return ok;
-      } catch (e) {
-        enqueueSync('upsert_account_data', { account_id: sharedAccountId, bundle: getBundle() });
-        if (manual) showToast('آفلاین — در صف همگام‌سازی');
-        return false;
-      }
-    }
-    async function supabasePull(manual) {
-      if (!SUPABASE_ENABLED) return false;
-      try {
-        const ok = await supabasePullAccountData();
-        await supabaseLoadMembers();
-        if (ok) {
-          loadCurrent();
-          initSelectors();
-          updateTabUI();
-          updateFamilyUI();
-          renderAll();
-          setSyncStatus('دریافت از ابر', 'ok');
-          if (manual) showToast('داده از ابر دریافت شد');
-        } else if (manual) showToast('داده‌ای در ابر نیست یا آفلاین هستید');
-        await flushSyncQueue();
-        return ok;
-      } catch (e) {
-        if (manual) showToast('دریافت ناموفق — حالت آفلاین');
-        return false;
-      }
-    }
 
         function familyStorageKey(code) {
       return STORAGE_KEY + '_fam_' + (code || 'local');
@@ -17405,6 +16171,8 @@ function onPeriodChange() {
       };
     }
 
+
+    var _hkBoot = false, _hkSkipSame = false;
     function applyBundle(obj) {
       if (!obj) return;
       // ادغام آرشیو: ماه‌های ریموت اضافه/جایگزین شوند
@@ -17452,8 +16220,6 @@ function onPeriodChange() {
       }
       if (obj.updatedAt) localUpdatedAt = Math.max(localUpdatedAt || 0, obj.updatedAt || 0);
     }
-
-    var _hkBoot = false, _hkSkipSame = false;
     function touchLocal() {
       localUpdatedAt = Date.now();
     }
@@ -17629,12 +16395,6 @@ function onPeriodChange() {
       return false;
     }
 
-    function randomFamilyCode() {
-      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-      let s = '';
-      for (let i = 0; i < 6; i++) s += chars[Math.floor(Math.random() * chars.length)];
-      return s;
-    }
 
 
     function ensureLocalUid() {
@@ -17752,152 +16512,11 @@ function onPeriodChange() {
       }
       row.updatedAt = Date.now();
     }
-    function registerSelfInFamily() {
-      if (!familyCode) return;
-      const uid = currentUserId();
-      if (!familyMembers || typeof familyMembers !== 'object') familyMembers = {};
-      const prev = familyMembers[uid] || {};
-      const h = normalizeHandle(memberHandle) || normalizeHandle(memberName) || normalizeHandle(prev.handle);
-      familyMembers[uid] = {
-        name: (memberName || '').trim() || prev.name || 'بدون نام',
-        handle: h || prev.handle || '',
-        joinedAt: prev.joinedAt || Date.now()
-      };
-    }
-    function reclaimRowsByHandle() {
-      const h = normalizeHandle(memberHandle) || normalizeHandle(memberName);
-      if (!h) return 0;
-      const uid = ownerAuthUid();
-      let n = 0;
-      const touchRow = (row) => {
-        if (!row || typeof row !== 'object') return;
-        const rh = rowOwnerHandle(row);
-        if (rh && rh === h) {
-          row.createdBy = uid;
-          if ((memberName || '').trim()) row.createdByName = (memberName || '').trim();
-          row.ownerHandle = h;
-          row.updatedAt = Date.now();
-          n++;
-        }
-      };
-      const walkPeriod = (pd) => {
-        if (!pd) return;
-        ['income', 'expense'].forEach(tab => {
-          ((pd[tab] && pd[tab].sections) || []).forEach(sec => {
-            touchRow(sec);
-            (sec.rows || []).forEach(touchRow);
-          });
-        });
-        if (pd.ledger && pd.ledger.sections) {
-          pd.ledger.sections.forEach(sec => {
-            touchRow(sec);
-            (sec.rows || []).forEach(touchRow);
-          });
-        }
-      };
-      iterAllPeriodData(function (pd) { walkPeriod(pd); });
-      (plans || []).forEach(touchRow);
-      try { (recurringIncomes || []).forEach(touchRow); } catch (e) {}
-      return n;
-    }
-    function formatJoinedFa(ts) {
-      if (!ts) return '';
-      try {
-        const d = new Date(ts);
-        return toPersianDigits(d.toLocaleDateString('fa-IR'));
-      } catch (e) { return ''; }
-    }
 
-    async function ensureFirebaseAuth(force) {
-      ensureLocalUid();
-      if (!firebaseApiKey) return { uid: currentUserId(), token: null };
-      const now = Date.now();
-      if (!force && authIdToken && authTokenExp > now + 60000) {
-        return { uid: authUid || currentUserId(), token: authIdToken };
-      }
-      try {
-        if (authRefreshToken) {
-          const r = await fetch('https://securetoken.googleapis.com/v1/token?key=' + encodeURIComponent(firebaseApiKey), {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-            body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(authRefreshToken)
-          });
-          if (r.ok) {
-            const data = await r.json();
-            authIdToken = data.id_token || data.idToken || '';
-            authRefreshToken = data.refresh_token || data.refreshToken || authRefreshToken;
-            authUid = data.user_id || data.userId || authUid;
-            const expSec = parseInt(data.expires_in || data.expiresIn || '3600', 10) || 3600;
-            authTokenExp = Date.now() + expSec * 1000;
-            if (authUid) return { uid: authUid, token: authIdToken };
-          }
-        }
-        // Anonymous sign-up
-        const r2 = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=' + encodeURIComponent(firebaseApiKey), {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ returnSecureToken: true })
-        });
-        if (r2.ok) {
-          const data = await r2.json();
-          authIdToken = data.idToken || '';
-          authRefreshToken = data.refreshToken || '';
-          authUid = data.localId || '';
-          const expSec = parseInt(data.expiresIn || '3600', 10) || 3600;
-          authTokenExp = Date.now() + expSec * 1000;
-          try { localStorage.setItem(STORAGE_KEY + '_uid', authUid || localUid); } catch (e) {}
-          if (authUid) localUid = authUid;
-          return { uid: authUid || currentUserId(), token: authIdToken };
-        }
-      } catch (e) {}
-      return { uid: currentUserId(), token: null };
-    }
 
-    function updateFamilyUI() {
-      const label = document.getElementById('familyCodeLabel');
-      if (label) label.textContent = familyCode || 'محلی';
-      const inp = document.getElementById('memberNameInp');
-      if (inp && document.activeElement !== inp) inp.value = memberName || '';
-      // رندر بدنه مودال اگر باز است
-      const body = document.getElementById('familyModalBody');
-      if (body && document.getElementById('familyModal') &&
-          document.getElementById('familyModal').classList.contains('open')) {
-        renderFamilyModalBody();
-      }
-    }
 
-    function onMemberChange() {
-      const inp = document.getElementById('memberNameInp');
-      memberName = (inp && inp.value || '').trim();
-      registerSelfInFamily();
-      saveSharedAccountLocal();
-      touchLocal();
-      scheduleSave();
-    }
-    function onHandleChange() {
-      const inp = document.getElementById('memberHandleInp');
-      memberHandle = normalizeHandle(inp && inp.value || '');
-      if (familyCode && isHandleTakenByOther(memberHandle)) {
-        showToast('این نام کاربری متعلق به عضو دیگری است');
-      }
-      registerSelfInFamily();
-      saveSharedAccountLocal();
-      touchLocal();
-      scheduleSave();
-    }
 
-    function setFamilyTab(tab) {
-      familyModalTab = tab === 'create' ? 'create' : 'join';
-      renderFamilyModalBody();
-    }
 
-    function onJoinCodeInput() {
-      const inp = document.getElementById('joinCodeInp');
-      const btn = document.getElementById('joinFamilyBtn');
-      if (!btn) return;
-      const v = (inp && inp.value || '').trim();
-      btn.disabled = v.length < 4;
-    }
 
     const ICON_SVG_SHARE = '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
       '<circle cx="18" cy="5" r="3" stroke="currentColor" stroke-width="2"/>' +
@@ -17911,517 +16530,22 @@ function onPeriodChange() {
       '<path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
       '</svg>';
 
-    function renderFamilyModalBody() {
-      const body = document.getElementById('familyModalBody');
-      if (!body) return;
-      ensureLocalUid();
-      let html = '';
-      html += '<p class="family-help">با ساخت حساب مشترک، هر کسی که کد را داشته باشد می‌تواند بپیوندد. برای دستگاه دیگر از <strong>نام کاربری یکتا</strong> + کد اشتراک استفاده کنید.</p>';
 
-      if (familyCode) {
-        html += '<div class="fam-current">';
-        html += '<div class="fam-current-label">کد فعلی شما</div>';
-        html += '<div class="code-row">';
-        html += '<div class="code-box code-box-sm" id="familyCodeDisplay">' + escapeHtml(familyCode) + '</div>';
-        html += '<button type="button" class="icon-btn" title="کپی" onclick="copyFamilyCode()">' + ICON_SVG_COPY + '</button>';
-        html += '<button type="button" class="icon-btn" title="اشتراک‌گذاری" onclick="shareFamilyCode()">' + ICON_SVG_SHARE + '</button>';
-        html += '</div>';
-        const entries = Object.keys(familyMembers || {}).map(uid => ({
-          uid: uid,
-          name: (familyMembers[uid] && familyMembers[uid].name) || 'عضو',
-          handle: (familyMembers[uid] && familyMembers[uid].handle) || '',
-          joinedAt: (familyMembers[uid] && familyMembers[uid].joinedAt) || 0
-        })).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
-        if (!entries.length) {
-          entries.push({ uid: currentUserId(), name: memberName || 'شما', handle: memberHandle || '', joinedAt: Date.now() });
-        }
-        html += '<div class="fam-members-title">اعضای حساب مشترک</div>';
-        entries.forEach(m => {
-          const letter = (m.name || '؟').trim().charAt(0) || '؟';
-          const me = m.uid === currentUserId() ? ' (شما)' : '';
-          html += '<div class="fam-member">';
-          html += '<span class="fam-avatar">' + escapeHtml(letter) + '</span>';
-          html += '<div class="meta"><div>' + escapeHtml(m.name || 'عضو') + me + '</div>';
-          if (m.handle) html += '<div class="joined">' + formatHandleDisplay(m.handle) + '</div>';
-          if (m.joinedAt) html += '<div class="joined">عضویت: ' + formatJoinedFa(m.joinedAt) + '</div>';
-          html += '</div></div>';
-        });
-        html += '<label class="family-label" style="margin-top:8px;">نام نمایشی</label>';
-        html += '<input id="memberNameInp" class="family-input" placeholder="مثلاً سهراب" value="' + escapeHtml(memberName || '') + '" oninput="onMemberChange()">';
-        html += '<label class="family-label">نام کاربری یکتا</label>';
-        html += '<input id="memberHandleInp" class="family-input" placeholder="مثلاً ali_01" dir="ltr" value="' + escapeHtml(memberHandle || '') + '" oninput="onHandleChange()" autocomplete="username">';
-        html += '<p class="family-help" style="margin-top:4px;">با همین نام کاربری + کد اشتراک از دستگاه دیگر به اطلاعات خود دسترسی دارید.</p>';
-        html += '</div>';
-      } else {
-        html += '<label class="family-label">نام نمایشی</label>';
-        html += '<input id="memberNameInp" class="family-input" placeholder="مثلاً سهراب" value="' + escapeHtml(memberName || '') + '" oninput="onMemberChange()">';
-        html += '<label class="family-label">نام کاربری یکتا</label>';
-        html += '<input id="memberHandleInp" class="family-input" placeholder="مثلاً ali_01" dir="ltr" value="' + escapeHtml(memberHandle || '') + '" oninput="onHandleChange()" autocomplete="username">';
-        html += '<p class="family-help">نام کاربری برای بازیابی روی دستگاه دیگر لازم است.</p>';
-      }
 
-      html += '<div class="fam-seg">';
-      html += '<button type="button" class="' + (familyModalTab === 'join' ? 'active' : '') + '" onclick="setFamilyTab(\'join\')">پیوستن به حساب مشترک</button>';
-      html += '<button type="button" class="' + (familyModalTab === 'create' ? 'active' : '') + '" onclick="setFamilyTab(\'create\')">ساخت کد جدید</button>';
-      html += '</div>';
-      html += '<div id="familyActionStatus" class="family-help" style="min-height:1.4em;margin:6px 0;"></div>';
 
-      if (familyModalTab === 'create') {
-        html += '<div class="fam-panel active">';
-        html += '<p class="family-help" style="margin-bottom:10px;">نام خود را وارد کنید و روی «ساخت کد جدید» بزنید.</p>';
-        html += '<button class="btn btn-pay family-btn" type="button" id="createFamilyBtn">ساخت کد جدید</button>';
-        html += '</div>';
-      } else {
-        html += '<div class="fam-panel active">';
-        html += '<label class="family-label">کد اشتراک</label>';
-        html += '<input id="joinCodeInp" class="family-input" placeholder="مثلاً AB12KD" dir="ltr" oninput="onJoinCodeInput()" autocomplete="off">';
-        html += '<button class="btn btn-add-row family-btn" style="width:100%;margin:0 0 10px;" type="button" id="joinFamilyBtn" disabled>پیوستن به حساب مشترک</button>';
-        html += '</div>';
-      }
-
-      if (!SUPABASE_ENABLED) {
-        html += '<button type="button" class="fam-advanced-toggle" onclick="toggleFamilyAdvanced()">' +
-          '<span class="hk-chev' + (familyAdvancedOpen ? ' open' : '') + '" aria-hidden="true">' + HK_CHEV_SVG + '</span> تنظیمات پیشرفته</button>';
-        html += '<div class="fam-advanced' + (familyAdvancedOpen ? ' open' : '') + '" id="familyAdvancedBox">';
-        html += '<p class="family-help">همگام‌سازی ابری از طریق Supabase در نسخه توسعه‌دهنده پیکربندی می‌شود و اینجا نمایش داده نمی‌شود.</p>';
-        html += '</div>';
-      } else {
-        html += '<p class="family-help" style="margin-top:8px;">همگام‌سازی ابری فعال است. بدون اینترنت هم می‌توانید کار کنید؛ با اتصال دوباره همگام می‌شود.</p>';
-      }
-
-      if (familyCode) {
-        html += '<div class="fam-leave-wrap">';
-        html += '<button type="button" class="btn btn-del-row family-btn fam-leave-btn" onclick="leaveSharedAccount()">خروج از حساب مشترک</button>';
-        html += '<p class="family-help fam-leave-hint">پس از خروج، دادهٔ دیگران حذف می‌شود و فقط اطلاعات خودتان به‌صورت تک‌نفره (آفلاین) می‌ماند.</p>';
-        html += '</div>';
-      }
-      body.innerHTML = html;
-      onJoinCodeInput();
-      try {
-        const cbtn = document.getElementById('createFamilyBtn');
-        if (cbtn) {
-          cbtn.addEventListener('click', function (ev) {
-            ev.preventDefault();
-            ev.stopPropagation();
-            createFamily();
-          });
-        }
-        const jbtn = document.getElementById('joinFamilyBtn');
-        if (jbtn) {
-          jbtn.addEventListener('click', function (ev) {
-            ev.preventDefault();
-            ev.stopPropagation();
-            joinFamily();
-          });
-        }
-      } catch (e) { console.error('[family modal bind]', e); }
-    }
-
-    function setFamilyActionStatus(msg, isError) {
-      try {
-        const el = document.getElementById('familyActionStatus');
-        if (!el) return;
-        el.textContent = msg || '';
-        el.style.color = isError ? '#ef4444' : 'var(--muted)';
-        el.style.fontWeight = '700';
-      } catch (e) {}
-    }
-
-    function toggleFamilyAdvanced() {
-      familyAdvancedOpen = !familyAdvancedOpen;
-      renderFamilyModalBody();
-    }
-
-    function openFamilyModal() {
-      /* حساب مشترک / ابر حذف شد */
-      try { closeFamilyModal(); } catch (e) {}
-      return;
-    }
     
-    function closeFamilyModal() {
-      document.getElementById('familyModal').classList.remove('open');
-      openSideMenu();
-    }
-
-    async function createFamily() {
-      try {
-        const n = document.getElementById('memberNameInp');
-        if (n && (n.value || '').trim()) memberName = n.value.trim();
-      } catch (e) {}
-      try {
-        const h = document.getElementById('memberHandleInp');
-        if (h && (h.value || '').trim()) memberHandle = normalizeHandle(h.value);
-      } catch (e) {}
-      if (!(memberName || '').trim()) {
-        setFamilyActionStatus('لطفاً نام نمایشی خود را وارد کنید', true);
-        showToast('نام نمایشی را وارد کنید');
-        return;
-      }
-      if (!normalizeHandle(memberHandle)) {
-        setFamilyActionStatus('لطفاً نام کاربری یکتا وارد کنید', true);
-        showToast('نام کاربری یکتا لازم است');
-        return;
-      }
-      if (!SUPABASE_ENABLED) {
-        setFamilyActionStatus('خطا: Supabase پیکربندی نشده', true);
-        showToast('Supabase پیکربندی نشده');
-        return;
-      }
-      const cbtn = document.getElementById('createFamilyBtn');
-      if (cbtn) { cbtn.disabled = true; cbtn.textContent = 'در حال ساخت...'; }
-      setFamilyActionStatus('در حال ساخت کد...', false);
-      showToast('در حال ساخت کد...');
-      try {
-        persistCurrent();
-        const client = await ensureSupabaseClient();
-        if (!client) throw new Error('اتصال به Supabase برقرار نشد — اینترنت را بررسی کنید و دوباره تلاش کنید');
-        const { data: sessWrap, error: sessErr } = await client.auth.getSession();
-        if (sessErr) {
-          console.error('[Supabase] getSession:', sessErr);
-          throw new Error(sessErr.message || 'خطای session');
-        }
-        if (!sessWrap || !sessWrap.session || !sessWrap.session.user) {
-          const { data: signData, error: signErr } = await client.auth.signInAnonymously();
-          if (signErr) {
-            console.error('[Supabase] signInAnonymously:', signErr);
-            throw new Error(signErr.message || 'احراز هویت ناموفق');
-          }
-          if (signData && signData.user) {
-            supabaseUserId = signData.user.id;
-            authUid = signData.user.id;
-          }
-          if (signData && signData.session) {
-            supabaseAccessToken = signData.session.access_token || '';
-          }
-        } else {
-          supabaseUserId = sessWrap.session.user.id;
-          authUid = sessWrap.session.user.id;
-          supabaseAccessToken = sessWrap.session.access_token || supabaseAccessToken;
-        }
-        if (!supabaseUserId) throw new Error('احراز هویت انجام نشده');
-
-        const name = (memberName || '').trim();
-        const { data, error } = await client.rpc('create_shared_account', {
-          p_member_name: name
-        });
-        if (error) {
-          console.error('[Supabase] create_shared_account RPC error:', error);
-          throw new Error(error.message || JSON.stringify(error));
-        }
-        console.log('[Supabase] create_shared_account response:', data);
-        const row = Array.isArray(data) ? data[0] : data;
-        const accountId = row && (row.account_id || row.id);
-        const shareCode = row && (row.share_code || row.shareCode);
-        if (!accountId || !shareCode) {
-          console.error('[Supabase] پاسخ ناقص create_shared_account:', data);
-          throw new Error('پاسخ سرور ناقص است (account_id/share_code نیست)');
-        }
-        sharedAccountId = accountId;
-        familyCode = String(shareCode).toUpperCase();
-        familyMembers = {};
-        registerSelfInFamily();
-        touchLocal();
-        saveArchive();
-        saveSharedAccountLocal();
-        updateFamilyUI();
-        familyModalTab = 'join';
-        renderFamilyModalBody();
-        setFamilyActionStatus('کد با موفقیت ساخته شد: ' + familyCode, false);
-        showToast('کد با موفقیت ساخته شد: ' + familyCode);
-        // حساب تازه ساخته شده باید بلافاصله داده‌های همین دستگاه را به shared_records بفرستد.
-        try {
-          await syncSharedData(false);
-        } catch (syncErr) {
-          console.warn('[Sync] initial create sync failed:', syncErr);
-        }
-      } catch (e) {
-        console.error('[Supabase] createFamily failed:', e);
-        const msg = (e && e.message) ? e.message : String(e);
-        let friendly = msg;
-        if (/network|fetch|Failed to fetch/i.test(msg)) friendly = 'خطای شبکه — اینترنت را بررسی کنید';
-        else if (/auth|احراز|session|JWT/i.test(msg)) friendly = 'خطای احراز هویت — دوباره تلاش کنید';
-        setFamilyActionStatus('خطا: ' + friendly, true);
-        showToast('خطا: ' + friendly);
-      } finally {
-        try {
-          const b = document.getElementById('createFamilyBtn');
-          if (b) { b.disabled = false; b.textContent = 'ساخت کد جدید'; }
-        } catch (e2) {}
-      }
-    }
-
-    async function joinFamily() {
-      const raw = (document.getElementById('joinCodeInp').value || '').trim().toUpperCase();
-      if (!raw || raw.length < 4) {
-        setFamilyActionStatus('کد اشتراک را وارد کنید', true);
-        showToast('کد معتبر نیست');
-        return;
-      }
-      try {
-        const n = document.getElementById('memberNameInp');
-        if (n && (n.value || '').trim()) memberName = n.value.trim();
-      } catch (e) {}
-      try {
-        const h = document.getElementById('memberHandleInp');
-        if (h && (h.value || '').trim()) memberHandle = normalizeHandle(h.value);
-      } catch (e) {}
-      if (!(memberName || '').trim()) {
-        setFamilyActionStatus('لطفاً نام نمایشی خود را وارد کنید', true);
-        showToast('نام نمایشی را وارد کنید');
-        return;
-      }
-      if (!normalizeHandle(memberHandle)) {
-        setFamilyActionStatus('لطفاً نام کاربری یکتا وارد کنید', true);
-        showToast('نام کاربری یکتا لازم است');
-        return;
-      }
-      if (!SUPABASE_ENABLED) {
-        setFamilyActionStatus('خطا: Supabase پیکربندی نشده', true);
-        showToast('Supabase پیکربندی نشده');
-        return;
-      }
-      const jbtn = document.getElementById('joinFamilyBtn');
-      if (jbtn) { jbtn.disabled = true; jbtn.textContent = 'در حال پیوستن...'; }
-      setFamilyActionStatus('در حال پیوستن...', false);
-      showToast('در حال پیوستن...');
-      try {
-        persistCurrent();
-        const client = await ensureSupabaseClient();
-        if (!client) throw new Error('اتصال به Supabase برقرار نشد — اینترنت را بررسی کنید و دوباره تلاش کنید');
-        const { data: sessWrap, error: sessErr } = await client.auth.getSession();
-        if (sessErr) {
-          console.error('[Supabase] getSession:', sessErr);
-          throw new Error(sessErr.message || 'خطای session');
-        }
-        if (!sessWrap || !sessWrap.session || !sessWrap.session.user) {
-          const { data: signData, error: signErr } = await client.auth.signInAnonymously();
-          if (signErr) {
-            console.error('[Supabase] signInAnonymously:', signErr);
-            throw new Error(signErr.message || 'احراز هویت ناموفق');
-          }
-          if (signData && signData.user) {
-            supabaseUserId = signData.user.id;
-            authUid = signData.user.id;
-          }
-        } else {
-          supabaseUserId = sessWrap.session.user.id;
-          authUid = sessWrap.session.user.id;
-        }
-        if (!supabaseUserId) throw new Error('احراز هویت انجام نشده');
-
-        const name = (memberName || '').trim();
-        let data = null;
-        let error = null;
-        try {
-          const res = await client.rpc('join_shared_account', {
-            p_share_code: raw,
-            p_member_name: name + (memberHandle ? (' · ' + memberHandle) : '')
-          });
-          data = res.data;
-          error = res.error;
-        } catch (rpcEx) {
-          error = rpcEx;
-        }
-        if (error) {
-          console.error('[Supabase] join_shared_account RPC error:', error);
-          const low = String(error.message || error || '').toLowerCase();
-          // سقف قدیمی سرور را دور بزن: مستقیم عضو شو
-          if (/full|limit|capacity|maximum|max|2/i.test(low)) {
-            try {
-              const accRes = await sbFetch('/rest/v1/accounts?share_code=eq.' + encodeURIComponent(raw) + '&select=id,share_code', { method: 'GET' });
-              if (!accRes.ok) throw new Error('not-found');
-              const accRows = await accRes.json();
-              if (!accRows || !accRows[0]) throw new Error('not-found');
-              const accId = accRows[0].id;
-              const ins = await sbFetch('/rest/v1/account_members', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates' },
-                body: JSON.stringify({
-                  account_id: accId,
-                  user_id: supabaseUserId,
-                  display_name: name + (memberHandle ? (' · ' + normalizeHandle(memberHandle)) : '')
-                })
-              });
-              if (!ins.ok && ins.status !== 409) {
-                const t = await ins.text();
-                console.warn('[Supabase] direct member insert failed', ins.status, t);
-                // حتی اگر insert رد شد، اگر بتوانیم account_id را داریم ادامه بده (ممکن است از قبل عضو باشد)
-              }
-              data = { account_id: accId, share_code: accRows[0].share_code || raw };
-              error = null;
-            } catch (bypassErr) {
-              console.error('[Supabase] join bypass failed:', bypassErr);
-              if (String(bypassErr.message) === 'not-found') throw new Error('not-found');
-              throw new Error('full');
-            }
-          } else if (/not.?found|invalid|no row|unknown code/i.test(low)) {
-            throw new Error('not-found');
-          } else {
-            throw new Error(error.message || JSON.stringify(error));
-          }
-        }
-        console.log('[Supabase] join_shared_account response:', data);
-        const row = Array.isArray(data) ? data[0] : data;
-        if (row && (row.account_id || row.id)) {
-          sharedAccountId = row.account_id || row.id;
-        } else if (typeof data === 'string' && data.length > 8) {
-          sharedAccountId = data;
-        }
-        familyCode = raw;
-        if (row && (row.share_code || row.shareCode)) {
-          familyCode = String(row.share_code || row.shareCode).toUpperCase();
-        }
-        registerSelfInFamily();
-        try { await supabaseLoadMembers(); } catch (e) {}
-        if (isHandleTakenByOther(memberHandle)) {
-          setFamilyActionStatus('این نام کاربری قبلاً توسط عضو دیگری استفاده شده — نام دیگری انتخاب کنید', true);
-          showToast('نام کاربری تکراری است');
-          // اتصال را نگه می‌داریم ولی هشدار می‌دهیم؛ کاربر می‌تواند handle را عوض کند
-        }
-        const reclaimed = reclaimRowsByHandle();
-        saveArchive();
-        saveSharedAccountLocal();
-        updateFamilyUI();
-        renderFamilyModalBody();
-        const dup = isHandleTakenByOther(memberHandle);
-        setFamilyActionStatus(
-          (dup ? 'هشدار: نام کاربری تکراری است. ' : '') +
-          'با موفقیت به حساب مشترک پیوستید' + (reclaimed ? (' — ' + toPersianDigits(reclaimed) + ' مورد بازیابی شد') : ''),
-          !!dup
-        );
-        showToast(dup
-          ? 'پیوستید ولی نام کاربری تکراری است'
-          : (reclaimed ? ('پیوستید؛ ' + toPersianDigits(reclaimed) + ' مورد متعلق به شما بازیابی شد') : 'با موفقیت به حساب مشترک پیوستید'));
-        // هنگام Join ابتدا فقط داده‌های حساب مشترک را دریافت کن؛
-        // داده‌های محلی دستگاه دوم نباید در همان لحظه به حساب موجود push شوند.
-        try {
-          await ensureSupabaseAuth(true);
-          const pulled = await pullAndMergeSharedRecords();
-          if (pulled) {
-            updateFamilyUI();
-            renderAll();
-          }
-        } catch (syncErr) {
-          console.warn('[Sync] initial join pull failed:', syncErr);
-        }
-      } catch (e) {
-        console.error('[Supabase] joinFamily failed:', e);
-        const msg = String(e && e.message || e);
-        let friendly = msg;
-        if (msg === 'full') friendly = 'سرور عضویت را رد کرد؛ دوباره تلاش کنید';
-        else if (msg === 'not-found') friendly = 'کد اشتراک اشتباه است';
-        else if (/network|fetch|Failed to fetch/i.test(msg)) friendly = 'خطای شبکه — اینترنت را بررسی کنید';
-        else if (/auth|احراز|session|JWT/i.test(msg)) friendly = 'خطای احراز هویت';
-        setFamilyActionStatus('خطا: ' + friendly, true);
-        showToast('خطا: ' + friendly);
-      } finally {
-        try {
-          const b = document.getElementById('joinFamilyBtn');
-          if (b) {
-            const inp = document.getElementById('joinCodeInp');
-            const v = (inp && inp.value || '').trim();
-            b.disabled = v.length < 4;
-            b.textContent = 'پیوستن به حساب مشترک';
-          }
-        } catch (e2) {}
-      }
-    }
-
-    function copyFamilyCode() {
-      if (!familyCode) {
-        openFamilyModal();
-        return;
-      }
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(familyCode).then(() => showToast('کد کپی شد')).catch(() => showToast(familyCode));
-      } else {
-        showToast(familyCode);
-      }
-    }
-
-    function shareFamilyCode() {
-      if (!familyCode) { openFamilyModal(); return; }
-      const text = 'کد خانواده حساب‌کتاب: ' + familyCode;
-      if (navigator.share) {
-        navigator.share({ title: 'کد خانواده', text: text }).catch(() => copyFamilyCode());
-      } else {
-        copyFamilyCode();
-      }
-    }
 
 
-    function saveFirebaseUrl() {
-      const urlEl = document.getElementById('firebaseUrlInp');
-      const keyEl = document.getElementById('firebaseApiKeyInp');
-      firebaseUrl = (urlEl && urlEl.value || '').trim().replace(/\/+$/, '');
-      firebaseApiKey = (keyEl && keyEl.value || '').trim();
-      saveArchive();
-      showToast(firebaseUrl ? 'تنظیمات همگام‌سازی ذخیره شد' : 'آدرس پاک شد');
-      // دریافت خودکار غیرفعال — فقط از منوی «دریافت از ابر»
 
-    }
 
-    function setSyncStatus(msg, cls) {
-      const el = document.getElementById('syncStatus');
-      if (!el) return;
-      let label = msg || '';
-      if (cls === 'ok') label = msg || 'همگام شد';
-      else if (cls === 'err') label = msg || 'خطا در همگام‌سازی';
-      else if (cls === 'pending') label = msg || 'در انتظار اینترنت';
-      else if (cls === 'busy') label = msg || 'در حال همگام‌سازی...';
-      el.title = label;
-      el.textContent = label;
-      el.className = 'sync-status' + (cls ? ' ' + cls : '');
-    }
-    function refreshSyncStatusFromQueue() {
-      try {
-        if (!sharedAccountId || !SUPABASE_ENABLED) return;
-        loadSyncQueue();
-        if (!navigator.onLine) {
-          if (syncQueue && syncQueue.length) setSyncStatus('در انتظار اینترنت', 'pending');
-          return;
-        }
-        if (syncQueue && syncQueue.length) setSyncStatus('در حال همگام‌سازی...', 'busy');
-      } catch (e) {}
-    }
 
-    function remotePath(token) {
-      if (!firebaseUrl || !familyCode) return null;
-      const base = firebaseUrl.replace(/\/+$/, '');
-      let url = base + '/families/' + familyCode + '.json';
-      if (token) url += (url.indexOf('?') >= 0 ? '&' : '?') + 'auth=' + encodeURIComponent(token);
-      return url;
-    }
-    async function remotePathAuth() {
-      const auth = await ensureFirebaseAuth(false);
-      return remotePath(auth.token || null);
-    }
 
-    function scheduleRemotePush() {
-      // مسیر قدیمی Firebase اینجا بود. برای حساب مشترک جدید، sync record-level را زمان‌بندی کن.
-      scheduleSharedSync();
-    }
 
-    async function pushRemote(manual) {
-      try { closeSideMenu(); } catch (e) {}
-      // حساب مشترک جدید فقط از shared_records استفاده می‌کند.
-      // account_data حذف شد چون last-write-wins روی کل bundle باعث از بین رفتن
-      // تغییرات همزمان دو دستگاه می‌شد.
-      return await syncSharedData(!!manual);
-    }
 
-    async function pullRemote(manual) {
-      try { closeSideMenu(); } catch (e) {}
-      // دریافت نیز همان مسیر record-level را استفاده می‌کند تا رکوردهای هر دو کاربر
-      // مستقل از هم merge شوند.
-      return await syncSharedData(!!manual);
-    }
 
-    function startSyncLoop() {
-      /* ابر حذف شد — همگام‌سازی دوره‌ای غیرفعال */
-      try { if (typeof syncTimer !== 'undefined' && syncTimer) clearInterval(syncTimer); } catch (e) {}
-      syncTimer = null;
-    }
+
+
+
 
     /* —— Installment reminders —— */
     function getReminderItems() {
@@ -24201,6 +22325,12 @@ async function openPdfPrintWindow(){
         if (el.selectionStart !== n) el.setSelectionRange(n, n);
       } catch (e) {}
     });
+    /* ۱.۴.۵۷: در حال تایپ بودن = کلاس hk-typing روی html (انیمیشن‌های بی‌پایان می‌ایستند) */
+    (function () {
+      var isTxt = function (t) { return t && (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && ['text', 'search', 'tel', 'url', 'email', 'number', 'password'].indexOf(String(t.type || 'text').toLowerCase()) >= 0)) && !t.readOnly; };
+      document.addEventListener('focusin', function (e) { if (isTxt(e.target)) document.documentElement.classList.add('hk-typing'); });
+      document.addEventListener('focusout', function (e) { if (isTxt(e.target)) setTimeout(function () { if (!isTxt(document.activeElement)) document.documentElement.classList.remove('hk-typing'); }, 60); });
+    })();
     /* هر فیلدی که با دوبار ضربه/کلیک قفلش باز می‌شود (حتی بدون رویداد dblclick مرورگر) */
     document.addEventListener('focusin', function (e) {
       var t = e.target;
@@ -34379,6 +32509,8 @@ container.innerHTML = '';
       } catch (e) {}
     }
     function hkInstCards() {
+      /* ۱.۴.۵۷: اولین باز شدن: کارت‌های قسط (که خودکار خوانده می‌شوند) تا «پیدا کن» (پایان راه‌اندازی اولیه) هیچ‌جا نشان داده نمی‌شوند */
+      try { if (localStorage.getItem(STORAGE_KEY + '_bankSetupDone') !== '1') return []; } catch (eG) {}
       var o = hkInstLoad();
       return Object.keys(o.cards).map(function (k) { return o.cards[k]; }).filter(function (c) { return c && c.log && c.log.length; })
         .sort(function (a, b) { return ((a.seq || 0) - (b.seq || 0)) || ((a.at || 0) - (b.at || 0)); });
@@ -41932,10 +40064,10 @@ if (item.type === 'recurring') {
     function hkBankSmsPlugin() { var C = window.Capacitor; return C && C.Plugins && C.Plugins.BankSms; }
     function hkPermRefresh() {
       var B = hkBankSmsPlugin();
-      if (!B || typeof B.permStatus !== 'function') { ['permRowSms', 'permRowNotif'].forEach(function (id) { var el = document.getElementById(id); if (el) el.style.display = 'none'; }); return Promise.resolve(null); }
+      if (!B || typeof B.permStatus !== 'function') { ['permRowSms', 'permRowNotif', 'permRowMic'].forEach(function (id) { var el = document.getElementById(id); if (el) el.style.display = 'none'; }); return Promise.resolve(null); }
       return B.permStatus().then(function (r) {
         var set = function (id, on) { var el = document.getElementById(id); if (el) el.classList.toggle('on', !!on); };
-        set('permRowSms', r && r.sms); set('permRowNotif', r && r.notif);
+        set('permRowSms', r && r.sms); set('permRowNotif', r && r.notif); set('permRowMic', r && r.mic);
         return r;
       }).catch(function () { return null; });
     }
@@ -41944,13 +40076,14 @@ if (item.type === 'recurring') {
       hkPermRefresh().then(function (r) {
         var on = r && r[which];
         if (on) { try { B.openPermSettings({ which: which }); } catch (e) {} showToast('برای خاموش کردن، در تنظیمات گوشی دسترسی را بردارید'); return; }
-        var ask = which === 'sms' ? (B.requestPermission && B.requestPermission()) : (B.requestNotif && B.requestNotif());
+        var HM = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.HkMedia;
+        var ask = which === 'sms' ? (B.requestPermission && B.requestPermission()) : (which === 'mic' ? (HM && HM.micPermission && HM.micPermission()) : (B.requestNotif && B.requestNotif()));
         Promise.resolve(ask).catch(function () {}).then(function () {
           setTimeout(function () {
             hkPermRefresh().then(function (r2) {
               if (r2 && r2[which]) { showToast('دسترسی داده شد'); return; }
               try { B.openPermSettings({ which: which }); } catch (e2) {}
-              showToast(which === 'sms' ? 'در تنظیمات: مجوزها › پیامک را روشن کنید' : 'در تنظیمات: اعلان‌ها را روشن کنید');
+              showToast(which === 'sms' ? 'در تنظیمات: مجوزها › پیامک را روشن کنید' : (which === 'mic' ? 'در تنظیمات: مجوزها › میکروفون را روشن کنید' : 'در تنظیمات: اعلان‌ها را روشن کنید'));
             });
           }, 900);
         });
@@ -42375,7 +40508,7 @@ if (item.type === 'recurring') {
           (fo.personal ? '<div class="hk-bulk-ptag sms-sender-warn">' + hkPersonalNoticeHtml(fo.sender) + '</div>' : '') +
           '<div class="hk-bulk-fmeta">' + toPersianDigits(String(fo.inRange.length)) + ' تراکنش · واریز ' + formatNum(inc) + ' · برداشت ' + formatNum(exp) +
           (fo.latestBal != null ? '<br>آخرین مانده در پیامک‌ها: ' + formatNum(fo.latestBal) + (fo.latestRec ? ' (' + hkJStr(fo.latestRec.j) + ')' : '') : '') +
-          (fo.unsure ? '<br><span class="hk-bulk-unsure">' + toPersianDigits(String(fo.unsure)) + ' تراکنش با ماندهٔ پیامک قبلی جور نیست (؟)؛ برای اختلاف، ردیف اختلاف ثبت می‌شود</span>' : '') +
+          (fo.unsure ? '<br><span class="hk-bulk-unsure">' + toPersianDigits(String(fo.unsure)) + ' تراکنش با مانده پیامک قبلی همخوانی ندارد. برای هرکدام از آنها یک ردیف اختلاف حساب با رنگ زرد ثبت می‌شود</span>' : '') +
           '<span class="hk-bulk-fdup"></span></div>';
         /* فهرست تراکنش‌ها فقط با اولین باز شدن پوشه ساخته می‌شود (۴۰ ردیف برای همهٔ پوشه‌ها از اول = کندی) */
         var tx = document.createElement('div'); tx.className = 'hk-bulk-tx';
@@ -42502,7 +40635,7 @@ if (item.type === 'recurring') {
       var n = 0;
       try { if (fo.checked && fo.account) n = hkBulkMarkDups([fo]); } catch (e) {}
       el.innerHTML = (n ? '<br>' + toPersianDigits(String(n)) + ' مورد از قبل ثبت شده (دوباره ثبت نمی‌شود)' : '') +
-        (fo.checked && fo.account && selectedAccountLabels().indexOf(fo.account) < 0 ? '<br>حساب «' + escapeHtml(fo.account) + '» با موجودی پیامک ساخته می‌شود' : '');
+        '';
     }
     function hkBulkOkState() {
       var ok = document.querySelector('#smsBulkOv .hk-bulk-ok');
@@ -42795,15 +40928,16 @@ if (item.type === 'recurring') {
       }).join('');
       try { var _ov = document.getElementById('smsBulkOv'); if (_ov) _ov.classList.add('hk-bulk-center'); } catch (eC) {}
       box.innerHTML = '<div class="hk-bulk-title">ثبت گروهی انجام شد</div>' +
-        '<div class="hk-bulk-sum">' + L.map(function (x) { return '<div class="hk-bulk-sline">' + escapeHtml(x) + '</div>'; }).join('') + chk + '</div>' +
-        '<div class="hk-bulk-btns"><button type="button" class="hk-bulk-ok hk-bulk-done">باشه</button><button type="button" class="hk-bulk-undo">برگرداندن این ثبت</button></div>';
+        '<div class="hk-bulk-sum hk-bulk-sumbox">' + L.map(function (x, i) { return '<div class="hk-bulk-sline"><b class="hk-bulk-n">' + toPersianDigits(String(i + 1)) + '.</b> ' + escapeHtml(x) + '</div>'; }).join('') + chk + '</div>' +
+        '<div class="hk-bulk-btns"><button type="button" class="hk-bulk-ok hk-bulk-done">باشه</button><button type="button" class="hk-bulk-undo" hidden style="display:none">برگرداندن این ثبت</button></div>';
       /* بعد از ثبت، منوی اصلی به ماهِ شروع بازه می‌رود (مثلاً ۲۰ شهریور ۱۴۰۴ ← شهریور ۱۴۰۴) */
       box.querySelector('.hk-bulk-done').onclick = function () {
         var g = _hkBulk && _hkBulk.from ? { y: _hkBulk.from.y, m: _hkBulk.from.m } : null;
         closeSmsBulkModal();
         if (g && (g.y !== currentYear || g.m !== currentMonth)) { try { navigateToPeriod(g.y, g.m); } catch (eN) {} }
       };
-      box.querySelector('.hk-bulk-undo').onclick = function () {
+      /* ۱.۴.۵۷: دکمهٔ «برگرداندن این ثبت» فعلاً نمایش داده نمی‌شود (پنهان)؛ کدش برای بعد می‌ماند */
+      var _ubtn = box.querySelector('.hk-bulk-undo'); if (_ubtn) _ubtn.onclick = function () {
         try {
           archive = JSON.parse(s.snap.archive); periodData = JSON.parse(s.snap.period);
           selectedBankAccounts = JSON.parse(s.snap.accs); smsAccountBankMap = JSON.parse(s.snap.map);
@@ -51749,6 +49883,7 @@ function openProjectRowPicker(secId) {
       document.addEventListener('selectionchange', function (ev) {
         try {
           var ae = document.activeElement;
+          if (editing(ae)) return; /* ۱.۴.۵۷: وسط تایپ هیچ کاری نیست (هر حرف یک بار این رویداد را می‌زند) */
           dropSel(ev && ev.target && ev.target.nodeType === 1 ? ev.target : null);
           if (editing(ae)) return;
           dropSel(ae);
@@ -52071,10 +50206,9 @@ function openProjectRowPicker(secId) {
       privacy: '<path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><path d="M4 4l16 16"/>',
       sms: '<path d="M4.5 4.5h15A1.5 1.5 0 0 1 21 6v9.5a1.5 1.5 0 0 1-1.5 1.5H10l-4.2 3.5V17H4.5A1.5 1.5 0 0 1 3 15.5V6a1.5 1.5 0 0 1 1.5-1.5z"/>',
       remind: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.6 2H4.4z"/><path d="M10 21a2.1 2.1 0 0 0 4 0"/>',
-      perm: '<path d="M12 3.5l7 2.8v5.4c0 4.2-2.9 7.6-7 8.8-4.1-1.2-7-4.6-7-8.8V6.3z"/><path d="M9 12l2.2 2.2L15.5 10"/>',
       recap: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'
     };
-    var HK_PF_COL = { newcat: '#08b5f5', font: '#5e5ce6', start: '#30b0c7', sort: '#8e8e93', dock: '#08b5f5', slides: '#34c759', cats: '#ff9f0a', privacy: '#636366', sms: '#ff6b4a', remind: '#e6b12c', recap: '#af52de', perm: '#08b5f5' };
+    var HK_PF_COL = { newcat: '#08b5f5', font: '#5e5ce6', start: '#30b0c7', sort: '#8e8e93', dock: '#08b5f5', slides: '#34c759', cats: '#ff9f0a', privacy: '#636366', sms: '#ff6b4a', remind: '#e6b12c', recap: '#af52de' };
     /* ترتیب اسلایدهای باکس هوشمند (اولویت کاربر)؛ اسلایدهای ثابت مثل هشدار و «+» سر جایشان می‌مانند */
     function hkSpOrderKeys() {
       var o = hkPrefs().spOrder, all = Object.keys(HK_SP_LABELS);
@@ -52157,7 +50291,6 @@ function openProjectRowPicker(secId) {
       var SORT = [['old', 'قدیمی بالا'], ['new', 'جدید بالا']], START = [['home', 'خانه'], ['expense', 'مخارج'], ['income', 'درآمد']];
       var lab = function (arr, v) { var f = arr.filter(function (x) { return x[0] === v; })[0]; return f ? f[1] : arr[0][1]; };
       var pages = {
-        perm: function () { return { title: 'دسترسی‌ها', build: function (body) { hkPrefsPermBuild(body, grp, rowEl, chev); } }; },
         /* ۱.۴.۳: مثل «اندازه و نوع فونت» گوشی: بالا پیش‌نمایش نوشته و عدد فارسی، پایین نوار با سه پله (کوچک / معمولی / بزرگ) بین «آ» کوچک و بزرگ */
         font: function () { return { title: 'اندازه فونت', build: function (body) {
           body.classList.add('hk-fz-body');
@@ -52246,14 +50379,20 @@ function openProjectRowPicker(secId) {
         swRow(g4, 'remind', 'یادآورها', p.nRemind !== false, function (v) { hkPrefSet('nRemind', v); try { scheduleNativeReminders(); } catch (e) {} }, 'nRemind');
         swRow(g4, 'recap', '«ماهی که گذشت» اول هر ماه', p.nRecap !== false, function (v) { hkPrefSet('nRecap', v); }, 'nRecap');
         swRow(g4, 'privacy', 'مخفی کردن مبالغ', !!p.privacy, function (v) { hkPrefSet('privacy', v); }, 'privacy');
-        var g6 = grp(body, 'دسترسی‌ها');
-        goRow(g6, 'perm', 'دسترسی‌ها', '', function () { stack.push('perm'); render(); }, 'perm');
         /* ۱.۴.۳: «گزارش اشکال» پنهان — با هفت بار زدن روی عنوان «شخصی‌سازی» پیدا می‌شود */
         var dgVis = false; try { dgVis = localStorage.getItem('hk_diag_vis') === '1' || (window.hkDiagOn && window.hkDiagOn()); } catch (eDv) {}
         if (dgVis && window.hkDiagSet) {
           var g5 = grp(body, 'گزارش اشکال');
           var r1 = swRow(g5, null, 'ثبت گزارش اشکال', window.hkDiagOn(), function (v) { window.hkDiagSet(v); try { showToast(v ? 'گزارش اشکال روشن شد؛ کار را تکرار کنید تا ایراد دیده شود' : 'گزارش اشکال خاموش شد'); } catch (e) {} }, 'diag');
           r1.classList.add('hk-pf-diag');
+          /* ۱.۴.۵۷: راه پنهان کردن دوبارهٔ این بخش (بعد از هفت بار زدن روشن شده بود و راه برگشت نداشت) */
+          var rv = swRow(g5, null, 'نمایش این بخش', true, function (v) {
+            if (v) return;
+            try { localStorage.removeItem('hk_diag_vis'); } catch (eV0) {}
+            try { if (window.hkDiagOn && window.hkDiagOn()) window.hkDiagSet(false); } catch (eV1) {}
+            render();
+          }, 'diagVis');
+          rv.classList.add('hk-pf-diag');
           var r2 = rowEl(g5, null, 'کپی گزارش', 'button'); r2.dataset.k = 'diagCopy'; r2.onclick = function () { window.hkDiagCopy(); };
           var r3 = rowEl(g5, null, 'پاک کردن گزارش', 'button'); r3.dataset.k = 'diagClear'; r3.onclick = function () { window.hkDiagClear(); try { showToast('گزارش پاک شد'); } catch (e) {} };
         }
@@ -53076,35 +51215,6 @@ function openProjectRowPicker(secId) {
       var dq = grid.querySelector('.bsr-desc'), di = document.getElementById('balanceSearchInput');
       if (dq) dq.classList.toggle('has-q', !!(di && di.value));
       try { hkAmtRangeSync(); } catch (eAr) {}
-    }
-    /* ۱.۴.۵۶: صفحهٔ «دسترسی‌ها» در شخصی‌سازی (از 15b-prefs.js جدا شد تا آن فایل از ۱۰۰ک کوچک‌تر بماند).
-       همهٔ دسترسی‌ها یک‌جا؛ لمس هر کلید = صفحهٔ دسترسی همان مورد در تنظیمات گوشی (وضعیت از خود گوشی خوانده می‌شود) */
-    function hkPrefsPermBuild(body, grp, rowEl, chev) {
-          var g = grp(body);
-          var B = hkBankSmsPlugin();
-          var defs = [['sms', 'sms', 'پیامک بانکی (دریافت و خواندن)'], ['notif', 'remind', 'اعلان‌ها'], ['mic', 'recap', 'میکروفون (صدا و یادداشت صوتی)']];
-          var sws = {};
-          defs.forEach(function (d) {
-            var r = rowEl(g, d[1], d[2]); r.dataset.k = 'perm-' + d[0];
-            var b = document.createElement('button'); b.type = 'button'; b.className = 'hk-pf-sw'; b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', 'false'); b.setAttribute('aria-label', d[2]);
-            r.appendChild(b); sws[d[0]] = b;
-            var go = function (e) { if (e) e.stopPropagation(); try { if (B) B.openPermSettings({ which: d[0] }); } catch (eO) {} };
-            b.onclick = go; r.onclick = function (e) { if (e.target !== b) go(e); };
-          });
-          var note = document.createElement('div'); note.className = 'hk-pf-note'; note.textContent = 'با لمس هر کلید، صفحهٔ دسترسی همان مورد در تنظیمات گوشی باز می‌شود. دوربین دسترسی جدا نمی‌خواهد؛ عکس با دوربین خود گوشی گرفته می‌شود.';
-          body.appendChild(note);
-          var more = rowEl(grp(body), null, 'همهٔ دسترسی‌ها در تنظیمات گوشی', 'button'); more.dataset.k = 'perm-all';
-          more.insertAdjacentHTML('beforeend', chev); more.onclick = function () { try { if (B) B.openPermSettings({ which: 'sms' }); } catch (eA) {} };
-          var refresh = function () {
-            if (!B || typeof B.permStatus !== 'function') { g.style.display = 'none'; return; }
-            B.permStatus().then(function (r) {
-              var st = { sms: !!(r && r.sms) && !(r && r.smsRead === false), notif: !!(r && r.notif), mic: !!(r && r.mic) };
-              Object.keys(sws).forEach(function (k) { sws[k].classList.toggle('on', st[k]); sws[k].setAttribute('aria-checked', st[k] ? 'true' : 'false'); });
-            }).catch(function () {});
-          };
-          refresh();
-          var vis = function () { if (!document.body.contains(body)) { document.removeEventListener('visibilitychange', vis); return; } if (document.visibilityState === 'visible') refresh(); };
-          document.addEventListener('visibilitychange', vis);
     }
     /* ===== اسلایدر بازهٔ مبلغ (جستجو) =====
        درجه‌ها خودکار: ۰ و عددهای گرد تا top؛ top = کوچک‌ترین عدد گردِ ≥ صدک ۹۵ مبلغ ردیف‌های کاربر (حداقل ۱ میلیون).
@@ -55332,6 +53442,7 @@ function openProjectRowPicker(secId) {
       document.addEventListener('selectionchange', function () {
         try {
           var a = document.activeElement;
+          if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA') && !a.readOnly) return; /* ۱.۴.۵۷: وسط تایپ هیچ کاری نیست */
           if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA') && a.readOnly && inRow(a) && a.selectionStart !== a.selectionEnd) a.setSelectionRange(a.selectionEnd, a.selectionEnd);
           var s = window.getSelection();
           if (s && !s.isCollapsed && inRow(s.anchorNode)) s.removeAllRanges();

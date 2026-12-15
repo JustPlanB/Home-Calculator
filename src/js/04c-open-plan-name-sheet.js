@@ -855,6 +855,12 @@
         if (el.selectionStart !== n) el.setSelectionRange(n, n);
       } catch (e) {}
     });
+    /* ۱.۴.۵۷: در حال تایپ بودن = کلاس hk-typing روی html (انیمیشن‌های بی‌پایان می‌ایستند) */
+    (function () {
+      var isTxt = function (t) { return t && (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && ['text', 'search', 'tel', 'url', 'email', 'number', 'password'].indexOf(String(t.type || 'text').toLowerCase()) >= 0)) && !t.readOnly; };
+      document.addEventListener('focusin', function (e) { if (isTxt(e.target)) document.documentElement.classList.add('hk-typing'); });
+      document.addEventListener('focusout', function (e) { if (isTxt(e.target)) setTimeout(function () { if (!isTxt(document.activeElement)) document.documentElement.classList.remove('hk-typing'); }, 60); });
+    })();
     /* هر فیلدی که با دوبار ضربه/کلیک قفلش باز می‌شود (حتی بدون رویداد dblclick مرورگر) */
     document.addEventListener('focusin', function (e) {
       var t = e.target;

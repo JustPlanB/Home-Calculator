@@ -943,10 +943,10 @@ if (item.type === 'recurring') {
     function hkBankSmsPlugin() { var C = window.Capacitor; return C && C.Plugins && C.Plugins.BankSms; }
     function hkPermRefresh() {
       var B = hkBankSmsPlugin();
-      if (!B || typeof B.permStatus !== 'function') { ['permRowSms', 'permRowNotif'].forEach(function (id) { var el = document.getElementById(id); if (el) el.style.display = 'none'; }); return Promise.resolve(null); }
+      if (!B || typeof B.permStatus !== 'function') { ['permRowSms', 'permRowNotif', 'permRowMic'].forEach(function (id) { var el = document.getElementById(id); if (el) el.style.display = 'none'; }); return Promise.resolve(null); }
       return B.permStatus().then(function (r) {
         var set = function (id, on) { var el = document.getElementById(id); if (el) el.classList.toggle('on', !!on); };
-        set('permRowSms', r && r.sms); set('permRowNotif', r && r.notif);
+        set('permRowSms', r && r.sms); set('permRowNotif', r && r.notif); set('permRowMic', r && r.mic);
         return r;
       }).catch(function () { return null; });
     }
@@ -955,13 +955,14 @@ if (item.type === 'recurring') {
       hkPermRefresh().then(function (r) {
         var on = r && r[which];
         if (on) { try { B.openPermSettings({ which: which }); } catch (e) {} showToast('برای خاموش کردن، در تنظیمات گوشی دسترسی را بردارید'); return; }
-        var ask = which === 'sms' ? (B.requestPermission && B.requestPermission()) : (B.requestNotif && B.requestNotif());
+        var HM = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.HkMedia;
+        var ask = which === 'sms' ? (B.requestPermission && B.requestPermission()) : (which === 'mic' ? (HM && HM.micPermission && HM.micPermission()) : (B.requestNotif && B.requestNotif()));
         Promise.resolve(ask).catch(function () {}).then(function () {
           setTimeout(function () {
             hkPermRefresh().then(function (r2) {
               if (r2 && r2[which]) { showToast('دسترسی داده شد'); return; }
               try { B.openPermSettings({ which: which }); } catch (e2) {}
-              showToast(which === 'sms' ? 'در تنظیمات: مجوزها › پیامک را روشن کنید' : 'در تنظیمات: اعلان‌ها را روشن کنید');
+              showToast(which === 'sms' ? 'در تنظیمات: مجوزها › پیامک را روشن کنید' : (which === 'mic' ? 'در تنظیمات: مجوزها › میکروفون را روشن کنید' : 'در تنظیمات: اعلان‌ها را روشن کنید'));
             });
           }, 900);
         });

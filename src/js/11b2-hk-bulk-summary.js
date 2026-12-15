@@ -15,15 +15,16 @@
       }).join('');
       try { var _ov = document.getElementById('smsBulkOv'); if (_ov) _ov.classList.add('hk-bulk-center'); } catch (eC) {}
       box.innerHTML = '<div class="hk-bulk-title">ثبت گروهی انجام شد</div>' +
-        '<div class="hk-bulk-sum">' + L.map(function (x) { return '<div class="hk-bulk-sline">' + escapeHtml(x) + '</div>'; }).join('') + chk + '</div>' +
-        '<div class="hk-bulk-btns"><button type="button" class="hk-bulk-ok hk-bulk-done">باشه</button><button type="button" class="hk-bulk-undo">برگرداندن این ثبت</button></div>';
+        '<div class="hk-bulk-sum hk-bulk-sumbox">' + L.map(function (x, i) { return '<div class="hk-bulk-sline"><b class="hk-bulk-n">' + toPersianDigits(String(i + 1)) + '.</b> ' + escapeHtml(x) + '</div>'; }).join('') + chk + '</div>' +
+        '<div class="hk-bulk-btns"><button type="button" class="hk-bulk-ok hk-bulk-done">باشه</button><button type="button" class="hk-bulk-undo" hidden style="display:none">برگرداندن این ثبت</button></div>';
       /* بعد از ثبت، منوی اصلی به ماهِ شروع بازه می‌رود (مثلاً ۲۰ شهریور ۱۴۰۴ ← شهریور ۱۴۰۴) */
       box.querySelector('.hk-bulk-done').onclick = function () {
         var g = _hkBulk && _hkBulk.from ? { y: _hkBulk.from.y, m: _hkBulk.from.m } : null;
         closeSmsBulkModal();
         if (g && (g.y !== currentYear || g.m !== currentMonth)) { try { navigateToPeriod(g.y, g.m); } catch (eN) {} }
       };
-      box.querySelector('.hk-bulk-undo').onclick = function () {
+      /* ۱.۴.۵۷: دکمهٔ «برگرداندن این ثبت» فعلاً نمایش داده نمی‌شود (پنهان)؛ کدش برای بعد می‌ماند */
+      var _ubtn = box.querySelector('.hk-bulk-undo'); if (_ubtn) _ubtn.onclick = function () {
         try {
           archive = JSON.parse(s.snap.archive); periodData = JSON.parse(s.snap.period);
           selectedBankAccounts = JSON.parse(s.snap.accs); smsAccountBankMap = JSON.parse(s.snap.map);

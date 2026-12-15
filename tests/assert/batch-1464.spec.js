@@ -19,18 +19,22 @@ function ok(c, m) { if (c) { passed++; console.log('  ✓ ' + m); } else { faile
     const st = { sms: true, smsRead: true, notif: false, mic: true };
     const oC = window.Capacitor;
     window.Capacitor = { isNativePlatform: () => true, Plugins: Object.assign({}, (oC && oC.Plugins) || {}, { BankSms: new Proxy({ permStatus: async () => Object.assign({}, st), openPermSettings: async a => { calls.push(a.which); } }, { get: (t, k) => k in t ? t[k] : (k === 'then' ? undefined : (async () => ({}))) }) }) };
-    openPrefsModal(); await w(300);
-    const row = document.querySelector('#hkPrefsModal [data-k="perm"]');
-    o.hasRow = !!row;
-    if (row) { row.click(); await w(400); }
-    const on = k => { const r = document.querySelector('#hkPrefsModal [data-k="perm-' + k + '"] .hk-pf-sw'); return r ? r.classList.contains('on') : null; };
-    o.state = [on('sms'), on('notif'), on('mic')];
-    document.querySelector('#hkPrefsModal [data-k="perm-notif"] .hk-pf-sw').click();
-    document.querySelector('#hkPrefsModal [data-k="perm-mic"]').click();
-    document.querySelector('#hkPrefsModal [data-k="perm-all"]').click();
+    await hkPermRefresh();
+    o.micRow = !!document.getElementById('permRowMic');
+    o.micOn = document.getElementById('permRowMic').classList.contains('on');
+    o.notifOn = document.getElementById('permRowNotif').classList.contains('on');
+    hkPermToggle('mic'); await w(300);
     o.calls = calls.slice();
-    st.smsRead = false; document.dispatchEvent(new Event('visibilitychange')); await w(100);
-    document.querySelector('#hkPrefsModal').remove(); window.Capacitor = oC;
+    window.Capacitor = oC;
+    /* منوی «دسترسی‌ها» دیگر در شخصی‌سازی نیست */
+    openPrefsModal(); await w(300);
+    o.noPermRow = !document.querySelector('#hkPrefsModal [data-k="perm"]');
+    /* گزارش اشکال: روشن شدن و راه خاموش کردن */
+    localStorage.setItem('hk_diag_vis', '1'); document.querySelector('#hkPrefsModal').remove(); openPrefsModal(); await w(300);
+    const sw = document.querySelector('#hkPrefsModal [data-k="diagVis"] .hk-pf-sw');
+    o.hasVis = !!sw; if (sw) { sw.click(); await w(300); }
+    o.hidden = localStorage.getItem('hk_diag_vis') !== '1' && !document.querySelector('#hkPrefsModal [data-k="diagVis"]');
+    document.querySelector('#hkPrefsModal').remove();
     /* صفر درصد */
     const mk = (d, a) => ({ desc: d, amount: a });
     const D = { cats: { list: [1], total: 1, items: [{ id: 'a', label: 'خوراکی', pct: 99, amount: 99 }, { id: 'b', label: 'قبوض', pct: 1, amount: 1 }, { id: 'c', label: 'صفرمن', pct: 0, amount: 0.2 }] } };
@@ -38,9 +42,10 @@ function ok(c, m) { if (c) { passed++; console.log('  ✓ ' + m); } else { faile
     o.pg = h;
     return o;
   });
-  ok(R.hasRow, 'ردیف «دسترسی‌ها» در شخصی‌سازی هست');
-  ok(JSON.stringify(R.state) === '[true,false,true]', 'کلیدها وضعیت واقعی گوشی را نشان می‌دهند ' + JSON.stringify(R.state));
-  ok(JSON.stringify(R.calls) === '["notif","mic","sms"]', 'لمس کلید/ردیف = تنظیمات گوشی همان مورد ' + JSON.stringify(R.calls));
+  ok(R.micRow && R.micOn && !R.notifOn, 'ردیف میکروفون زیر اعلان است و وضعیت واقعی را نشان می‌دهد');
+  ok(JSON.stringify(R.calls) === '["mic"]', 'لمس کلید میکروفون روشن = تنظیمات گوشی ' + JSON.stringify(R.calls));
+  ok(R.noPermRow, 'منوی «دسترسی‌ها» در شخصی‌سازی نیست');
+  ok(R.hasVis && R.hidden, 'گزارش اشکال: کلید «نمایش این بخش» آن را دوباره پنهان می‌کند');
   if (R.pg !== null) ok(R.pg.indexOf('صفرمن') < 0 && R.pg.indexOf('خوراکی') >= 0 && R.pg.indexOf('قبوض') >= 0, 'دستهٔ ۰٪ نشان داده نمی‌شود، بقیه می‌مانند');
   else console.log('  (spPageCategories در دسترس نیست؛ بررسی صفر درصد رد شد)');
   ok(errs.length === 0, 'بدون خطای صفحه ' + errs.join('|'));
