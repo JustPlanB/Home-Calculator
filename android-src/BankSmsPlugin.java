@@ -15,16 +15,37 @@ import org.json.JSONObject;
 @CapacitorPlugin(name="BankSms", permissions={@Permission(strings={Manifest.permission.RECEIVE_SMS},alias="sms"),@Permission(strings={Manifest.permission.READ_SMS},alias="smsread"),@Permission(strings={"android.permission.POST_NOTIFICATIONS"},alias="notif")})
 public class BankSmsPlugin extends Plugin {
   private static final String PREFS=BankSmsReceiver.PREFS, QUEUE=BankSmsReceiver.QUEUE;
-  @com.getcapacitor.PluginMethod public void requestPermission(PluginCall call){
-    /* نسخهٔ بازار: دریافت و خواندن پیامک با هم، فقط پس از پنجرهٔ توضیح */
-    /* ۱.۴.۶۰: مثل قبل، همان‌جا که پیامک خواسته می‌شود اعلان هم در همان درخواست است (اندروید پنجره‌ها را پشت‌سرهم نشان می‌دهد) */
-    boolean n33=android.os.Build.VERSION.SDK_INT>=33;
-    boolean smsOk=getPermissionState("sms")==com.getcapacitor.PermissionState.GRANTED && getPermissionState("smsread")==com.getcapacitor.PermissionState.GRANTED;
-    boolean notifOk=!n33 || getPermissionState("notif")==com.getcapacitor.PermissionState.GRANTED;
-    if(smsOk && notifOk){ call.resolve(new JSObject().put("granted",true)); return; }
-    requestPermissionForAliases(n33?new String[]{"sms","smsread","notif"}:new String[]{"sms","smsread"},call,"smsPerm");
+  /* ۱.۴.۶۱: درخواست مجوزهای اولین ورود همیشه از یک‌جا و پشت‌سرهم: پیامک، بعد اعلان (هر پنجره پس از بسته شدن قبلی).
+     درخواست هم‌زمان دیگر (مثلاً از زمان‌سنج صفحه) فقط به همین درخواست می‌پیوندد و پنجره را نمی‌اندازد */
+  private static boolean permBusy=false;
+  private static final java.util.ArrayList<PluginCall> permWaiters=new java.util.ArrayList<>();
+  private boolean smsAllGranted(){ return getPermissionState("sms")==com.getcapacitor.PermissionState.GRANTED && getPermissionState("smsread")==com.getcapacitor.PermissionState.GRANTED; }
+  private boolean notifGranted(){ return android.os.Build.VERSION.SDK_INT<33 || getContext().checkSelfPermission("android.permission.POST_NOTIFICATIONS")==android.content.pm.PackageManager.PERMISSION_GRANTED; }
+  private void permFinish(PluginCall call){
+    permBusy=false;
+    JSObject r=new JSObject().put("granted",smsAllGranted()).put("notif",notifGranted());
+    call.resolve(r);
+    java.util.ArrayList<PluginCall> w=new java.util.ArrayList<>(permWaiters); permWaiters.clear();
+    for(PluginCall c: w){ try{ c.resolve(r); }catch(Exception ignored){} }
   }
-  @PermissionCallback private void smsPerm(PluginCall call){ call.resolve(new JSObject().put("granted",getPermissionState("sms")==com.getcapacitor.PermissionState.GRANTED)); }
+  @com.getcapacitor.PluginMethod public void requestPermission(final PluginCall call){
+    if(smsAllGranted() && notifGranted()){ call.resolve(new JSObject().put("granted",true).put("notif",true)); return; }
+    if(permBusy){ try{ getBridge().saveCall(call); permWaiters.add(call); }catch(Exception e){ call.resolve(new JSObject().put("granted",false)); } return; }
+    permBusy=true;
+    try{
+      if(!smsAllGranted()) requestPermissionForAliases(new String[]{"sms","smsread"},call,"permStepNotif");
+      else permStepNotif(call);
+    }catch(Exception e){ permFinish(call); }
+  }
+  @PermissionCallback private void permStepNotif(final PluginCall call){
+    try{
+      if(notifGranted() || getActivity()==null){ permFinish(call); return; }
+      new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable(){ public void run(){
+        try{ requestPermissionForAlias("notif",call,"permDone"); }catch(Exception e){ permFinish(call); }
+      }},400);
+    }catch(Exception e){ permFinish(call); }
+  }
+  @PermissionCallback private void permDone(PluginCall call){ permFinish(call); }
   @com.getcapacitor.PluginMethod public void getPendingSms(PluginCall call){
     SharedPreferences sp=getContext().getSharedPreferences(PREFS,Context.MODE_PRIVATE);
     try{ JSONArray q=new JSONArray(sp.getString(QUEUE,"[]")); if(q.length()==0){call.resolve(new JSObject().put("has",false));return;} JSONObject x=q.getJSONObject(0); JSObject r=new JSObject(); r.put("has",true); r.put("text",x.optString("text")); r.put("sender",x.optString("sender")); r.put("receivedAt",x.optLong("receivedAt")); r.put("nid",x.optInt("nid",0)); r.put("count",q.length()); call.resolve(r); }catch(Exception e){call.reject("pending_sms_error",e);}
