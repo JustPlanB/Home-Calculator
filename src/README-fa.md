@@ -271,7 +271,7 @@ node scripts/src-toc.js   # همین فهرست
 - خط 367: ۱.۳.۴۲: رسیدهای در انتظار
 - خط 545: ۱.۳.۴۳: ثبت از خود اعلان (پاسخ مستقیم)
 
-## `js/10c-get-app-lock-plugin.js` (1087 خط)
+## `js/10c-get-app-lock-plugin.js` (1076 خط)
 - خط 1: App Lock / Security
 
 ## `js/11a-accounts-integrity.js` (973 خط)
