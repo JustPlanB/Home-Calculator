@@ -53183,10 +53183,16 @@ function openProjectRowPicker(secId) {
     function hkDiagText() {
       /* ۱.۴.۴: نسخهٔ نصب‌شده از خود اندروید (نه ثابت قدیمی APP_VERSION) */
       var vi = (typeof _appInfo !== 'undefined' && _appInfo) ? (_appInfo.name + (_appInfo.code ? ' (' + _appInfo.code + ')' : '')) : '';
-      return 'گزارش اشکال حساب‌کتاب ' + vi + '\n' + _hkDiagBuf.join('\n');
+      var pl = window.__hkPermLogTxt ? '\n--- مجوزها (از اندروید) ---\n' + window.__hkPermLogTxt + '\n--- پایان مجوزها ---' : '';
+      return 'گزارش اشکال حساب‌کتاب ' + vi + pl + '\n' + _hkDiagBuf.join('\n');
     }
     try { setTimeout(function () { if (typeof getInstalledVersion === 'function') getInstalledVersion(); }, 2500); } catch (eV) {}
-    function hkDiagCopy() {
+    /* ۱.۴.۶۲: ردّ مجوزها از اندروید (همیشه ثبت می‌شود) */
+    function hkPermLogFetch() {
+      try { var B = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.BankSms; if (!B || !B.permLog) return Promise.resolve(); return B.permLog().then(function (r) { window.__hkPermLogTxt = (r && r.text) || ''; }).catch(function () {}); } catch (e) { return Promise.resolve(); }
+    }
+    function hkDiagCopy() { hkPermLogFetch().then(hkDiagCopy2, hkDiagCopy2); }
+    function hkDiagCopy2() {
       var txt = hkDiagText();
       var ok = function () { try { showToast('گزارش کپی شد؛ آن را برای پشتیبانی بفرستید'); } catch (e) {} };
       try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(txt).then(ok, function () { fb(); }); return; } } catch (e0) {}

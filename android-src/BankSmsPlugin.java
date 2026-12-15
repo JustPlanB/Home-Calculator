@@ -22,30 +22,32 @@ public class BankSmsPlugin extends Plugin {
   private boolean smsAllGranted(){ return getPermissionState("sms")==com.getcapacitor.PermissionState.GRANTED && getPermissionState("smsread")==com.getcapacitor.PermissionState.GRANTED; }
   private boolean notifGranted(){ return android.os.Build.VERSION.SDK_INT<33 || getContext().checkSelfPermission("android.permission.POST_NOTIFICATIONS")==android.content.pm.PackageManager.PERMISSION_GRANTED; }
   private void permFinish(PluginCall call){
-    permBusy=false;
+    permBusy=false; plog(getContext(),"finish "+pstate(getContext()));
     JSObject r=new JSObject().put("granted",smsAllGranted()).put("notif",notifGranted());
     call.resolve(r);
     java.util.ArrayList<PluginCall> w=new java.util.ArrayList<>(permWaiters); permWaiters.clear();
     for(PluginCall c: w){ try{ c.resolve(r); }catch(Exception ignored){} }
   }
   @com.getcapacitor.PluginMethod public void requestPermission(final PluginCall call){
+    plog(getContext(),"js-requestPermission busy="+permBusy+" "+pstate(getContext()));
     if(smsAllGranted() && notifGranted()){ call.resolve(new JSObject().put("granted",true).put("notif",true)); return; }
     if(permBusy){ try{ getBridge().saveCall(call); permWaiters.add(call); }catch(Exception e){ call.resolve(new JSObject().put("granted",false)); } return; }
     permBusy=true;
     try{
       if(!smsAllGranted()) requestPermissionForAliases(new String[]{"sms","smsread"},call,"permStepNotif");
       else permStepNotif(call);
-    }catch(Exception e){ permFinish(call); }
+    }catch(Exception e){ plog(getContext(),"ERR sms-request "+e); permFinish(call); }
   }
   @PermissionCallback private void permStepNotif(final PluginCall call){
     try{
-      if(notifGranted() || getActivity()==null){ permFinish(call); return; }
+      plog(getContext(),"sms-callback "+pstate(getContext())+" activity="+(getActivity()!=null));
+      if(notifGranted() || getActivity()==null){ plog(getContext(),"skip-notif granted="+notifGranted()); permFinish(call); return; }
       new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable(){ public void run(){
-        try{ requestPermissionForAlias("notif",call,"permDone"); }catch(Exception e){ permFinish(call); }
+        try{ plog(getContext(),"launch-notif"); requestPermissionForAlias("notif",call,"permDone"); }catch(Exception e){ plog(getContext(),"ERR notif-request "+e); permFinish(call); }
       }},400);
     }catch(Exception e){ permFinish(call); }
   }
-  @PermissionCallback private void permDone(PluginCall call){ permFinish(call); }
+  @PermissionCallback private void permDone(PluginCall call){ plog(getContext(),"notif-callback"); permFinish(call); }
   @com.getcapacitor.PluginMethod public void getPendingSms(PluginCall call){
     SharedPreferences sp=getContext().getSharedPreferences(PREFS,Context.MODE_PRIVATE);
     try{ JSONArray q=new JSONArray(sp.getString(QUEUE,"[]")); if(q.length()==0){call.resolve(new JSObject().put("has",false));return;} JSONObject x=q.getJSONObject(0); JSObject r=new JSObject(); r.put("has",true); r.put("text",x.optString("text")); r.put("sender",x.optString("sender")); r.put("receivedAt",x.optLong("receivedAt")); r.put("nid",x.optInt("nid",0)); r.put("count",q.length()); call.resolve(r); }catch(Exception e){call.reject("pending_sms_error",e);}
