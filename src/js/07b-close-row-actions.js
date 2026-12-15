@@ -150,6 +150,11 @@
     function hkDescFreq() {
       /* ۱.۴.۵۵: کش تا وقتی داده عوض نشده می‌ماند؛ بعد از تغییر حداکثر هر ۱٫۵ ثانیه تازه می‌شود (تایپ کند نشود) */
       if (_hkDescFreq.map && (!_hkDescFreq.dirty || Date.now() - _hkDescFreq.at < 1500)) return _hkDescFreq.map;
+      /* ۱.۴.۵۶: هنگام تایپ، نقشهٔ قدیمی برگردانده می‌شود و ساخت تازه در زمان بیکاری انجام می‌شود (روی کلید نمی‌نشیند) */
+      if (_hkDescFreq.map && !arguments[0]) {
+        if (!_hkDescFreq.sched) { _hkDescFreq.sched = true; setTimeout(function () { try { hkDescFreq(true); } catch (e) {} }, 250); }
+        return _hkDescFreq.map;
+      }
       var m = { income: {}, expense: {} };
       var walk = function (pd) {
         ['income', 'expense'].forEach(function (tab) {
@@ -168,14 +173,22 @@
       _hkDescFreq = { at: Date.now(), map: m, dirty: false };
       return m;
     }
+    /* ۱.۴.۵۶: هر حرفِ تازه فقط از میان نامزدهای حرف قبل می‌گردد (نه همهٔ شرح‌های همهٔ ماه‌ها) */
+    var _hkSugPrev = { map: null, tab: '', nq: '', cands: null };
     function hkDescSuggestList(tab, q, cur, lim) {
       var nq = hkDescNorm(q); if (!nq) return [];
-      var all = hkDescFreq()[tab === 'income' ? 'income' : 'expense'] || {}, out = [];
-      Object.keys(all).forEach(function (k) {
-        if (k === nq) return;
+      var tk = tab === 'income' ? 'income' : 'expense';
+      var all = hkDescFreq()[tk] || {}, out = [], pool;
+      if (_hkSugPrev.map === all && _hkSugPrev.tab === tk && _hkSugPrev.cands && nq.indexOf(_hkSugPrev.nq) === 0) pool = _hkSugPrev.cands;
+      else pool = Object.keys(all);
+      var cands = [];
+      pool.forEach(function (k) {
         var i = k.indexOf(nq); if (i < 0) return;
+        cands.push(k);
+        if (k === nq) return;
         out.push({ t: all[k].t, n: all[k].n, s: i === 0 ? 0 : (k.indexOf(' ' + nq) >= 0 ? 1 : 2) });
       });
+      _hkSugPrev = { map: all, tab: tk, nq: nq, cands: cands };
       out.sort(function (a, b) { return (a.s - b.s) || (b.n - a.n) || a.t.length - b.t.length; });
       return out.slice(0, lim || 5).map(function (x) { return x.t; });
     }
@@ -189,11 +202,17 @@
     function hkDescSuggestClose() { var p = document.getElementById('hkDescSug'); if (p) p.remove(); }
     function hkAttachDescSuggest(inp, tab, onPick) {
       if (!inp || inp._hkSug) return; inp._hkSug = true;
+      setTimeout(function () { try { hkDescFreq(true); } catch (e) {} }, 400);
+      var _lastSig = '';
       var show = function () {
         if (inp.readOnly) { hkDescSuggestClose(); return; }
         var L = hkDescSuggestList(typeof tab === 'function' ? tab() : tab, inp.value);
         var pop = document.getElementById('hkDescSug');
-        if (!L.length) { if (pop) pop.remove(); return; }
+        if (!L.length) { if (pop) pop.remove(); _lastSig = ''; return; }
+        /* همان پیشنهادها و همان جای قبلی: دیگر چیزی ساخته یا چیده نمی‌شود */
+        var sig = L.join('\u0001');
+        if (pop && pop._for === inp && sig === _lastSig) return;
+        _lastSig = sig;
         if (!pop) { pop = document.createElement('div'); pop.id = 'hkDescSug'; pop.className = 'hk-desc-sug'; document.body.appendChild(pop);
           pop.addEventListener('pointerdown', function (e) { e.preventDefault(); }); pop.addEventListener('mousedown', function (e) { e.preventDefault(); }); }
         pop._for = inp;
@@ -212,7 +231,7 @@
         if (parseFloat(pop.style.left) + pop.offsetWidth > innerWidth - 8) pop.style.left = Math.max(8, innerWidth - 8 - pop.offsetWidth) + 'px';
       };
       var _sugT = 0;
-      inp.addEventListener('input', function () { clearTimeout(_sugT); _sugT = setTimeout(show, 70); });
+      inp.addEventListener('input', function () { clearTimeout(_sugT); _sugT = setTimeout(function () { (window.requestAnimationFrame || function (f) { f(); })(show); }, 90); });
       inp.addEventListener('blur', function () { setTimeout(function () { var p = document.getElementById('hkDescSug'); if (p && p._for === inp) p.remove(); }, 120); });
     }
     try { Object.assign(window, { hkDescSuggestList: hkDescSuggestList, hkAttachDescSuggest: hkAttachDescSuggest, hkDescFreq: hkDescFreq, hkDescFreqDirty: hkDescFreqDirty, hkDescTop: hkDescTop }); } catch (eWd) {}
@@ -301,7 +320,13 @@
       var fDs = field('شرح');
       var ds = document.createElement('textarea'); ds.className = 'hk-re-in hk-re-desc'; ds.rows = 1; ds.value = row.desc || ''; ds.readOnly = fromPlan;
       /* ۱.۳.۵۰: متن کوتاه = تک‌خطی؛ فقط اگر به خط بعد رفت بلند شود */
-      var dsFit = function () { ds.style.height = 'auto'; ds.style.height = Math.min(110, ds.scrollHeight + 2) + 'px'; };
+      /* ۱.۴.۵۶: هنگام تایپ ادامهٔ یک خط، ارتفاع دست نمی‌خورد (height:auto هر کلید کل پنجره را دوباره می‌چید) */
+      var dsPrevLen = -1;
+      var dsFit = function () {
+        var L = ds.value.length, grow = L >= dsPrevLen; dsPrevLen = L;
+        if (grow && ds.style.height && ds.scrollHeight <= ds.clientHeight) return;
+        ds.style.height = 'auto'; ds.style.height = Math.min(110, ds.scrollHeight + 2) + 'px';
+      };
       ds.addEventListener('input', dsFit); setTimeout(dsFit, 0);
       fDs.appendChild(ds);
       hkAttachDescSuggest(ds, tab);
@@ -331,17 +356,17 @@
       });
       seg.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x.dataset.v === st.status); });
       fS.appendChild(seg);
-      /* ۱.۳.۴۸: نوع ردیف: معمولی / پروژه (+ انتخاب پروژه) */
+      /* ۱.۳.۴۸: نوع ردیف: معمولی / تنخواه (+ انتخاب تنخواه) */
       var fc0 = rowFinancialContext(row);
       st.proj = (fc0.accountType === 'project' && fc0.subjectId && fc0.subjectId !== 'personal') ? fc0.subjectId : '';
       var fPj = field('نوع');
       var pjSeg = document.createElement('div'); pjSeg.className = 'hk-re-seg hk-re-pjseg';
       var subjects = []; try { subjects = (loadFinancialSubjects() || []).filter(function (s) { return s && s.id && s.id !== 'personal'; }); } catch (eSb) {}
       var pjB = document.createElement('button'); pjB.type = 'button'; pjB.className = 'hk-re-in hk-re-sel hk-re-pjsel';
-      var pjTxt = function () { var sb = st.proj && subjects.find(function (s) { return s.id === st.proj; }); pjB.innerHTML = '<span class="hk-re-rl">پروژه</span><span class="hk-re-rv' + (sb ? '' : ' mute') + '">' + escapeHtml(sb ? sb.name : 'ندارد') + '</span>' + HK_RE_CHEV; };
+      var pjTxt = function () { var sb = st.proj && subjects.find(function (s) { return s.id === st.proj; }); pjB.innerHTML = '<span class="hk-re-rl">تنخواه</span><span class="hk-re-rv' + (sb ? '' : ' mute') + '">' + escapeHtml(sb ? sb.name : 'ندارد') + '</span>' + HK_RE_CHEV; };
       var pjSync = function () {
         pjSeg.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', (x.dataset.v === 'project') === !!st.projMode); });
-        /* ۱.۳.۵۵: فیلد پروژه داخل یک قاب با ارتفاع متحرک باز/بسته می‌شود (پدینگ و حاشیهٔ دکمه یک‌جا جابه‌جا نمی‌شوند) */
+        /* ۱.۳.۵۵: فیلد تنخواه داخل یک قاب با ارتفاع متحرک باز/بسته می‌شود (پدینگ و حاشیهٔ دکمه یک‌جا جابه‌جا نمی‌شوند) */
         var _show = !!st.projMode, _was = pjWrap.classList.contains('open');
         pjTxt();
         if (_show === _was) return;
@@ -359,19 +384,19 @@
       };
       var pjWrap = document.createElement('div'); pjWrap.className = 'hk-re-pjwrap'; pjWrap.style.height = '0px'; pjWrap.appendChild(pjB);
       st.projMode = !!st.proj;
-      [['personal', 'معمولی'], ['project', 'پروژه']].forEach(function (o) {
+      [['personal', 'معمولی'], ['project', 'تنخواه']].forEach(function (o) {
         var b = document.createElement('button'); b.type = 'button'; b.textContent = o[1]; b.dataset.v = o[0]; b.className = 'hk-re-segb hk-re-pjb';
         b.onclick = function () {
-          if (o[0] === 'project' && !subjects.length) { showToast('پروژه‌ای تعریف نشده؛ از منوی «پروژه‌ها» بسازید'); return; }
+          if (o[0] === 'project' && !subjects.length) { showToast('تنخواه‌ای تعریف نشده؛ از منوی «تنخواه‌ها» بسازید'); return; }
           st.projMode = o[0] === 'project'; if (!st.projMode) st.proj = ''; else if (!st.proj && subjects.length === 1) st.proj = subjects[0].id;
           pjSync();
         };
         pjSeg.appendChild(b);
       });
-      /* ۱.۳.۶۹: یک ردیف «پروژه»: ندارد / نام پروژه (جای دکمهٔ معمولی/پروژه) */
+      /* ۱.۳.۶۹: یک ردیف «تنخواه»: ندارد / نام تنخواه (جای دکمهٔ معمولی/تنخواه) */
       pjB.onclick = function (e) {
         e.stopPropagation();
-        if (!subjects.length) { showToast('پروژه‌ای تعریف نشده؛ از منوی «پروژه‌ها» بسازید'); return; }
+        if (!subjects.length) { showToast('تنخواه‌ای تعریف نشده؛ از منوی «تنخواه‌ها» بسازید'); return; }
         hkReList(pjB, [{ v: '', l: 'ندارد' }].concat(subjects.map(function (s) { return { v: s.id, l: s.name }; })), st.proj, function (v) { st.proj = v; st.projMode = !!v; pjTxt(); });
       };
       fPj.appendChild(pjSeg); fPj.appendChild(pjWrap); pjSync();
@@ -587,7 +612,7 @@
         }
         row.status = st.status;
         row.account = st.account;
-        /* ۱.۳.۴۸: معمولی/پروژه */
+        /* ۱.۳.۴۸: معمولی/تنخواه */
         try {
           if (st.projMode && st.proj) {
             var sbj = getSubjectById(st.proj), fcN = defaultFinancialContext(), amtN = Number(row.amount) || 0;

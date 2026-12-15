@@ -1,4 +1,4 @@
-// ۱.۴.۱۶ — قرض ۱۲ ردیف + هینت جای ردیف ۱۳؛ رنگ مبالغ گزارش پروژه؛ فیلد «پروژه» در سرچ؛ ویجت: صفحهٔ تمام‌صفحه و کپسول کوتاه‌تر
+// ۱.۴.۱۶ — قرض ۱۲ ردیف + هینت جای ردیف ۱۳؛ رنگ مبالغ گزارش تنخواه؛ فیلد «تنخواه» در سرچ؛ ویجت: صفحهٔ تمام‌صفحه و کپسول کوتاه‌تر
 const { chromium } = require('playwright');
 const fs = require('fs');
 const INDEX = require('../lib/index-url');
@@ -32,7 +32,7 @@ function ok(c, m) { if (c) { passed++; console.log('  ✓ ' + m); } else { faile
   ok(L.visible12, 'فقط ۱۲ ردیف دیده می‌شود (ردیف ۱۳ بیرون جدول)');
   ok(L.hintH === 35 && L.hintBelow, 'هینت و اتواسکرول جای ردیف ۱۳ (۲ پیکسل کوتاه‌تر از ردیف ۳۷)');
 
-  console.log('• گزارش پروژه');
+  console.log('• گزارش تنخواه');
   const R = await page.evaluate(async () => {
     const w = ms => new Promise(r => setTimeout(r, ms)); const o = {};
     const t = hkMainTitle();
@@ -48,7 +48,7 @@ function ok(c, m) { if (c) { passed++; console.log('  ✓ ' + m); } else { faile
     o.inTd = c('.proj-td-amt.proj-amt-in'); o.outTd = c('.proj-td-amt.proj-amt-out');
     o.inSum = c('.proj-summary .proj-amt-in'); o.outSum = c('.proj-summary .proj-amt-out');
     m.style.display = 'none';
-    /* سرچ: فیلد پروژه */
+    /* سرچ: فیلد تنخواه */
     openPersonDetail('سارا', 'balance'); await w(300);
     const proj = document.getElementById('balanceSearchProj'), cat = document.getElementById('balanceSearchCat'), ty = document.getElementById('balanceSearchType');
     o.opts = [...proj.options].map(x => x.textContent);
@@ -63,11 +63,11 @@ function ok(c, m) { if (c) { passed++; console.log('  ✓ ' + m); } else { faile
     o.reset = proj.value === '';
     return o;
   });
-  ok(R.inTd === 'rgb(158, 232, 88)' && R.inSum === 'rgb(158, 232, 88)', 'واریزی‌ها سبز (ردیف و جمع)');
+  ok(R.inTd === 'rgb(204, 255, 0)' && R.inSum === 'rgb(204, 255, 0)', 'واریزی‌ها سبز (ردیف و جمع)');
   ok(R.outTd === 'rgb(255, 107, 74)' && R.outSum === 'rgb(255, 107, 74)', 'مخارج نارنجی (ردیف و جمع)');
-  ok(R.opts[0] === 'ندارد' && R.opts.includes('ساختمان آسمان'), 'فیلد پروژه: پیش‌فرض «ندارد» و فهرست پروژه‌ها');
-  ok(R.sameW && R.sameH && R.sameRow, 'دسته و پروژه هم‌اندازهٔ فیلدهای بالا و کنار هم');
-  ok(R.n === 2 && R.reset, 'انتخاب پروژه: فقط ردیف‌های همان پروژه؛ بازنشانی «ندارد»');
+  ok(R.opts[0] === 'ندارد' && R.opts.includes('ساختمان آسمان'), 'فیلد تنخواه: پیش‌فرض «ندارد» و فهرست تنخواه‌ها');
+  ok(R.sameW && R.sameH && R.sameRow, 'دسته و تنخواه هم‌اندازهٔ فیلدهای بالا و کنار هم');
+  ok(R.n === 2 && R.reset, 'انتخاب تنخواه: فقط ردیف‌های همان تنخواه؛ بازنشانی «ندارد»');
 
   console.log('• ویجت');
   const dr = fs.readFileSync(require('path').join(__dirname, '../../android-src/HkWidgetDraw.java'), 'utf8');

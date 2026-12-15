@@ -32,16 +32,16 @@ const balText = O2.projects.map((p) => '• ' + p.project + ': ' + fm(p.value)).
 const balSnap = (pf, text, tool) => ({ q: 'x', kind: 'result', tool: tool || 'projects.list', args: {}, decision: '', text, data: { projects: pf.map((x) => x.name), projectsFull: pf } });
 cur = 'BAL';
 r = V11.scoreTurn({ e: eBal }, balSnap(pfOf(O2), balText));
-ok(O2.kind === 'balance_all' && r.dims.result === true && r.dims.request === true && r.pass && r.limits.indexOf('no_all_projects_balance_tool') >= 0, 'مانده همهٔ پروژه‌ها از projects.list: داده و متن درست ← pass با ثبت limitation نبود ابزار اختصاصی', [r.dims, r.why, r.limits]);
+ok(O2.kind === 'balance_all' && r.dims.result === true && r.dims.request === true && r.pass && r.limits.indexOf('no_all_projects_balance_tool') >= 0, 'مانده همهٔ تنخواه‌ها از projects.list: داده و متن درست ← pass با ثبت limitation نبود ابزار اختصاصی', [r.dims, r.why, r.limits]);
 r = V11.scoreTurn({ e: eBal }, balSnap(pfOf(O2), O2.projects.map((p) => '• ' + p.project + ': ' + p.income + ' و ' + p.expense).join('\n')));
 ok(!r.pass && r.dims.text === false && r.why.indexOf('output:projects≠balance') >= 0, 'فهرست ساده (بی مانده در متن) «مانده» حساب نمی‌شود؛ نگاشت ابزار بخشیده نمی‌شود', [r.dims, r.why]);
 const bad = pfOf(O2); bad[0] = Object.assign({}, bad[0], { expenseSum: bad[0].expenseSum + 5 });
 r = V11.scoreTurn({ e: eBal }, balSnap(bad, balText));
-ok(r.dims.result === false && !r.pass, 'عدد یک پروژه غلط ← نادرست', r.dims);
+ok(r.dims.result === false && !r.pass, 'عدد یک تنخواه غلط ← نادرست', r.dims);
 r = V11.scoreTurn({ e: eBal }, balSnap(pfOf(O2).slice(0, 1), balText));
-ok(r.dims.result === false, 'یک پروژه کم ← نادرست', r.dims);
+ok(r.dims.result === false, 'یک تنخواه کم ← نادرست', r.dims);
 r = V11.scoreTurn({ e: eBal }, { q: 'x', kind: 'result', tool: 'projects.summary', args: { project: O2.projects[0].project }, decision: '', text: balText, data: { projects: null, projectsFull: null, incomeSum: O2.projects[0].income, expenseSum: O2.projects[0].expense } });
-ok(r.dims.result === false && !r.pass, 'ماندهٔ فقط یک پروژه به‌جای همه ← نادرست', r.dims);
+ok(r.dims.result === false && !r.pass, 'ماندهٔ فقط یک تنخواه به‌جای همه ← نادرست', r.dims);
 r = V11.scoreTurn({ e: eBal }, { q: 'x', kind: 'text', tool: '', args: null, decision: 'ask', text: 'منظورت چیه؟', data: {} });
 ok(!r.pass, 'پاسخ پرسشی به جای عدد ← نادرست', r.dims);
 // ۳) نمودار

@@ -1,5 +1,5 @@
 // نسخهٔ ۱.۳.۱۹: درآمد ثابت جمع‌شونده و تمدید قرارداد با پوشهٔ هر دوره، آرشیو (رنگ ردیف، ستون‌ها، زدن بی‌اثر)،
-// پیش‌فرض پیامک، ترتیب و نشان پروژهٔ موجودی آنی، سطل زباله، منوی جستجو، قسط «پرداخت قبلی»، دقت ریالی، پنجرهٔ خروجی.
+// پیش‌فرض پیامک، ترتیب و نشان تنخواهٔ موجودی آنی، سطل زباله، منوی جستجو، قسط «پرداخت قبلی»، دقت ریالی، پنجرهٔ خروجی.
 // فقط دادهٔ مصنوعی؛ «امروز» با ساعت ساختگی (۲۱ مهر ۱۴۰۵).
 const { chromium } = require('playwright');
 const INDEX = require('../lib/index-url');
@@ -119,11 +119,11 @@ const ACC = 'ملت مصنوعی';
   /* از ۱.۳.۴۶ ستون آخر × (جدا کردن اتصال) */
   /* ۱.۳.۵۵: جدول ماه‌به‌ماه */
   ok(rc.head === 'بابت|تاریخ تراکنش|شرح|مبلغ|بانک|', 'ستون‌های آرشیو: بابت | تاریخ تراکنش | شرح | مبلغ | بانک (' + rc.head + ')');
-  ok(rc.rows.length === 1 && /۱۴۰۵\/۰۶\/۰۴/.test(rc.rows[0]) && rc.paidBg === 'rgb(158, 232, 88)' && rc.noSmallText, 'پوشهٔ دورهٔ قبل: واریز شهریور با مبلغ سبز (بدون متن کوچک «دریافت شد»)');
+  ok(rc.rows.length === 1 && /۱۴۰۵\/۰۶\/۰۴/.test(rc.rows[0]) && rc.paidBg === 'rgb(204, 255, 0)' && rc.noSmallText, 'پوشهٔ دورهٔ قبل: واریز شهریور با مبلغ سبز (بدون متن کوچک «دریافت شد»)');
   ok(rc.tapNoop, 'زدن روی ردیف آرشیو کاری نمی‌کند (به صفحهٔ اصلی نمی‌رود)');
   ok(rc.backToFolders && rc.backClosed, 'بازگشت: از داخل پوشه به فهرست دوره‌ها، بعد بستن آرشیو و ماندن در منو');
   /* از ۱.۳.۴۶ قرمز پررنگ مبالغ دریافت‌نشده */
-  /* ۱.۳.۸۶: زرد #ffec0a */ ok(rc.unpaidColor === 'rgb(255, 236, 10)' && /دریافت نشده/.test(rc.unpaidText), '«این ماه: دریافت نشده» با همان گلبهی مبالغ دریافت‌نشده');
+  /* ۱.۳.۸۶: زرد #FFC800 */ ok(rc.unpaidColor === 'rgb(255, 200, 0)' && /دریافت نشده/.test(rc.unpaidText), '«این ماه: دریافت نشده» با همان گلبهی مبالغ دریافت‌نشده');
   ok(rc.cancelToFolders, 'بازگشت از داخل پوشهٔ تنها: به فهرست پوشه‌ها');
   ok(rc.singleFolder, 'قرارداد بدون تمدید هم پوشهٔ خودش را دارد (با آیکون پوشهٔ ثبت گروهی)');
   ok(/در انتظار|پیدا نشد|هنوز موعدش نرسیده/.test(rc.unpaidBg), 'آرشیو: ماه دریافت‌نشده با وضعیت (' + rc.unpaidBg + ')');
@@ -150,13 +150,13 @@ const ACC = 'ملت مصنوعی';
   ok(sm.far.has && sm.far.value !== '' && /مستاجر دوم/.test(sm.far.text), 'واریز ۳۰ مهر برای سررسید ۲۵ مهر (۵ روز): «مستاجر دوم» از پیش انتخاب شد');
   ok(!sm.none.has, 'بدون درآمد ثابت احتمالی: پیشنهادی نیست (پیش‌فرض همان تراکنش جدید)');
 
-  console.log('• موجودی آنی: ترتیب ویجت و نشان پروژه');
+  console.log('• موجودی آنی: ترتیب ویجت و نشان تنخواه');
   const ib = await p.evaluate(async () => {
     selectedBankAccounts.push({ id: 'ba_b', bank: 'بانک ب', label: 'ب حساب', openingBalance: 2000000, createdAt: { y: 1405, m: 1 } });
     selectedBankAccounts.push({ id: 'ba_a', bank: 'بانک الف', label: 'الف حساب', openingBalance: 1000000, createdAt: { y: 1405, m: 1 } });
     try { periodData.accountOpeningInstant = Object.assign({}, periodData.accountOpeningInstant || {}, { 'ب حساب': 2000000, 'الف حساب': 1000000 }); } catch (e) {}
     const oL = loadFinancialSubjects, oR = projectReceivableOnAccounts;
-    loadFinancialSubjects = () => [{ id: 'pj1', name: 'پروژه آزمایشی', highlightColor: 'orange' }, { id: 'pj2', name: 'پروژه دوم', highlightColor: 'blue' }];
+    loadFinancialSubjects = () => [{ id: 'pj1', name: 'تنخواه آزمایشی', highlightColor: 'orange' }, { id: 'pj2', name: 'تنخواه دوم', highlightColor: 'blue' }];
     projectReceivableOnAccounts = (id, set) => set.has('ب حساب') ? (id === 'pj1' ? 3000000 : 0) : (set.has('الف حساب') ? (id === 'pj1' ? -2000000 : -500000) : 0);
     openInstantBalance('');
     const rows = [...document.querySelectorAll('#instantBalPanel .ib-acc-row')];
@@ -176,10 +176,10 @@ const ACC = 'ملت مصنوعی';
   const io = ib.order.filter(x => x === 'ب حساب' || x === 'الف حساب');
   ok(io.join('|') === 'ب حساب|الف حساب', 'ترتیب حساب‌ها مثل ویجت (ترتیب ساخت)، نه الفبایی (' + ib.order.join('، ') + ')');
   const bB = ib.badges[ib.order.indexOf('ب حساب')] || '', bA = ib.badges[ib.order.indexOf('الف حساب')] || '';
-  ok(bB === 'rgb(255, 106, 0)|', 'حساب با یک پروژه: فقط یک نقطه به رنگ همان پروژه (نارنجی)، بدون مبلغ (' + bB + ')');
-  ok(bA === 'rgb(255, 106, 0),rgb(0, 232, 255)|', 'حساب با دو پروژه: دو نقطه به رنگ هر پروژه (' + bA + ')');
+  ok(bB === 'rgb(255, 106, 0)|', 'حساب با یک تنخواه: فقط یک نقطه به رنگ همان تنخواه (نارنجی)، بدون مبلغ (' + bB + ')');
+  ok(bA === 'rgb(255, 106, 0),rgb(0, 232, 255)|', 'حساب با دو تنخواه: دو نقطه به رنگ هر تنخواه (' + bA + ')');
   const wa = (ib.widgetAccs || []).reduce((m, a) => { m[a.l] = (a.p || []).join(','); return m; }, {});
-  ok(wa['ب حساب'] === '#ff6a00' && wa['الف حساب'] === '#ff6a00,#00e8ff' && wa[ACC] === '', 'ویجت: رنگ پروژه‌های هر حساب برای نقطه‌ها فرستاده شد (' + JSON.stringify(wa) + ')');
+  ok(wa['ب حساب'] === '#ff6a00' && wa['الف حساب'] === '#ff6a00,#00e8ff' && wa[ACC] === '', 'ویجت: رنگ تنخواه‌های هر حساب برای نقطه‌ها فرستاده شد (' + JSON.stringify(wa) + ')');
 
   console.log('• سطل زباله: «انتخاب همه» ثابت بالای فهرست');
   const tr = await p.evaluate(async () => {
@@ -255,7 +255,7 @@ const ACC = 'ملت مصنوعی';
   /* از ۱.۳.۲۷ «مبلغ از» و «مبلغ تا» دو باکس هم‌اندازه در یک سطر */
   if (L.length === 9 && /مبلغ از/.test(L[6].t) && /مبلغ تا/.test(L[7].t) && L[6].y === L[7].y && L[8].y > L[6].y) L.splice(6, 2);
   for (let i = L.length - 1; i >= 0; i--) if (/مبلغ/.test(L[i].t)) L.splice(i, 1);
-  /* ۱.۳.۴۷: بی منوی «بخش»؛ دسته تمام‌عرض */ ok(L.length === 7 && L[0].y === L[1].y && L[2].y === L[3].y && L[4].y === L[5].y && L[2].y > L[0].y && L[4].y > L[2].y && L[6].y > L[4].y && /نوع/.test(L[0].t) && /حساب/.test(L[1].t) && /روز/.test(L[2].t) && /ماه/.test(L[3].t) && /دسته/.test(L[4].t) && /پروژه/.test(L[5].t) && /شرح/.test(L[6].t), 'چیدمان: [نوع][حساب] / [روز][ماه] / [دسته][پروژه] / شرح');
+  /* ۱.۳.۴۷: بی منوی «بخش»؛ دسته تمام‌عرض */ ok(L.length === 7 && L[0].y === L[1].y && L[2].y === L[3].y && L[4].y === L[5].y && L[2].y > L[0].y && L[4].y > L[2].y && L[6].y > L[4].y && /نوع/.test(L[0].t) && /حساب/.test(L[1].t) && /روز/.test(L[2].t) && /ماه/.test(L[3].t) && /دسته/.test(L[4].t) && /تنخواه/.test(L[5].t) && /شرح/.test(L[6].t), 'چیدمان: [نوع][حساب] / [روز][ماه] / [دسته][تنخواه] / شرح');
   ok(se.sizes.length === 6 && se.sizes.slice(0, 5).every(x => x === se.sizes[0]) && !/^0x/.test(se.sizes[0]), 'همهٔ باکس‌ها به جز شرح یک اندازه (' + se.sizes.join('، ') + ')');
   ok(se.catLabelAlign === 'right', 'برچسب «دسته:» راست‌چین');
 

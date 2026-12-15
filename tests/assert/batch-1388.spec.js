@@ -12,7 +12,7 @@ const allErrors = [];
   console.log('• ویجت ردیف‌ها (کد بومی)');
   const pa = androidSource();
   ok(/cv.drawText\("حساب‌کتاب", (W|c\[0\])-1[24]\*k/.test(pa) && /HkWidgetDraw\.todayFa\(\)/.test(pa) && /hk_wt_eye/.test(pa), 'بالای ویجت: «حساب‌کتاب»، تاریخ امروز و آیکون چشم');
-  ok(/unpaid \? unpaidC\(light\) : amt\(inc, light\)/.test(pa) && /0xFFFFEC0A/.test(pa) && /0xFFA87A00/.test(pa) && /o\.optInt\("u",0\)==1/.test(pa), 'ردیف پرداخت/دریافت‌نشده به زرد نرم‌افزار');
+  ok(/unpaid \? unpaidC\(light\) : amt\(inc, light\)/.test(pa) && /0xFFFFC800/.test(pa) && /0xFFA87A00/.test(pa) && /o\.optInt\("u",0\)==1/.test(pa), 'ردیف پرداخت/دریافت‌نشده به زرد نرم‌افزار');
 
   const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Asia/Tehran', hasTouch: true });
@@ -49,7 +49,7 @@ const allErrors = [];
   });
   ok(a.tAnim === 'none' && /152, 152, 159|142, 142, 147/.test(a.tColor) && a.tSize <= 17, 'نوشتهٔ «در حال خواندن پیامک‌ها» ثابت، طوسی و کوچک‌تر (' + a.tColor + '، ' + a.tSize + 'px)');
   ok(a.dots === 3 && a.dotW <= 8 && a.dotAnims === 'hkLoadD1,hkLoadD2,hkLoadD3' && a.dotFill === 'rgb(8, 181, 245)' && a.dotDur === '0.6s', 'سه دایرهٔ کوچک آبی، تند (۰٫۶ ثانیه) و پشت سر هم (۱.۳.۹۱: چرخان مثل ویدیو)');
-  ok(a.inColor === 'rgb(158, 232, 88)' && a.outColor === 'rgb(255, 107, 74)', 'تب واریزی سبز، برداشت نارنجی');
+  ok(a.inColor === 'rgb(204, 255, 0)' && a.outColor === 'rgb(255, 107, 74)', 'تب واریزی سبز، برداشت نارنجی');
   ok(a.sameTabs && a.indMoved && a.indTrans !== '0s', 'جابه‌جایی بین تب‌ها با افکت لغزشی (همان تب‌ها، خط زیر حرکت می‌کند)');
 
   console.log('• باکس ثبت تراکنش');
@@ -78,7 +78,7 @@ const allErrors = [];
     o.inc = await one('کارت6292\nواریز2,500,000\nمانده9,184,526');
     ['باغچه', 'ورزش باشگاه', 'حیوان خانگی', 'کافه', 'سفر', 'تعمیرات'].forEach(n => HKCategorizer.addCustom(n));
     o.many = await one('کارت6292\nبرداشت200,000\nمانده6,484,526');
-    /* ۱.۳.۸۹: فیلد پروژه با باز و بسته شدن نرم */
+    /* ۱.۳.۸۹: فیلد تنخواه با باز و بسته شدن نرم */
     try { saveFinancialSubjects([{ id: 'p1', name: 'ساختمان' }]); } catch (eS) {}
     enqueueBankSms('کارت6292\nبرداشت100,000\nمانده6,384,526', 'Bank Mellat'); await w(1300);
     document.querySelector('#smsAccountTypeSeg [data-acct="project"]').click(); await w(60);
@@ -100,12 +100,12 @@ const allErrors = [];
     closeSmsConfirmModal('reject'); await w(400);
     return o;
   });
-  ok(s.exp.lab === 'نوع فعالیت' && s.exp.above && s.exp.segW >= s.exp.metaW - 40, '«نوع فعالیت» بالای دکمه‌ها؛ «شخصی | پروژه» تمام‌عرض (' + s.exp.segW + '/' + s.exp.metaW + ')');
+  ok(s.exp.lab === 'نوع فعالیت' && s.exp.above && s.exp.segW >= s.exp.metaW - 40, '«نوع فعالیت» بالای دکمه‌ها؛ «شخصی | تنخواه» تمام‌عرض (' + s.exp.segW + '/' + s.exp.metaW + ')');
   ok(/حساب: ملت ۶۱۶۳/.test(s.exp.bank.replace(/"/g, '')), 'نام حساب: «حساب: ملت ۶۱۶۳»');
   ok(s.inc.h < s.exp.h && s.inc.rows === 2 && s.exp.rows === 3 && s.many.rows === 3, '۱.۳.۸۹: ارتفاع باکس به اندازهٔ تعداد دسته‌ها (واریز ' + s.inc.h + '، برداشت ' + s.exp.h + ')، حداکثر سه ردیف');
   ok(!s.exp.more && s.many.n === 15 && s.many.more, 'تا ۱۵ دسته در سه ردیف پنج‌تایی؛ بیشتر از آن خانهٔ پانزدهم «بیشتر…»');
   ok(s.exp.twoLine && s.many.twoLine, 'نام دسته‌ها با فونت عادی، کامل (بی «…»)، حداکثر دوخطی');
-  ok(s.projAnim && s.projOpen && s.projAnim2 && s.projClosed, 'تب «پروژه»: فیلد زیرش مثل ردیف رمزنگاری پشتیبان نرم باز و بسته می‌شود و «بابت چی بود؟» هم نرم جابه‌جا می‌شود (' + JSON.stringify([s.projTrans, s.projMid, s.projOpen, s.projMid2, s.projClosed]) + ')');
+  ok(s.projAnim && s.projOpen && s.projAnim2 && s.projClosed, 'تب «تنخواه»: فیلد زیرش مثل ردیف رمزنگاری پشتیبان نرم باز و بسته می‌شود و «بابت چی بود؟» هم نرم جابه‌جا می‌شود (' + JSON.stringify([s.projTrans, s.projMid, s.projOpen, s.projMid2, s.projClosed]) + ')');
   ok(s.exp.glow === 'none', '«بابت چی بود؟» ثابت (۱.۳.۸۹)');
 
   console.log('• انتخاب کل متن و ثبت تکی');

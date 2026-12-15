@@ -18,7 +18,7 @@ const { chromium } = require('playwright');
     const R = (day, desc, amount, status, extra) => Object.assign(emptyRow('expense'), { id: 'r' + (n++), day: String(day), desc, amount, status: status || 'paid' }, extra || {});
     loadFinancialSubjects(); _financialSubjects.push({ id: 's1', name: 'طراحی سایت', highlightColor: 'a' }); saveFinancialSubjects();
     const PJ = (amt) => ({ financialContext: { classification: 'third_party', accountType: 'project', subjectId: 's1', subjectName: 'طراحی سایت', fundingSource: 'subject', projectAmount: amt, personalAdvanceAmount: 0 } });
-    inc.rows = [R(1, 'حقوق', 48000000), R(15, 'پروژه طراحی', 12000000, 'unpaid'), R(3, 'پیش پرداخت سایت', 10000000, 'paid', PJ(10000000))];
+    inc.rows = [R(1, 'حقوق', 48000000), R(15, 'تنخواه طراحی', 12000000, 'unpaid'), R(3, 'پیش پرداخت سایت', 10000000, 'paid', PJ(10000000))];
     const today = getTodayPersian();
     const d = Math.max(3, Math.min(today.d, 26));
     exp.rows = [R(2, 'پیتزا با دوستان', 1800000), R(2, 'لواشک و کیسه زباله', 300000), R(3, 'بنزین', 900000), R(5, 'اسنپ', 350000), R(d, 'خرید فروشگاه', 1250000), R(d, 'خرید فروشگاه', 1250000), R(4, 'سوپرمارکت', 2600000), R(d - 1, 'رستوران', 2100000), R(1, 'خرید مبل', 14000000), R(2, 'هاست سایت', 14000000, 'paid', PJ(14000000))];

@@ -1,5 +1,5 @@
 // نسخهٔ ۱.۳.۲۴: جستجو با هر بار خروج از نو و پیش‌فرض خالی، رنگ نام پوشه‌های ثبت گروهی، باز شدن نرم سطر رمزنگاری،
-// باکس رمز فایل بدون آیکون اطلاعات، تأییدیه‌های حذف یکسان (پروژه/حساب/درآمد ثابت) بدون «انصراف»،
+// باکس رمز فایل بدون آیکون اطلاعات، تأییدیه‌های حذف یکسان (تنخواه/حساب/درآمد ثابت) بدون «انصراف»،
 // پیامک‌های ثبت‌نشده («بعداً» با بازگشت یا زدن بیرون باکس، دکمهٔ «رد») و نمایش دوبارهٔ پیامک در بازگشت به نرم‌افزار،
 // رفتن به خانهٔ بعد جدول بدون لحظهٔ بی‌فوکوس (صفحه‌کلید بسته و باز نمی‌شود).
 // فقط دادهٔ مصنوعی؛ «امروز» ۲۱ مهر ۱۴۰۵.
@@ -113,9 +113,9 @@ const ACC = 'ملت مصنوعی';
     const btns = () => [...document.querySelectorAll('#hkAsk3 .hk-ask3-btn')].map(x => x.textContent);
     const txt = () => (document.querySelector('#hkAsk3 .hk-ask3-txt') || {}).textContent || '';
     const out = {};
-    /* پروژه با ردیف */
-    const L = loadFinancialSubjects(); L.push({ id: 'pjq', name: 'پروژه تست', highlightColor: 'orange' }); _financialSubjects = L; saveFinancialSubjects();
-    periodData.expense.sections[0].rows.push(Object.assign(emptyRow('expense'), { day: '7', desc: 'سیمان', amount: 400000, status: 'paid', account: ACC, financialContext: { classification: 'third_party', accountType: 'project', subjectId: 'pjq', subjectName: 'پروژه تست' } }));
+    /* تنخواه با ردیف */
+    const L = loadFinancialSubjects(); L.push({ id: 'pjq', name: 'تنخواه تست', highlightColor: 'orange' }); _financialSubjects = L; saveFinancialSubjects();
+    periodData.expense.sections[0].rows.push(Object.assign(emptyRow('expense'), { day: '7', desc: 'سیمان', amount: 400000, status: 'paid', account: ACC, financialContext: { classification: 'third_party', accountType: 'project', subjectId: 'pjq', subjectName: 'تنخواه تست' } }));
     persistCurrent();
     deleteSubject('pjq'); await w(100);
     out.pj = { t: txt(), b: btns().join('|') };
@@ -156,9 +156,9 @@ const ACC = 'ملت مصنوعی';
     await w(200);
     return out;
   }, ACC);
-  ok(dl.pj.t === 'پروژهٔ «پروژه تست» حذف شود؟' && dl.pj.b === 'حذف با ردیف‌ها|حذف بدون ردیف‌ها', 'پروژه: «حذف با ردیف‌ها | حذف بدون ردیف‌ها» بدون «انصراف»');
-  ok(dl.pjBack, 'پروژه: بازگشت = انصراف');
-  ok(dl.acc.t === 'حساب «' + ACC + '» حذف شود؟' && dl.acc.b === 'حذف با ردیف‌ها|حذف بدون ردیف‌ها', 'حساب: دقیقاً مثل پروژه — ' + dl.acc.t + ' (' + dl.acc.b + ')');
+  ok(dl.pj.t === 'تنخواهٔ «تنخواه تست» حذف شود؟' && dl.pj.b === 'حذف با ردیف‌ها|حذف بدون ردیف‌ها', 'تنخواه: «حذف با ردیف‌ها | حذف بدون ردیف‌ها» بدون «انصراف»');
+  ok(dl.pjBack, 'تنخواه: بازگشت = انصراف');
+  ok(dl.acc.t === 'حساب «' + ACC + '» حذف شود؟' && dl.acc.b === 'حذف با ردیف‌ها|حذف بدون ردیف‌ها', 'حساب: دقیقاً مثل تنخواه — ' + dl.acc.t + ' (' + dl.acc.b + ')');
   ok(dl.accOutside, 'حساب: زدن بیرون باکس = انصراف');
   ok(dl.rec.t === 'درآمد ثابت «اجاره تست» حذف شود؟' && dl.rec.b === 'حذف با ردیف‌ها|حذف بدون ردیف‌ها', 'درآمد ثابت: همان پنجره — ' + dl.rec.t);
   ok(dl.before === 2 && dl.afterDel === 0 && dl.gone && /\+ ۲ ردیف/.test(dl.trashTitle), '«حذف با ردیف‌ها»: هر دو ردیف (دریافت‌شده و نشده، دو ماه) همراهش به سطل زباله رفتند (' + dl.trashTitle + ')');

@@ -24,7 +24,7 @@ function ok(cond, msg) { if (cond) { passed++; console.log('  ✓ ' + msg); } el
   ok(/R\.layout\.hk_done/.test(patch) && /DecoratedCustomViewStyle/.test(patch) && /hk_done\.xml/.test(patch) && /android:text="ثبت شد"[\s\S]{0,80}android:textSize="18sp"[\s\S]{0,40}android:textStyle="bold"/.test(patch) && /android:textSize="12\.5sp"/.test(patch),
     'پیام بعد از ثبت: «بابت: …» کوچک هم‌اندازهٔ نام نرم‌افزار و «ثبت شد» درشت و بولد');
   ok(/ph\.moveTo\(5\*u,13\*u\); ph\.lineTo\(9\*u,17\*u\); ph\.lineTo\(19\*u,7\*u\)/.test(patch) && !/cv\.drawCircle\(size\/2f/.test(patch) && !/setLargeIcon\(tick/.test(patch), 'تیک همان تیک نرم‌افزار است و دایرهٔ سبز بزرگ برداشته شد');
-  ok(/private void rtl\(TextView v\)\{ v\.setGravity\(Gravity\.RIGHT\)/.test(patch) && /new LinearLayout\.LayoutParams\(0,dp\(50\),1f\); LinearLayout\.LayoutParams bl2=new LinearLayout\.LayoutParams\(0,dp\(50\),1f\)/.test(patch) && /round\(0xD99EE858,14\)/.test(patch) && /setTextCursorDrawable\(cur\)/.test(patch),
+  ok(/private void rtl\(TextView v\)\{ v\.setGravity\(Gravity\.RIGHT\)/.test(patch) && /new LinearLayout\.LayoutParams\(0,dp\(50\),1f\); LinearLayout\.LayoutParams bl2=new LinearLayout\.LayoutParams\(0,dp\(50\),1f\)/.test(patch) && /round\(0xD9CCFF00,14\)/.test(patch) && /setTextCursorDrawable\(cur\)/.test(patch),
     'باکس شناور: راست‌چین، دو دکمهٔ هم‌اندازه، «ثبت» سبز مات مبالغ، نشانگر سفید');
 
   /* از ۱.۳.۴۷ زدن مبلغ فقط مبلغ را نشان می‌دهد، رنگ‌ها گلبهی و باکس ویرایش تازه است (batch-1347) */
@@ -186,7 +186,7 @@ function ok(cond, msg) { if (cond) { passed++; console.log('  ✓ ' + msg); } el
     await w(300);
     return c;
   });
-  /* ۱.۳.۴۷ */ ok(inc === 'rgb(255, 236, 10)', 'مبلغ درآمد دریافت‌نشده هم گلبهی پاستلی');
+  /* ۱.۳.۴۷ */ ok(inc === 'rgb(255, 200, 0)', 'مبلغ درآمد دریافت‌نشده هم گلبهی پاستلی');
 
   console.log('• اتصال‌های درآمد ثابت');
   const rec = await p.evaluate(async () => {

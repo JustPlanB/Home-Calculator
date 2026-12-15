@@ -431,7 +431,7 @@
             e.stopPropagation();
             var _rmLb0 = ''; try { _rmLb0 = accountLabel(selectedBankAccounts[idx]); } catch (eL0) {}
             var _rowRefs = hkCollectAccountRows(_rmLb0);
-            /* همان پنجرهٔ تأیید حذف پروژه؛ انصراف = بازگشت یا زدن بیرون باکس */
+            /* همان پنجرهٔ تأیید حذف تنخواه؛ انصراف = بازگشت یا زدن بیرون باکس */
             hkAsk3('حساب «' + _rmLb0 + '» حذف شود؟',
               _rowRefs.length ? [{ v: 'yes', t: 'حذف با ردیف‌ها', cls: 'danger' }, { v: 'no', t: 'حذف بدون ردیف‌ها', cls: 'danger' }] : [{ v: 'no', t: 'حذف', cls: 'danger' }], function (ans) {
               if (ans !== 'yes' && ans !== 'no') return;

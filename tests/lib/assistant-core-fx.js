@@ -1,5 +1,5 @@
 // دنیای ساختگی برای آزمون هستهٔ جدید دستیار (۱.۴.۵۳). هیچ دادهٔ واقعی ندارد.
-// دو «کاربر» مستقل روی یک دستگاه: fx-A و fx-B با familyCode، پروژه و ردیف‌های جدا (نام پروژهٔ «ساختمان» عمداً در هر دو هست و مبلغ‌ها فرق دارند).
+// دو «کاربر» مستقل روی یک دستگاه: fx-A و fx-B با familyCode، تنخواه و ردیف‌های جدا (نام تنخواهٔ «ساختمان» عمداً در هر دو هست و مبلغ‌ها فرق دارند).
 // امروز ثابت: ۱۴۰۵/۰۹/۰۸ (ساعت ۱۱:۳۰ تهران). oracle مستقل از دستیار و با کد جدا در همین فایل است.
 const { chromium } = require('playwright');
 const path = require('path');
@@ -37,7 +37,7 @@ const ORA = {
   rows: (name) => FX[name].rows,
   sum: (name, f) => { let s = 0, c = 0; FX[name].rows.forEach((r) => { if (f(r)) { s += r[5]; c++; } }); return { sum: s, count: c }; },
   month: (name, tab, m, extra) => ORA.sum(name, (r) => r[3] === tab && r[1] === m && (!extra || extra(r))),
-  // پروژه تا امروز: از اولین تراکنش تاریخ‌دار پروژه؛ روز=۰: ماهِ گذشته ← در جمع، ماهِ جاری ← تاریخ نامشخص، ماهِ آینده ← آینده؛ بعد از امروز ← آینده
+  // تنخواه تا امروز: از اولین تراکنش تاریخ‌دار تنخواه؛ روز=۰: ماهِ گذشته ← در جمع، ماهِ جاری ← تاریخ نامشخص، ماهِ آینده ← آینده؛ بعد از امروز ← آینده
   project: (name, proj, tab, t) => {
     const tk = todayKey(t), cur = (t || TODAY).y * 100 + (t || TODAY).m, out = { in: { sum: 0, count: 0 }, later: { sum: 0, count: 0 }, undated: { sum: 0, count: 0 }, first: null };
     FX[name].rows.filter((r) => r[6] === proj).forEach((r) => { if (r[2] > 0 && (out.first === null || key(r) < out.first)) out.first = key(r); });

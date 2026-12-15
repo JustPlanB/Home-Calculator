@@ -210,7 +210,7 @@ const mk = (body, ts, addr) => ({ address: addr || 'Sepah Bank', date: ts, body 
   /* از ۱.۳.۳۱ باکس‌های مبلغ حذف شدند (فقط محور بازهٔ مبلغ) */
   /* ۱.۳.۴۷: پنج فیلتر؛ «دسته» تمام‌عرض */ ok(new Set(ui2.widths.slice(0, 5)).size === 1 && ui2.widths.length === 6, 'شش فیلتر جستجو هم‌اندازه (' + ui2.widths[0] + 'px)');
   /* از ۱.۳.۲۹ اسم فیلتر به‌جای برچسب جدا، متن خود باکس است (batch-1329) */
-  ok(ui2.names.join('،') === 'نوع،حساب،روز،ماه،دسته،پروژه', 'شش فیلتر با اسم‌های درست (۱.۳.۸۸: جای ماه و حساب عوض شد)');
+  ok(ui2.names.join('،') === 'نوع،حساب،روز،ماه،دسته،تنخواه', 'شش فیلتر با اسم‌های درست (۱.۳.۸۸: جای ماه و حساب عوض شد)');
   ok(ui2.desc, 'ردیف «شرح» دست نخورده');
 
   const rec = await A.evaluate(async () => {
@@ -237,11 +237,11 @@ const mk = (body, ts, addr) => ({ address: addr || 'Sepah Bank', date: ts, body 
     }
     const out = best;
     /* عنوان باکس موجودی */
-    out.label = /موجودی با احتساب پروژه/.test(document.documentElement.innerHTML.match(/ib-bd-personal-row[\s\S]{0,200}/) ? 'x' : '') || /'موجودی با احتساب پروژه'|>موجودی با احتساب پروژه</.test(String(updateHomeBalanceCircle) + document.body.innerHTML + [...document.scripts].map(s => s.textContent).join(''));
+    out.label = /موجودی با احتساب تنخواه/.test(document.documentElement.innerHTML.match(/ib-bd-personal-row[\s\S]{0,200}/) ? 'x' : '') || /'موجودی با احتساب تنخواه'|>موجودی با احتساب تنخواه</.test(String(updateHomeBalanceCircle) + document.body.innerHTML + [...document.scripts].map(s => s.textContent).join(''));
     return out;
   });
   ok(rec.mid < rec.s0 && rec.mid > rec.end && rec.maxStep < 4 && rec.closed && rec.statusVisible, 'درآمد ثابت: «این ماه» همراه باکس آرام بالا آمد و آخرش نپرید (' + rec.s0 + '→' + rec.mid + '→' + rec.end + '، پرش آخر ' + rec.maxStep + ')');
-  ok(rec.label, 'باکس موجودی: «موجودی با احتساب پروژه»');
+  ok(rec.label, 'باکس موجودی: «موجودی با احتساب تنخواه»');
 
   ok(errors.length === 0, 'بدون خطای JS' + (errors.length ? ': ' + errors.join(' | ') : ''));
   console.log(`\n${passed} passed, ${failed} failed`);

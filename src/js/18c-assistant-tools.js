@@ -9,7 +9,7 @@
       return String(s == null ? '' : s)
         .replace(/[۰-۹]/g, function (c) { return String(c.charCodeAt(0) - 0x06F0); })
         .replace(/[٠-٩]/g, function (c) { return String(c.charCodeAt(0) - 0x0660); })
-        .replace(/ي/g, 'ی').replace(/ك/g, 'ک')
+        .replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/پروژه/g, 'تنخواه')
         .replace(/‌/g, ' ').replace(/‏|‎/g, '')
         .replace(/\s+/g, ' ').trim().toLowerCase();
     }
@@ -134,13 +134,13 @@
       try { (selectedBankAccounts || []).forEach(function (a) { if (a && typeof accountLabel === 'function') add(accountLabel(a)); }); } catch (e2) {}
       return out;
     }
-    /* پروژه‌های برنامه: [{id, name, key}] */
+    /* تنخواه‌های برنامه: [{id, name, key}] */
     function hkAsstSubjects() {
       var list = [];
       try { (loadFinancialSubjects() || []).forEach(function (s) { if (s && s.name) list.push({ id: String(s.id), name: String(s.name), key: hkAsstKey(s.name) }); }); } catch (e) {}
       return list;
     }
-    /* آیا یک کلمه به نام یک پروژه اشاره دارد؟ (تطبیق کامل نام، یا یکی از کلمه‌های نام با طول کافی) */
+    /* آیا یک کلمه به نام یک تنخواه اشاره دارد؟ (تطبیق کامل نام، یا یکی از کلمه‌های نام با طول کافی) */
     function hkAsstFindSubject(word) {
       var k = hkAsstKey(word); if (k.length < 3) return null;
       var subs = hkAsstSubjects(), hit = null;
@@ -151,7 +151,7 @@
       });
       return hit;
     }
-    /* ردیف به پروژهٔ داده‌شده (شناسه یا نام) تعلق دارد؟ */
+    /* ردیف به تنخواهٔ داده‌شده (شناسه یا نام) تعلق دارد؟ */
     function hkAsstRowIsProject(r, project) {
       var pk = hkAsstKey(project);
       if (r.subjectId && r.subjectId !== 'personal' && (r.subjectId === project || hkAsstKey(r.subject) === pk)) return true;
@@ -215,7 +215,7 @@
         return { total: total, unpaid: unpaid, allTotal: all, projectRows: proj, otherSectionRows: other };
       } catch (e) { return null; }
     }
-    /* ۱.۴.۴۳: «واژهٔ ناشناخته» = واژه‌ای که نه کد واژه‌نامه (دسته/نوع/ماه…) است، نه نام پروژه، نه در هیچ شرح/بخش/حساب/پروژهٔ هیچ ردیفی هست.
+    /* ۱.۴.۴۳: «واژهٔ ناشناخته» = واژه‌ای که نه کد واژه‌نامه (دسته/نوع/ماه…) است، نه نام تنخواه، نه در هیچ شرح/بخش/حساب/تنخواهٔ هیچ ردیفی هست.
        نبودِ نتیجه به‌تنهایی ناشناخته بودن نیست: دسته‌ای مثل «بهداشت» یا واژه‌ای مثل «اسنپ» که فقط در ماه‌های دیگر آمده، معتبر است. */
     function hkAsstHayAll() {
       var parts = [];
@@ -303,10 +303,10 @@
         readOnly: true, args: ['project'],
         run: function (a) {
           var p = String(a.project || '').trim();
-          if (!p) throw new Error('نام پروژه داده نشده است');
+          if (!p) throw new Error('نام تنخواه داده نشده است');
           var subs = hkAsstSubjects();
           var sub = subs.filter(function (s) { return s.id === p || s.key === hkAsstKey(p); })[0];
-          if (!sub) throw new Error('پروژه‌ای با این نام پیدا نشد');
+          if (!sub) throw new Error('تنخواه‌ای با این نام پیدا نشد');
           var rows = hkAsstFilter(hkAsstRows(), { project: sub.name });
           return Object.assign({ id: sub.id, name: sub.name }, hkAsstStats(rows));
         }

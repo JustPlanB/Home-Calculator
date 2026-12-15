@@ -1,5 +1,5 @@
 // ۱.۴.۴ (بخش دوم): رفع پرش‌ها (آمار، دُنگ، قرض، جدول صفحهٔ اصلی، شروع)، لمس بیرون پرسش، جای ۷ خطی پیامک،
-// ترتیب ویجت تراکنش‌ها، فلش‌های آمار، امنیت مثل قبل، حریم خصوصی، انتخاب نشدن نوشته، جدول‌های پروژه،
+// ترتیب ویجت تراکنش‌ها، فلش‌های آمار، امنیت مثل قبل، حریم خصوصی، انتخاب نشدن نوشته، جدول‌های تنخواه،
 // دکمهٔ آبی خروجی درآمد ثابت، فیلدهای «… جدید» هم‌شکل و هم‌فاصله، نوار سرستون ویجت و پیش‌نمایش‌ها. فقط دادهٔ مصنوعی.
 const fs = require('fs');
 const path = require('path');
@@ -179,12 +179,12 @@ const allErrors = [];
 
   /* ۱.۴.۵: فیلدهای «… جدید» جایشان را به مربع آبی دادند (batch-1405) */
   await page.evaluate(() => { const l = loadFinancialSubjects(); l.push({ id: 's1', name: 'ساختمان', highlightColor: nextProjectHighlightColor(l) }); _financialSubjects = l; saveFinancialSubjects(); });
-  console.log('• جدول‌های پروژه');
+  console.log('• جدول‌های تنخواه');
   const PJ = await page.evaluate(async () => {
     const w = ms => new Promise(r => setTimeout(r, ms));
     const t = hkMainTitle();
     const mk = (tab, day, amt, desc) => Object.assign(emptyRow(tab), { day, desc, amount: amt, status: 'paid', financialContext: { subjectId: 's1', accountType: 'project', classification: 'third_party', fundingSource: 'subject' } });
-    for (let i = 1; i <= 20; i++) { findSectionByTitle('expense', t).rows.push(mk('expense', String(i), 100000 * i, 'خرج پروژه ' + i)); findSectionByTitle('income', t).rows.push(mk('income', String(i), 300000 * i, 'واریز پروژه ' + i)); }
+    for (let i = 1; i <= 20; i++) { findSectionByTitle('expense', t).rows.push(mk('expense', String(i), 100000 * i, 'خرج تنخواه ' + i)); findSectionByTitle('income', t).rows.push(mk('income', String(i), 300000 * i, 'واریز تنخواه ' + i)); }
     persistCurrent(); renderAll();
     openProjectReportModal('s1'); await w(1000);
     const s = document.querySelector('#projectReportModal .proj-table-scroll'), tb = s.querySelector('table'), th = s.querySelector('thead th'), c = getComputedStyle(th);
@@ -194,7 +194,7 @@ const allErrors = [];
     onBackGuard(); await w(700);
     return o;
   });
-  ok(PJ.bc === 'separate' && PJ.pos === 'sticky' && /^rgb\(/.test(PJ.bg), 'ردیف عنوان جدول پروژه چسبان، پُر و با خط‌کشی خودش (بی‌درز)');
+  ok(PJ.bc === 'separate' && PJ.pos === 'sticky' && /^rgb\(/.test(PJ.bg), 'ردیف عنوان جدول تنخواه چسبان، پُر و با خط‌کشی خودش (بی‌درز)');
   ok(PJ.scr && PJ.tops === 1, 'ردیف عنوان موقع اسکرول سر جایش می‌ماند (حتی نیم‌پیکسل تکان نمی‌خورد)');
 
   console.log('• ویجت تراکنش‌ها: ترتیب نرم‌افزار');

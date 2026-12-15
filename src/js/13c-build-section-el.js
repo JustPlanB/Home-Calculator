@@ -468,11 +468,11 @@
 
       const addRowWrap = document.createElement('div');
       addRowWrap.className = 'add-row-wrap';
-      /* دکمه + : TAP=شخصی | کشیدن افقی=پروژه */
+      /* دکمه + : TAP=شخصی | کشیدن افقی=تنخواه */
       var fabWrap = document.createElement('div');
       fabWrap.className = 'row-add-fab-wrap';
       fabWrap.innerHTML =
-        '<div class="row-add-track" aria-hidden="true"><span class="row-add-track-label">پروژه</span>' +
+        '<div class="row-add-track" aria-hidden="true"><span class="row-add-track-label">تنخواه</span>' +
           window.rowAddArrowSvg() + '</div>' +
         '<button type="button" class="row-add-fab" aria-label="افزودن ردیف">' +
           '<svg viewBox="0 0 24 24"><path class="fab-plus" d="M12 5v14M5 12h14"/><path class="fab-check" d="M5 12.5l4.5 4.5L19 7.5"/></svg>' +
@@ -486,7 +486,7 @@
           try {
             var fn = window.openProjectRowPicker || openProjectRowPicker;
             if (typeof fn === 'function') fn(sec.id);
-            else showToast('انتخاب پروژه در دسترس نیست', 'warn');
+            else showToast('انتخاب تنخواه در دسترس نیست', 'warn');
           } catch (eP) {}
         }
       });
@@ -950,7 +950,7 @@
       tr.appendChild(tdAmt);
       tr.appendChild(tdAcc);
       tr.appendChild(tdAct);
-      /* Highlight پروژه — فقط پس‌زمینه ماژیکی؛ رنگ مبلغ حفظ می‌شود */
+      /* Highlight تنخواه — فقط پس‌زمینه ماژیکی؛ رنگ مبلغ حفظ می‌شود */
       try {
         var fcRow = rowFinancialContext(row);
         if (fcRow && (fcRow.accountType === 'project' || fcRow.classification === 'third_party') &&

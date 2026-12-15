@@ -1,5 +1,5 @@
 // ۱.۳.۶۸: صفحهٔ خانهٔ تازه (باکس هوشمند جدا، دو باکس هم‌اندازه با دایرهٔ موجودی میانشان، دو میان‌بر شخصی‌سازی‌شدنی)،
-// ماندن «تسویه‌شده» در قرض، ترتیب تاریخ جدول پروژه، ستون مبلغ باریک‌تر، شرح بالای مبلغ و نشانگر سُرخورنده در ویرایش ردیف،
+// ماندن «تسویه‌شده» در قرض، ترتیب تاریخ جدول تنخواه، ستون مبلغ باریک‌تر، شرح بالای مبلغ و نشانگر سُرخورنده در ویرایش ردیف،
 // رنگ‌های تازهٔ حالت روز. فقط دادهٔ مصنوعی در پروفایل‌های تازه و جدا.
 const { chromium } = require('playwright');
 const INDEX = require('../lib/index-url');
@@ -61,9 +61,9 @@ async function seedRows(page) {
   ok(h.sameH && h.topH >= 80, 'دو باکس دور دایرهٔ موجودی دقیقاً هم‌ارتفاع (' + Math.round(h.topH) + 'px)');
   ok(h.balX < 1.5 && h.balY < 1.5, 'دایرهٔ موجودی دقیقاً وسط فاصلهٔ دو باکس (' + h.balX.toFixed(1) + '/' + h.balY.toFixed(1) + ')');
   ok(h.notches === 2, 'فرورفتگی لبهٔ هر دو باکس دور دایره');
-  ok(h.dk.length === 2 && h.dk[0].k === 'projects' && h.dk[1].k === 'recurring' && h.dk.every(x => x.svg && !x.txt), 'پیش‌فرض: پروژه‌ها و درآمد ثابت، فقط آیکن (' + h.dk.map(x => x.k).join(',') + ')');
+  ok(h.dk.length === 2 && h.dk[0].k === 'projects' && h.dk[1].k === 'recurring' && h.dk.every(x => x.svg && !x.txt), 'پیش‌فرض: تنخواه‌ها و درآمد ثابت، فقط آیکن (' + h.dk.map(x => x.k).join(',') + ')');
   const L = h.dk.find(x => x.k === 'projects'), R = h.dk.find(x => x.k === 'recurring');
-  ok(L && R && Math.abs(L.x - h.addX) < 2 && Math.abs(R.x - h.srchX) < 2 && L.x < R.x, 'پروژه‌ها روبه‌روی «+» (چپ) و درآمد ثابت روبه‌روی جستجو (راست)');
+  ok(L && R && Math.abs(L.x - h.addX) < 2 && Math.abs(R.x - h.srchX) < 2 && L.x < R.x, 'تنخواه‌ها روبه‌روی «+» (چپ) و درآمد ثابت روبه‌روی جستجو (راست)');
   ok(h.pages >= 2 && !h.inCard, 'باکس هوشمند جدا از کارت و با اسلایدهایش (' + h.pages + ')');
   ok(h.bottomOk, 'همه‌چیز داخل صفحه جا شد');
   const fs = await H.page.evaluate(async () => {
@@ -144,7 +144,7 @@ async function seedRows(page) {
     const m = document.getElementById('projectReportModal'); if (m) m.style.display = 'none';
     return descs;
   });
-  ok(pj.join('|').indexOf('اول ماه|وسط ماه|آخر ماه') >= 0, 'جدول پروژه: از اول ماه به آخر ماه (' + pj.join('، ') + ')');
+  ok(pj.join('|').indexOf('اول ماه|وسط ماه|آخر ماه') >= 0, 'جدول تنخواه: از اول ماه به آخر ماه (' + pj.join('، ') + ')');
   const am = await T.page.evaluate(async () => {
     const w = ms => new Promise(r => setTimeout(r, ms));
     const t = hkMainTitle(), exp = findSectionByTitle('expense', t);

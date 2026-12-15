@@ -1,6 +1,6 @@
 // نسخهٔ ۱.۳.۲۱: فلش یکسان منوهای کشویی، فیلد «رهن»، منوی اصلی درآمد ثابت همیشه باز، PDF/Excel درآمد ثابت،
 // رمزنگاری پشتیبان (کلید روشن/خاموش، توضیح در باکس اطلاعات، بستن با بازگشت/بیرون)، برچسب پوشهٔ آرشیو،
-// ویرایش بدون ساخت خودکار ردیف، حذف پروژه با/بدون ردیف‌ها. فقط دادهٔ مصنوعی؛ «امروز» ۲۱ مهر ۱۴۰۵.
+// ویرایش بدون ساخت خودکار ردیف، حذف تنخواه با/بدون ردیف‌ها. فقط دادهٔ مصنوعی؛ «امروز» ۲۱ مهر ۱۴۰۵.
 const { chromium } = require('playwright');
 const INDEX = require('../lib/index-url');
 
@@ -165,11 +165,11 @@ const ACC = 'ملت مصنوعی';
   ok(enc.backClosed && enc.backReopen, 'دکمهٔ بازگشت پنجره را بست (انصراف) و منوی پشتیبان برگشت');
   ok(enc.outsideClosed, 'زدن بیرون باکس هم پنجره را می‌بندد');
 
-  console.log('• حذف پروژه');
+  console.log('• حذف تنخواه');
   const pj = await p.evaluate(async (ACC) => {
     const w = ms => new Promise(r => setTimeout(r, ms));
-    const L = loadFinancialSubjects(); L.push({ id: 'pjx', name: 'پروژه تست', highlightColor: 'orange' }); _financialSubjects = L; saveFinancialSubjects();
-    const fc = { classification: 'third_party', accountType: 'project', subjectId: 'pjx', subjectName: 'پروژه تست', fundingSource: 'subject', projectAmount: 400000, personalAdvanceAmount: 0 };
+    const L = loadFinancialSubjects(); L.push({ id: 'pjx', name: 'تنخواه تست', highlightColor: 'orange' }); _financialSubjects = L; saveFinancialSubjects();
+    const fc = { classification: 'third_party', accountType: 'project', subjectId: 'pjx', subjectName: 'تنخواه تست', fundingSource: 'subject', projectAmount: 400000, personalAdvanceAmount: 0 };
     const mk = (desc, amt) => Object.assign(emptyRow('expense'), { day: '7', desc, amount: amt, status: 'paid', account: ACC, financialContext: JSON.parse(JSON.stringify(fc)) });
     periodData.expense.sections[0].rows = [mk('سیمان', 400000), mk('آجر', 250000)];
     persistCurrent();
@@ -182,23 +182,23 @@ const ACC = 'ملت مصنوعی';
     out.gone = !loadFinancialSubjects().some(s => s.id === 'pjx');
     out.kept = periodData.expense.sections[0].rows.filter(r => /سیمان|آجر/.test(r.desc)).map(r => r.financialContext && r.financialContext.subjectId);
     /* بازگردانی از سطل زباله: دوباره وصل می‌شوند */
-    let ti = trashItems.findIndex(t => t.type === 'project' && t.title === 'پروژه تست');
+    let ti = trashItems.findIndex(t => t.type === 'project' && t.title === 'تنخواه تست');
     out.restored1 = restoreTrashData(trashItems[ti]);
     out.relinked = periodData.expense.sections[0].rows.filter(r => /سیمان|آجر/.test(r.desc)).map(r => r.financialContext && r.financialContext.subjectId);
     /* حذف با ردیف‌ها */
     deleteSubject('pjx');
     await pick(/^حذف با ردیف‌ها$/);
     out.rowsGone = !periodData.expense.sections[0].rows.some(r => /سیمان|آجر/.test(r.desc));
-    ti = trashItems.findIndex(t => t.type === 'project' && t.title === 'پروژه تست' && t.data && t.data.rows);
+    ti = trashItems.findIndex(t => t.type === 'project' && t.title === 'تنخواه تست' && t.data && t.data.rows);
     out.restored2 = restoreTrashData(trashItems[ti]);
     out.rowsBack = periodData.expense.sections[0].rows.filter(r => /سیمان|آجر/.test(r.desc)).map(r => r.financialContext && r.financialContext.subjectId);
     return out;
   }, ACC);
-  ok(pj.title === 'پروژهٔ «پروژه تست» حذف شود؟' && pj.opts.join('|') === 'حذف با ردیف‌ها|حذف بدون ردیف‌ها' && pj.qStyle.bold && pj.qStyle.center, 'پنجرهٔ تأیید مثل بقیه (سؤال بولد و وسط): «حذف با ردیف‌ها | حذف بدون ردیف‌ها» (انصراف = بازگشت) (' + pj.opts.join(' | ') + ')');
-  ok(pj.gone && pj.kept.join() === 'personal,personal', '«ردیف‌ها بمانند»: ردیف‌ها ماندند و ردیف معمولی (بدون هایلایت پروژه) شدند');
-  ok(pj.restored1 && pj.relinked.join() === 'pjx,pjx', 'بازگردانی از سطل زباله: پروژه برگشت و ردیف‌ها دوباره به آن وصل شدند');
-  ok(pj.rowsGone, '«با ردیف‌ها»: ردیف‌های درآمد و مخارج پروژه هم حذف شدند');
-  ok(pj.restored2 && pj.rowsBack.join() === 'pjx,pjx', 'بازگردانی: پروژه و ردیف‌هایش با هم برگشتند');
+  ok(pj.title === 'تنخواهٔ «تنخواه تست» حذف شود؟' && pj.opts.join('|') === 'حذف با ردیف‌ها|حذف بدون ردیف‌ها' && pj.qStyle.bold && pj.qStyle.center, 'پنجرهٔ تأیید مثل بقیه (سؤال بولد و وسط): «حذف با ردیف‌ها | حذف بدون ردیف‌ها» (انصراف = بازگشت) (' + pj.opts.join(' | ') + ')');
+  ok(pj.gone && pj.kept.join() === 'personal,personal', '«ردیف‌ها بمانند»: ردیف‌ها ماندند و ردیف معمولی (بدون هایلایت تنخواه) شدند');
+  ok(pj.restored1 && pj.relinked.join() === 'pjx,pjx', 'بازگردانی از سطل زباله: تنخواه برگشت و ردیف‌ها دوباره به آن وصل شدند');
+  ok(pj.rowsGone, '«با ردیف‌ها»: ردیف‌های درآمد و مخارج تنخواه هم حذف شدند');
+  ok(pj.restored2 && pj.rowsBack.join() === 'pjx,pjx', 'بازگردانی: تنخواه و ردیف‌هایش با هم برگشتند');
 
   await b.close();
   ok(errors.length === 0, 'هیچ خطای JS در صفحه' + (errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''));

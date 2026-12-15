@@ -64,7 +64,7 @@ const allErrors = [];
   const F = await page.evaluate(async () => {
     const w = ms => new Promise(r => setTimeout(r, ms));
     const out = {};
-    const cases = [['پروژه', () => openSubjectsModal(), 'subjectsModal'], ['پس‌انداز', () => openSavingsModal(), 'savingsModal'], ['یادآور', () => openUserRemindersModal(), 'userRemindersModal'], ['گروه دُنگ', () => openDongModal(), 'hkDong'], ['خرج دُنگ', () => openDongModal('g1'), 'hkDong'], ['رابطهٔ قرض', () => openFeatureSheet('ledger'), 'featureSheet'], ['درآمد ثابت', () => openRecurringFromMenu(), 'featureSheet']];
+    const cases = [['تنخواه', () => openSubjectsModal(), 'subjectsModal'], ['پس‌انداز', () => openSavingsModal(), 'savingsModal'], ['یادآور', () => openUserRemindersModal(), 'userRemindersModal'], ['گروه دُنگ', () => openDongModal(), 'hkDong'], ['خرج دُنگ', () => openDongModal('g1'), 'hkDong'], ['رابطهٔ قرض', () => openFeatureSheet('ledger'), 'featureSheet'], ['درآمد ثابت', () => openRecurringFromMenu(), 'featureSheet']];
     for (const [n, f, id] of cases) {
       f(); await w(1200);
       const pg = document.getElementById(id), before = new Set([...document.body.children]);
@@ -85,7 +85,7 @@ const allErrors = [];
   });
   const fbad = Object.keys(F).filter(k => !(F[k].onTop && F[k].closed && F[k].still && F[k].sub));
   ok(fbad.length === 0, 'باکس هر مربع افزودن روی همه است و با یک بک بسته می‌شود؛ صفحه می‌ماند' + (fbad.length ? ': ' + fbad.map(k => k + JSON.stringify(F[k])).join(' ؛ ') : ''));
-  ok(/مثلاً/.test(F['پروژه'].hint) && /مثلاً/.test(F['گروه دُنگ'].hint), 'راهنمای داخل فیلد همان راهنمای قبلی؛ نوشتهٔ «تأیید/بیرون زدن» نیست (' + F['پروژه'].hint + ')');
+  ok(/مثلاً/.test(F['تنخواه'].hint) && /مثلاً/.test(F['گروه دُنگ'].hint), 'راهنمای داخل فیلد همان راهنمای قبلی؛ نوشتهٔ «تأیید/بیرون زدن» نیست (' + F['تنخواه'].hint + ')');
 
   console.log('• قرض: رابطهٔ تازه');
   const Q = await page.evaluate(async () => {

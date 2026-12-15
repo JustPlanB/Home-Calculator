@@ -26,7 +26,7 @@ X('v2_priority_multi', [['۳ تا بزرگترین خرج آبان', null], ['ن
 
 /* ج) اولویت دلیل پرسش (دقیق‌تر مقدم؛ بی دلیل دقیق ← fallback به v1) */
 X('reason_pos', [['فروختم.', clar('statement_without_request')]]);
-X('reason_pos', [['ماندهٔ یه پروژه', clar('entity_unknown')]]);
+X('reason_pos', [['ماندهٔ یه تنخواه', clar('entity_unknown')]]);
 X('reason_pos', [['بنزین زدم.', clar('statement_without_request')]]);
 X('reason_fallback', [['۵۰۰ خرج آبان', clar('number_without_role')]]);
 X('reason_fallback', [['بنزین مهر و پیتزا آبان', clar('two_periods')]]);

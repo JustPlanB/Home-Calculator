@@ -1,5 +1,5 @@
 // نسخهٔ ۱.۳.۲۳: منوی جستجو فقط یک جدول (نتیجهٔ جستجو)، نوشتهٔ پوشهٔ آرشیو هم‌راستای آیکون، کلیدهای روشن/خاموش برعکس
-// و کلید شب/روز مثل بقیه، چیدمان پنجرهٔ پشتیبان‌گیری، پنجرهٔ تأیید حذف پروژه، حرکت نرم و بی‌پرش به کارت جدید.
+// و کلید شب/روز مثل بقیه، چیدمان پنجرهٔ پشتیبان‌گیری، پنجرهٔ تأیید حذف تنخواه، حرکت نرم و بی‌پرش به کارت جدید.
 // فقط دادهٔ مصنوعی؛ «امروز» ۲۱ مهر ۱۴۰۵.
 const { chromium } = require('playwright');
 const INDEX = require('../lib/index-url');
@@ -135,10 +135,10 @@ const ACC = 'ملت مصنوعی';
   ok(bk.fw.every(x => Number(x) < 600) && new Set(bk.fs).size === 1 && !bk.boldInside, 'هیچ نوشته‌ای بولد نیست و اندازه‌ها یکی است (' + bk.fw.join('/') + '، ' + bk.fs.join('/') + ')');
   ok(bk.gapPwd != null && bk.gapPwd >= 4 && bk.gapPwd === bk.gapAuto, 'آیکون اطلاعات «رمز فایل پشتیبان» با همان فاصلهٔ بقیه (' + bk.gapPwd + 'px)');
 
-  console.log('• تأیید حذف پروژه');
+  console.log('• تأیید حذف تنخواه');
   const pj = await p.evaluate(async () => {
     const w = ms => new Promise(r => setTimeout(r, ms));
-    const L = loadFinancialSubjects(); L.push({ id: 'pjz', name: 'پروژه خالی', highlightColor: 'orange' }); _financialSubjects = L; saveFinancialSubjects();
+    const L = loadFinancialSubjects(); L.push({ id: 'pjz', name: 'تنخواه خالی', highlightColor: 'orange' }); _financialSubjects = L; saveFinancialSubjects();
     deleteSubject('pjz'); await w(100);
     const tx = document.querySelector('#hkAsk3 .hk-ask3-txt'), cs = getComputedStyle(tx);
     const btns = [...document.querySelectorAll('#hkAsk3 .hk-ask3-btn')];
@@ -148,9 +148,9 @@ const ACC = 'ملت مصنوعی';
     out.closed = !document.getElementById('hkAsk3') && loadFinancialSubjects().some(s => s.id === 'pjz');
     return out;
   });
-  ok(pj.bold && pj.center && pj.t === 'پروژهٔ «پروژه خالی» حذف شود؟', 'سؤال بولد و وسط: ' + pj.t);
-  ok(pj.labels.join('|') === 'حذف', 'پروژهٔ بی‌ردیف: فقط «حذف» (انصراف = بازگشت یا زدن بیرون باکس)');
-  ok(pj.closed, 'بازگشت = انصراف (پروژه حذف نشد)');
+  ok(pj.bold && pj.center && pj.t === 'تنخواهٔ «تنخواه خالی» حذف شود؟', 'سؤال بولد و وسط: ' + pj.t);
+  ok(pj.labels.join('|') === 'حذف', 'تنخواهٔ بی‌ردیف: فقط «حذف» (انصراف = بازگشت یا زدن بیرون باکس)');
+  ok(pj.closed, 'بازگشت = انصراف (تنخواه حذف نشد)');
 
   /* از ۱.۳.۴۶ نرم‌افزار تک‌کاربره است و کارت جدید ساخته نمی‌شود */
   if (false) {

@@ -19,7 +19,7 @@ const fmt = (n) => fa(n.toLocaleString('en-US'));
   await ctx.addInitScript(o => { if (!sessionStorage.getItem('__seeded')) { for (const k in o) localStorage.setItem(k, o[k]); sessionStorage.setItem('__seeded', '1'); } }, BASE_LS);
   const page = await ctx.newPage(); page.on('pageerror', e => errs.push(e.message));
   await page.goto(INDEX); await page.waitForTimeout(1800);
-  // دادهٔ A: همه پرداخت‌شده، بدون ردیف ناقص، بدون ردیف پروژه‌ای؛ دادهٔ B: همه نوع تکمیلی
+  // دادهٔ A: همه پرداخت‌شده، بدون ردیف ناقص، بدون ردیف تنخواه‌ای؛ دادهٔ B: همه نوع تکمیلی
   const run = async (withExtras) => page.evaluate(({ QS, withExtras }) => {
     const row = (o) => Object.assign({ id: '', day: '2', desc: '', amount: 0, status: 'paid', account: '', deletedAt: null, createdAt: 1, updatedAt: 1 }, o);
     const cy = currentYear, cm = currentMonth; let py = cy, pm = cm - 1; if (pm < 1) { pm = 12; py = cy - 1; }
@@ -40,7 +40,7 @@ const fmt = (n) => fa(n.toLocaleString('en-US'));
   ok(AA.length >= 10, 'حداقل ۱۰ پاسخ جمع/شمارش بررسی شد (' + AA.length + ')');
   ok(AA.every(r => r.text.split('\n').length === 1), 'بدون پرداخت‌نشده/ردیف ناقص/تفاوت: هر پاسخ دقیقاً یک خط است');
   ok(AA.every(r => !HDR.test(r.text)), 'هیچ پاسخی با خط «برداشت»ِ جدا (جمع، هزینه‌ها، …) شروع نمی‌شود');
-  ok(AA.every(r => !/پرداخت‌نشده|دریافت‌نشده|ردیف ناقص|ردیف پروژه‌ای|بخش‌های دیگر/.test(r.text)), 'وقتی چنین چیزی نیست، هیچ خط توضیحی اضافه نمی‌آید');
+  ok(AA.every(r => !/پرداخت‌نشده|دریافت‌نشده|ردیف ناقص|ردیف تنخواه‌ای|بخش‌های دیگر/.test(r.text)), 'وقتی چنین چیزی نیست، هیچ خط توضیحی اضافه نمی‌آید');
   // عدد از جمع مستقیم دادهٔ آزمایشی: هزینهٔ این ماه = ۱۰۰٬۰۰۰ + ۵۰٬۰۰۰ + ۸۵٬۰۰۰ + ۳۰۰٬۰۰۰
   const expTotal = 100000 + 50000 + 85000 + 300000, incTotal = 9000000;
   const q1 = A[0], q4 = A[3], q5 = A[4];

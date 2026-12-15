@@ -8,7 +8,7 @@
     var HK_RT_NAVV = /(^| )(برو|ببر|بریم|ببرم|ببرمت|برگرد|برگردم|برگردیم|بازگرد|باز کن|بازکن|بازش کن|هدایت کن|هدایتم کن|منو ببر|بیا)( |$)/;
     var HK_RT_NAVW = { 'برگرد': 1, 'برگردم': 1, 'برگردیم': 1, 'بازگرد': 1, 'برو': 1, 'ببر': 1, 'بریم': 1, 'ببرم': 1, 'ببرمت': 1, 'بیا': 1, 'هدایت': 1, 'هدایتم': 1, 'منو': 1 };
     var HK_RT_DATE = /(^| )(تاریخ|تاریخی|ساعت|امروز چندمه|چندمه|چندم|چه روزی|چه روزیه|چه ماهی|چه ماهیه|چه سالی|روز هفته)( |$)/;
-    var HK_RT_FINN = /(خرج|هزینه|مخارج|درآمد|درامد|دخل|تراکنش|ردیف|پروژه|قرض|بدهی|طلب|مبلغ|جمع|مجموع|تعداد|میانگین|بیشترین|کمترین|موجودی|مانده|قسط|بودجه|پس ?انداز|کارت|حساب)/;
+    var HK_RT_FINN = /(خرج|هزینه|مخارج|درآمد|درامد|دخل|تراکنش|ردیف|تنخواه|قرض|بدهی|طلب|مبلغ|جمع|مجموع|تعداد|میانگین|بیشترین|کمترین|موجودی|مانده|قسط|بودجه|پس ?انداز|کارت|حساب)/;
     var HK_RT_CHATIN = /(بتونیم|می ?تونیم|میتونیم|می ?توانیم|میتوانیم|بیا) .*(صحبت|حرف|گپ|چت)|(صحبت|حرف|گپ) (بزنیم|کنیم)/;
     var HK_RT_WEALTH = /(پولدار|ثروتمند|میلیونر|پول در|سرمایه گذاری|ثروت)/;
     var HK_RT_WRITE = /(^| )(حذف|پاک|پاکش|ویرایش|ثبتش|اضافه|ثبت کن|وارد کن|ایجاد کن|عوض کن|تغییر بده|اصلاح کن|تنظیم کن|کنسل کن|لغو کن|بنویس|ذخیره کن)( |$)/;
@@ -83,7 +83,7 @@
       /* ۴) اصلاح */
       if (HK_RT_CORR.test(T)) { ev.push({ rule: 'R-CORR' }); return R('correction', 0.85, 'user_correction'); }
       /* ۵) گفتگو و رد */
-      if (HK_RT_CHATIN.test(T) || (HK_RT_WEALTH.test(T) && !/(خرج|هزینه|درآمد|تراکنش|پروژه)/.test(T))) { ev.push({ rule: 'R-CHAT-OWN' }); return R('conversation', 0.85, 'chat_or_advice_out_of_scope'); }
+      if (HK_RT_CHATIN.test(T) || (HK_RT_WEALTH.test(T) && !/(خرج|هزینه|درآمد|تراکنش|تنخواه)/.test(T))) { ev.push({ rule: 'R-CHAT-OWN' }); return R('conversation', 0.85, 'chat_or_advice_out_of_scope'); }
       if (act === 'chat') { ev.push({ rule: 'R-LEGACY-CHAT' }); return R('conversation', 0.9, 'legacy_chat'); }
       if (act === 'refuse') { ev.push({ rule: 'R-LEGACY-REFUSE' }); return R('refusal', 0.9, 'legacy_refuse'); }
       /* ۶) پاسخ به پرسش روشن‌کنندهٔ در انتظار؛ تغییر فقط ماه در میانهٔ پرسشِ «واژهٔ ناشناخته» همان پرسش را نگه می‌دارد (۴.۳) */
@@ -136,7 +136,7 @@
       }
       if (A.reason === 'entity_unknown') {
         var pick = null; try { pick = hkAsstSubjects().filter(function (s) { return T.split(' ').some(function (w) { return hkAsstKey(w) === hkAsstKey(s.name); }); })[0]; } catch (e) { pick = null; }
-        return pick ? String(A.q).replace(/(^|\s)(یه|یک|یکی)?\s*پروژه(?=\s|$)/, '$1پروژه ' + pick.name) : null;
+        return pick ? String(A.q).replace(/(^|\s)(یه|یک|یکی)?\s*تنخواه(?=\s|$)/, '$1تنخواه ' + pick.name) : null;
       }
       return null;
     }
@@ -195,7 +195,7 @@
       if ((r.unresolved_terms || []).length) {
         var ut = r.unresolved_terms[0].text, sg = []; try { sg = hkAsstSuggest(ut) || []; } catch (eS) { sg = []; }
         cx.declined = 'unresolved_term'; cx.unresolved = r.unresolved_terms.map(function (u) { return u.text; }); c.ask = { reason: 'unresolved_term', q: q, term: ut };
-        return hkCoreReply(dec, hkCoreAsk0({ text: '«' + ut + '» رو توی ردیف‌ها، دسته‌ها، پروژه‌ها و حساب‌هات پیدا نکردم. منظورت کدوم بود؟', sug: sg }), turnId);
+        return hkCoreReply(dec, hkCoreAsk0({ text: '«' + ut + '» رو توی ردیف‌ها، دسته‌ها، تنخواه‌ها و حساب‌هات پیدا نکردم. منظورت کدوم بود؟', sug: sg }), turnId);
       }
       var tie = hkCoreTypoTie(r);
       if (tie) { cx.declined = 'typo_tie'; c.ask = { reason: 'typo_tie', q: q, term: tie.from }; return hkCoreReply(dec, hkCoreAsk0({ text: '«' + tie.from + '» به چند واژهٔ ثبت‌شده شبیه است؛ منظورت کدوم بود؟', sug: tie.options }), turnId); }
@@ -220,7 +220,7 @@
       var spec = hkRouteProbeLegacy(q), act = spec && spec.action, side = spec && (spec.app_actions || []);
       if (act === 'chat' || act === 'refuse' || act === 'navigate' || act === 'app_action' || (side && side.some(function (x) { return x && x.kind !== 'open_target'; }))) {
         cx.declined = 'legacy_wants_non_finance:' + act;
-        return hkCoreReply(dec, hkCoreAsk0({ text: 'منظورت را کامل نفهمیدم. می‌خوای دربارهٔ خرج، درآمد، پروژه یا قرض‌هات چیزی بپرسی؟ مثلاً «خرج این ماه چقدر شد؟»', sug: HK_ASST_EXAMPLES_TEXT() }), turnId);
+        return hkCoreReply(dec, hkCoreAsk0({ text: 'منظورت را کامل نفهمیدم. می‌خوای دربارهٔ خرج، درآمد، تنخواه یا قرض‌هات چیزی بپرسی؟ مثلاً «خرج این ماه چقدر شد؟»', sug: HK_ASST_EXAMPLES_TEXT() }), turnId);
       }
       var rep = null;
       try { rep = hkAsstAskChain(q); } catch (e) { rep = null; }
@@ -236,15 +236,15 @@
       var T = hkRouteNorm(q), last = hkConvLastReq(c);
       if (!last) return hkCoreReply(dec, hkCoreAsk0({ text: 'دربارهٔ کدوم پرسش؟ اول سؤالت رو بپرس، بعد هر وقت خواستی بگو «منظورم … بود».' }), turnId);
       var names = []; try { names = hkAsstSubjects().map(function (s) { return s.name; }); } catch (e) { names = []; }
-      if (/پروژه/.test(T) && /(دیگه|دیگر|دیگری|نبود|اشتباه|غلط)/.test(T)) {
+      if (/تنخواه/.test(T) && /(دیگه|دیگر|دیگری|نبود|اشتباه|غلط)/.test(T)) {
         c.correction = { kind: 'project_pick', frame: JSON.parse(JSON.stringify(last)), options: names, at: Date.now() };
-        return hkCoreReply(dec, hkCoreAsk0({ text: names.length ? 'کدوم پروژه رو می‌خواستی؟' : 'هنوز پروژه‌ای ثبت نکرده‌ای.', sug: names.slice(0, 6) }), turnId);
+        return hkCoreReply(dec, hkCoreAsk0({ text: names.length ? 'کدوم تنخواه رو می‌خواستی؟' : 'هنوز تنخواه‌ای ثبت نکرده‌ای.', sug: names.slice(0, 6) }), turnId);
       }
       var fr = JSON.parse(JSON.stringify(last)), changed = false;
       if (/ماه (قبل|پیش|گذشته)/.test(T)) { var o = HKNLU.worldFromApp().open, pm = o.m === 1 ? 12 : o.m - 1, py = o.m === 1 ? o.y - 1 : o.y; fr.time = { kind: 'month', y: py, m: pm, origin: 'explicit' }; changed = true; }
       else if (/(^| )(درآمد|درامد)( |$)/.test(T)) { fr.txn_type = { value: 'income', origin: 'word' }; changed = true; }
       else if (/(^| )(خرج|هزینه)( |$)/.test(T)) { fr.txn_type = { value: 'expense', origin: 'word' }; changed = true; }
-      if (!changed) return hkCoreReply(dec, hkCoreAsk0({ text: 'چی رو اشتباه فهمیدم؟ بگو منظورت کدوم ماه، نوع (خرج یا درآمد) یا پروژه بود.' }), turnId);
+      if (!changed) return hkCoreReply(dec, hkCoreAsk0({ text: 'چی رو اشتباه فهمیدم؟ بگو منظورت کدوم ماه، نوع (خرج یا درآمد) یا تنخواه بود.' }), turnId);
       return hkCoreRunFrame(q, fr, dec, c, turnId, cx, 'correction');
     }
     function hkCoreRunFrame(q, req, dec, c, turnId, cx, via) {
@@ -321,14 +321,14 @@
           case 'conversation':
             if (dec.reason === 'why_asked') { var wq = c && c.ask && c.ask.q ? ' سؤالم این بود: «' + c.ask.q + '»' : ''; rep = hkCoreReply(dec, { text: 'چون مطمئن نشدم منظورت دقیقاً چیه و نمی‌خوام حدس بزنم و عددی بگم که غلط باشه. با یه جواب کوتاه، همون پرسشت رو ادامه می‌دم.' + wq }, turnId); break; }
             if (dec.reason === 'feedback_comment') { var okc = hkFbComment(String(q).replace(/^\s*نظر\s*[:：]\s*/, '')); rep = hkCoreReply(dec, { text: okc ? 'نظرت کنار آخرین بازخورد، فقط روی همین گوشی ثبت شد (در خروجی نمی‌آید). ممنون.' : 'اول زیر یکی از پاسخ‌ها درست یا نادرست بودنش رو بزن، بعد نظرت رو بنویس.' }, turnId); break; }
-            if (/(بتونیم|می ?تونیم|میتونیم|می ?توانیم|میتوانیم|بیا) .*(صحبت|حرف|گپ|چت)|(صحبت|حرف|گپ) (بزنیم|کنیم)/.test(T)) rep = hkCoreReply(dec, { text: 'حتماً؛ گپ کوتاه اشکالی نداره. ولی کار اصلی من حساب‌کتاب خودته: خرج، درآمد، پروژه و قرض‌هات. چی تو ذهنته؟' }, turnId);
+            if (/(بتونیم|می ?تونیم|میتونیم|می ?توانیم|میتوانیم|بیا) .*(صحبت|حرف|گپ|چت)|(صحبت|حرف|گپ) (بزنیم|کنیم)/.test(T)) rep = hkCoreReply(dec, { text: 'حتماً؛ گپ کوتاه اشکالی نداره. ولی کار اصلی من حساب‌کتاب خودته: خرج، درآمد، تنخواه و قرض‌هات. چی تو ذهنته؟' }, turnId);
             else if (HK_RT_WEALTH.test(T)) rep = hkCoreReply(dec, { text: 'مشاورهٔ ثروتمند شدن یا سرمایه‌گذاری از من برنمیاد. ولی می‌تونم نشونت بدم پولت کجا خرج می‌شه و چطور می‌شه کمتر خرج کرد؛ مثلاً بپرس «چطور کمتر خرج کنم؟».', sug: ['چطور کمتر خرج کنم؟'] }, turnId);
             else { r2 = hkAsstAskLegacy(q); rep = hkCoreReply(dec, r2, turnId); }
             break;
           case 'correction': rep = hkCoreCorrection(q, dec, c, turnId, cx); break;
           case 'clarification': rep = hkCoreClarification(q, dec, c, turnId, cx); break;
           case 'finance_query': c.ask = null; rep = hkCoreFinance(q, dec, c, turnId, cx); break;
-          default: rep = hkCoreReply(dec, hkCoreAsk0({ text: 'منظورت را کامل نفهمیدم. می‌خوای دربارهٔ خرج، درآمد، پروژه یا قرض‌هات چیزی بپرسی؟ مثلاً «خرج این ماه چقدر شد؟»', sug: HK_ASST_EXAMPLES_TEXT() }), turnId);
+          default: rep = hkCoreReply(dec, hkCoreAsk0({ text: 'منظورت را کامل نفهمیدم. می‌خوای دربارهٔ خرج، درآمد، تنخواه یا قرض‌هات چیزی بپرسی؟ مثلاً «خرج این ماه چقدر شد؟»', sug: HK_ASST_EXAMPLES_TEXT() }), turnId);
         }
       } catch (e) {
         rep = { role: 'bot', kind: 'text', text: 'یه مشکلی پیش اومد؛ دوباره امتحان کن.', final: true, engine: 'core', reply_id: 'r-' + turnId, nlu: { route: dec ? dec.route : 'unknown', reason: 'exception' } };

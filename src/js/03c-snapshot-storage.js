@@ -243,7 +243,7 @@
       if (data.categoryData && typeof data.categoryData === 'object') {
         try { HKCategorizer.importData(data.categoryData, mode); } catch (eCat) { bkRestoreFail('categories', eCat); }
       }
-      /* بازیابی پروژه‌ها (financialSubjects) */
+      /* بازیابی تنخواه‌ها (financialSubjects) */
       if (Array.isArray(data.financialSubjects)) {
         try {
           if (mode === 'replace') {
@@ -653,7 +653,7 @@
       ['income', 'expense'].forEach(function (tab) {
         if (!want(tab)) return;
         var inc = tab === 'income';
-        var head = dropCard(inc ? [H('کارت'), H('تاریخ (شمسی · میلادی)'), H('ساعت'), H('شرح'), H('حساب'), H('مبلغ'), H('وضعیت'), H('پروژه')] : [H('کارت'), H('تاریخ (شمسی · میلادی)'), H('ساعت'), H('شرح'), H('دسته'), H('حساب'), H('مبلغ'), H('وضعیت'), H('پروژه')]);
+        var head = dropCard(inc ? [H('کارت'), H('تاریخ (شمسی · میلادی)'), H('ساعت'), H('شرح'), H('حساب'), H('مبلغ'), H('وضعیت'), H('تنخواه')] : [H('کارت'), H('تاریخ (شمسی · میلادی)'), H('ساعت'), H('شرح'), H('دسته'), H('حساب'), H('مبلغ'), H('وضعیت'), H('تنخواه')]);
         var rows = [head], gt = 0;
         /* بازهٔ چندماهه: ماه‌به‌ماه با عنوان هر ماه */
         months.forEach(function (mo) {
@@ -737,17 +737,17 @@
         });
       }
       if (want('recurring')) sheets.push({ name: 'درآمد ثابت', rows: rr, widths: [30, 26, 16, 14, 14, 10], freeze: 1 });
-      /* پروژه‌ها (همهٔ ماه‌ها): خلاصه + واریزی‌ها و مخارج با تاریخ، شرح و بانک */
+      /* تنخواه‌ها (همهٔ ماه‌ها): خلاصه + واریزی‌ها و مخارج با تاریخ، شرح و بانک */
       var subs = []; try { subs = (loadFinancialSubjects() || []).filter(function (x) { return x && x.id && x.id !== 'personal'; }); } catch (e) {}
       if (subs.length && want('projects')) {
-        var pr = [[H('پروژه'), H('نوع'), H('تاریخ (شمسی · میلادی)'), H('ساعت'), H('شرح'), H('حساب'), H('مبلغ')]];
+        var pr = [[H('تنخواه'), H('نوع'), H('تاریخ (شمسی · میلادی)'), H('ساعت'), H('شرح'), H('حساب'), H('مبلغ')]];
         var pDate = function (r) { var pa = String(r.key || '').split('-'), y = parseInt(pa[0], 10) || 0, m = parseInt(pa[1], 10) || 0, d = parseInt(toEnglishDigits(String(r.day || '')), 10) || 0; if (!y) return ''; if (d >= 1 && d <= 31) { var dx = hkExpDate({ day: d }, y, m); return dx.fa + '  ·  ' + dx.en; } return toPersianDigits(y + '/' + String(m).padStart(2, '0')); };
         var byDate = function (x, y) { return String(x.key).localeCompare(String(y.key)) || ((parseInt(x.day, 10) || 0) - (parseInt(y.day, 10) || 0)); };
         subs.forEach(function (sub) {
           var rep = null; try { rep = computeSubjectReport(sub.id); } catch (e) {}
           if (!rep) return;
           var dep = Number(rep.received) || 0, ex = Number(rep.totalExpense != null ? rep.totalExpense : rep.totalCost) || 0, net = dep - ex;
-          pr.push([G('پروژهٔ ' + (sub.name || '—')), G(''), G(''), G(''), G(net > 0 ? 'طلب پروژه' : net < 0 ? 'بدهی پروژه' : 'تسویه'), G(''), { v: Math.abs(net), s: 5 }]);
+          pr.push([G('تنخواهٔ ' + (sub.name || '—')), G(''), G(''), G(''), G(net > 0 ? 'طلب تنخواه' : net < 0 ? 'بدهی تنخواه' : 'تسویه'), G(''), { v: Math.abs(net), s: 5 }]);
           var ins = (rep.rows || []).filter(function (x) { return x.tab === 'income'; }).sort(byDate);
           var outs = (rep.rows || []).filter(function (x) { return x.tab === 'expense'; }).sort(byDate);
           ins.forEach(function (r) { pr.push([T(sub.name || ''), T('واریزی'), T(pDate(r)), T(hkExpTime(r)), T(r.desc || ''), T(r.bank || ''), N(r.amt)]); });
@@ -755,7 +755,7 @@
           outs.forEach(function (r) { pr.push([T(sub.name || ''), T('مخارج'), T(pDate(r)), T(hkExpTime(r)), T(r.desc || ''), T(r.bank || ''), N(r.amt)]); });
           pr.push([TT('جمع مخارج'), TT(''), TT(''), TT(''), TT(''), TT(''), TN(ex)]);
         });
-        sheets.push({ name: 'پروژه‌ها', rows: pr, widths: [20, 10, 26, 8, 30, 16, 18], freeze: 1 });
+        sheets.push({ name: 'تنخواه‌ها', rows: pr, widths: [20, 10, 26, 8, 30, 16, 18], freeze: 1 });
       }
       /* پس‌انداز (ارز و طلا): خلاصهٔ هر نوع + ردیف‌های خرید */
       var sv = want('savings') ? savingsExportData() : null;

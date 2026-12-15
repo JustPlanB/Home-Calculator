@@ -2,7 +2,7 @@
 'use strict';
 /* اجرای دستیار فعلی روی بانک و سنجش هم‌خوانی با برچسب‌ها (نه «درستی» مطلق: برچسب‌ها را نویسنده نوشته).
    اجرا: node scripts/assistant-bank-run.js [index.html] [dev|hard|train|all] [خروجی.json]
-   نیازمند playwright (مثل آزمون‌های پروژه). دادهٔ مالی را تغییر نمی‌دهد؛ فقط fixture ساختگی را در حافظه می‌گذارد. */
+   نیازمند playwright (مثل آزمون‌های تنخواه). دادهٔ مالی را تغییر نمی‌دهد؛ فقط fixture ساختگی را در حافظه می‌گذارد. */
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const { fixture, DIR, norm } = require('./assistant-bank-lib.js');

@@ -1,5 +1,5 @@
 // ۱.۳.۶۹: منوی ویرایش ردیف یکدست، یادداشت دست‌نویس باکس هوشمند، سه باکس هم‌ارتفاع خانه، رنگ فرورفتگی هم‌تم،
-// اندازهٔ نوشته‌های اسلایدها، وضعیت کلی پروژه، آیکن‌ها و عنوان ثابت جدول قرض، منوی همبرگری، چشم ویجت.
+// اندازهٔ نوشته‌های اسلایدها، وضعیت کلی تنخواه، آیکن‌ها و عنوان ثابت جدول قرض، منوی همبرگری، چشم ویجت.
 // فقط دادهٔ مصنوعی در پروفایل‌های تازه و جدا.
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -70,8 +70,8 @@ async function seedRows(page) {
     nw.querySelector('.hk-re-newback').click(); await w(300);
     const back = getComputedStyle(accRow).display !== 'none' && !grp.querySelector('.hk-re-newacc');
     document.querySelectorAll('.hk-re-list').forEach(l => l.remove());
-    /* پروژه: یک ردیف با «ندارد» */
-    const pjRow = [...grp.querySelectorAll(':scope > .hk-re-row')].find(r => /پروژه/.test((r.querySelector('.hk-re-rl') || {}).textContent || ''));
+    /* تنخواه: یک ردیف با «ندارد» */
+    const pjRow = [...grp.querySelectorAll(':scope > .hk-re-row')].find(r => /تنخواه/.test((r.querySelector('.hk-re-rl') || {}).textContent || ''));
     const pjTxt = pjRow.querySelector('.hk-re-rv').textContent;
     document.getElementById('hkRowEdit')._hkCancel();
     return { kids, heroOk: !!heroOk, amtFs, labels, parts, timeRight: tR.left > dR.left, greg, noFields, c0, c1, nr: nr && [Math.round(nr.top - ar.top), Math.round(nr.height)], accHidden, inFocus, back, pjTxt };
@@ -79,11 +79,11 @@ async function seedRows(page) {
   ok(re.kids.indexOf('hk-re-hero') === 1 && re.kids.indexOf('hk-re-seg') === 2 && re.kids.indexOf('hk-re-group') === 3, 'ترتیب: عنوان، مبلغ و شرح، وضعیت، فهرست جزئیات (' + re.kids.join('، ') + ')');
   ok(re.heroOk && re.amtFs >= 26 && re.noFields, 'مبلغ درشت و شرح زیرش در یک کادر؛ کادرهای جدای قبلی نیست (' + re.amtFs + 'px)');
   ok(re.c0 !== re.c1, 'رنگ مبلغ با وضعیت عوض می‌شود');
-  ok(re.labels.join('|') === 'تاریخ و زمان|حساب|دسته|پروژه|فایل‌ها', 'فهرست یکدست: ' + re.labels.join('، '));
+  ok(re.labels.join('|') === 'تاریخ و زمان|حساب|دسته|تنخواه|فایل‌ها', 'فهرست یکدست: ' + re.labels.join('، '));
   ok(re.parts.join('') === 'LT|D' && re.timeRight && /\d{4}/.test(re.greg), 'زمان راست، خط جداکننده، تاریخ چپ با میلادی زیرش (' + re.parts.join('') + ' / ' + re.greg + ')');
   ok(re.accHidden && re.nr && Math.abs(re.nr[0]) <= 2 && re.inFocus, 'افزودن حساب: کادر نام درست جای ردیف حساب و آمادهٔ تایپ (' + JSON.stringify(re.nr) + ')');
   ok(re.back, 'فلش کادر حساب تازه: برگشت به ردیف حساب');
-  ok(re.pjTxt === 'ندارد', 'پروژه: یک ردیف «ندارد / نام پروژه»');
+  ok(re.pjTxt === 'ندارد', 'تنخواه: یک ردیف «ندارد / نام تنخواه»');
   await R.ctx.close();
 
   console.log('• یادداشت دست‌نویس باکس هوشمند');
@@ -162,13 +162,13 @@ async function seedRows(page) {
     const subs = loadFinancialSubjects(); subs.push({ id: 'pj69', name: 'ساختمان', highlightColor: 'blue' }); saveFinancialSubjects();
     const t = hkMainTitle(), inc = findSectionByTitle('income', t), exp = findSectionByTitle('expense', t);
     const fc = { subjectId: 'pj69', accountType: 'project', classification: 'third_party', fundingSource: 'subject' };
-    inc.rows.push(Object.assign(emptyRow('income'), { day: '4', desc: 'واریز پروژه', amount: 5000000, status: 'paid', financialContext: fc }));
+    inc.rows.push(Object.assign(emptyRow('income'), { day: '4', desc: 'واریز تنخواه', amount: 5000000, status: 'paid', financialContext: fc }));
     exp.rows.push(Object.assign(emptyRow('expense'), { day: '7', desc: 'مصالح', amount: 2000000, status: 'paid', financialContext: fc }));
     persistCurrent();
     const a = HKAlerts.forCard(t).filter(x => x.type === 'project')[0];
     return a ? a.lines : null;
   });
-  ok(pj && !pj.some(l => /این ماه/.test(l)) && /جمع واریزی/.test(pj[0]) && /باقی مانده|بدهکار|تسویه/.test(pj[1]), 'اسلاید پروژه‌ها: وضعیت کلی پروژه (' + (pj || []).join(' / ') + ')');
+  ok(pj && !pj.some(l => /این ماه/.test(l)) && /جمع واریزی/.test(pj[0]) && /باقی مانده|بدهکار|تسویه/.test(pj[1]), 'اسلاید تنخواه‌ها: وضعیت کلی تنخواه (' + (pj || []).join(' / ') + ')');
   await H.ctx.close();
 
   console.log('• قرض');
@@ -188,7 +188,7 @@ async function seedRows(page) {
     const pj = document.getElementById('menuSubjectsBtn'), g = pj.closest('.hk-mg');
     return { inSections: !!g && g.dataset.g === 'sections' && g.querySelector('.menu-section-label').textContent.trim() === 'بخش‌ها' };
   });
-  ok(mn.inSections, '«پروژه‌ها» در گروه «بخش‌ها»');
+  ok(mn.inSections, '«تنخواه‌ها» در گروه «بخش‌ها»');
   await M.page.evaluate(() => toggleMenu()); await M.page.waitForTimeout(500);
   await M.page.evaluate(() => hkMenuGroupEnter('reports')); await M.page.waitForTimeout(450); /* ۱.۴.۵: منوی خلوت */
   const item = M.page.locator('#menuDropdown .menu-item', { hasText: 'آمار' });

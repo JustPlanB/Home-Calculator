@@ -171,7 +171,7 @@
        جیب به جیب نقره‌ای با قاب نقطه‌چین: معلوم باشد چیز متفاوتی است */
     var HK_CAT_COLORS = { food: '#ff9f0a', transport: '#4f9dff', bills: '#e6b12c', home: '#c78b5a', rent: '#d1a3ff', clothing: '#ff6ba8', health: '#16a34a',
       education: '#7c7cff', fun: '#30d5c8', gift: '#e85dff', debt: '#8e8e93', tech: '#64d2ff',
-      in_salary: '#9ee858', in_rent: '#bf5af2', in_loanback: '#c0ca33', in_bonus: '#ffd60a', in_gift: '#e85dff', in_sale: '#ffb38a', in_profit: '#32d74b', p2p: '#ff453a' };
+      in_salary: '#CCFF00', in_rent: '#bf5af2', in_loanback: '#c0ca33', in_bonus: '#ffd60a', in_gift: '#e85dff', in_sale: '#ffb38a', in_profit: '#32d74b', p2p: '#ff453a' };
     /* ۱.۳.۸۴: سلامت و بهداشت سبز پررنگ، جیب به جیب قرمز (همچنان یکتا) */
     /* ۱.۳.۸۶: آیکون دلار نقره‌ای ردیف پرداخت قسط (ستون ردیف) */
     var HK_INST_DOLLAR_SVG = '<path d="M12 3v18"/><path d="M16.5 7.5c0-1.7-2-3-4.5-3s-4.5 1.3-4.5 3S9.5 10.5 12 11s4.5 1.3 4.5 3.5-2 3.5-4.5 3.5-4.5-1.3-4.5-3"/>';
@@ -341,16 +341,31 @@
       /* ۱.۴.۲۰: جفتِ این تراکنش (واریز/برداشتِ همان روز، کارت دیگرِ خودم) ثبت شده یا در صف است ← «جیب به جیب» پیش‌انتخاب و شرح «جیب به جیب»؛
          یک لمس روی شرح = کل «جیب به جیب» انتخاب شود (با یک پاک کردن، اسم دلخواه)؛ دسته هم قابل تغییر است */
       window._hkP2PPeer = null;
+      /* ۱.۴.۵۶: همین تشخیص با هر بار عوض شدن «حساب» هم دوباره اجرا می‌شود (پیامک فقط نام بانک را دارد و کاربر حساب را بعد از باز شدن باکس انتخاب می‌کند)،
+         چه واریز چه برداشت؛ فقط وقتی شرح خالی یا همان «جیب به جیب» خودکار است. اگر جفت دیگر نبود، همان پیشنهاد خودکار برداشته می‌شود */
+      var applyP2P = function (initial) {
+        try {
+          var bankSel = document.getElementById('smsConfirmBank');
+          var peer = window.hkP2PPeerFor ? hkP2PPeerFor(parsed, bankSel && bankSel.value) : null;
+          var cur = String(desc.value || '').trim();
+          if (peer) {
+            window._hkP2PPeer = peer;
+            if (!initial && cur && cur !== HK_P2P_CAT.label) return;
+            if (window._hkSmsCat !== 'p2p') pick(HK_P2P_CAT);
+            desc.value = HK_P2P_CAT.label; desc._hkP2PAuto = true;
+            try { desc.dispatchEvent(new Event('input', { bubbles: true })); } catch (eIn) {}
+          } else if (!initial && desc._hkP2PAuto) {
+            window._hkP2PPeer = null; desc._hkP2PAuto = false;
+            if (cur === HK_P2P_CAT.label) { desc.value = ''; try { desc.dispatchEvent(new Event('input', { bubbles: true })); } catch (eIn2) {} }
+            if (window._hkSmsCat === 'p2p') pick(HK_P2P_CAT);
+          }
+        } catch (eP) {}
+      };
+      applyP2P(true);
       try {
-        var bankSel = document.getElementById('smsConfirmBank');
-        var peer = window.hkP2PPeerFor ? hkP2PPeerFor(parsed, bankSel && bankSel.value) : null;
-        if (peer) {
-          window._hkP2PPeer = peer;
-          pick(HK_P2P_CAT);
-          desc.value = HK_P2P_CAT.label;
-          try { desc.dispatchEvent(new Event('input', { bubbles: true })); } catch (eIn) {}
-        }
-      } catch (eP) {}
+        var _bs = document.getElementById('smsConfirmBank');
+        if (_bs) { _bs._hkP2PFn = applyP2P; if (!_bs._hkP2PBound) { _bs._hkP2PBound = true; _bs.addEventListener('change', function () { try { if (_bs._hkP2PFn) _bs._hkP2PFn(false); } catch (eC) {} }); } }
+      } catch (eB) {}
       if (!desc._hkP2PSel) {
         desc._hkP2PSel = true;
         var selAll = function () { if (String(desc.value || '') === HK_P2P_CAT.label) setTimeout(function () { try { desc.setSelectionRange(0, desc.value.length); } catch (eS) {} }, 0); };
@@ -394,7 +409,7 @@
                 try {
                   var _pr = window._hkP2PPeer && window._hkP2PPeer.row; window._hkP2PPeer = null;
                   if (_pr) hkP2PAllRows(function (r) {
-                    if (r === _pr || (Number(r.createdAt) === Number(_pr.createdAt) && Number(r.amount) === Number(_pr.amount) && String(r.account || '') === String(_pr.account || '') && String(r.day || '') === String(_pr.day || ''))) { r.p2p = true; delete r.p2pNo; }
+                    if (r === _pr || (Number(r.createdAt) === Number(_pr.createdAt) && Number(r.amount) === Number(_pr.amount) && String(r.account || '') === String(_pr.account || '') && String(r.day || '') === String(_pr.day || ''))) { r.p2p = true; delete r.p2pNo; var _dd = String(r.desc || '').trim(); if (!_dd || _dd === 'واریز بانکی' || _dd === 'برداشت بانکی') r.desc = HK_P2P_CAT.label; }
                   });
                 } catch (ePr) {}
                 if (!window._hkSmsP2PHit) hkP2PMarkRecent(_t0, _amt0);

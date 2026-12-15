@@ -156,8 +156,8 @@ const sms = (amt, dt, to, n, tr) => `بانک مسکن\nواريز قسط به �
   }
   await H.page.mouse.up();
   ok(info && info.n - info.sm === 3 && info.sm >= 4 && info.smEmpty, 'بین حباب‌های حساب‌ها چند حباب کوچک خالی (' + (info && info.sm) + ')');
-  ok(info && info.rims === 1 && info.ir, 'دور همهٔ حباب‌ها یکسان (لبهٔ رنگین‌کمانی حباب واقعی)؛ پروژه فقط با نقطه‌های داخل');
-  ok(!/\.hk-bub[^{]*\{[^}]*--pc/.test(src) && !/hkBubShine/.test(src), 'خط صافِ براق و رنگ دور پروژه برداشته شد');
+  ok(info && info.rims === 1 && info.ir, 'دور همهٔ حباب‌ها یکسان (لبهٔ رنگین‌کمانی حباب واقعی)؛ تنخواه فقط با نقطه‌های داخل');
+  ok(!/\.hk-bub[^{]*\{[^}]*--pc/.test(src) && !/hkBubShine/.test(src), 'خط صافِ براق و رنگ دور تنخواه برداشته شد');
   ok(gaps.length > 8 && Math.min(...gaps) >= 0, 'پیش از ۱۰ ثانیه حباب‌ها به هم نمی‌خورند (کمترین فاصله ' + Math.min(...gaps) + 'px)');
   ok(popAt >= 10 && popAt <= 17.5, 'سر ۱۰ ثانیه آرام به هم می‌رسند و می‌ترکند (' + popAt.toFixed(1) + 's)');
   const wt = await H.page.evaluate(() => (hkPrefSet('sort', 'new') /* ۱.۴.۱: ویجت به ترتیب شخصی‌سازی */, hkWidgetTxRows('income')));

@@ -775,7 +775,7 @@
     }
 
     let _instantBalOpen = false;
-    /* پروژه‌های فعال روی یک حساب (موجودی یا طلب/بدهی غیرصفر) با رنگ هر پروژه — برای نقطه‌های کنار حساب در موجودی آنی و ویجت */
+    /* تنخواه‌های فعال روی یک حساب (موجودی یا طلب/بدهی غیرصفر) با رنگ هر تنخواه — برای نقطه‌های کنار حساب در موجودی آنی و ویجت */
     function hkAccountProjectColors(acc) {
       var out = [];
       try {
@@ -784,7 +784,7 @@
         loadFinancialSubjects().forEach(function (s) {
           if (!s || !s.id || s.id === 'personal') return;
           var r = 0, c = 0;
-          /* ۱.۳.۵۴: پروژه‌هایی که تا همین ماه روی این حساب حساب باز (تسویه‌نشده) دارند */
+          /* ۱.۳.۵۴: تنخواه‌هایی که تا همین ماه روی این حساب حساب باز (تسویه‌نشده) دارند */
           var mk = '<=' + periodKey(currentYear, currentMonth);
           try { r = Number(projectReceivableOnAccounts(s.id, set, mk)) || 0; } catch (e1) {}
           try { c = typeof projectMoneyOnAccounts === 'function' ? (Number(projectMoneyOnAccounts(s.id, set, mk)) || 0) : 0; } catch (e2) {}
@@ -796,8 +796,8 @@
       } catch (e) {}
       return out;
     }
-    /* نشان پروژه: فقط نقطه(های) رنگ پروژه؛ مبلغ با تیک زدن حساب در تفکیک پایین دیده می‌شود */
-    /* رنگ به‌صورت #rrggbb برای ویجت (رنگ‌های پروژه ممکن است کوتاه یا rgb باشند) */
+    /* نشان تنخواه: فقط نقطه(های) رنگ تنخواه؛ مبلغ با تیک زدن حساب در تفکیک پایین دیده می‌شود */
+    /* رنگ به‌صورت #rrggbb برای ویجت (رنگ‌های تنخواه ممکن است کوتاه یا rgb باشند) */
     function hkHexColor(c) {
       c = String(c || '').trim();
       var m3 = /^#([0-9a-f])([0-9a-f])([0-9a-f])$/i.exec(c); if (m3) return '#' + m3[1] + m3[1] + m3[2] + m3[2] + m3[3] + m3[3];
@@ -809,7 +809,7 @@
     function ibProjectBadge(acc) {
       var cols = hkAccountProjectColors(acc);
       if (!cols.length) return '';
-      return '<span class="ib-proj-dots" aria-label="پروژه">' + cols.map(function (c) { return '<i style="background:' + escapeHtml(c) + '"></i>'; }).join('') + '</span>';
+      return '<span class="ib-proj-dots" aria-label="تنخواه">' + cols.map(function (c) { return '<i style="background:' + escapeHtml(c) + '"></i>'; }).join('') + '</span>';
     }
 
 

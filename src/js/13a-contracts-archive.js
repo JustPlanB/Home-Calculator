@@ -1129,7 +1129,7 @@
             saveRecurring();
             renderRecurringBar();
           };
-          /* همان پنجرهٔ تأیید حذف پروژه و حساب؛ انصراف = بازگشت یا زدن بیرون باکس */
+          /* همان پنجرهٔ تأیید حذف تنخواه و حساب؛ انصراف = بازگشت یا زدن بیرون باکس */
           hkAsk3('درآمد ثابت «' + ((item && item.name) || '') + '» حذف شود؟',
             linked.length ? [{ v: 'all', t: 'حذف با ردیف‌ها', cls: 'danger' }, { v: 'keep', t: 'حذف بدون ردیف‌ها', cls: 'danger' }] : [{ v: 'keep', t: 'حذف', cls: 'danger' }],
             function (v) { if (v === 'all') doDelete(true); else if (v === 'keep') doDelete(false); });

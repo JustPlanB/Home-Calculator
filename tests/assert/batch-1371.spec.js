@@ -1,5 +1,5 @@
 // ۱.۳.۷۱: بازگشت یکدست (هر لایهٔ باز بسته شود) و رفتن به پس‌زمینه در صفحهٔ اصلی؛ روزِ امروز زیر اسم ماه؛
-// «+» با اسم پروژه‌ها و حذف دکمهٔ افزودن منوهای درآمد/مخارج؛ لانگ‌پرس میان‌برها؛ شخصی‌سازی تازه؛ پرش کادر اسم در قرض.
+// «+» با اسم تنخواه‌ها و حذف دکمهٔ افزودن منوهای درآمد/مخارج؛ لانگ‌پرس میان‌برها؛ شخصی‌سازی تازه؛ پرش کادر اسم در قرض.
 // فقط دادهٔ مصنوعی در پروفایل‌های تازه و جدا.
 const { chromium } = require('playwright');
 const INDEX = require('../lib/index-url');
@@ -71,7 +71,7 @@ const PJ = () => { window.loadFinancialSubjects = () => [{ id: 'pj1', name: 'س�
   ok(td.other, 'با رفتن به ماه دیگر، خط تاریخ همان امروز می‌ماند');
   await A.ctx.close();
 
-  console.log('• «+» با پروژه‌ها');
+  console.log('• «+» با تنخواه‌ها');
   const B = await fresh(b);
   await B.page.evaluate(PJ);
   const ad = await B.page.evaluate(async () => {
@@ -87,16 +87,16 @@ const PJ = () => { window.loadFinancialSubjects = () => [{ id: 'pj1', name: 'س�
     const off = !document.querySelector('#hkAddPop .hk-add-chip.on');
     document.querySelector('#hkAddPop .hk-add-chip[data-id="pj2"]').click(); await w(100);
     document.querySelector('#hkAddPop .hk-add-it.exp').click(); await w(400);
-    const r = [...document.querySelectorAll('#hkRowEdit .hk-re-group .hk-re-row')].find(x => /پروژه/.test((x.querySelector('.hk-re-rl') || {}).textContent || ''));
+    const r = [...document.querySelectorAll('#hkRowEdit .hk-re-group .hk-re-row')].find(x => /تنخواه/.test((x.querySelector('.hk-re-rl') || {}).textContent || ''));
     const pj = r ? r.querySelector('.hk-re-rv').textContent : '';
     document.getElementById('hkRowEdit')._hkCancel(); await w(300);
     /* بار بعد پرکاربردتر اول */
     hkHomeAddMenu(btn); await w(200);
     const first = (document.querySelector('#hkAddPop .hk-add-chip') || {}).textContent;
     document.getElementById('hkAddPop')._hkCancel();
-    /* بدون پروژه = مثل قبل */
+    /* بدون تنخواه = مثل قبل */
     hkHomeAddMenu(btn); await w(150); document.querySelector('#hkAddPop .hk-add-it.inc').click(); await w(400);
-    const r2 = [...document.querySelectorAll('#hkRowEdit .hk-re-group .hk-re-row')].find(x => /پروژه/.test((x.querySelector('.hk-re-rl') || {}).textContent || ''));
+    const r2 = [...document.querySelectorAll('#hkRowEdit .hk-re-group .hk-re-row')].find(x => /تنخواه/.test((x.querySelector('.hk-re-rl') || {}).textContent || ''));
     const none = r2 ? r2.querySelector('.hk-re-rv').textContent : '';
     document.getElementById('hkRowEdit')._hkCancel(); await w(200);
     /* منوهای درآمد/مخارج دیگر دکمهٔ افزودن ندارند */
@@ -105,12 +105,12 @@ const PJ = () => { window.loadFinancialSubjects = () => [{ id: 'pj1', name: 'س�
     try { closePersonDetail(); } catch (e) {}
     return { chips, clear, on, off, pj, first, none, fab };
   });
-  ok(ad.chips.join('|') === 'ساختمان آسمان|سهراب' && ad.clear, '«+»: اسم پروژه‌ها بالای «ثبت درآمد/خرج»، باکس چسبیده به خود «+»');
-  ok(ad.on === 'pj2' && ad.off, 'زدن اسم پروژه پررنگش می‌کند و زدن دوباره برمی‌گرداند');
-  ok(ad.pj === 'سهراب', 'ردیف تازه از قبل مال همان پروژه است (' + ad.pj + ')');
-  ok(ad.first === 'سهراب', 'پروژهٔ تازه‌استفاده‌شده بار بعد اول می‌آید');
-  ok(ad.none === 'ندارد', 'بدون انتخاب پروژه، ردیف معمولی ساخته می‌شود');
-  ok(!ad.fab, 'دکمهٔ افزودن معمولی/پروژه از منوی مخارج برداشته شد');
+  ok(ad.chips.join('|') === 'ساختمان آسمان|سهراب' && ad.clear, '«+»: اسم تنخواه‌ها بالای «ثبت درآمد/خرج»، باکس چسبیده به خود «+»');
+  ok(ad.on === 'pj2' && ad.off, 'زدن اسم تنخواه پررنگش می‌کند و زدن دوباره برمی‌گرداند');
+  ok(ad.pj === 'سهراب', 'ردیف تازه از قبل مال همان تنخواه است (' + ad.pj + ')');
+  ok(ad.first === 'سهراب', 'تنخواهٔ تازه‌استفاده‌شده بار بعد اول می‌آید');
+  ok(ad.none === 'ندارد', 'بدون انتخاب تنخواه، ردیف معمولی ساخته می‌شود');
+  ok(!ad.fab, 'دکمهٔ افزودن معمولی/تنخواه از منوی مخارج برداشته شد');
   await B.ctx.close();
 
   console.log('• لانگ‌پرس میان‌برها');
@@ -169,7 +169,7 @@ const PJ = () => { window.loadFinancialSubjects = () => [{ id: 'pj1', name: 'س�
       const offJ = (hkPrefs().spOff || []).indexOf('jump') >= 0;
       return { heads, noChk, sws, fit, priv, priv2, sub, start, mainVal, n: rows.length, offJ, x: !!m.querySelector('.hk-pf-x'), back: !!m.querySelector('.hk-pf-back') };
     });
-    ok(pf.heads.join('|') === 'نمایش|صفحهٔ خانه|دسته‌ها|اعلان‌ها' && pf.noChk && pf.sws === 4 && pf.fit, th + ': گروه‌ها با عنوان، کلید روشن/خاموش به‌جای چک‌باکس، بدون دکمه‌های آبی درهم و دکمهٔ «بستن» (' + pf.heads.join('، ') + ')');
+    ok(pf.heads.join('|') === 'نمایش|صفحهٔ خانه|دسته‌ها|اعلان‌ها|دسترسی‌ها' && pf.noChk && pf.sws === 4 && pf.fit, th + ': گروه‌ها با عنوان، کلید روشن/خاموش به‌جای چک‌باکس، بدون دکمه‌های آبی درهم و دکمهٔ «بستن» (' + pf.heads.join('، ') + ')');
     ok(pf.priv && pf.priv2, th + ': «مخفی کردن مبالغ» با کلید روشن و خاموش می‌شود');
     ok(pf.sub === 'صفحهٔ اول' && pf.start === 'expense' && pf.mainVal === 'مخارج', th + ': صفحهٔ دوم برای انتخاب و برگشت با مقدار تازه');
     ok(pf.n === 14 /* ۱.۳.۹۷: «کارهای من» روشن/خاموش ندارد */ && pf.offJ && pf.x && pf.back, th + ': صفحهٔ اسلایدها: ۱۴ اسلاید (با کارت‌های قسط، یادآورها، دُنگ و پس‌انداز) با کلید؛ فلش برگشت و ضربدر');

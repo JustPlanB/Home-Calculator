@@ -29,14 +29,14 @@ X('presentation_neg', [['نمودارش کن', clar('missing_context')]]);
 X('presentation_multi', [['خرج آبان و مهر رو مقایسه کن', null], ['نمودارش رو بکش', null], ['فقط خوراکی', ex('sum', { m: { compare: { axis: 'time', items: ['1405/8', '1405/7'] } }, presentation: 'chart', txn_type: 'expense', subject: [{ type: 'category', scope: 'one', values: ['food'] }] })]]);
 
 /* ۳. دامنهٔ موجودیت */
-X('scope', [['ماندهٔ پروژهٔ ققنوس چقدره؟', ex('balance', { subject: [{ type: 'project', scope: 'one', values: ['ققنوس'] }], time: 'stock' })]]);
-X('scope', [['ماندهٔ پروژه‌ها چقدره؟', ex('balance', { subject: [{ type: 'project', scope: 'all', values: [] }], time: 'stock' })]]);
+X('scope', [['ماندهٔ تنخواهٔ ققنوس چقدره؟', ex('balance', { subject: [{ type: 'project', scope: 'one', values: ['ققنوس'] }], time: 'stock' })]]);
+X('scope', [['ماندهٔ تنخواه‌ها چقدره؟', ex('balance', { subject: [{ type: 'project', scope: 'all', values: [] }], time: 'stock' })]]);
 X('scope', [['قرض‌هام چقدره؟', ex('debt', { subject: [{ type: 'person', scope: 'all', values: [] }], time: 'stock' })]]);
-X('scope', [['پروژه‌هام چیا هستن؟', ex('entity_list', { subject: [{ type: 'project', scope: 'all', values: [] }], time: 'stock' })]]);
+X('scope', [['تنخواه‌هام چیا هستن؟', ex('entity_list', { subject: [{ type: 'project', scope: 'all', values: [] }], time: 'stock' })]]);
 X('scope', [['خرج ققنوس و البرز آبان', ex('sum', { txn_type: 'expense', subject: [{ type: 'project', scope: 'many', values: ['ققنوس', 'البرز'] }], time: 'm:1405/8' })]]);
-X('scope_neg', [['پروژهٔ ققنوس چقدر خرج داشته آبان؟', ex('sum', { txn_type: 'expense', subject: [{ type: 'project', scope: 'one', values: ['ققنوس'] }], time: 'm:1405/8' })]]);
-X('scope_ambig', [['ماندهٔ یه پروژه', clar('entity_unknown')]]);
-X('scope_multi', [['ماندهٔ پروژه‌ها چقدره؟', null], ['فقط ققنوس', ex('balance', { subject: [{ type: 'project', scope: 'one', values: ['ققنوس'] }], time: 'stock' })]]);
+X('scope_neg', [['تنخواهٔ ققنوس چقدر خرج داشته آبان؟', ex('sum', { txn_type: 'expense', subject: [{ type: 'project', scope: 'one', values: ['ققنوس'] }], time: 'm:1405/8' })]]);
+X('scope_ambig', [['ماندهٔ یه تنخواه', clar('entity_unknown')]]);
+X('scope_multi', [['ماندهٔ تنخواه‌ها چقدره؟', null], ['فقط ققنوس', ex('balance', { subject: [{ type: 'project', scope: 'one', values: ['ققنوس'] }], time: 'stock' })]]);
 
 /* ۴. نوع جمله و قصد */
 X('speech_act', [['چقدر بنزین زدم؟', ex('sum', { subject: [T('بنزین')], time: 'open' })]]);

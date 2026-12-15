@@ -35,7 +35,7 @@ seq('standalone', [['پیتزا مهر چقدر شد؟', null], ['کل خرج م
 seq('standalone', [['خرج دارو آبان', null], ['درآمد آبان چقدر بود؟', sum('income', M(8))]]);
 seq('standalone', [['نمودار خرج آبان رو بکش', null], ['بزرگترین خرج مهر چی بود؟', max('expense', M(7))]]);
 seq('standalone', [['مخارج ۱۵ تا ۱۷ آبان رو بگو', null], ['چطور خرجامو کم کنم؟', advice()]]);
-seq('standalone', [['خرج نان آبان چقدر شد؟', null], ['پروژه‌هام چیا هستن؟', projects()]]);
+seq('standalone', [['خرج نان آبان چقدر شد؟', null], ['تنخواه‌هام چیا هستن؟', projects()]]);
 seq('standalone', [['اسنپ مهر', null], ['سلام', chat()]]);
 seq('standalone', [['خرجای زیر ۱۰۰ هزار آبان', null], ['بیشترین خرج آبان کدوم بود؟', max('expense', M(8))]]);
 seq('standalone', [['بنزین آبان چقدر شد؟', null], ['تعداد تراکنش‌های مهر چندتاست؟', count(null, M(7))]]);
@@ -74,10 +74,10 @@ one('chat_meta', 'چطور پولامو جمع کنم؟', advice());
 one('chat_meta', 'چطوری پول کنار بذارم؟', advice());
 one('chat_meta', 'می‌خوام پس‌انداز کنم، چیکار کنم؟', advice());
 
-/* F5 موجودیت نوع‌دار: پروژه، شخص، حساب، دستهٔ ساخت کاربر */
-one('entity_type', 'پروژه ققنوس چقدر بدهی یا طلب داره؟', balance('ققنوس'));
-one('entity_type', 'وضعیت مالی پروژه البرز چطوره؟', balance('البرز'));
-one('entity_type', 'مانده پروژه ققنوس چقدره؟', balance('ققنوس'));
+/* F5 موجودیت نوع‌دار: تنخواه، شخص، حساب، دستهٔ ساخت کاربر */
+one('entity_type', 'تنخواه ققنوس چقدر بدهی یا طلب داره؟', balance('ققنوس'));
+one('entity_type', 'وضعیت مالی تنخواه البرز چطوره؟', balance('البرز'));
+one('entity_type', 'مانده تنخواه ققنوس چقدره؟', balance('ققنوس'));
 one('entity_type', 'ققنوس آبان چقدر خرج داشته؟', sum('expense', M(8), [proj('ققنوس')]));
 one('entity_type', 'دایی حمید چقدر بدهکاره؟', debt('دایی حمید'));
 one('entity_type', 'بابا چقدر ازم طلب داره؟', debt('بابا'));
@@ -86,9 +86,9 @@ one('entity_type', 'بدهی من به بابا', debt('بابا'));
 one('entity_type', 'خرج حساب ملت آبان', sum('expense', M(8), [acct('ملت ۴۴۱۷')]));
 one('entity_type', 'با کارت ملی آبان چقدر خرج کردم؟', sum('expense', M(8), [acct('ملی ۷۲۰۵')]));
 one('entity_type', 'خرج باشگاه آبان', sum('expense', M(8), [cat('u_rx7club01')], { entsAlt: [[term('باشگاه')]] }));   /* نام دستهٔ کاربر و واژهٔ ردیف همان ردیف‌ها را می‌دهند؛ هر دو برداشت درست است */
-one('entity_type', 'پروژه ققنوس درآمد آبان', sum('income', M(8), [proj('ققنوس')]));
+one('entity_type', 'تنخواه ققنوس درآمد آبان', sum('income', M(8), [proj('ققنوس')]));
 one('entity_type', 'طلب مینا چقدره؟', debt('مینا'));
-one('entity_type', 'تراکنش‌های پروژه البرز در مهر', list(null, M(7), [proj('البرز')]));
+one('entity_type', 'تراکنش‌های تنخواه البرز در مهر', list(null, M(7), [proj('البرز')]));
 
 /* F6 تعویض نوع خروجی و ارجاع به خروجی قبلی */
 seq('output_switch', [['نمودار درآمد آبان رو بکش', null], ['مخارجش هم بکش', chart('expense', M(8)), { dep: true }]]);
@@ -138,7 +138,7 @@ one('time_policy', 'خرج سه ماه اخیر چقدره؟', sum('expense', D(
 one('time_policy', 'درآمد ۳ ماه اخیر', sum('income', D(6, 1, 8, 30)));
 one('time_policy', 'این چند وقته چقدر خرج کردم؟', ask('ambiguous_time'));
 one('time_policy', 'قرض‌هام تا الان چقدره؟', debt(null));
-one('time_policy', 'مانده پروژه ققنوس از اول تا حالا', balance('ققنوس'));
+one('time_policy', 'مانده تنخواه ققنوس از اول تا حالا', balance('ققنوس'));
 
 /* F11 هم‌نام در دو نوع (مرحلهٔ C): انتظار از معنای جمله؛ بی واژه یا فعل نوع و با هم‌نامِ واقعی در داده ← پرسش (حدس نزن) */
 one('tab_homonym', 'اجاره آبان چقدر شد؟', ask('tab_ambiguous'));

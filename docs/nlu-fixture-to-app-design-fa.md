@@ -12,7 +12,7 @@
 | بخش | `hkAsstRows` (`18c:23+`) | `{id, title, rows[]}`؛ `section` در دستیار = `sec.title` |
 | ردیف | `emptyRow` (`01a-core.js:262`) | `{id, day, desc, amount, status('paid'/'unpaid'), account, createdBy…, deletedAt}` + اختیاری: `p2p` (انتقال)، `cats`+`catKey`، `fromPlanId`، `financialContext` |
 | فیلتر ردیف | `hkAsstRows` (`18c`) | ردیف با `deletedAt` یا کاملاً خالی (بی‌شرح، بی‌مبلغ، بی‌روز) حذف؛ `d=parseInt(day)||0`؛ `transfer=!!p2p`؛ `context` = `project` اگر `rowFinancialContext(r).accountType==='project'` |
-| پروژه | `09a:434` (`rowFinancialContext`) + `loadFinancialSubjects` (`09a:127`، کلید `hesabKetabFinancialSubjects`) | `subjectId/subjectName` از `financialContext`؛ فهرست پروژه‌ها از `_financialSubjects`/localStorage |
+| تنخواه | `09a:434` (`rowFinancialContext`) + `loadFinancialSubjects` (`09a:127`، کلید `hesabKetabFinancialSubjects`) | `subjectId/subjectName` از `financialContext`؛ فهرست تنخواه‌ها از `_financialSubjects`/localStorage |
 
 ## ۲. نگاشت پیشنهادی fixture ← اپ (طرح؛ ساخته نشده)
 | فیلد fixture | فیلد اپ | وضعیت |
@@ -23,7 +23,7 @@
 | `desc`, `amount`, `account`, `status` | هم‌نام | از کد روشن؛ `amount=0` ⇒ ناقص (`hkAsstStats`) |
 | `section` | `sections[].title` (+`id`) | از کد روشن |
 | `transfer` | `row.p2p=true` | از کد روشن؛ ردیف‌های p2p مقررات دیگر (دسته `p2p`، `hkCatStampRow` آن را رد می‌کند) |
-| `project` | `row.financialContext{accountType:'project', subjectId, subjectName, classification}` + ثبت در فهرست پروژه‌ها | **نیازمند تأیید جدا** (کدام فیلدها لازم است؛ آیا `classification:'third_party'` لازم است) |
+| `project` | `row.financialContext{accountType:'project', subjectId, subjectName, classification}` + ثبت در فهرست تنخواه‌ها | **نیازمند تأیید جدا** (کدام فیلدها لازم است؛ آیا `classification:'third_party'` لازم است) |
 | `cat` | `row.cats=[cat]` **و** `row.catKey = normalize(desc)` | **نیازمند تأیید جدا** — خطر مهم، بخش ۴-۱ |
 | `id` | `row.id` یکتا | از کد روشن |
 
@@ -35,7 +35,7 @@
 
 ## ۴. مواردی که فقط از کد قابل استنباط نیستند (تأیید جدا لازم)
 1. **دستهٔ ذخیره‌شده:** `classify` (`06b:168–176`) فقط وقتی `row.cats` را می‌پذیرد که `row.catKey === normalize(desc)`؛ `hkCatStampRow` (`06b:271`) در غیر این صورت از دیکشنری حدس می‌زند و `cats` را بازنویسی/حذف می‌کند. اینکه ردیف تزریق‌شده بدون `catKey` در مسیر دستیار (`hkAsstRows` فقط `r.cats` را کپی می‌کند) یا با stamping عوض می‌شود، **بدون اجرا معلوم نیست**. اگر stamping اجرا شود، `cat` fixture (که عمداً از مترادف جداست) ممکن است زیر فرمول دیکشنری محصول گم شود.
-2. **پروژه/شخص:** ثبت `financialContext` و فهرست پروژه‌ها برای `context=project` و `include_project`.
+2. **تنخواه/شخص:** ثبت `financialContext` و فهرست تنخواه‌ها برای `context=project` و `include_project`.
 3. **Intl در محیط اجرا:** پشتیبانی `fa-IR-u-ca-persian`، منطقهٔ زمانی، و رفتار fallback.
 4. **کش ۱۰ دقیقه‌ای `_hkAsstRealC`:** چگونه در sandbox ریست شود (متغیر سطح اسکریپت).
 5. **نمایش `card`** (`hkAsstCardInfo` در ۱۸c): فقط ماه نمایش‌داده‌شده و بدون فیلتر؛ ممکن است عدد کارت را وارد پاسخ کند (روی کانونی اثر ندارد).

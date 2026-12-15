@@ -12,7 +12,7 @@
   - `IMPER_RE`: فرمان.
   - `META_DIALOGUE_RE`: «سؤال/می‌پرسی».
   - `PRESENT_RE`: `(جدول|نمودار|چارت|گراف)(ش|شو|شون|شم)?`.
-  - `ALL_GROUP`: الگوی «همه» برای پروژه، شخص و حساب.
+  - `ALL_GROUP`: الگوی «همه» برای تنخواه، شخص و حساب.
   - `EXPLICIT`: دلیل‌های ارجاع صریح.
   - `SUBJ`: `row_term` و `category`.
   - `STOCK`: `balance`، `debt`، `entity_list`.
@@ -44,7 +44,7 @@
   به‌اضافه: `PROJW` + «همه» + `BAL/DEBT` یعنی `balance`. نمودار، جدول و `presentation` مستقل‌اند.
 - **عدد:** v2 روش جدا ندارد. `amount` و `limit` از v1 (L2) می‌آیند.
 - **زمان:** فقط وقتی منشأ v1 `explicit` یا `relative_to_open` باشد کپی می‌شود. در غیر این صورت `unspecified`، که `time2` با `timePolicy` حل می‌کند. آیتم‌های مقایسه هم از v1 می‌آیند.
-- **موجودیت:** `R1.ents` بر اساس نوع گروه می‌شوند (`one` و `many`). `all` با الگوی `ALL_GROUP`، و `unknown` با «یه/یک + پروژه».
+- **موجودیت:** `R1.ents` بر اساس نوع گروه می‌شوند (`one` و `many`). `all` با الگوی `ALL_GROUP`، و `unknown` با «یه/یک + تنخواه».
 - **نوع تراکنش:** از برچسب‌های `TAB` (دو نوع یعنی `both` و `group_by=txn_type`)، `TXN` (یعنی `both`)، دسته (یعنی `expense`)، وگرنه `unspecified`.
 - **ابهام:** ابهام v1 به `specificity` ۰ یا ۲ تبدیل می‌شود. ابهام v2 (`statement_without_request`، `entity_unknown`) `specificity` ۳ دارد. ابهام v1 کنار می‌رود وقتی v2 برداشت دارد یا شاهدش را مصرف کرده است.
 - **زمینه (`resolve2`):**

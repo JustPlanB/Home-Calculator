@@ -54,7 +54,7 @@ const T = (y, m, d, h) => Date.UTC(y, m - 1, d, h || 8);
     return out;
   });
   /* ۱.۳.۳۷: هر باکس = برچسب ثابت راست (اسم فیلتر) | خط تفکیک | منوی کشویی با پیش‌فرض «همهٔ …» (طوسی) */
-  /* ۱.۳.۴۷: منوی «بخش» برداشته شد */ ok(f.def.length === 6 && f.labelsShown.length === 6 && f.labelsShown.join('،') === 'نوع،حساب،روز،ماه،دسته،پروژه', 'برچسب ثابت هر فیلتر داخل باکس دیده می‌شود (' + f.labelsShown.join('، ') + ')');
+  /* ۱.۳.۴۷: منوی «بخش» برداشته شد */ ok(f.def.length === 6 && f.labelsShown.length === 6 && f.labelsShown.join('،') === 'نوع،حساب،روز،ماه،دسته،تنخواه', 'برچسب ثابت هر فیلتر داخل باکس دیده می‌شود (' + f.labelsShown.join('، ') + ')');
   ok(f.def.filter(x => x.def).length >= 5 && f.def.every(x => x.fs !== '0px' && x.align === 'right'), 'منوی کشویی در حالت پیش‌فرض گزینهٔ «همهٔ …» را نشان می‌دهد');
   ok(f.listOpts[0].t === 'همهٔ انواع' && f.listOpts[0].sel && f.listOpts.every(o => o.c === 'rgb(255, 255, 255)'), 'با باز شدن: «همهٔ انواع» انتخاب‌شده و بالا، گزینه‌ها سفید (' + f.listOpts.map(o => o.t).join('، ') + ')');
   ok(!f.afterPick.def && f.afterPick.txt === 'برداشت' && f.resetDef, 'گزینهٔ غیرپیش‌فرض در باکس دیده می‌شود («برداشت») و با پاک کردن جستجو دوباره پیش‌فرض');
@@ -81,7 +81,7 @@ const T = (y, m, d, h) => Date.UTC(y, m - 1, d, h || 8);
     m._hkCancel && m._hkCancel(); const m2 = document.getElementById('recArchiveModal'); if (m2) m2.remove();
     return out;
   });
-  ok(/person-detail-table/.test(a.cls) && a.thBg === 'rgb(10, 22, 40)' && a.amtCol === 'rgb(158, 232, 88)', 'آرشیو: همان جدول درآمد/مخارج (ردیف تایتل ' + a.thBg + '، مبلغ دریافت‌شده سبز)');
+  ok(/person-detail-table/.test(a.cls) && a.thBg === 'rgb(10, 22, 40)' && a.amtCol === 'rgb(204, 255, 0)', 'آرشیو: همان جدول درآمد/مخارج (ردیف تایتل ' + a.thBg + '، مبلغ دریافت‌شده سبز)');
   ok(a.ws0 === 'nowrap' && /قبض‌ها$/.test(a.pop) && a.popWs === 'nowrap', 'شرح طولانی یک‌خطی است و با زدن رویش متن کامل در باکس یک‌خطی نشان داده می‌شود');
 
   console.log('• ثبت گروهی: جمع شدن بازه و آمدن پوشه‌ها بی‌پرش');

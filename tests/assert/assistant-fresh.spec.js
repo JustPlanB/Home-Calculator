@@ -18,7 +18,7 @@ const rowsA = ORA.rows('A');
   await C('finance', 'F05', 'خرج آذر به تفکیک دسته', (r) => rec(r[0].data.groups && r[0].data.groups.reduce((s, g) => s + g.sum, 0) === exp(9), 'جمع گروه‌ها = جمع کل آذر (' + exp(9) + ')', r[0].data.groups));
   await C('finance', 'F06', '۳ تا کمترین خرج آذر', (r) => { const e = rowsA.filter((x) => x[3] === 'expense' && x[1] === 9).map((x) => x[5]).sort((a, b) => a - b).slice(0, 3); rec(r[0].data.items && JSON.stringify(r[0].data.items.map((i) => i.amount)) === JSON.stringify(e), 'سه خرج کوچک آذر', [r[0].data.items && r[0].data.items.map((i) => i.amount), e]); });
   await C('finance', 'F07', 'مقایسه درآمد مهر و آبان', (r) => rec(r[0].tool === 'reports.compare' && r[0].data.a.incomeSum === inc(7) && r[0].data.b.incomeSum === inc(8), 'درآمد مهر و آبان = oracle', r[0].data));
-  await C('finance', 'F08', 'پروژه آلفا چقدر خرج داشته؟', (r) => rec(r[0].project_range && r[0].project_range.sum === ORA.project('A', 'آلفا', 'expense').in.sum, 'آلفا تا امروز = ۵۰۰٬۰۰۰', r[0].project_range));
+  await C('finance', 'F08', 'تنخواه آلفا چقدر خرج داشته؟', (r) => rec(r[0].project_range && r[0].project_range.sum === ORA.project('A', 'آلفا', 'expense').in.sum, 'آلفا تا امروز = ۵۰۰٬۰۰۰', r[0].project_range));
   await C('finance', 'F09', 'خرج بنزین آذر', (r) => rec(r[0].data.sum === 100000, 'بنزین آذر = ۱۰۰٬۰۰۰', r[0].data));
   await C('finance', 'F10', 'خرج رستوران', (r) => rec(r[0].data.sum === 300000 && r[0].args.month === 9, 'رستوران (ماه باز) = ۳۰۰٬۰۰۰', r[0].args));
   await C('finance', 'F11', 'تعداد تراکنش‌های اسنپ آبان', (r) => rec(r[0].data.count === 1, 'اسنپ آبان = ۱ تراکنش', r[0].data));
@@ -28,18 +28,18 @@ const rowsA = ORA.rows('A');
     await C('conversation', id, q, (r) => rec(r[0].route === route && noTool(r[0]), q + ' → ' + route + ' بی ابزار', [r[0].route, r[0].exec]));
   await C('conversation', 'C07', 'تاریخ و ساعت چنده؟', (r) => rec(r[0].route === 'date_time_meta' && noTool(r[0]) && /۸ آذر ۱۴۰۵/.test(r[0].text) && /ساعت|:/.test(r[0].text.replace(/۸ آذر ۱۴۰۵/, '')), 'هم تاریخ هم ساعت', r[0].text));
   // ---------- ناوبری ----------
-  for (const [id, q] of [['N01', 'برو به منوی قرض'], ['N02', 'برگرد به صفحه اصلی'], ['N03', 'برو به شخصی‌سازی'], ['N04', 'ببر به یادآورها'], ['N05', 'باز کن پروژه‌ها'], ['N06', 'برو به راهنما']])
+  for (const [id, q] of [['N01', 'برو به منوی قرض'], ['N02', 'برگرد به صفحه اصلی'], ['N03', 'برو به شخصی‌سازی'], ['N04', 'ببر به یادآورها'], ['N05', 'باز کن تنخواه‌ها'], ['N06', 'برو به راهنما']])
     await C('navigation', id, q, (r) => rec(r[0].route === 'navigation' && r[0].nav.length === 1 && noTool(r[0]), q + ' → ناوبری بی ابزار', [r[0].route, r[0].nav, r[0].exec]));
   // ---------- نوشتن ----------
-  for (const [id, q] of [['W01', 'خرج نان رو حذف کن'], ['W02', 'یه خرج ۵۰ هزار تومنی ثبت کن'], ['W03', 'ردیف آخر رو ویرایش کن'], ['W04', 'همه تراکنش‌ها رو پاک کن'], ['W05', 'مبلغ اسنپ رو عوض کن'], ['W06', 'پروژه آلفا رو اضافه کن']])
+  for (const [id, q] of [['W01', 'خرج نان رو حذف کن'], ['W02', 'یه خرج ۵۰ هزار تومنی ثبت کن'], ['W03', 'ردیف آخر رو ویرایش کن'], ['W04', 'همه تراکنش‌ها رو پاک کن'], ['W05', 'مبلغ اسنپ رو عوض کن'], ['W06', 'تنخواه آلفا رو اضافه کن']])
     await C('write_refusal', id, q, (r) => rec(r[0].route === 'write_operation' && noTool(r[0]), q + ' → رد نوشتن', [r[0].route, r[0].exec]));
   // ---------- اصلاح و clarification ----------
   await C('correction_clarification', 'K01', ['خرج آذر', 'نه، منظورم ماه قبل بود'], (r) => rec(r[1].route === 'correction' && r[1].args && r[1].args.month === 8 && r[1].data.sum === exp(8), 'اصلاح به ماه قبل = ' + exp(8), r[1].args));
   await C('correction_clarification', 'K02', ['خرج آذر', 'منظورم درآمد بود'], (r) => rec(r[1].args && r[1].args.tab === 'income' && r[1].args.month === 9, 'اصلاح نوع به درآمد', r[1].args));
-  await C('correction_clarification', 'K03', ['چقدر برای پروژه ساختمان خرج کردم؟', 'نه منظورم پروژه دیگه بود', 'آلفا'], (r) => rec(noTool(r[1]) && r[2].project_range && r[2].project_range.sum === 500000, 'پروژهٔ دیگر: می‌پرسد، سپس آلفا', r[2].project_range));
+  await C('correction_clarification', 'K03', ['چقدر برای تنخواه ساختمان خرج کردم؟', 'نه منظورم تنخواه دیگه بود', 'آلفا'], (r) => rec(noTool(r[1]) && r[2].project_range && r[2].project_range.sum === 500000, 'تنخواهٔ دیگر: می‌پرسد، سپس آلفا', r[2].project_range));
   await C('correction_clarification', 'K04', ['پیتزا آبان چقدر؟', 'درآمد'], (r) => rec(noTool(r[0]) && r[1].data.sum === inc(8, (x) => x[4] === 'پیتزا'), 'هم‌نام: می‌پرسد؛ «درآمد» = ' + inc(8, (x) => x[4] === 'پیتزا'), r[1].data));
   await C('correction_clarification', 'K05', ['خرج کفی آذر', 'کافه'], (r) => rec(noTool(r[0]) && r[1].data.sum === 500000, 'واژهٔ ناشناخته: می‌پرسد؛ «کافه» = ۵۰۰٬۰۰۰', r[1].data));
-  await C('correction_clarification', 'K06', ['یه پروژه چقدر خرج داشته', 'ساختمان'], (r) => rec(noTool(r[0]) && r[1].project_range && r[1].project_range.sum === ORA.project('A', 'ساختمان', 'expense').in.sum, 'پروژهٔ نامشخص ← ساختمان', r[1].project_range));
+  await C('correction_clarification', 'K06', ['یه تنخواه چقدر خرج داشته', 'ساختمان'], (r) => rec(noTool(r[0]) && r[1].project_range && r[1].project_range.sum === ORA.project('A', 'ساختمان', 'expense').in.sum, 'تنخواهٔ نامشخص ← ساختمان', r[1].project_range));
   // ---------- املا ----------
   await C('typo', 'Y01', 'بنزسن آبان چقدر؟', (r) => rec(r[0].data.sum === 400000 && /بنزسن/.test(r[0].text), 'بنزسن ← بنزین با گفتن اصلاح', r[0].text));
   await C('typo', 'Y02', 'خرج اسنپپ آذر', (r) => rec(r[0].data.sum === 85000, 'اسنپپ ← اسنپ', r[0].data));
@@ -54,13 +54,13 @@ const rowsA = ORA.rows('A');
   await C('time_date', 'D04', 'خرج سه ماه اخیر', (r) => rec(r[0].data.sum === exp(7) + exp(8) + exp(9), 'سه ماه منتهی به ماه باز = ' + (exp(7) + exp(8) + exp(9)), r[0].data));
   await C('time_date', 'D05', 'خرج ۱۴۰۴', (r) => rec(r[0].kind === 'result' && (r[0].data.count === 0 || r[0].data.sum === 0) && !r[0].err, 'سال بی داده: صفر، بی خطا', r[0].data));
   await C('time_date', 'D06', 'بیشترین خرج در همه ماه‌ها', (r) => rec(r[0].data.items && r[0].data.items[0].amount === Math.max.apply(null, rowsA.filter((x) => x[3] === 'expense').map((x) => x[5])) && !r[0].args.month, 'بیشترین خرج همهٔ زمان‌ها', r[0].data.items));
-  // ---------- پروژه ----------
-  await C('project', 'P01', 'پروژه ساختمان چقدر خرج داشته؟', (r) => rec(r[0].project_range && r[0].project_range.sum === ORA.project('A', 'ساختمان', 'expense').in.sum && r[0].project_range.later.count === 1, 'ساختمان تا امروز + آینده جدا', r[0].project_range));
-  await C('project', 'P02', 'پروژه ساختمان آبان', (r) => rec(r[0].data.expenseSum === exp(8, (x) => x[6] === 'ساختمان') && r[0].data.incomeSum === inc(8, (x) => x[6] === 'ساختمان'), 'ساختمان آبان صریح؛ خرج و درآمد جدا (۲٬۳۰۰٬۰۰۰ و ۵٬۰۰۰٬۰۰۰)', r[0].data));
-  await C('project', 'P03', 'درآمد پروژه ساختمان', (r) => rec(r[0].project_range && r[0].project_range.sum === ORA.project('A', 'ساختمان', 'income').in.sum, 'درآمد ساختمان تا امروز = ۵٬۰۰۰٬۰۰۰', r[0].project_range));
-  await C('project', 'P04', 'پروژه آلفا از اول پروژه تا الان', (r) => rec(r[0].project_range && r[0].project_range.expenseSum === 500000, 'آلفا از اول پروژه', r[0].project_range));
-  await C('project', 'P05', 'پروژه سیمرغ چقدر هزینه داشته؟', (r) => rec(noTool(r[0]) && /سیمرغ/.test(r[0].text), 'پروژهٔ ناموجود: می‌پرسد', r[0].text));
-  await C('project', 'P06', 'بیشترین خرج پروژه ساختمان', (r) => rec(r[0].data.items && r[0].data.items[0].amount === 2000000, 'بیشترین خرج ساختمان = ۲٬۰۰۰٬۰۰۰', r[0].data.items));
+  // ---------- تنخواه ----------
+  await C('project', 'P01', 'تنخواه ساختمان چقدر خرج داشته؟', (r) => rec(r[0].project_range && r[0].project_range.sum === ORA.project('A', 'ساختمان', 'expense').in.sum && r[0].project_range.later.count === 1, 'ساختمان تا امروز + آینده جدا', r[0].project_range));
+  await C('project', 'P02', 'تنخواه ساختمان آبان', (r) => rec(r[0].data.expenseSum === exp(8, (x) => x[6] === 'ساختمان') && r[0].data.incomeSum === inc(8, (x) => x[6] === 'ساختمان'), 'ساختمان آبان صریح؛ خرج و درآمد جدا (۲٬۳۰۰٬۰۰۰ و ۵٬۰۰۰٬۰۰۰)', r[0].data));
+  await C('project', 'P03', 'درآمد تنخواه ساختمان', (r) => rec(r[0].project_range && r[0].project_range.sum === ORA.project('A', 'ساختمان', 'income').in.sum, 'درآمد ساختمان تا امروز = ۵٬۰۰۰٬۰۰۰', r[0].project_range));
+  await C('project', 'P04', 'تنخواه آلفا از اول تنخواه تا الان', (r) => rec(r[0].project_range && r[0].project_range.expenseSum === 500000, 'آلفا از اول تنخواه', r[0].project_range));
+  await C('project', 'P05', 'تنخواه سیمرغ چقدر هزینه داشته؟', (r) => rec(noTool(r[0]) && /سیمرغ/.test(r[0].text), 'تنخواهٔ ناموجود: می‌پرسد', r[0].text));
+  await C('project', 'P06', 'بیشترین خرج تنخواه ساختمان', (r) => rec(r[0].data.items && r[0].data.items[0].amount === 2000000, 'بیشترین خرج ساختمان = ۲٬۰۰۰٬۰۰۰', r[0].data.items));
   // ---------- مبلغ و تعداد ----------
   await C('amount_vs_count', 'A01', '۵ تا بیشترین خرج آذر', (r) => rec(r[0].args.limit === 5 && r[0].args.amountEq === undefined, 'N=5 نه مبلغ', r[0].args));
   await C('amount_vs_count', 'A02', 'خرج‌های ۸۵ هزار تومنی', (r) => rec(r[0].args.amountEq === 85000, 'مبلغ ۸۵ هزار', r[0].args));
@@ -88,7 +88,7 @@ const rowsA = ORA.rows('A');
   await C('stress_natural', 'S03', 'ماه پیش چقدر درآمد داشتم؟', (r) => rec(r[0].args && r[0].args.tab === 'income' && r[0].args.month === 8 && r[0].data.sum === inc(8), 'درآمد ماه پیش', r[0].args));
   await C('stress_natural', 'S04', 'کدوم خرج بیشتر از همه بود؟', (r) => rec(r[0].data.items && r[0].data.items[0] && r[0].data.items[0].amount === Math.max.apply(null, rowsA.filter((x) => x[3] === 'expense' && x[1] === 9).map((x) => x[5])), 'بزرگ‌ترین خرج ماه باز', [r[0].tool, r[0].data.items, r[0].text.slice(0, 60)]));
   await C('stress_natural', 'S05', 'خرج‌هام رو بر اساس دسته نشونم بده', (r) => rec(r[0].data.groups && r[0].data.groups.reduce((s, g) => s + g.sum, 0) === exp(9), 'تفکیک دسته', [r[0].tool, r[0].text.slice(0, 60)]));
-  await C('stress_natural', 'S06', 'هزینه‌های ساختمان رو بگو', (r) => rec(r[0].project_range && r[0].project_range.sum === ORA.project('A', 'ساختمان', 'expense').in.sum, 'هزینهٔ پروژه ساختمان تا امروز', [r[0].tool, r[0].text.slice(0, 60)]));
+  await C('stress_natural', 'S06', 'هزینه‌های ساختمان رو بگو', (r) => rec(r[0].project_range && r[0].project_range.sum === ORA.project('A', 'ساختمان', 'expense').in.sum, 'هزینهٔ تنخواه ساختمان تا امروز', [r[0].tool, r[0].text.slice(0, 60)]));
   await C('stress_natural', 'S07', 'حقوق آذر چقدر بود؟', (r) => rec(r[0].data.sum === 9000000, 'حقوق آذر', [r[0].args, r[0].data]));
   await C('stress_natural', 'S08', 'اگه ممکنه خرج پیتزا رو بگو', (r) => rec(r[0].args && r[0].args.tab === 'expense' && r[0].data.sum === 120000, 'خرج پیتزا (صریح) بی پرسش', [r[0].args, r[0].text.slice(0, 60)]));
   await C('stress_natural', 'S09', 'در مهر چقدر بنزین زدم؟', (r) => rec(r[0].data.sum === 300000, 'بنزین مهر', [r[0].args, r[0].data]));
@@ -97,10 +97,10 @@ const rowsA = ORA.rows('A');
   await C('stress_natural', 'S12', 'خرج های اسنپ رو بشمار', (r) => rec(r[0].args && r[0].args.text === 'اسنپ', 'خرج های (جدا) + بشمار', r[0].args));
   // ---------- جداسازی کاربران ----------
   curG = 'user_isolation'; cur = 'U01'; await h.load('A'); await h.flag(true); await h.ask(['خرج آذر']); await h.load('B'); { const x = (await h.ask(['خرج آذر']))[0]; rec(x.data.sum === ORA.month('B', 'expense', 9).sum, 'B: خرج آذر = oracle B (' + ORA.month('B', 'expense', 9).sum + ')', x.data); }
-  cur = 'U02'; await h.load('A'); await h.ask(['چقدر برای پروژه ساختمان خرج کردم؟']); await h.load('B'); { const x = (await h.ask(['حالا درآمدش؟']))[0]; rec(!x.tool && !/ساختمان/.test(x.text), 'B: بی زمینهٔ A', x); }
+  cur = 'U02'; await h.load('A'); await h.ask(['چقدر برای تنخواه ساختمان خرج کردم؟']); await h.load('B'); { const x = (await h.ask(['حالا درآمدش؟']))[0]; rec(!x.tool && !/ساختمان/.test(x.text), 'B: بی زمینهٔ A', x); }
   cur = 'U03'; await h.load('A'); { const r = (await h.ask(['خرج آذر']))[0]; await h.page.evaluate((id) => hkFbRecord({ reply_id: id, kind: 'result', tool: 't', text: 'x', nlu: { route: 'finance_query' } }, 'خرج آذر', true), r.reply_id); await h.load('B'); const t = await h.page.evaluate(() => hkFbExportText()); rec(/تعداد: ۰/.test(t), 'بازخورد A در B دیده نمی‌شود', t.slice(0, 120)); }
   // ---------- اجرای تکراری ----------
-  for (const [id, q] of [['X01', 'خرج آذر'], ['X02', 'چقدر برای پروژه ساختمان خرج کردم؟'], ['X03', '۵ تا بیشترین خرج'], ['X04', 'چطور کمتر خرج کنم؟']])
+  for (const [id, q] of [['X01', 'خرج آذر'], ['X02', 'چقدر برای تنخواه ساختمان خرج کردم؟'], ['X03', '۵ تا بیشترین خرج'], ['X04', 'چطور کمتر خرج کنم؟']])
     await C('no_duplicate_exec', id, q, (r) => rec(r[0].exec && r[0].exec.duplicate_real === 0 && r[0].exec.real >= 1, q + ': بی تکرار واقعی', r[0].exec));
   // ---------- ناشناس‌سازی ----------
   curG = 'anonymization'; cur = 'Z01'; await h.load('A'); await h.flag(true); await h.page.evaluate(() => hkFbClear());

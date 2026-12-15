@@ -51,7 +51,7 @@
     /* ۱.۴.۴۰: لایهٔ «فهم» (hkAsstSemantic) از لایهٔ «ساخت فرمان» جداست: این تابع فقط مفهوم‌ها را درمی‌آورد (قصد، نوع، زمان، موضوع، کلمه‌های ناشناخته)
        و یا برای قصدهای ویژه مستقیماً فرمان برمی‌گرداند؛ در حالت عادی یک «قاب معنایی» (__frame) می‌دهد که hkAsstDecide و hkAsstFrameToCommand (۱۸j) به فرمان تبدیلش می‌کنند. */
     /* ۱.۴.۴۱: کلمه‌های «کنار گذاشته‌شده» (بعد از بدون/جز/غیر از) را به شرط «نه» تبدیل می‌کند */
-    /* ۱.۴.۴۳: کنار گذاشتنِ ماه/پروژه/حساب هنوز پشتیبانی نمی‌شود؛ به‌جای نادیده گرفتنِ بی‌صدا، همان‌جا متوقف می‌شود و عددی داده نمی‌شود */
+    /* ۱.۴.۴۳: کنار گذاشتنِ ماه/تنخواه/حساب هنوز پشتیبانی نمی‌شود؛ به‌جای نادیده گرفتنِ بی‌صدا، همان‌جا متوقف می‌شود و عددی داده نمی‌شود */
     function hkAsstNegUnsupported(list) {
       var one = list[0];
       return { why: 'unsupported_negation', ask: 'کنار گذاشتنِ «' + one.w + '» (' + one.kind + ') رو هنوز نمی‌تونم انجام بدم؛ فقط دسته یا کلمه‌ای از شرح ردیف‌ها رو می‌تونم کنار بذارم، مثلاً «بدون بنزین» یا «به‌جز قبوض».', final: true, decision: 'ask', understood: '', corrections: [], suggestions: [], chipRaw: true };
@@ -65,7 +65,7 @@
         var kk = hkAsstKey(w), cc = hkAsstLookup(kk);
         if (!cc) { var fz2 = hkAsstFuzzyCode(kk); if (fz2) cc = fz2.code; }
         if (cc && cc.indexOf('MONTH_') === 0) { unsup.push({ w: w, kind: 'ماه' }); return; }
-        if (hkAsstFindSubject(w) && !(cc && cc.indexOf('CAT_') === 0)) { unsup.push({ w: w, kind: 'پروژه' }); return; }
+        if (hkAsstFindSubject(w) && !(cc && cc.indexOf('CAT_') === 0)) { unsup.push({ w: w, kind: 'تنخواه' }); return; }
         if (accKeys[kk] || accKeys[hkAsstKey(w.replace(/^(حساب|کارت|بانک) /, ''))]) { unsup.push({ w: w, kind: 'حساب' }); return; }
         /* فقط اگر خودِ نام دسته گفته شده («جز قبوض»، «بدون دستهٔ سفر») کل دسته کنار می‌رود؛ «بجز بنزین» فقط همان کلمه را کنار می‌گذارد، نه کل حمل‌ونقل */
         var catName = cc && cc.indexOf('CAT_') === 0 && (forceCat || hkAsstIsCatName(cc.slice(4), kk));
@@ -227,7 +227,7 @@
       var appCmd = hkAsstAppIntent(text);
       if (appCmd) return appCmd;
       var cy = hkAsstCY(), cm = hkAsstCM();
-      /* سؤال دربارهٔ خود داده‌ها (نه تراکنش): دسته‌ها، حساب‌ها، ماه‌ها، پروژه‌ها */
+      /* سؤال دربارهٔ خود داده‌ها (نه تراکنش): دسته‌ها، حساب‌ها، ماه‌ها، تنخواه‌ها */
       var preCodes = hkAsstPreCodes(text), special = (unpaidFlag || transferFlag) ? null : hkAsstSpecialKind(preCodes, text);
       var asksCount = /چند|تعداد|چندتا|چن تا|چنتا|چند تا/.test(text), asksHave = /داری|داریم|دارم|دارید|دارن|چی(?!ز)|کدوم|کدام|لیست|فهرست|اسم|(^| )چه( |$)|(^| )بگو( |$)|ثبت/.test(text);
       /* «دستهٔ حمل‌ونقل چند تراکنش دارد؟» دربارهٔ تراکنش‌های همان دسته است، نه فهرست دسته‌ها */
@@ -235,7 +235,7 @@
       if (!special && /دسته/.test(text) && (asksCount || asksHave || listish) && !/تراکنش|ردیف|هزینه|مخارج|خرج|درآمد|واریز|برداشت|گروه|تفکیک|بر اساس/.test(text)) return { tool: 'categories.summary', args: {}, explain: 'categories' };
       if (!special && (/حساب/.test(text) || /(^| )کارت ?(ها|های|هام|هایی|هامو)( |$)/.test(text)) && (asksCount || asksHave) && !/(خرج|هزینه|درآمد|واریز|برداشت|تراکنش|ردیف|مخارج|چقدر|چقد)/.test(text) && !/آبان|آذر|دی|بهمن|اسفند|فروردین|اردیبهشت|خرداد|تیر|مرداد|شهریور|مهر/.test(text)) return { tool: 'accounts.list', args: {}, explain: 'accounts' };
       if (!special && /ماه/.test(text) && !/(این|همین|جاری|قبل|پیش|گذشته|ماه) ماه|ماه (جاری|قبل|پیش|گذشته|قبلی)/.test(text) && asksCount && /ثبت|داده|اطلاعات|دارم|داریم|داری|داره/.test(text) && !/ردیف|تراکنش|هزینه|درآمد|خرج|مخارج/.test(text)) return { tool: 'months.summary', args: {}, explain: 'months' };
-      if (!special && /پروژه/.test(text) && (asksCount || listish) && !/هزینه|مخارج|خرج|درآمد|تراکنش|ردیف/.test(text)) return { tool: 'projects.list', args: {}, explain: 'projlist' };
+      if (!special && /تنخواه/.test(text) && (asksCount || listish) && !/هزینه|مخارج|خرج|درآمد|تراکنش|ردیف/.test(text)) return { tool: 'projects.list', args: {}, explain: 'projlist' };
       if (!special && /اطلاعات|داده/.test(text) && /از کی|کی تا کی|چه ماه|کدوم ماه|چند ماه/.test(text) && !/ردیف|تراکنش|هزینه|درآمد|خرج|مخارج/.test(text)) return { tool: 'months.summary', args: {}, explain: 'months' };
       var codes = [], words = [], corrections = [], catSrc = [], ents = [], conj = {};
       var hasBound = false;
@@ -346,7 +346,7 @@
               return;
             }
             var ws = m.wis.map(function (wi) { return words[wi]; });
-            if (ws.some(function (w) { return hkAsstFindSubject(w); })) { chainAsk = 'ترکیب «و/یا» با نام پروژه رو هنوز نمی‌تونم دقیق حساب کنم؛ هر کدوم رو جدا بپرس.'; return; }
+            if (ws.some(function (w) { return hkAsstFindSubject(w); })) { chainAsk = 'ترکیب «و/یا» با نام تنخواه رو هنوز نمی‌تونم دقیق حساب کنم؛ هر کدوم رو جدا بپرس.'; return; }
             var rw = ws.map(resolveTxt).join(' '); if (anyList.indexOf(rw) < 0) anyList.push(rw);
           } else {
             var pk = hkAsstKey(m.phrase), cands = [[pk, m.phrase]], plr = /(ها|های|ا|ای)$/, clt = /(مون|تون|شون|م|ت|ش)$/;
@@ -502,7 +502,7 @@
       else if (codes.indexOf('CNT') >= 0) intent = 'count';
       else if (codes.indexOf('SUM') >= 0) intent = 'sum';
       else if (codes.indexOf('SRCH') >= 0) intent = 'search';
-      /* پروژه: اگر نام پروژه آمده باشد خلاصهٔ همان؛ اگر فقط «پروژه‌ها» آمده باشد فهرست پروژه‌ها */
+      /* تنخواه: اگر نام تنخواه آمده باشد خلاصهٔ همان؛ اگر فقط «تنخواه‌ها» آمده باشد فهرست تنخواه‌ها */
       if (args.project && (!intent || intent === 'sum') && !(args.year != null || args.month != null || args.dateFrom || args.cats || args.text || args.textAny || args.status || args.account)) intent = 'projsum';
       if (!intent && codes.indexOf('PROJ') >= 0 && !args.project) intent = 'projlist';
       if (args.status && /(^| )(کدوم|کدام|لیست|فهرست|نشون|نشان)/.test(text)) intent = 'search';
@@ -513,7 +513,7 @@
         else if (hasFilter) intent = 'sum';
       }
       /* ۱.۴.۴۶: «چقدر شد؟» / «جمعش؟» بی‌هیچ موضوع، نوع، بازه یا شرط: جمع همهٔ داده‌ها یک عدد بی‌معنا می‌شود؛ پرسیده می‌شود */
-      if (intent === 'sum' && !hasFilter && !transferFlag && !unpaidFlag && !args.text && !args.textAny && args.amountEq == null && args.amountMin == null && args.amountMax == null && !args.status && !args.excludeText && !args.excludeCats && !/(تراکنش|ردیف|همه|کل|مجموع|حساب|پروژه|ماه|سال)/.test(text.replace(/جمعش/g, '')) && !(anaphora && _hkAsstCtx && Date.now() - _hkAsstCtx.at < 900000)) {
+      if (intent === 'sum' && !hasFilter && !transferFlag && !unpaidFlag && !args.text && !args.textAny && args.amountEq == null && args.amountMin == null && args.amountMax == null && !args.status && !args.excludeText && !args.excludeCats && !/(تراکنش|ردیف|همه|کل|مجموع|حساب|تنخواه|ماه|سال)/.test(text.replace(/جمعش/g, '')) && !(anaphora && _hkAsstCtx && Date.now() - _hkAsstCtx.at < 900000)) {
         return { why: 'missing_scope', ask: 'چقدرِ چی؟ بگو دربارهٔ چی می‌پرسی (مثلاً «این ماه چقدر خرج کردم؟» یا «بنزین چقدر شد؟»).', final: true, understood: '', corrections: [], suggestions: ['این ماه چقدر خرج کردم؟', 'درآمد این ماه چقدره؟'], chipRaw: true, decision: 'ask' };
       }
       if (!intent) return { why: 'not_understood', ask: hkAsstPick(['منظورت رو کامل نگرفتم؛ می‌شه یه کم دقیق‌تر بگی؟ مثلاً «بیمه تویوتا را پیدا کن» یا «جمع هزینه‌های آبان».', 'این یکی رو نفهمیدم. یه جور دیگه بپرس؛ مثلاً «این ماه چقدر خرج کردم؟» یا «وضعیت مالی‌ام چطوره؟».', 'هنوز نتونستم بفهمم چی می‌خوای. اگه نمونه می‌خوای بگو «چه کارایی بلدی؟».']), suggestions: HK_ASST_EXAMPLES_TEXT() };
@@ -527,7 +527,7 @@
         refine = refCue && noScope && !!(args.text || args.textAny || args.cats) && ctoks.length <= 4 && intent !== 'compare';
       } catch (eR) { refine = false; }
       var _ic = ['CMP', 'GRP', 'AVG', 'MAX', 'MIN', 'CNT', 'SUM', 'SRCH', 'EXP', 'INC'].some(function (c) { return codes.indexOf(c) >= 0; });
-      /* «و درآمد؟»، «حالا درآمدها»: فقط نوع عوض می‌شود و بازه/حساب/پروژهٔ سؤال قبلی می‌ماند */
+      /* «و درآمد؟»، «حالا درآمدها»: فقط نوع عوض می‌شود و بازه/حساب/تنخواهٔ سؤال قبلی می‌ماند */
       var tabSwap = false;
       try { tabSwap = !!args.tab && !args.text && !args.textAny && !args.cats && !args.project && !args.context && !args.account && args.year == null && args.month == null && !args.dateFrom && !args.status && args.amountEq == null && args.amountMin == null && args.amountMax == null && !args.excludeText && !args.excludeCats && !ytdFlag && ['CMP', 'GRP', 'AVG', 'MAX', 'MIN', 'CNT', 'SRCH'].every(function (c) { return codes.indexOf(c) < 0; }) && text.split(' ').filter(function (t) { return t && !hkAsstIsStop(hkAsstKey(t)); }).length <= 3; } catch (eTs) { tabSwap = false; }
       /* ۱.۴.۵۰: ارجاع («اونو نشون بده») بی‌هیچ سؤال قبلی: به چیزی اشاره نمی‌کند؛ پرسیده می‌شود */
@@ -595,14 +595,14 @@
     /* جملهٔ «فهمیدم» */
     function hkAsstUnderstood(intent, args) {
       var parts = [];
-      var what = { sum: 'جمع', count: 'تعداد', avg: 'میانگین', max: 'بیشترین', min: 'کمترین', search: 'جست‌وجو', compare: 'مقایسه', group: 'گروه‌بندی', projsum: 'خلاصهٔ پروژه', projlist: 'فهرست پروژه‌ها' }[intent] || '';
+      var what = { sum: 'جمع', count: 'تعداد', avg: 'میانگین', max: 'بیشترین', min: 'کمترین', search: 'جست‌وجو', compare: 'مقایسه', group: 'گروه‌بندی', projsum: 'خلاصهٔ تنخواه', projlist: 'فهرست تنخواه‌ها' }[intent] || '';
       parts.push(what);
       if (args.tab) parts.push(args.tab === 'expense' ? 'هزینه‌ها' : 'درآمدها');
       else parts.push('همهٔ تراکنش‌ها');
       var anyQ = (args.textAny || []).map(function (w) { return '«' + w + '»'; });
       if (args.cats && args.cats.length) parts.push('دستهٔ ' + args.cats.map(function (c) { return HK_ASST_CAT_LABELS[c] || c; }).join(' یا ') + (args.unionCats && anyQ.length ? ' یا ردیف‌های ' + anyQ.join(' یا ') : ''));
-      if (args.project) parts.push('پروژهٔ «' + args.project + '»');
-      if (args.context) parts.push(args.context === 'project' ? 'مربوط به پروژه' : 'شخصی');
+      if (args.project) parts.push('تنخواهٔ «' + args.project + '»');
+      if (args.context) parts.push(args.context === 'project' ? 'مربوط به تنخواه' : 'شخصی');
       if (args.month) parts.push('ماه ' + HK_ASST_MONTH_NAMES[args.month - 1] + ' ' + toPersianDigits(String(args.year)));
       else if (args.year && !args.dateFrom) parts.push('سال ' + toPersianDigits(String(args.year)));
       else if (args.dateFrom) {

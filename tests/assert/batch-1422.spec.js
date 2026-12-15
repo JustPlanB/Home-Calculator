@@ -86,32 +86,32 @@ function ok(c, m) { if (c) { passed++; console.log('  ✓ ' + m); } else { faile
   ok(R.sug.indexOf('تویوتا') >= 0, 'پیشنهاد: «تویتا» → «تویوتا»');
   ok(R.sugNone.length === 0, 'پیشنهادی برای کلمهٔ بی‌ربط داده نمی‌شود');
   ok(R.before === R.after, 'همهٔ پرسش‌ها و درخواست‌های تغییردهنده، داده را تغییر نمی‌دهند');
-  // پروژه‌ها
+  // تنخواه‌ها
   const PR = await page.evaluate(() => {
     const row = (o) => Object.assign({ id: '', day: '1', desc: '', amount: 0, status: 'paid', account: '', deletedAt: null, createdAt: 1, updatedAt: 1 }, o);
-    _financialSubjects = [{ id: 's1', name: 'پروژه الف', highlightColor: 'x' }, { id: 's2', name: 'ساختمان', highlightColor: 'y' }];
+    _financialSubjects = [{ id: 's1', name: 'تنخواه الف', highlightColor: 'x' }, { id: 's2', name: 'ساختمان', highlightColor: 'y' }];
     const pd = emptyPeriodData();
     pd.expense.sections = [{ id: 'E', title: 'ساخت', rows: [
-      row({ id: 'pa', day: '2', desc: 'مصالح', amount: 3000000, financialContext: { classification: 'third_party', accountType: 'project', subjectId: 's1', subjectName: 'پروژه الف' } }),
+      row({ id: 'pa', day: '2', desc: 'مصالح', amount: 3000000, financialContext: { classification: 'third_party', accountType: 'project', subjectId: 's1', subjectName: 'تنخواه الف' } }),
       row({ id: 'pb', day: '3', desc: 'نان', amount: 50000 })] }];
     periodData = pd; archive = {};
     const P1 = (q) => hkAsstValidateCommand(hkAsstParse(q));
-    const sum = P1('خلاصه پروژه الف'), list = P1('پروژه ها'), projExp = P1('مخارج ساختمان');
+    const sum = P1('خلاصه تنخواه الف'), list = P1('تنخواه ها'), projExp = P1('مخارج ساختمان');
     return { sum, list, projExp, sumRes: hkAsstExec(sum.tool, sum.args).result, listRes: hkAsstExec(list.tool, list.args).result, pExpRes: hkAsstExec(projExp.tool, projExp.args).result,
-      byProj: hkAsstExec('transactions.aggregate', { project: 'پروژه الف' }).result.count };
+      byProj: hkAsstExec('transactions.aggregate', { project: 'تنخواه الف' }).result.count };
   });
-  ok(PR.sum.tool === 'projects.summary' && PR.sum.args.project === 'پروژه الف', '«خلاصه پروژه الف» → خلاصهٔ همان پروژه');
-  ok(PR.sumRes.expenseSum === 3000000 && PR.sumRes.count === 1, 'خلاصهٔ پروژه: هزینه و تعداد درست است');
-  ok(PR.list.tool === 'projects.list' && PR.listRes.projects.length === 2, '«پروژه ها» → فهرست دو پروژه');
-  ok(PR.projExp.tool === 'projects.summary' && PR.pExpRes.count === 0, '«مخارج ساختمان» (پروژهٔ بدون ردیف) → خلاصهٔ صفر');
-  ok(PR.byProj === 1, 'فیلتر جست‌وجو با پروژه: فقط ردیف‌های همان پروژه');
+  ok(PR.sum.tool === 'projects.summary' && PR.sum.args.project === 'تنخواه الف', '«خلاصه تنخواه الف» → خلاصهٔ همان تنخواه');
+  ok(PR.sumRes.expenseSum === 3000000 && PR.sumRes.count === 1, 'خلاصهٔ تنخواه: هزینه و تعداد درست است');
+  ok(PR.list.tool === 'projects.list' && PR.listRes.projects.length === 2, '«تنخواه ها» → فهرست دو تنخواه');
+  ok(PR.projExp.tool === 'projects.summary' && PR.pExpRes.count === 0, '«مخارج ساختمان» (تنخواهٔ بدون ردیف) → خلاصهٔ صفر');
+  ok(PR.byProj === 1, 'فیلتر جست‌وجو با تنخواه: فقط ردیف‌های همان تنخواه');
 
   // سؤال‌های غیرتراکنشی
   const Q = await page.evaluate(() => {
     const P1 = (q) => hkAsstValidateCommand(hkAsstParse(q));
     const cats = hkAsstExec('categories.summary', {}).result;
     return { c1: P1('چند تا دسته داریم؟'), c2: P1('دسته ها رو داریم؟'), a1: P1('چند تا حساب داریم؟'), m1: P1('در چند ماه داده ثبت شده؟'),
-      p1: P1('چند پروژه داریم؟'), n1: P1('چند ردیف مخارج برای آبان تا حالا ساخته شده؟'), catsRes: cats,
+      p1: P1('چند تنخواه داریم؟'), n1: P1('چند ردیف مخارج برای آبان تا حالا ساخته شده؟'), catsRes: cats,
       n1res: hkAsstExec('transactions.aggregate', { tab: 'expense', month: 8, year: P1('آبان').args.year }).result,
       acc: hkAsstExec('accounts.list', {}).result, mon: hkAsstExec('months.summary', {}).result,
       txtCat: hkAsstAsk('چند تا دسته داریم؟').text };
@@ -121,7 +121,7 @@ function ok(c, m) { if (c) { passed++; console.log('  ✓ ' + m); } else { faile
   ok(/دسته/.test(Q.txtCat) && /\d|[۰-۹]/.test(Q.txtCat), 'پاسخ دسته‌ها عدد و فهرست دارد');
   ok(Q.a1.tool === 'accounts.list', '«چند تا حساب داریم؟» → فهرست حساب‌ها');
   ok(Q.m1.tool === 'months.summary', '«در چند ماه داده ثبت شده؟» → خلاصهٔ ماه‌ها');
-  ok(Q.p1.tool === 'projects.list', '«چند پروژه داریم؟» → فهرست پروژه‌ها');
+  ok(Q.p1.tool === 'projects.list', '«چند تنخواه داریم؟» → فهرست تنخواه‌ها');
   ok(Q.n1.tool === 'transactions.aggregate' && Q.n1.explain === 'count' && Q.n1.args.tab === 'expense' && Q.n1.args.month === 8, '«چند ردیف مخارج برای آبان…» → شمارش هزینه‌های آبان');
   ok(Q.n1res.count >= 0 && Q.n1res.count !== undefined, 'شمارش هزینه‌های آبان عدد برمی‌گرداند');
   ok(Array.isArray(Q.acc.accounts) && Q.mon.count >= 0, 'ابزارهای حساب و ماه داده برمی‌گردانند');

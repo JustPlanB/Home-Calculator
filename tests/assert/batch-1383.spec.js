@@ -14,11 +14,11 @@ const allErrors = [];
 (async () => {
   console.log('• کد بومی و دستورات');
   const pa = require('../lib/android-src')();
-  ok(/static int incC\(boolean light\)\{ return light\?0xFF17834A:0xFF9EE858; \}/.test(pa) && /static int expC\(boolean light\)\{ return light\?0xFFDC2626:0xFFFF6B4A; \}/.test(pa), 'رنگ درآمد/مخارج ویجت‌ها همان رنگ‌های نرم‌افزار');
+  ok(/static int incC\(boolean light\)\{ return light\?0xFF17834A:0xFFCCFF00; \}/.test(pa) && /static int expC\(boolean light\)\{ return light\?0xFFDC2626:0xFFFF6B4A; \}/.test(pa), 'رنگ درآمد/مخارج ویجت‌ها همان رنگ‌های نرم‌افزار');
   ok(/btn\("مخارج", "exp", HkWidgetDraw\.expC\(light\)\)/.test(pa) && /btn\("درآمدها", "inc", HkWidgetDraw\.incC\(light\)\)/.test(pa) && !/0xFFFF7A6B|0xFF6FD08C|0xFFD93A1E|#3f9a5c/.test(pa), 'پنجرهٔ انتخاب مخارج/درآمدها با سبز و نارنجی نرم‌افزار');
   ok(!/HkWidgetListService/.test(pa), '۱.۳.۸۶: ویجت پشته‌ای و سرویس فهرستش حذف شد');
   const cl = fs.readFileSync(path.join(__dirname, '..', '..', 'CLAUDE.md'), 'utf8');
-  ok(/## رنگ‌ها/.test(cl) && /#9ee858/.test(cl) && /#ff6b4a/.test(cl) && /جیب به جیب `#ff453a`/.test(cl), 'قاعدهٔ رنگ‌ها در دستورات پروژه');
+  ok(/## رنگ‌ها/.test(cl) && /#CCFF00/.test(cl) && /#ff6b4a/.test(cl) && /جیب به جیب `#ff453a`/.test(cl), 'قاعدهٔ رنگ‌ها در دستورات تنخواه');
 
   const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Asia/Tehran' });

@@ -1,4 +1,4 @@
-// نسخهٔ ۱.۳.۴۹: کارت (فاصلهٔ عمودی)، باکس هوشمند (اسکرول اسلاید بلند، پروژهٔ مانده از قبل)، منوی قرض، ثبت گروهی، جستجو،
+// نسخهٔ ۱.۳.۴۹: کارت (فاصلهٔ عمودی)، باکس هوشمند (اسکرول اسلاید بلند، تنخواهٔ مانده از قبل)، منوی قرض، ثبت گروهی، جستجو،
 // دسته‌های باکس پیامک (۵ تا + بیشتر، ثبت با یک لمس)، درآمد ثابت (پاک‌سازی فقط آینده، دایرهٔ قرمز، پوشهٔ آرشیو، جمع چند واریز)، منو و شِیر. فقط دادهٔ مصنوعی.
 const { chromium } = require('playwright');
 const INDEX = require('../lib/index-url');
@@ -35,7 +35,7 @@ function ok(cond, msg) { if (cond) { passed++; console.log('  ✓ ' + msg); } el
   ok(card.top < 18 && card.bottom < 18 && card.gap >= 5 /* ۱.۴.۵: کارت کمی کوتاه‌تر */, 'ردیف‌های باکس درآمد/مخارج کارت کل ارتفاع را پر می‌کنند (بالا ' + Math.round(card.top) + '، پایین ' + Math.round(card.bottom) + '، فاصله ' + Math.round(card.gap) + ')');
   const sp = await p.evaluate(async (t) => {
     const w = ms => new Promise(r => setTimeout(r, ms));
-    /* پروژه‌ای که فقط در ماه قبل تراکنش دارد و بدهکار مانده */
+    /* تنخواه‌ای که فقط در ماه قبل تراکنش دارد و بدهکار مانده */
     const L = loadFinancialSubjects(); L.push({ id: 'pc', name: 'باغ', highlightColor: PROJECT_HIGHLIGHT_PALETTE[2].id }); saveFinancialSubjects();
     const prev = recMonthData(140506, true);
     let ps = (prev.expense.sections || []).find(s => (s.title || '').trim() === t);
@@ -44,7 +44,7 @@ function ok(cond, msg) { if (cond) { passed++; console.log('  ✓ ' + msg); } el
     r.financialContext = Object.assign(defaultFinancialContext(), allocateProjectExpense('pc', 2000000), { subjectId: 'pc', accountType: 'project', classification: 'third_party' });
     ps.rows.push(r); saveArchive();
     const cur = HKAlerts.projects(t).filter(a => a.sid === 'pc');
-    /* ماه قبل از شروع پروژه: هیچ */
+    /* ماه قبل از شروع تنخواه: هیچ */
     const y0 = currentYear, m0 = currentMonth; currentYear = 1405; currentMonth = 5;
     const before = HKAlerts.projects(t).filter(a => a.sid === 'pc').length;
     currentYear = y0; currentMonth = m0;
@@ -55,8 +55,8 @@ function ok(cond, msg) { if (cond) { passed++; console.log('  ✓ ' + msg); } el
     const scrolled = box._spAuto && box.style.scrollSnapType === 'none' ? 100 : 0; box.remove();
     return { cur: cur.length ? cur[0].text : '', before, scrolled };
   }, title);
-  ok(/۲ میلیون تومان بدهکار است/.test(sp.cur), 'پروژهٔ بدهکار از ماه قبل در این ماه هم اسلاید دارد (' + sp.cur + ')');
-  ok(sp.before === 0, 'در ماه‌های پیش از شروع پروژه چیزی از آن نشان داده نمی‌شود');
+  ok(/۲ میلیون تومان بدهکار است/.test(sp.cur), 'تنخواهٔ بدهکار از ماه قبل در این ماه هم اسلاید دارد (' + sp.cur + ')');
+  ok(sp.before === 0, 'در ماه‌های پیش از شروع تنخواه چیزی از آن نشان داده نمی‌شود');
   ok(sp.scrolled > 20, 'اسلاید بلند آرام تا پایین اسکرول می‌شود (' + Math.round(sp.scrolled) + 'px)');
   const cx = await p.evaluate(() => {
     const s = [...document.styleSheets].flatMap(x => { try { return [...x.cssRules]; } catch (e) { return []; } });
@@ -65,7 +65,7 @@ function ok(cond, msg) { if (cond) { passed++; console.log('  ✓ ' + msg); } el
   });
   ok(cx && /255, 69, 58|#ff453a|--hk-danger/i.test(cx.c) && /none/.test(cx.bg), '× حذف دسته: آیکون کوچک قرمز بدون دایره و فریم');
   const fl = await p.evaluate(() => [...document.styleSheets].flatMap(x => { try { return [...x.cssRules]; } catch (e) { return []; } }).some(r => r.name === 'spFlashRowSh'));
-  ok(fl, 'هایلایت ردیف با سایهٔ داخلی (روی ردیف پروژه هم آبی دیده می‌شود)');
+  ok(fl, 'هایلایت ردیف با سایهٔ داخلی (روی ردیف تنخواه هم آبی دیده می‌شود)');
 
   console.log('• جستجو و نام ستون‌ها');
   const sr = await p.evaluate(() => {
@@ -135,7 +135,7 @@ function ok(cond, msg) { if (cond) { passed++; console.log('  ✓ ' + msg); } el
   ok(rc.stale.join() === '140508', 'پاک‌سازی ردیف‌های قدیمی فقط ماه‌های آینده را می‌گیرد، نه دریافت‌نشدهٔ ماه قبل (' + rc.stale.join() + ')');
   ok(rc.dot && rc.past.length === 1 && /ماه قبل: دریافت نشده \(۵ شهریور\)/.test(rc.past[0]), 'دایرهٔ قرمز جلوی اسم + «ماه قبل: دریافت نشده (تاریخ)» بالای «این ماه»');
   ok(rc.folder && rc.noFix && rc.arch, '«اصلاح» و نوشتهٔ «آرشیو» برداشته شد؛ آیکون پوشه کنار ادیت آرشیو را باز می‌کند');
-  ok(/255, 236, 10|در انتظار|پیدا نشد|هنوز موعدش نرسیده/.test(rc.archCol), 'آرشیو: دریافت‌نشده‌ها مشخص (' + rc.archCol + ')');
+  ok(/255, 200, 0|در انتظار|پیدا نشد|هنوز موعدش نرسیده/.test(rc.archCol), 'آرشیو: دریافت‌نشده‌ها مشخص (' + rc.archCol + ')');
   ok(rc.glow === 'none', 'عنوان «درآمدهای ثابت» بی افکت نور');
   ok(!/با قبلی جمع شود؟/.test(rc.asked) && rc.sep, '۱.۳.۵۰: دو واریز یک ماه بی سؤال جمع، هر کدام ردیف جدا و وصل');
 

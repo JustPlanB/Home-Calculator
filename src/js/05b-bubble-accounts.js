@@ -1,5 +1,5 @@
     /* ===== ۱.۳.۷۸: نگه‌داشتن دایرهٔ موجودی = حباب‌های حساب‌ها — به تعداد حساب‌ها حباب از دایره پخش می‌شود و آرام و نامنظم در صفحه شناور است؛
-       داخل هر حباب اسم و موجودی آن حساب (سبز مثبت، نارنجی منفی) و نقطه‌های پروژه؛ با رها کردن آرام محو می‌شوند.
+       داخل هر حباب اسم و موجودی آن حساب (سبز مثبت، نارنجی منفی) و نقطه‌های تنخواه؛ با رها کردن آرام محو می‌شوند.
        بیش از ۱۰ ثانیه نگه‌داشتن: حباب‌ها به هم می‌خورند، می‌ترکند و نگه‌داشتن تمام می‌شود ===== */
     var _hkBub = null;
     function hkBubbleAccounts() {
@@ -26,7 +26,7 @@
       ov._hkCancel = function () { hkBubblesEnd(false); };
       var maxAbs = Math.max.apply(null, accs.map(function (a) { return Math.abs(a.v); }).concat([1]));
       var TOP = 56, BOT = 14, PAD = 8;
-      /* ۱.۳.۷۹: ظاهر حباب واقعی (لبهٔ نازک رنگین‌کمانی، هلال‌های براق)؛ دور همه یکسان، پروژه فقط با نقطه‌های داخل؛ چند حباب کوچک خالی بینشان */
+      /* ۱.۳.۷۹: ظاهر حباب واقعی (لبهٔ نازک رنگین‌کمانی، هلال‌های براق)؛ دور همه یکسان، تنخواه فقط با نقطه‌های داخل؛ چند حباب کوچک خالی بینشان */
       var specs = accs.map(function (a) { return { a: a, size: Math.round(88 + 44 * Math.sqrt(Math.abs(a.v) / maxAbs)) }; });
       var nSmall = Math.max(4, Math.min(7, 9 - accs.length));
       for (var s0 = 0; s0 < nSmall; s0++) specs.push({ a: null, size: Math.round(22 + Math.random() * 26) });
@@ -209,7 +209,7 @@
         });
         var _pastV = hkIsPastView();
         let html = '<div class="instant-bal-head">' + (_pastV ? 'موجودی پایان ' + escapeHtml(MONTHS[currentMonth - 1] || '') + ' — نه امروز' : 'موجودی آنی') +
-          '<div class="instant-bal-sub">' + (_pastV ? 'موجودی حساب‌ها در پایان همین ماه (نه موجودی لحظه‌ای)' : 'موجودی واقعی کارت (شامل موجودی اولیه و پول پروژه‌ها)') + '</div></div>';
+          '<div class="instant-bal-sub">' + (_pastV ? 'موجودی حساب‌ها در پایان همین ماه (نه موجودی لحظه‌ای)' : 'موجودی واقعی کارت (شامل موجودی اولیه و پول تنخواه‌ها)') + '</div></div>';
         if (_pastV) {
           var _tb = window._hkTodayBal;
           html += '<div class="ib-past-bar">' + (typeof _tb === 'number' ? '<span class="ib-past-today">موجودی امروز: <b>' + (_tb < 0 ? '-' : '') + formatNum(Math.abs(_tb)) + '</b></span>' : '') +
@@ -287,7 +287,7 @@
             el.classList.remove('pos', 'neg');
             el.classList.add(sum < 0 ? 'neg' : 'pos');
           }
-          /* تفکیک پروژه — فقط وقتی کارت مرتبط تیک خورده؛ بدون عنوان */
+          /* تفکیک تنخواه — فقط وقتی کارت مرتبط تیک خورده؛ بدون عنوان */
           try {
             var wrap = panel.querySelector('#ibBreakdown');
             var body = panel.querySelector('#ibBreakdownBody');
@@ -309,7 +309,7 @@
               body.innerHTML = '';
               return;
             }
-            /* ۱.۳.۵۴: پروژه تا همین ماه (جمع از ابتدا) روی همان کارت؛ تسویه‌شده نشان داده نمی‌شود */
+            /* ۱.۳.۵۴: تنخواه تا همین ماه (جمع از ابتدا) روی همان کارت؛ تسویه‌شده نشان داده نمی‌شود */
             var monthKey = '<=' + periodKey(currentYear, currentMonth);
             projects.forEach(function(s) {
               var touches = (typeof projectTouchesAccounts === 'function')
@@ -318,7 +318,7 @@
               if (typeof projectMoneyOnAccounts === 'function') {
                 cash = Number(projectMoneyOnAccounts(s.id, accountSet, monthKey)) || 0;
               }
-              /* طلب/بدهی فقط نسبت به حساب(های) انتخاب‌شده و همین ماه — نه جمع کل پروژه */
+              /* طلب/بدهی فقط نسبت به حساب(های) انتخاب‌شده و همین ماه — نه جمع کل تنخواه */
               var receivable = 0;
               if (typeof projectReceivableOnAccounts === 'function') {
                 receivable = Number(projectReceivableOnAccounts(s.id, accountSet, monthKey)) || 0;
@@ -337,7 +337,7 @@
                 ? getProjectHighlightMeta(s.highlightColor) : null;
               var accent = (meta && meta.accent) || '#d000ff';
               activeRows.push({
-                name: s.name || 'پروژه',
+                name: s.name || 'تنخواه',
                 cash: cash,
                 receivable: receivable,
                 accent: accent
@@ -349,24 +349,24 @@
               return;
             }
             if (wrap) wrap.classList.remove('ib-bd-hidden');
-            /* شخصی = جمع انتخاب − موجودی پروژه + بدهی پروژه (طلب کاربر) */
+            /* شخصی = جمع انتخاب − موجودی تنخواه + بدهی تنخواه (طلب کاربر) */
             var personal = sum - projectsCashTotal + projectsDebtTotal;
             var bd = '';
             activeRows.forEach(function(pr) {
               var bg = pr.accent || '#d000ff';
-              /* بکگراند نیمه‌شفاف رنگ پروژه */
+              /* بکگراند نیمه‌شفاف رنگ تنخواه */
               var bgStyle = 'background:color-mix(in srgb, ' + bg + ' 28%, transparent);';
-              /* ۱.۳.۹۹: برای هر پروژه یک ردیف: موجودی پروژه منهای بدهی‌اش به شما؛ مثبت = «موجودی پروژه»، منفی = «بدهی پروژه» */
+              /* ۱.۳.۹۹: برای هر تنخواه یک ردیف: موجودی تنخواه منهای بدهی‌اش به شما؛ مثبت = «موجودی تنخواه»، منفی = «بدهی تنخواه» */
               var net = (Number(pr.cash) || 0) - (Number(pr.receivable) || 0);
               if (Math.abs(net) <= EPS) return;
               bd += '<div class="instant-bal-row ib-bd-proj-row" style="' + bgStyle + '">' +
                 '<span class="ib-bd-name">' +
                 '<span class="ib-proj-dot" style="background:' + escapeHtml(pr.accent) + ';"></span>' +
-                '<span class="ib-name">' + (net > 0 ? 'موجودی پروژه ' : 'بدهی پروژه ') + escapeHtml(pr.name) + '</span></span>' +
+                '<span class="ib-name">' + (net > 0 ? 'موجودی تنخواه ' : 'بدهی تنخواه ') + escapeHtml(pr.name) + '</span></span>' +
                 '<span class="ib-amt ' + (net > 0 ? 'ib-bd-credit' : 'ib-bd-debt') + '">' + formatNum(Math.abs(net)) + '</span></div>';
             });
             bd += '<div class="instant-bal-row ib-bd-personal-row">' +
-              '<span class="ib-bd-name"><span class="ib-name">موجودی با احتساب پروژه</span></span>' +
+              '<span class="ib-bd-name"><span class="ib-name">موجودی با احتساب تنخواه</span></span>' +
               '<span class="ib-amt ib-bd-personal">' + formatNum(personal) + '</span></div>';
             body.innerHTML = bd;
           } catch (eBd) {}
@@ -1005,7 +1005,7 @@
             /* «همه»: نوع ردیف (رنگ سبز/قرمز در ویجت) و علامت + / − کنار مبلغ */
             var _unp = (r.status || 'paid') !== 'paid';
             if (_unp) o.u = 1;
-            /* ۱.۴.۵: ردیف پروژه با همان رنگ هایلایت پروژه در نرم‌افزار */
+            /* ۱.۴.۵: ردیف تنخواه با همان رنگ هایلایت تنخواه در نرم‌افزار */
             try { var _fc = r.financialContext, _sid = _fc && _fc.subjectId; if (_sid && _sid !== 'personal') { var _sb = getSubjectById(_sid), _mt = _sb && getProjectHighlightMeta(_sb.highlightColor); if (_mt && _mt.accent) o.p = _mt.accent; } } catch (eP2) {}
             if (kind === 'all') o.x = kd2 === 'income' ? 'i' : 'e';
             /* «همه» و ردیف‌های پرداخت/دریافت‌نشده: + واریز، − برداشت */

@@ -4,7 +4,7 @@
     var _financialSubjects = null;
 
     function isProfessionalMode() {
-      /* حالت حرفه‌ای حذف شد — قابلیت پروژه برای همه فعال است */
+      /* حالت حرفه‌ای حذف شد — قابلیت تنخواه برای همه فعال است */
       return true;
     }
     function setProfessionalMode(on) {
@@ -40,7 +40,7 @@
       { id: 'blue', accent: '#00e8ff', bg: 'rgba(0, 232, 255, 0.35)', glow: 'rgba(0, 232, 255, 0.35)' },
       { id: 'yellow', accent: '#f5ff33', bg: 'rgba(245, 255, 51, 0.35)', glow: 'rgba(245, 255, 51, 0.35)' },
       { id: 'orange', accent: '#ff6a00', bg: 'rgba(255, 106, 0, 0.35)', glow: 'rgba(255, 106, 0, 0.35)' },
-      /* ۱.۴.۰: از پروژهٔ پنجم به بعد رنگ‌های پاستلی (همان شناسه‌های قبلی، رنگ تازه)؛ هیچ دو پروژه‌ای هم‌رنگ نیست */
+      /* ۱.۴.۰: از تنخواهٔ پنجم به بعد رنگ‌های پاستلی (همان شناسه‌های قبلی، رنگ تازه)؛ هیچ دو تنخواه‌ای هم‌رنگ نیست */
       { id: 'pink', accent: '#ffadd2', bg: 'rgba(255, 173, 210, 0.35)', glow: 'rgba(255, 173, 210, 0.35)' },
       { id: 'green', accent: '#b9f2a1', bg: 'rgba(185, 242, 161, 0.35)', glow: 'rgba(185, 242, 161, 0.35)' },
       { id: 'lime', accent: '#a8d8ff', bg: 'rgba(168, 216, 255, 0.35)', glow: 'rgba(168, 216, 255, 0.35)' },
@@ -113,7 +113,7 @@
       }
       for (var n = PROJECT_HIGHLIGHT_PALETTE.length; ; n++) { if (!used['g' + n]) return 'g' + n; }
     }
-    /* ۱.۴.۰: دو پروژه هم‌رنگ (از نسخه‌های قبل) → دومی رنگ آزاد بعدی را می‌گیرد */
+    /* ۱.۴.۰: دو تنخواه هم‌رنگ (از نسخه‌های قبل) → دومی رنگ آزاد بعدی را می‌گیرد */
     function hkProjDedupeColors(list) {
       var seen = {}, changed = false;
       (list || []).forEach(function (s) {
@@ -145,7 +145,7 @@
             highlightColor: s.highlightColor || PROJECT_HIGHLIGHT_PALETTE[idx % PROJECT_HIGHLIGHT_PALETTE.length].id
           };
         }).filter(function(s){ return s && s.name; });
-        // اطمینان از ذخیره رنگ برای پروژه‌های قدیمی
+        // اطمینان از ذخیره رنگ برای تنخواه‌های قدیمی
         var dirty = false;
         _financialSubjects.forEach(function(s, idx) {
           if (!s.highlightColor) {
@@ -183,7 +183,7 @@
       if (!box) return;
       var list = loadFinancialSubjects();
       if (!list.length) {
-        box.innerHTML = '<div style="opacity:0.7;padding:12px;font-size:0.85rem;text-align:center;">پروژه‌ای ثبت نشده.</div>';
+        box.innerHTML = '<div style="opacity:0.7;padding:12px;font-size:0.85rem;text-align:center;">تنخواه‌ای ثبت نشده.</div>';
         return;
       }
       box.innerHTML = '';
@@ -259,9 +259,9 @@
     function addSubjectFromModal() {
       var inp = document.getElementById('subjectNewName');
       var name = (inp && inp.value || '').trim();
-      if (!name) { showToast('نام پروژه را وارد کنید'); return; }
+      if (!name) { showToast('نام تنخواه را وارد کنید'); return; }
       var list = loadFinancialSubjects();
-      if (list.some(function(s){ return s.name === name; })) { showToast('این پروژه قبلاً ثبت شده'); return; }
+      if (list.some(function(s){ return s.name === name; })) { showToast('این تنخواه قبلاً ثبت شده'); return; }
       list.push({
         id: 's' + Date.now(),
         name: name,
@@ -271,7 +271,7 @@
       saveFinancialSubjects();
       if (inp) inp.value = '';
       renderSubjectsList();
-      showToast('پروژه اضافه شد');
+      showToast('تنخواه اضافه شد');
     }
     function renameSubject(id) {
       var s = getSubjectById(id);
@@ -304,7 +304,7 @@
       inp.className = 'family-input subject-rename-input';
       inp.value = s.name;
       inp.dir = 'rtl';
-      inp.setAttribute('placeholder', 'نام پروژه');
+      inp.setAttribute('placeholder', 'نام تنخواه');
 
       var btns = document.createElement('div');
       btns.className = 'project-rename-btns';
@@ -337,10 +337,10 @@
         e.preventDefault();
         e.stopPropagation();
         var n = (inp.value || '').trim();
-        if (!n) { showToast('نام پروژه را وارد کنید'); return; }
+        if (!n) { showToast('نام تنخواه را وارد کنید'); return; }
         var list = loadFinancialSubjects();
         if (list.some(function(x){ return x.id !== id && x.name === n; })) {
-          showToast('نام پروژه تکراری است');
+          showToast('نام تنخواه تکراری است');
           return;
         }
         list.forEach(function(x){ if (x.id === id) x.name = n; });
@@ -348,7 +348,7 @@
         saveFinancialSubjects();
         clearDim();
         renderSubjectsList();
-        showToast('نام پروژه به‌روز شد');
+        showToast('نام تنخواه به‌روز شد');
       };
       cancelBtn.onclick = function(e) {
         e.preventDefault();
@@ -369,7 +369,7 @@
       body.appendChild(stack);
       try { inp.focus(); caretToEnd(inp); } catch (eF) {}
     }
-    /* ردیف‌های درآمد/مخارجِ یک پروژه در همهٔ ماه‌ها */
+    /* ردیف‌های درآمد/مخارجِ یک تنخواه در همهٔ ماه‌ها */
     function hkProjectRows(id) {
       var out = [], curK = periodKey(currentYear, currentMonth);
       iterAllPeriodData(function (pd, key) {
@@ -385,7 +385,7 @@
       return out;
     }
     function hkRowSig(key, tab, r) { return [key, tab, r.day || '', r.desc || '', Number(r.amount) || 0, r.account || ''].join('|'); }
-    /* حذف پروژه: «با ردیف‌ها» (ردیف‌ها همراه پروژه به سطل زباله می‌روند) یا «ردیف‌ها بمانند» (اتصال به پروژه برداشته می‌شود و ردیف معمولی می‌شوند) */
+    /* حذف تنخواه: «با ردیف‌ها» (ردیف‌ها همراه تنخواه به سطل زباله می‌روند) یا «ردیف‌ها بمانند» (اتصال به تنخواه برداشته می‌شود و ردیف معمولی می‌شوند) */
     function deleteSubject(id) {
       var s = getSubjectById(id);
       if (!s || s.id === 'personal') return;
@@ -395,9 +395,9 @@
       /* انصراف = بازگشت یا زدن بیرون باکس */
       var btns = n ? [{ v: 'all', t: 'حذف با ردیف‌ها', cls: 'danger' }, { v: 'keep', t: 'حذف بدون ردیف‌ها', cls: 'danger' }]
         : [{ v: 'keep', t: 'حذف', cls: 'danger' }];
-      hkAsk3('پروژهٔ «' + (s.name || '') + '» حذف شود؟', btns, function (v) {
+      hkAsk3('تنخواهٔ «' + (s.name || '') + '» حذف شود؟', btns, function (v) {
         if (v !== 'all' && v !== 'keep') return;
-        var data = { sourceLabel: 'پروژه‌ها', subject: JSON.parse(JSON.stringify(s)) };
+        var data = { sourceLabel: 'تنخواه‌ها', subject: JSON.parse(JSON.stringify(s)) };
         if (v === 'all') {
           data.rows = rows.map(function (x) { return { key: x.key, tab: x.tab, secTitle: (x.sec.title || '').trim(), row: JSON.parse(JSON.stringify(x.row)) }; });
           rows.forEach(function (x) {
@@ -409,13 +409,13 @@
           data.unlinked = rows.map(function (x) { return { sig: hkRowSig(x.key, x.tab, x.row), fc: JSON.parse(JSON.stringify(x.row.financialContext)), recv: !!x.row.createsReceivable }; });
           rows.forEach(function (x) { x.row.financialContext = defaultFinancialContext(); delete x.row.createsReceivable; x.row.updatedAt = Date.now(); });
         }
-        try { pushToTrash('project', s.name || 'پروژه', data); } catch (eTr) {}
+        try { pushToTrash('project', s.name || 'تنخواه', data); } catch (eTr) {}
         _financialSubjects = loadFinancialSubjects().filter(function (x) { return x.id !== id; });
         saveFinancialSubjects();
         try { persistCurrent(); saveArchive(); scheduleSave(); } catch (eS) {}
         try { renderSubjectsList(); } catch (eR) {}
         try { renderAll(); renderHomeCards(); } catch (eA) {}
-        showToast(v === 'all' && n ? 'پروژه و ردیف‌هایش حذف شد' : 'پروژه حذف شد');
+        showToast(v === 'all' && n ? 'تنخواه و ردیف‌هایش حذف شد' : 'تنخواه حذف شد');
       });
     }
     function defaultFinancialContext() {
@@ -678,10 +678,10 @@
     function openProjectReportModal(subjectId) {
       var sub = getSubjectById(subjectId);
       if (!sub || sub.id === 'personal') {
-        showToast('یک پروژه انتخاب کنید');
+        showToast('یک تنخواه انتخاب کنید');
         return;
       }
-      // هنگام باز بودن گزارش، لیست پروژه‌ها زیر آن نباشد
+      // هنگام باز بودن گزارش، لیست تنخواه‌ها زیر آن نباشد
       try {
         var sm = document.getElementById('subjectsModal');
         if (sm) sm.style.display = 'none';
@@ -689,7 +689,7 @@
 
       var rep = computeSubjectReport(sub.id);
       var title = document.getElementById('projectReportTitle');
-      if (title) title.textContent = 'پروژه ' + sub.name;
+      if (title) title.textContent = 'تنخواه ' + sub.name;
       var body = document.getElementById('projectReportBody');
       if (body) {
         var deposits = Number(rep.received) || 0;
@@ -697,11 +697,11 @@
         var net = deposits - expenses;
         var statusHtml;
         if (net > 0) {
-          statusHtml = '<div class="proj-status proj-status-credit">پروژه ' + escapeHtml(sub.name) + ' ' + formatNum(net) + ' تومان طلب دارد</div>';
+          statusHtml = '<div class="proj-status proj-status-credit">تنخواه ' + escapeHtml(sub.name) + ' ' + formatNum(net) + ' تومان طلب دارد</div>';
         } else if (net < 0) {
-          statusHtml = '<div class="proj-status proj-status-debt">پروژه ' + escapeHtml(sub.name) + ' ' + formatNum(Math.abs(net)) + ' تومان بدهکار است</div>';
+          statusHtml = '<div class="proj-status proj-status-debt">تنخواه ' + escapeHtml(sub.name) + ' ' + formatNum(Math.abs(net)) + ' تومان بدهکار است</div>';
         } else {
-          statusHtml = '<div class="proj-status proj-status-even">پروژه ' + escapeHtml(sub.name) + ' تسویه است</div>';
+          statusHtml = '<div class="proj-status proj-status-even">تنخواه ' + escapeHtml(sub.name) + ' تسویه است</div>';
         }
 
         function formatRowDate(key, day) {
@@ -804,7 +804,7 @@
       try { if (typeof closeAllAppMenus === 'function') closeAllAppMenus(); } catch (eM) {}
       var m = document.getElementById('projectReportModal');
       if (m) m.style.display = 'none';
-      /* بستن گزارش → برگشت به لیست پروژه‌ها */
+      /* بستن گزارش → برگشت به لیست تنخواه‌ها */
       if (!opts.skipProjects) {
         try { openSubjectsModal(); } catch (eO) {}
       }
@@ -931,21 +931,21 @@
           } catch (eQs) {}
         }
 
-        /* حساب: شخصی | پروژه — همیشه زیر بخش مقصد (بدون «جزئیات حرفه‌ای») */
+        /* حساب: شخصی | تنخواه — همیشه زیر بخش مقصد (بدون «جزئیات حرفه‌ای») */
         {
           var block = document.createElement('div');
           block.id = 'smsProBlock';
           block.className = 'sms-pro-block';
           block.style.display = 'block';
           block.innerHTML =
-            '<label class="family-label">نوع فعالیت</label>' + /* ۱.۳.۸۸: بالای دکمه‌ها، مثل برچسب «پروژه» */
+            '<label class="family-label">نوع فعالیت</label>' + /* ۱.۳.۸۸: بالای دکمه‌ها، مثل برچسب «تنخواه» */
             '<div class="sms-seg sms-acct-seg" id="smsAccountTypeSeg" role="group" aria-label="نوع حساب">' +
             '<button type="button" data-acct="personal" class="active">شخصی</button>' +
-            '<button type="button" data-acct="project">پروژه</button>' +
+            '<button type="button" data-acct="project">تنخواه</button>' +
             '</div>' +
             '<input type="hidden" id="smsAccountTypeSel" value="personal" />' +
             '<div id="smsProjectPickWrap" style="display:none;margin-top:8px;"><div class="sms-proj-in">' + /* ۱.۳.۹۰: لایهٔ داخلی برای باز/بسته شدن نرم (مثل رمزنگاری در منوی پشتیبان) */
-            '<label class="family-label">پروژه</label>' +
+            '<label class="family-label">تنخواه</label>' +
             '<select id="smsSubjectSel" style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--input-bg);color:var(--text);font-family:inherit;font-weight:600;"></select>' +
             '</div></div>';
           meta.appendChild(block);
@@ -963,7 +963,7 @@
             if (!subjects.length) {
               var o0 = document.createElement('option');
               o0.value = '';
-              o0.textContent = 'پروژه‌ای تعریف نشده';
+              o0.textContent = 'تنخواه‌ای تعریف نشده';
               sel.appendChild(o0);
             } else {
               subjects.forEach(function(s) {
@@ -977,7 +977,7 @@
               try { sel._fancyRender(); } catch (eR) {}
             }
           }
-          /* ۱.۳.۹۰: باز و بسته شدن نرم فیلد پروژه، دقیقاً مثل ردیف رمزنگاری با کلید «پشتیبان خودکار روزانه»
+          /* ۱.۳.۹۰: باز و بسته شدن نرم فیلد تنخواه، دقیقاً مثل ردیف رمزنگاری با کلید «پشتیبان خودکار روزانه»
              (ارتفاع ۰ ↔ کامل با transition در CSS)؛ «بابت چی بود؟» زیرش هم با همان نرمی جابه‌جا می‌شود */
           function setProjectVisible(on) { setProjectVisibleNow(on); }
           if (projWrap) projWrap.addEventListener('transitionend', function (e) {
@@ -990,14 +990,14 @@
               projWrap.style.display = '';
               projWrap.removeAttribute('hidden'); projWrap.removeAttribute('aria-hidden');
               fillProjectOptions();
-              /* فقط وقتی پروژه انتخاب شد منوی کشویی ساخته شود */
+              /* فقط وقتی تنخواه انتخاب شد منوی کشویی ساخته شود */
               if (sel && typeof enhanceSelectFont === 'function' && !sel._fancyRender) {
                 try { enhanceSelectFont(sel); } catch (eS) {}
               }
               if (sel && sel.parentNode && sel.parentNode.classList && sel.parentNode.classList.contains('fancy-select-wrap')) {
                 sel.parentNode.style.display = '';
               }
-              /* ۱.۳.۵۰: فیلد پروژه حتماً دیده شود (حتی با پیوست): باکس تا خودِ فیلد اسکرول می‌شود */
+              /* ۱.۳.۵۰: فیلد تنخواه حتماً دیده شود (حتی با پیوست): باکس تا خودِ فیلد اسکرول می‌شود */
               setTimeout(function () { try { projWrap.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (eV) {} }, 480);
             } else {
               projWrap.classList.remove('sms-proj-visible', 'sms-proj-done');
@@ -1035,7 +1035,7 @@
             acctSel.value = 'personal';
             acctSel.onchange = syncAcctUI;
           }
-          /* دیفالت: شخصی — هیچ منوی پروژه‌ای نباشد */
+          /* دیفالت: شخصی — هیچ منوی تنخواه‌ای نباشد */
           setProjectVisible(false);
           syncAcctUI();
         }
@@ -1066,7 +1066,7 @@
       var sel = document.getElementById('smsSubjectSel');
       var sid = sel ? (sel.value || '') : '';
       if (!sid || sid === 'personal') {
-        // پروژه انتخاب نشده — شخصی بماند
+        // تنخواه انتخاب نشده — شخصی بماند
         fc.accountType = 'personal';
         return fc;
       }
@@ -1086,16 +1086,16 @@
       return fc;
     }
 
-    /** موجودی فعلی پروژه = دریافتی‌های پروژه − هزینه‌های پرداخت‌شده از موجودی پروژه */
+    /** موجودی فعلی تنخواه = دریافتی‌های تنخواه − هزینه‌های پرداخت‌شده از موجودی تنخواه */
     
     /**
-     * موجودی پروژه که الان روی کارت‌های مشخص‌شده نشسته است
-     * (واریز پروژه − مخارج از محل پروژه روی همان حساب‌ها)
+     * موجودی تنخواه که الان روی کارت‌های مشخص‌شده نشسته است
+     * (واریز تنخواه − مخارج از محل تنخواه روی همان حساب‌ها)
      * طلب/بدهیِ پرداخت‌نشده را حساب نمی‌کند.
      */
     
-    /** آیا پروژه روی حداقل یکی از حساب‌های داده‌شده تراکنش دارد؟ */
-    /* ۱.۳.۵۴: «<=1405-7» = همهٔ ماه‌ها تا همان ماه (بدهی/طلب و موجودی پروژه با ماه بعد از بین نمی‌رود) */
+    /** آیا تنخواه روی حداقل یکی از حساب‌های داده‌شده تراکنش دارد؟ */
+    /* ۱.۳.۵۴: «<=1405-7» = همهٔ ماه‌ها تا همان ماه (بدهی/طلب و موجودی تنخواه با ماه بعد از بین نمی‌رود) */
     function hkKeyIn(key, onlyKey) {
       if (String(onlyKey).indexOf('<=') !== 0) return key === onlyKey;
       var n = function (k) { var p = String(k).split('-'); return (parseInt(p[0], 10) || 0) * 100 + (parseInt(p[1], 10) || 0); };
@@ -1187,8 +1187,8 @@ function getProjectBalance(subjectId) {
       return Number(rep && rep.balance) || 0;
     }
 
-    /** تخصیص خودکار مخارج پروژه نسبت به موجودی */
-    /** طلب پروژه از کاربر (مخارج شخصی برای پروژه) فقط روی حساب‌های مشخص‌شده */
+    /** تخصیص خودکار مخارج تنخواه نسبت به موجودی */
+    /** طلب تنخواه از کاربر (مخارج شخصی برای تنخواه) فقط روی حساب‌های مشخص‌شده */
     function projectReceivableOnAccounts(subjectId, accountSet, onlyKey) {
       subjectId = (subjectId || '').trim();
       if (!subjectId || subjectId === 'personal') return 0;

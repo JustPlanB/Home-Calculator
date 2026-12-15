@@ -82,7 +82,7 @@
       amt.style.color = it.tab === 'income' ? 'var(--hk-income)' : 'var(--hk-expense)';
       top.appendChild(amt);
       card.appendChild(top);
-      var meta = [it.account, it.context === 'project' ? (it.subject || 'پروژه') : ''].filter(Boolean).join('، ');
+      var meta = [it.account, it.context === 'project' ? (it.subject || 'تنخواه') : ''].filter(Boolean).join('، ');
       if (meta) card.appendChild(hkAsstEl('div', 'hk-asst-item-x', meta));
       card.setAttribute('aria-label', 'باز کردن این ردیف در برنامه');
       var owner = _hkAsstRenderMsg;
@@ -93,7 +93,7 @@
       });
       return card;
     }
-    /* ۱.۴.۳۹: کارت قابل‌کلیک برای بخش‌های نرم‌افزار (قرض، دُنگ، درآمد ثابت، یادآور، پروژه)؛ زدنش همان بخش را باز می‌کند و بک به گفتگو برمی‌گرداند */
+    /* ۱.۴.۳۹: کارت قابل‌کلیک برای بخش‌های نرم‌افزار (قرض، دُنگ، درآمد ثابت، یادآور، تنخواه)؛ زدنش همان بخش را باز می‌کند و بک به گفتگو برمی‌گرداند */
     function hkAsstCard(title, sub, amount, color, target, tag) {
       var card = hkAsstEl('button', 'hk-asst-item hk-asst-card');
       card.type = 'button';
@@ -183,9 +183,9 @@
       } else if (msg.tool === 'insights.reminders' && d.items) {
         d.items.slice(0, 15).forEach(function (r) { wrap.appendChild(hkAsstCard(r.title, r.m && r.d ? toPersianDigits(String(r.d)) + ' ' + HK_ASST_MONTH_NAMES[r.m - 1] : '', null, '#ff9f0a', { type: 'reminders' }, 'یادآور')); });
       } else if (msg.tool === 'projects.list' && d.projects) {
-        d.projects.forEach(function (p) { wrap.appendChild(hkAsstCard(p.name, toPersianDigits(String(p.count)) + ' تراکنش', hkAsstMoney(p.expenseSum), 'var(--hk-expense)', { type: 'project', id: p.id, name: p.name }, 'پروژه')); });
+        d.projects.forEach(function (p) { wrap.appendChild(hkAsstCard(p.name, toPersianDigits(String(p.count)) + ' تراکنش', hkAsstMoney(p.expenseSum), 'var(--hk-expense)', { type: 'project', id: p.id, name: p.name }, 'تنخواه')); });
       } else if (msg.tool === 'projects.summary' && d.name) {
-        wrap.appendChild(hkAsstCard(d.name, toPersianDigits(String(d.count)) + ' تراکنش', hkAsstMoney(d.expenseSum), 'var(--hk-expense)', { type: 'project', id: d.id, name: d.name }, 'پروژه'));
+        wrap.appendChild(hkAsstCard(d.name, toPersianDigits(String(d.count)) + ' تراکنش', hkAsstMoney(d.expenseSum), 'var(--hk-expense)', { type: 'project', id: d.id, name: d.name }, 'تنخواه'));
       } else if (msg.tool === 'transactions.group' && d.groups) {
         d.groups.forEach(function (g) {
           var row = hkAsstEl('div', 'hk-asst-grp');

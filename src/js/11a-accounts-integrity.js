@@ -321,7 +321,7 @@
         box.innerHTML = '<div style="padding:16px;text-align:center;color:var(--muted);font-size:0.9rem;">سطل زباله خالی است</div>';
         return;
       }
-      const typeFa = { row: 'ردیف', section: 'بخش', plan: 'قسط', ledger_row: 'ردیف قرض', ledger_section: 'قرض', recurring: 'درآمد ثابت', period_month: 'ماه کامل', full_backup: 'کل اطلاعات', person_card: 'کارت کاربر', bank_account: 'حساب بانکی', project: 'پروژه', reminder: 'یادآور', savings_item: 'پس‌انداز' };
+      const typeFa = { row: 'ردیف', section: 'بخش', plan: 'قسط', ledger_row: 'ردیف قرض', ledger_section: 'قرض', recurring: 'درآمد ثابت', period_month: 'ماه کامل', full_backup: 'کل اطلاعات', person_card: 'کارت کاربر', bank_account: 'حساب بانکی', project: 'تنخواه', reminder: 'یادآور', savings_item: 'پس‌انداز' };
       function trashSourceLabel(item) {
         if (item.sourceLabel) return item.sourceLabel;
         const d = item.data || {};
@@ -773,9 +773,9 @@ if (item.type === 'recurring') {
       if (item.type === 'project') {
         const sub = item.data && item.data.subject; if (!sub || !sub.id) return false;
         const L = loadFinancialSubjects();
-        if (L.some(x => x.id === sub.id || (x.name || '').trim() === (sub.name || '').trim())) { showToast('پروژه‌ای با همین نام وجود دارد'); return false; }
+        if (L.some(x => x.id === sub.id || (x.name || '').trim() === (sub.name || '').trim())) { showToast('تنخواه‌ای با همین نام وجود دارد'); return false; }
         L.push(JSON.parse(JSON.stringify(sub))); _financialSubjects = L; saveFinancialSubjects();
-        /* ردیف‌هایی که همراه پروژه حذف شده بودند برمی‌گردند؛ ردیف‌هایی که معمولی شده بودند دوباره به پروژه وصل می‌شوند */
+        /* ردیف‌هایی که همراه تنخواه حذف شده بودند برمی‌گردند؛ ردیف‌هایی که معمولی شده بودند دوباره به تنخواه وصل می‌شوند */
         try {
           var curK = periodKey(currentYear, currentMonth);
           (item.data.rows || []).forEach(function (x) {

@@ -15,10 +15,10 @@
       return b;
     }
     try { var _cp = window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform(); if (_cp === 'android') document.documentElement.classList.add('cap-android'); if (_cp === 'ios') { document.documentElement.classList.add('cap-ios'); var _vm = document.querySelector('meta[name="viewport"]'); if (_vm && _vm.content.indexOf('viewport-fit') < 0) _vm.content += ', viewport-fit=cover'; } } catch (eCp) {}
-    /* —— فلش پروژه: نیمه بالا/پایین با دو رنگ + اینر‌شدوی تیره (شناسه یکتا برای هر فیلتر) —— */
+    /* —— فلش تنخواه: نیمه بالا/پایین با دو رنگ + اینر‌شدوی تیره (شناسه یکتا برای هر فیلتر) —— */
     (function () {
       var n = 0;
-      /* راهنمای کشیدن: فقط «هل» دوره‌ای دایره به سمت «پروژه» (بدون فلش/نقطه) */
+      /* راهنمای کشیدن: فقط «هل» دوره‌ای دایره به سمت «تنخواه» (بدون فلش/نقطه) */
       window.rowAddArrowSvg = function () {
         n++;
         return '';
@@ -100,14 +100,14 @@
         /* ۱.۳.۸۲: «جیب به جیب» (جابه‌جایی بین کارت‌های خود) در هیچ جمع درآمد/مخارج حساب نمی‌شود؛ فقط موجودی کارت‌ها */
         if (r && r.p2p && !opts.withP2P) return;
         if (opts.personalIncomeOnly && typeof isPersonalIncomeRow === 'function' && !isPersonalIncomeRow(r)) return;
-        /* مخارج پروژه: فقط سهم پیش‌پرداخت شخصی روی موجودی شخصی اثر بگذارد */
+        /* مخارج تنخواه: فقط سهم پیش‌پرداخت شخصی روی موجودی شخصی اثر بگذارد */
         if (opts.personalExpenseOnly && r) {
           var fcE = rowFinancialContext(r);
           if (fcE.classification === 'third_party' || fcE.accountType === 'project') {
             var adv = Number(fcE.personalAdvanceAmount) || 0;
             var pAmt = Number(fcE.projectAmount) || 0;
             if (pAmt || adv) {
-              if (!adv) return; // کاملاً از موجودی پروژه
+              if (!adv) return; // کاملاً از موجودی تنخواه
               var aAdv = adv;
               if (r.status === 'paid') paid += aAdv; else unpaid += aAdv;
               return;
@@ -199,7 +199,7 @@
     const YEAR_END = 1420;
 
     /* ساعت تراکنش (از پیامک): در یک روز، ردیف‌های ساعت‌دار به ترتیب ساعت؛ بی‌ساعت آخرِ همان روز */
-    /* ۱.۳.۶۸: یک مرتب‌کنندهٔ مشترک برای جدول‌هایی که ردیف چند ماه دارند (مثل پروژه‌ها): اول ماه به آخر ماه،
+    /* ۱.۳.۶۸: یک مرتب‌کنندهٔ مشترک برای جدول‌هایی که ردیف چند ماه دارند (مثل تنخواه‌ها): اول ماه به آخر ماه،
        هم‌روزها با ساعت؛ جهت از «شخصی‌سازی» (قدیمی بالا = پیش‌فرض / جدید بالا) */
     function hkRowYmd(r) {
       var k = String((r && r.key) || ''), m = k.match(/^(\d{3,4})-(\d{1,2})$/), y = m ? +m[1] : 0, mo = m ? +m[2] : 0;

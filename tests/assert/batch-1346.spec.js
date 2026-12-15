@@ -82,7 +82,7 @@ function ok(cond, msg) { if (cond) { passed++; console.log('  ✓ ' + msg); } el
   });
   /* ۱.۳.۴۷: نوع فقط در عنوان «ثبت برداشت» */ ok(/۱۲,۰۰۰/.test(sms.sum) && /۲۹ مهر ۱۴۰۵/.test(sms.sum) && /۱۰:۲۰/.test(sms.sum), 'مبلغ، نوع (مخارج) و تاریخ فقط مختصر نوشته شد (' + sms.sum.replace(/\s+/g, ' ') + ')');
   ok(sms.typeHidden && sms.secHidden, 'فیلدهای مبلغ، نوع، تاریخ و بخش مقصد قابل ویرایش نیستند/دیده نمی‌شوند');
-  ok(!sms.seg && !sms.plan && sms.bank && sms.acct, 'منوی «پرداخت قسط» برداشته شد؛ بانک و «شخصی/پروژه» می‌مانند');
+  ok(!sms.seg && !sms.plan && sms.bank && sms.acct, 'منوی «پرداخت قسط» برداشته شد؛ بانک و «شخصی/تنخواه» می‌مانند');
 
   console.log('• اقساط پنهان');
   const inst = await p.evaluate(async () => {
@@ -231,7 +231,7 @@ function ok(cond, msg) { if (cond) { passed++; console.log('  ✓ ' + msg); } el
   ok(rec.x === 1 && rec.labels === 'وصل خودکار', 'پوشهٔ آرشیو: کنار هر ردیف ×؛ پایین فقط «وصل خودکار» (' + rec.labels + ')');
   ok(/خرداد ۱۴۰۵/.test(rec.firstVisible || '') && rec.titleSticky && rec.cancelCenter === 'center', 'وصل دستی: اولین ماه دیده‌شده ماه شروع قرارداد (خرداد ۱۴۰۵)، عنوان ثابت، «انصراف» وسط‌چین (' + rec.firstVisible + ')');
   ok(rec.cancelOptCenter === 'center' && rec.unlinked, '× ردیف آرشیو → «بلی» فقط اتصال را برمی‌دارد؛ «خیر» وسط‌چین');
-  /* ۱.۳.۴۷ */ ok(rec.unpaidCol === 'rgb(255, 236, 10)', '«این ماه: دریافت نشده» همان گلبهی مبالغ دریافت‌نشده');
+  /* ۱.۳.۴۷ */ ok(rec.unpaidCol === 'rgb(255, 200, 0)', '«این ماه: دریافت نشده» همان گلبهی مبالغ دریافت‌نشده');
 
   console.log('• کارت و رنگ‌ها');
   const card = await p.evaluate(async () => {
@@ -258,7 +258,7 @@ function ok(cond, msg) { if (cond) { passed++; console.log('  ✓ ' + msg); } el
   ok(card.btns === 'حذف ماه،حذف کلی' && !card.pencil && card.sheet, '۱.۳.۵۱: «تغییر نام» از لانگ‌پرس کارت برداشته شد (فقط منوی همبرگری)');
   ok(card.dur === '0.42s', 'لرزش نرم‌تر و کندتر (' + card.dur + ')');
   ok(card.off && !card.detail, 'در حالت لرزش، زدن جای دیگر فقط لرزش را لغو کرد (جدول باز نشد)');
-  ok(card.pal === 'purple,blue,yellow', 'اولویت رنگ دوم و سوم پروژه جابه‌جا شد');
+  ok(card.pal === 'purple,blue,yellow', 'اولویت رنگ دوم و سوم تنخواه جابه‌جا شد');
 
   ok(errors.length === 0, 'بدون خطای JS' + (errors.length ? ': ' + errors.join(' | ') : ''));
   console.log(`\n${passed} passed, ${failed} failed`);

@@ -374,7 +374,7 @@
         try { if (sel._fancyRender) sel._fancyRender(); } catch (e) {}
       }
     }
-    /* ۱.۴.۱۶: فیلد «پروژه»: پیش‌فرض «ندارد» (بی‌فیلتر)؛ با انتخاب پروژه، فقط ردیف‌های همان پروژه (واریزی و مخارج) */
+    /* ۱.۴.۱۶: فیلد «تنخواه»: پیش‌فرض «ندارد» (بی‌فیلتر)؛ با انتخاب تنخواه، فقط ردیف‌های همان تنخواه (واریزی و مخارج) */
     function bsFillProjects() {
       var sel = document.getElementById('balanceSearchProj');
       if (!sel) return;
@@ -513,10 +513,10 @@
         /* ۱.۴.۱۳: یک روز مشخص انتخاب شده: «کل ماه» درست نیست؛ مثل بقیهٔ نتیجه‌ها «جمع … (n مورد)» */
         if (rangeF !== 'all' && !dayF) {
           var mName = MONTHS[parseInt(rangeF, 10) - 1] || '';
-          if (typeF !== 'expense' && !catF) addF('درآمد کل ' + mName, sumI, _lt ? '#17834a' : '#9ee858');
+          if (typeF !== 'expense' && !catF) addF('درآمد کل ' + mName, sumI, _lt ? '#17834a' : '#CCFF00');
           if (typeF !== 'income') addF('مخارج کل ' + mName, sumE, _lt ? '#dc2626' : '#ff6b4a');
         } else if (list.length > 1 || dayF) {
-          if (sumI > 0) addF('جمع درآمد (' + toPersianDigits(String(list.filter(function (x) { return x.tab === 'income'; }).length)) + ' مورد)', sumI, _lt ? '#17834a' : '#9ee858');
+          if (sumI > 0) addF('جمع درآمد (' + toPersianDigits(String(list.filter(function (x) { return x.tab === 'income'; }).length)) + ' مورد)', sumI, _lt ? '#17834a' : '#CCFF00');
           if (sumE > 0) addF('جمع مخارج (' + toPersianDigits(String(list.filter(function (x) { return x.tab !== 'income'; }).length)) + ' مورد)', sumE, _lt ? '#dc2626' : '#ff6b4a');
         }
       }

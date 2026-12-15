@@ -553,7 +553,7 @@ function confirmSmsEntry() {
         try { var _rl = hkSmsRialFor(amount); if (_rl) row.amountRial = _rl; } catch (eRl) {}
         try {
           row.financialContext = readSmsFinancialContext(tab);
-          // تخصیص خودکار مخارج پروژه — amount همین تومان canonical است
+          // تخصیص خودکار مخارج تنخواه — amount همین تومان canonical است
           if (tab === 'expense' && row.financialContext && row.financialContext.accountType === 'project' &&
               row.financialContext.subjectId && row.financialContext.subjectId !== 'personal') {
             var alloc = allocateProjectExpense(row.financialContext.subjectId, amount);

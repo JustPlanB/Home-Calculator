@@ -96,7 +96,7 @@ const allErrors = [];
     o.pri = [h0, h1, Math.round(box.getBoundingClientRect().height)];
     o.priScroll = getComputedStyle(box).overflowY;
     document.getElementById('hkCatPriModal').remove();
-    /* دُنگ مساوی ← نامساوی: باکس نرم بلند می‌شود (همان ۰٫۴۵ ثانیهٔ فیلد پروژه) */
+    /* دُنگ مساوی ← نامساوی: باکس نرم بلند می‌شود (همان ۰٫۴۵ ثانیهٔ فیلد تنخواه) */
     hkDongSave({ groups: [{ id: 'g1', name: 'سفر', members: [{ id: 'a', name: 'الف' }, { id: 'b', name: 'ب' }, { id: 'c', name: 'ج' }], expenses: [], settles: [] }] });
     openDongModal(); await w(250);
     document.querySelector('#hkDong .hk-dg-card').click(); await w(200);

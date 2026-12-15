@@ -58,7 +58,7 @@
       try { return new Date(ms).toISOString().replace('T', ' ').slice(0, 19) + 'Z' + ' (' + new Intl.DateTimeFormat('fa-IR-u-ca-persian', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Tehran' }).format(new Date(ms)) + ' تهران)'; } catch (e) { return String(new Date(ms).toISOString()); }
     }
     function hkAsstExpItem(it) {
-      return '- id=' + (it.id || '؟') + ' | ' + toEnglishDigitsSafe(it.month || (it.y + '-' + it.m)) + (it.day ? '-' + it.day : '') + ' | ' + (it.tab === 'income' ? 'درآمد' : 'هزینه') + ' | «' + (it.desc || '') + '» | ' + (it.amount || 0) + ' تومان | ' + (it.status || '') + ' | حساب: ' + (it.account || '—') + ' | بخش: ' + (it.section || '—') + (it.secId ? ' (secId=' + it.secId + ')' : '') + (it.context === 'project' ? ' | پروژه: ' + (it.subject || '') : '') + (it.transfer ? ' | جیب‌به‌جیب' : '');
+      return '- id=' + (it.id || '؟') + ' | ' + toEnglishDigitsSafe(it.month || (it.y + '-' + it.m)) + (it.day ? '-' + it.day : '') + ' | ' + (it.tab === 'income' ? 'درآمد' : 'هزینه') + ' | «' + (it.desc || '') + '» | ' + (it.amount || 0) + ' تومان | ' + (it.status || '') + ' | حساب: ' + (it.account || '—') + ' | بخش: ' + (it.section || '—') + (it.secId ? ' (secId=' + it.secId + ')' : '') + (it.context === 'project' ? ' | تنخواه: ' + (it.subject || '') : '') + (it.transfer ? ' | جیب‌به‌جیب' : '');
     }
     function toEnglishDigitsSafe(s) { try { return typeof toEnglishDigits === 'function' ? toEnglishDigits(String(s)) : String(s); } catch (e) { return String(s); } }
     function hkAsstExpData(msg, out) {

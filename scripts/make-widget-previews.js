@@ -12,7 +12,7 @@ html,body{margin:0;background:transparent}
 .top{display:flex;justify-content:space-between;align-items:center;padding:26px 32px 0}
 .app{font-weight:700;font-size:32px}.mo{font-size:25px;color:#98989f}
 .pad{padding:0 32px}.mut{color:#98989f;font-size:27px}.big{font-weight:700;font-size:54px;direction:ltr;text-align:left;line-height:1.15}
-.g{color:#9ee858}.r{color:#ff6b4a}
+.g{color:#CCFF00}.r{color:#ff6b4a}
 .row{display:flex;justify-content:space-between;align-items:center;font-size:31px;height:65px}.row b{font-size:33px}
 .tbar{height:96px;display:flex;align-items:center;justify-content:space-between;padding:0 30px}
 .band{background:#0a1628;height:54px;border-bottom:1px solid #3a3a3c;display:flex;font-weight:700;font-size:24px;align-items:center}
@@ -30,7 +30,7 @@ const P = {
   hk_prev_tx: [360, `<div class="w h2"><div class="tbar"><span class="app">حساب‌کتاب</span><span class="r" style="font-weight:700;font-size:32px">مخارج ▾</span><span class="mo">۱۹ آبان</span></div>
     <div class="band"><div class="cols"><span class="c1">تاریخ</span><span class="c2">شرح</span><span class="c3">حساب</span><span class="c4">مبلغ</span></div></div>
     ${[['۱۹', 'نان', 'ملت', '۸۰,۰۰۰'], ['۱۹', 'بنزین', 'ملی', '۳۰۰,۰۰۰'], ['۱۸', 'داروخانه', 'سامان', '۲۴۵,۰۰۰']].map(x => `<div class="cols tr"><span class="c1">${x[0]}</span><span class="c2">${x[1]}</span><span class="c3">${x[2]}</span><span class="c4 r">${x[3]}</span></div>`).join('')}</div>`],
-  hk_prev_line: [180, `<div class="w h1" style="border-radius:90px;border:3px solid rgba(255,255,255,.28)"><i style="position:absolute;right:0;top:0;bottom:0;width:72%;background:#9ee858;border-radius:90px"></i><div class="line" style="position:relative;text-shadow:0 0 6px #000,0 2px 4px #000"><span style="font-weight:700;font-size:56px">۷۲٪</span><span style="font-weight:700;font-size:60px">۴۸,۷۵۰,۰۰۰</span></div></div>`]
+  hk_prev_line: [180, `<div class="w h1" style="border-radius:90px;border:3px solid rgba(255,255,255,.28)"><i style="position:absolute;right:0;top:0;bottom:0;width:72%;background:#CCFF00;border-radius:90px"></i><div class="line" style="position:relative;text-shadow:0 0 6px #000,0 2px 4px #000"><span style="font-weight:700;font-size:56px">۷۲٪</span><span style="font-weight:700;font-size:60px">۴۸,۷۵۰,۰۰۰</span></div></div>`]
 };
 (async () => {
   const b = await chromium.launch();

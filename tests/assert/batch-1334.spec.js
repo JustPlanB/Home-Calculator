@@ -110,7 +110,7 @@ async function page(b, inbox, opts) {
     const ov = document.getElementById('hkAttachOv');
     out.blur = ov ? getComputedStyle(ov).backdropFilter : '';
     hkCloseAttach();
-    /* ۱.۳.۷۱: دکمهٔ افزودن معمولی/پروژه از منوی مخارج برداشته شد (افزودن فقط از «+» صفحهٔ اصلی) */
+    /* ۱.۳.۷۱: دکمهٔ افزودن معمولی/تنخواه از منوی مخارج برداشته شد (افزودن فقط از «+» صفحهٔ اصلی) */
     out.noFab = !document.querySelector('#panel-expense .row-add-fab');
     out.smsTime = [hkSmsTime('بانك ملي\nبرداشت:10-\n0520-10:00', 0), hkSmsTime('بی ساعت', new Date(2026, 0, 1, 7, 5).getTime())];
     out.wrapped = !!(confirmSmsEntry && confirmSmsEntry._hkTime);
