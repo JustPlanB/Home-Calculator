@@ -269,7 +269,7 @@ node scripts/src-toc.js   # همین فهرست
 ## `js/10c-get-app-lock-plugin.js` (1076 خط)
 - خط 1: App Lock / Security
 
-## `js/10d-permission-disclosure.js` (35 خط)
+## `js/10d-permission-disclosure.js` (34 خط)
 - خط 1: نسخهٔ بازار: پنجرهٔ توضیح پیش از درخواست دسترسی‌های اولین ورود
 
 ## `js/11a-accounts-integrity.js` (973 خط)

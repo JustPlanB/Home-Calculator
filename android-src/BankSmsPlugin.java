@@ -17,8 +17,12 @@ public class BankSmsPlugin extends Plugin {
   private static final String PREFS=BankSmsReceiver.PREFS, QUEUE=BankSmsReceiver.QUEUE;
   @com.getcapacitor.PluginMethod public void requestPermission(PluginCall call){
     /* نسخهٔ بازار: دریافت و خواندن پیامک با هم، فقط پس از پنجرهٔ توضیح */
-    if(getPermissionState("sms")==com.getcapacitor.PermissionState.GRANTED && getPermissionState("smsread")==com.getcapacitor.PermissionState.GRANTED){ call.resolve(new JSObject().put("granted",true)); return; }
-    requestPermissionForAliases(new String[]{"sms","smsread"},call,"smsPerm");
+    /* ۱.۴.۶۰: مثل قبل، همان‌جا که پیامک خواسته می‌شود اعلان هم در همان درخواست است (اندروید پنجره‌ها را پشت‌سرهم نشان می‌دهد) */
+    boolean n33=android.os.Build.VERSION.SDK_INT>=33;
+    boolean smsOk=getPermissionState("sms")==com.getcapacitor.PermissionState.GRANTED && getPermissionState("smsread")==com.getcapacitor.PermissionState.GRANTED;
+    boolean notifOk=!n33 || getPermissionState("notif")==com.getcapacitor.PermissionState.GRANTED;
+    if(smsOk && notifOk){ call.resolve(new JSObject().put("granted",true)); return; }
+    requestPermissionForAliases(n33?new String[]{"sms","smsread","notif"}:new String[]{"sms","smsread"},call,"smsPerm");
   }
   @PermissionCallback private void smsPerm(PluginCall call){ call.resolve(new JSObject().put("granted",getPermissionState("sms")==com.getcapacitor.PermissionState.GRANTED)); }
   @com.getcapacitor.PluginMethod public void getPendingSms(PluginCall call){

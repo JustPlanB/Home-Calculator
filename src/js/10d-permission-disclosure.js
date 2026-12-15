@@ -24,7 +24,6 @@
           ov.remove();
           if (!yes) { resolve(); return; }
           Promise.resolve().then(function () { return B.requestPermission(); }).catch(function () {})
-            .then(function () { return B.requestNotif ? B.requestNotif() : null; }).catch(function () {})
             .then(function () { setTimeout(resolve, 600); });
         };
         box.querySelector('[data-k="disc-ok"]').onclick = function () { done(true); };

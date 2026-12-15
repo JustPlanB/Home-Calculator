@@ -31,7 +31,7 @@ function ok(c, m) { if (c) { passed++; console.log('  ✓ ' + m); } else { faile
     window.Capacitor = oC; return o;
   });
   ok(R.dlg && R.before.length === 0, 'پنجرهٔ توضیح می‌آید و تا موافقت نشده هیچ درخواستی نیست');
-  ok(JSON.stringify(R.after) === '["sms","notif"]' && R.gone, 'با «ادامه»: پیامک (دریافت و خواندن) سپس اعلان');
+  ok(JSON.stringify(R.after) === '["sms"]' && R.gone, 'با «ادامه»: یک درخواست یکجا (پیامک و اعلان در همان درخواست)');
   ok(R.again.length === 0 && !R.dlg2, 'بار دوم پنجره و درخواست نیست');
   ok(R.no.length === 0, '«فعلاً نه»: هیچ درخواستی نیست');
   ok(R.store && R.upd, 'نسخهٔ بازار: بروزرسانی داخلی بسته (فقط باز کردن صفحهٔ بازار)');
