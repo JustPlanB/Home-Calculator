@@ -103,7 +103,7 @@ public class BankSmsPlugin extends Plugin {
   /** درخواست دوبارهٔ دسترسی اعلان (اندروید ۱۳+) */
   @com.getcapacitor.PluginMethod public void requestNotif(PluginCall call){
     try{
-      if(android.os.Build.VERSION.SDK_INT>=33 && getActivity()!=null) getActivity().requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"},4202);
+      if(android.os.Build.VERSION.SDK_INT>=33 && getActivity()!=null && getContext().checkSelfPermission("android.permission.POST_NOTIFICATIONS")!=android.content.pm.PackageManager.PERMISSION_GRANTED) getActivity().requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"},4202);
       call.resolve();
     }catch(Exception e){ call.resolve(); }
   }
