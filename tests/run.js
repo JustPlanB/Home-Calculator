@@ -8,6 +8,8 @@ const root = __dirname;
 const out = path.join(root, 'out');
 fs.mkdirSync(out, { recursive: true });
 const only = process.argv.slice(2);
+/* نسخهٔ بازار: فهرست تست‌هایی که برای این نسخه نیستند (دستیار، بروزرسانی داخلی) */
+const STORE_SKIP = (function () { try { return new Set(fs.readFileSync(path.join(__dirname, 'store-skip.txt'), 'utf8').split('\n').map(x => x.trim()).filter(x => x && x[0] !== '#')); } catch (e) { return new Set(); } })();
 /* ۱.۳.۸۸: اجرای تکه‌ای (HK_SHARD=2/4): فایل‌ها به‌نوبت بین تکه‌ها پخش می‌شوند تا در CI هم‌زمان اجرا شوند */
 const SHARD = (function () { const m = /^(\d+)\/(\d+)$/.exec(process.env.HK_SHARD || ''); return m ? { i: +m[1], n: +m[2] } : null; })();
 let _k = 0;
@@ -24,8 +26,8 @@ function run(file) {
 const JS_ERR = /\b(TypeError|ReferenceError|SyntaxError|RangeError)\b|Uncaught|UnhandledPromiseRejection|Error: page\./;
 
 const results = [];
-const assertFiles = fs.readdirSync(path.join(root, 'assert')).filter(f => f.endsWith('.spec.js')).sort();
-const regFiles = fs.readdirSync(path.join(root, 'regression')).filter(f => f.endsWith('.js')).sort();
+const assertFiles = fs.readdirSync(path.join(root, 'assert')).filter(f => f.endsWith('.spec.js') && !STORE_SKIP.has(f)).sort();
+const regFiles = fs.readdirSync(path.join(root, 'regression')).filter(f => f.endsWith('.js') && !STORE_SKIP.has(f)).sort();
 
 for (const f of assertFiles) {
   if (only.length && !only.some(o => f.includes(o))) continue;

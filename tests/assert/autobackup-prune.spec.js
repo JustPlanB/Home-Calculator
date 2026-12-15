@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
 const INDEX = require('../lib/index-url');
 
 const P = 'hesabKetabArchive_v5';
-const BASE_LS = { [P + '_tourDone']: '1', [P + '_bankSetupDone']: '1', [P + '_cardSwipeHintDone']: '1', [P + '_autoBackup']: JSON.stringify({ enabled: false }) };
+const BASE_LS = { 'hk_perm_disc_v1': '1', [P + '_tourDone']: '1', [P + '_bankSetupDone']: '1', [P + '_cardSwipeHintDone']: '1', [P + '_autoBackup']: JSON.stringify({ enabled: false }) };
 const PW = 'Synthetic-Prune-Pass-77';      /* رمز مصنوعی */
 const MARK = 'SYN_PRUNE_MARKER_ROW';        /* نشانهٔ دادهٔ مالی مصنوعی */
 

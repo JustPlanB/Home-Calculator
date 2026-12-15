@@ -6,7 +6,7 @@ const { chromium } = require('playwright');
 const INDEX = require('../lib/index-url');
 
 const P = 'hesabKetabArchive_v5';
-const BASE_LS = { [P + '_tourDone']: '1', [P + '_bankSetupDone']: '1', [P + '_cardSwipeHintDone']: '1' };
+const BASE_LS = { 'hk_perm_disc_v1': '1', [P + '_tourDone']: '1', [P + '_bankSetupDone']: '1', [P + '_cardSwipeHintDone']: '1' };
 const ACC = 'حساب نمونه', CARD2 = 'کارت دوم نمونه';
 
 let failed = 0, passed = 0;

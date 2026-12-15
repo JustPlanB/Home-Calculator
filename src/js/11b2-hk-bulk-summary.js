@@ -562,7 +562,7 @@
         /* ۱.۳.۶۵: بار اول: بعد از راهنما «حساب‌هایت را پیدا کنیم» (راهنما که تمام شود خودش باز می‌کند) */
         if (localStorage.getItem(STORAGE_KEY + '_tourDone') !== '1') return;
       } catch (e) {}
-      setTimeout(() => {
+      Promise.resolve().then(() => hkStoreFirstRunPerms()).catch(() => {}).then(() => setTimeout(() => {
         try { hkOpenSetup(); } catch (e) {}
-      }, 600);
+      }, 600));
     }

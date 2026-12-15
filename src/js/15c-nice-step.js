@@ -817,23 +817,9 @@
       if (_amtBoot) _amtBoot._hbcBusy = false;
       if (typeof updateHomeBalanceCircle === 'function') updateHomeBalanceCircle(true);
     } catch (eHbcBoot) {}
-    requestNotifPermission();
-    try {
-      // بعد از نوتیف (و پیامک در Capacitor)، منوی انتخاب حساب اولین‌بار
-      if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.BankSms) {
-        const BankSms = window.Capacitor.Plugins.BankSms;
-        Promise.resolve()
-          .then(() => BankSms.requestPermission())
-          .catch(() => {})
-          .finally(() => {
-            try { maybeShowFirstRunBankSetup(); } catch (e) {}
-          });
-      } else {
-        maybeShowFirstRunBankSetup();
-      }
-    } catch (e) {
-      try { maybeShowFirstRunBankSetup(); } catch (e2) {}
-    }
+    /* نسخهٔ بازار: اول پنجرهٔ توضیح، بعد درخواست پیامک و اعلان (فقط اولین ورود)؛ بعد منوی انتخاب حساب */
+    Promise.resolve().then(function () { return hkStoreFirstRunPerms(); }).catch(function () {})
+      .then(function () { try { maybeShowFirstRunBankSetup(); } catch (e) {} });
     checkInstallReminders();
     try { checkUserReminders(true); } catch (eUr) {}
     /* startSyncLoop removed — بدون ابر */

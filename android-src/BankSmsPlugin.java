@@ -16,8 +16,9 @@ import org.json.JSONObject;
 public class BankSmsPlugin extends Plugin {
   private static final String PREFS=BankSmsReceiver.PREFS, QUEUE=BankSmsReceiver.QUEUE;
   @com.getcapacitor.PluginMethod public void requestPermission(PluginCall call){
-    if(getPermissionState("sms")==com.getcapacitor.PermissionState.GRANTED){ call.resolve(new JSObject().put("granted",true)); return; }
-    requestPermissionForAlias("sms",call,"smsPerm");
+    /* نسخهٔ بازار: دریافت و خواندن پیامک با هم، فقط پس از پنجرهٔ توضیح */
+    if(getPermissionState("sms")==com.getcapacitor.PermissionState.GRANTED && getPermissionState("smsread")==com.getcapacitor.PermissionState.GRANTED){ call.resolve(new JSObject().put("granted",true)); return; }
+    requestPermissionForAliases(new String[]{"sms","smsread"},call,"smsPerm");
   }
   @PermissionCallback private void smsPerm(PluginCall call){ call.resolve(new JSObject().put("granted",getPermissionState("sms")==com.getcapacitor.PermissionState.GRANTED)); }
   @com.getcapacitor.PluginMethod public void getPendingSms(PluginCall call){

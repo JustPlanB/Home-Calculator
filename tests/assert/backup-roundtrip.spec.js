@@ -10,7 +10,7 @@ const INDEX = require('../lib/index-url');
 
 const P = 'hesabKetabArchive_v5';
 const KNOWN_GAPS = [];
-const BASE_LS = { [P + '_tourDone']: '1', [P + '_bankSetupDone']: '1', [P + '_cardSwipeHintDone']: '1' };
+const BASE_LS = { 'hk_perm_disc_v1': '1', [P + '_tourDone']: '1', [P + '_bankSetupDone']: '1', [P + '_cardSwipeHintDone']: '1' };
 
 let failed = 0, passed = 0, gaps = 0;
 function ok(cond, msg) { if (cond) { passed++; console.log('  ✓ ' + msg); } else { failed++; console.log('  ✗ ' + msg); } }

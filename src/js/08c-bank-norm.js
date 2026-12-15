@@ -27,6 +27,10 @@
       { name: 'بانک قرض‌الحسنه مهر', full: ['مهر ایران', 'قرض الحسنه مهر'], site: ['qmb'], short: [], snd: ['qmb', 'mehriran'] },
       { name: 'بلوبانک', full: ['بلوبانک', 'بلو بانک', 'blubank', 'blu bank'], site: [], short: [], snd: ['blubank', 'blu'] },
       { name: 'پست بانک', full: ['پست بانک', 'postbank', 'post bank'], site: [], short: [], snd: ['postbank'] },
+      { name: 'بانک صنعت و معدن', full: ['بانک صنعت و معدن', 'صنعت و معدن', 'bank sanat va madan', 'bim.ir'], site: ['bim.ir'], short: ['صنعت و معدن'], snd: ['bim', 'sanatmadan'] },
+      { name: 'بانک توسعه صادرات', full: ['بانک توسعه صادرات', 'توسعه صادرات', 'edbi'], site: ['edbi.ir'], short: ['توسعه صادرات'], snd: ['edbi'] },
+      { name: 'بانک توسعه تعاون', full: ['بانک توسعه تعاون', 'توسعه تعاون', 'tcbank'], site: ['ttbank.ir'], short: ['توسعه تعاون'], snd: ['ttbank', 'tcbank'] },
+      { name: 'موسسه اعتباری نور', full: ['موسسه اعتباری نور', 'مؤسسه اعتباری نور', 'اعتباری نور'], site: ['noor-bank'], short: ['نور'], snd: ['noor'] },
       { name: 'موسسه اعتباری ملل', full: ['موسسه اعتباری ملل', 'اعتباری ملل'], site: [], short: ['ملل'], snd: ['melal'] },
       { name: 'بانک دی', full: ['بانک دی', 'دی بانک', 'daybank', 'bank day'], site: [], short: [], snd: ['daybank'] },
       { name: 'بانک حکمت ایرانیان', full: ['حکمت ایرانیان'], site: [], short: ['حکمت'], snd: [] },
@@ -152,6 +156,9 @@
 
     function detectTxnTypeFromSms(text) {
       const t = normalizeSmsText(text);
+      /* نسخهٔ بازار: «+» یا «−» اول یک خط، قبل از مبلغ (مثل «+۲۰۰٬۰۰۰ ریال») نوع را قطعی می‌کند */
+      const ls = t.match(/(?:^|\n)\s*([+\-−–])\s*[0-9][0-9,٬،.]*/);
+      if (ls) return ls[1] === '+' ? 'income' : 'expense';
       // علامت چسبیده به مبلغِ برچسب‌دار (مثل «انتقال:2,000,000+» یا «برداشت:-500,000») قطعی‌ترین نشانه است
       const sg = t.match(new RegExp(SMS_TX_LABEL + '\\s*[:：]?\\s*([+\\-])?\\s*[0-9][0-9,]*\\s*([+\\-])?(?:\\s|$)'));
       if (sg && (sg[1] || sg[2])) return (sg[1] || sg[2]) === '+' ? 'income' : 'expense';
@@ -341,6 +348,8 @@
       if (/رمز\s*(?:اینترنتی|ورود|عبور|پیامکی|اول|دینامیک|تراکنش)|کد\s*(?:تاییدیه|ورود|فعال\s*سازی|احراز|یک\s*بار|یکبار|اعتبار\s*سنجی|بازیابی|عبور|ثبت\s*نام|دسترسی)|verification|\bcvv2?\b|\bpin\b/i.test(t)) return true;
       if (/(?:رمز|کد|پین)\s*[:：]?\s*[0-9۰-۹]{4,8}(?![0-9۰-۹])/.test(t)) return true;
       if (/محرمانه/.test(t) && /رمز|کد|شناسه/.test(t)) return true;
+      /* نسخهٔ بازار: اطلاعات حساس کارت (CVV2، تاریخ انقضا، رمز کارت) هرگز خوانده یا ذخیره نمی‌شود */
+      if (/\bcvv2?\b|\bcvc\b|سی\s*وی\s*وی|(?:تاریخ|تاریخ\s*)?انقضا|پین\s*کارت|رمز\s*کارت|رمز\s*دوم/i.test(t)) return true;
       return false;
     }
 

@@ -7,7 +7,7 @@ const INDEX = require('../lib/index-url');
 
 const P = 'hesabKetabArchive_v5';
 const K_TODO = P + '_todos', K_TRASH = P + '_trash', K_SMS = P + '_smsBankMap';
-const BASE_LS = { [P + '_tourDone']: '1', [P + '_bankSetupDone']: '1', [P + '_cardSwipeHintDone']: '1' };
+const BASE_LS = { 'hk_perm_disc_v1': '1', [P + '_tourDone']: '1', [P + '_bankSetupDone']: '1', [P + '_cardSwipeHintDone']: '1' };
 
 /* دادهٔ مصنوعی نماینده (کارت دوم با قالب قدیمیِ آرایه‌ای کارهای من) */
 const CARD2 = 'کارت نمونه دوم';

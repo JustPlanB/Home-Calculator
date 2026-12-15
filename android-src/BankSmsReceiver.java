@@ -157,6 +157,7 @@ public class BankSmsReceiver extends BroadcastReceiver {
     if(t.matches("(?s).*(رمز|کد|پین)\\s*[:：]?\\s*[0-9]{4,8}([^0-9].*)?")) return true;
     if(t.contains("محرمانه") && (t.contains("رمز") || t.contains("کد") || t.contains("شناسه"))) return true;
     if(t.contains("هشدار") && t.contains("شناسه") && t.contains("برداشت")) return true;
+    if(t.matches("(?is).*(\\bcvv2?\\b|\\bcvc\\b|انقضا|پین\\s*کارت|رمز\\s*کارت).*")) return true;
     return false;
   }
 

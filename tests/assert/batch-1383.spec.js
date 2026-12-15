@@ -5,7 +5,7 @@ const path = require('path');
 const { chromium } = require('playwright');
 const INDEX = require('../lib/index-url');
 const P = 'hesabKetabArchive_v5';
-const BASE_LS = { [P + '_tourDone']: '1', [P + '_bankSetupDone']: '1', [P + '_cardSwipeHintDone']: '1', [P + '_recCleanupAsked']: '1',
+const BASE_LS = { 'hk_perm_disc_v1': '1', [P + '_tourDone']: '1', [P + '_bankSetupDone']: '1', [P + '_cardSwipeHintDone']: '1', [P + '_recCleanupAsked']: '1',
   /* دیکشنری قدیمی با شناسه‌های ادغام‌شده */
   [P + '_catDict']: JSON.stringify({ phrases: { 'پرده اتاق': { c: 'housing', cs: ['housing'], s: 'user' }, 'ماسک صورت': { c: 'care', cs: ['care', 'health'], s: 'user' } }, words: { 'کابینت': { c: 'housing', n: 3 } } }) };
 let failed = 0, passed = 0;

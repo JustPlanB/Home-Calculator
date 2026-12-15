@@ -6,7 +6,7 @@ const INDEX = require('../lib/index-url');
 
 const P = 'hesabKetabArchive_v5';
 const KEY = P + '_autoBkEnc';
-const BASE_LS = { [P + '_tourDone']: '1', [P + '_bankSetupDone']: '1', [P + '_cardSwipeHintDone']: '1', [P + '_autoBackup']: JSON.stringify({ enabled: false }) };
+const BASE_LS = { 'hk_perm_disc_v1': '1', [P + '_tourDone']: '1', [P + '_bankSetupDone']: '1', [P + '_cardSwipeHintDone']: '1', [P + '_autoBackup']: JSON.stringify({ enabled: false }) };
 const PW = 'Synthetic-Guard-Pass-31';      /* رمز مصنوعی */
 const PW_NEW = 'Synthetic-Guard-New-42';    /* رمز مصنوعی دوم */
 const MARK = 'SYN_GUARD_MARKER_ROW';

@@ -323,6 +323,8 @@
       var mb = document.getElementById('menuBtn'); if (mb) mb.classList.toggle('has-update', !!on);
     }
     function checkAppUpdate(silent) {
+      /* نسخهٔ بازار: بروزرسانی فقط از خود بازار؛ هیچ درخواست اینترنتی و دانلود APK نیست */
+      if (HK_STORE) { if (!silent) hkStoreOpenUpdate(); return Promise.resolve(); }
       if (!silent) showToast('در حال بررسی بروزرسانی…');
       return Promise.all([getInstalledVersion(), fetchUpdateManifest()]).then(function (r) {
         var inst = r[0], m = r[1] || {};
