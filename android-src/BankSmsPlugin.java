@@ -17,6 +17,30 @@ public class BankSmsPlugin extends Plugin {
   private static final String PREFS=BankSmsReceiver.PREFS, QUEUE=BankSmsReceiver.QUEUE;
   /* ۱.۴.۶۱: درخواست مجوزهای اولین ورود همیشه از یک‌جا و پشت‌سرهم: پیامک، بعد اعلان (هر پنجره پس از بسته شدن قبلی).
      درخواست هم‌زمان دیگر (مثلاً از زمان‌سنج صفحه) فقط به همین درخواست می‌پیوندد و پنجره را نمی‌اندازد */
+  /* ۱.۴.۶۲: ردّ مجوزها؛ همیشه (حتی وقتی «گزارش اشکال» خاموش است) در حافظهٔ گوشی نگه داشته می‌شود و در گزارش اشکال می‌آید */
+  static synchronized void plog(Context c,String m){
+    try{
+      SharedPreferences sp=c.getSharedPreferences("hk_permlog",Context.MODE_PRIVATE);
+      String old=sp.getString("t","");
+      String[] ls=old.isEmpty()?new String[0]:old.split("\n");
+      StringBuilder b=new StringBuilder();
+      int from=Math.max(0,ls.length-79);
+      for(int i=from;i<ls.length;i++) b.append(ls[i]).append("\n");
+      b.append(new java.text.SimpleDateFormat("HH:mm:ss.SSS",java.util.Locale.US).format(new java.util.Date())).append(" ").append(m);
+      sp.edit().putString("t",b.toString()).apply();
+    }catch(Exception ignored){}
+  }
+  static String pstate(Context c){
+    try{
+      StringBuilder b=new StringBuilder("sdk="+android.os.Build.VERSION.SDK_INT+" sms="+(c.checkSelfPermission(Manifest.permission.RECEIVE_SMS)==0)+" read="+(c.checkSelfPermission(Manifest.permission.READ_SMS)==0));
+      if(android.os.Build.VERSION.SDK_INT>=33) b.append(" notifPerm="+(c.checkSelfPermission("android.permission.POST_NOTIFICATIONS")==0));
+      b.append(" notifOn="+androidx.core.app.NotificationManagerCompat.from(c).areNotificationsEnabled());
+      return b.toString();
+    }catch(Exception e){ return "state-err "+e; }
+  }
+  @com.getcapacitor.PluginMethod public void permLog(PluginCall call){
+    try{ call.resolve(new JSObject().put("text",getContext().getSharedPreferences("hk_permlog",Context.MODE_PRIVATE).getString("t","")+"\n"+"now "+pstate(getContext()))); }catch(Exception e){ call.resolve(new JSObject().put("text","permlog-err "+e)); }
+  }
   private static boolean permBusy=false;
   private static final java.util.ArrayList<PluginCall> permWaiters=new java.util.ArrayList<>();
   private boolean smsAllGranted(){ return getPermissionState("sms")==com.getcapacitor.PermissionState.GRANTED && getPermissionState("smsread")==com.getcapacitor.PermissionState.GRANTED; }
