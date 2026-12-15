@@ -34,7 +34,20 @@ if (fs.existsSync(gradle)) {
     s = s.replace(/release\s*\{(\s*)minifyEnabled false/, (m, ws) => 'release {' + ws + 'signingConfig signingConfigs.hkRelease' + ws + 'minifyEnabled false');
     console.log('[release] signing config added');
   }
+  /* نسخهٔ بازار: شناسهٔ بستهٔ جدا (کنار نسخهٔ اصلی نصب می‌شود) و نام جدا */
+  if (process.env.HK_APP_ID && /^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/.test(process.env.HK_APP_ID)) {
+    s = s.replace(/applicationId\s+"[^"]*"/, 'applicationId "' + process.env.HK_APP_ID + '"');
+    console.log('[release] applicationId ' + process.env.HK_APP_ID);
+  }
   fs.writeFileSync(gradle, s);
+  if (process.env.HK_APP_NAME) {
+    const sx = path.join(base, 'app/src/main/res/values/strings.xml');
+    if (fs.existsSync(sx)) {
+      const nm = String(process.env.HK_APP_NAME).replace(/[<>&"']/g, '');
+      fs.writeFileSync(sx, fs.readFileSync(sx, 'utf8').replace(/(<string name="(?:app_name|title_activity_main)">)[^<]*(<\/string>)/g, '$1' + nm + '$2'));
+      console.log('[release] app name ' + nm);
+    }
+  }
   console.log('[release] version ' + vn + (vc > 0 ? ' (' + vc + ')' : ''));
 } else {
   console.log('[release] app/build.gradle not found — skipped');
