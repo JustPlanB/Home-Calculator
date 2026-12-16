@@ -22,6 +22,8 @@ function ok(c, m) { if (c) { passed++; console.log('  ✓ ' + m); } else { faile
   await page.waitForTimeout(2500);
   const R = await page.evaluate(() => ({ dlg: !!document.getElementById('hkPermDisc'), tour: !!document.querySelector('.tour-skip'), setup: !!document.getElementById('hkSetupOv'), calls: window.__calls.slice() }));
   ok(R.dlg && !R.tour && !R.setup && R.calls.length === 0, 'همان لحظهٔ باز شدن، پیش از راهنما، پنجرهٔ توضیح می‌آید و هنوز هیچ درخواستی نیست');
+  const BT = await page.evaluate(() => Array.from(document.querySelectorAll('#hkPermDisc button')).map(b => b.textContent.trim()));
+  ok(BT.length === 1 && BT[0] === 'ادامه بده', 'جعبه فقط یک دکمه دارد: «ادامه بده»');
   await page.click('[data-k="disc-ok"]'); await page.waitForTimeout(1500);
   const R2 = await page.evaluate(() => ({ dlg: !!document.getElementById('hkPermDisc'), calls: window.__calls.slice() }));
   ok(R2.calls.length === 1 && !R2.dlg, 'با «ادامه» مجوزها (پیامک و اعلان) در یک درخواست خواسته می‌شود');

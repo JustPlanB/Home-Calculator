@@ -68,7 +68,7 @@ public class BankSmsPlugin extends Plugin {
       if(notifGranted() || getActivity()==null){ plog(getContext(),"skip-notif granted="+notifGranted()); permFinish(call); return; }
       new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable(){ public void run(){
         try{ plog(getContext(),"launch-notif"); requestPermissionForAlias("notif",call,"permDone"); }catch(Exception e){ plog(getContext(),"ERR notif-request "+e); permFinish(call); }
-      }},400);
+      }},250);
     }catch(Exception e){ permFinish(call); }
   }
   @PermissionCallback private void permDone(PluginCall call){ plog(getContext(),"notif-callback"); permFinish(call); }
