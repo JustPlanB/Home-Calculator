@@ -7,8 +7,8 @@
       return new Promise(function (resolve) {
         var B = hkBankSmsPlugin();
         if (!B || hkPermDiscShown()) { resolve(); return; }
-        /* بار اول: بعد از راهنما (راهنما خودش دوباره این را صدا می‌زند)؛ کسی که راه‌اندازی اولیه را گذرانده پنجره را نمی‌بیند */
-        try { if (localStorage.getItem(STORAGE_KEY + '_tourDone') !== '1' || localStorage.getItem(STORAGE_KEY + '_bankSetupDone') === '1') { resolve(); return; } } catch (eT) {}
+        /* بار اول: همان لحظهٔ باز شدن، پیش از راهنما (راهنما تا بسته شدن این پنجره شروع نمی‌شود)؛ کسی که راه‌اندازی اولیه را گذرانده پنجره را نمی‌بیند */
+        try { if (localStorage.getItem(STORAGE_KEY + '_bankSetupDone') === '1') { resolve(); return; } } catch (eT) {}
         var ov = document.createElement('div'); ov.id = 'hkPermDisc'; ov.className = 'modal-overlay open'; ov.style.cssText = 'z-index:900;display:flex;align-items:center;justify-content:center;';
         var box = document.createElement('div'); box.className = 'modal-box hk-prefs hk-pf'; ov.appendChild(box);
         box.innerHTML = '<div class="hk-pf-h"><div class="hk-prefs-t hk-pf-t">دسترسی‌هایی که نرم‌افزار می‌خواهد</div></div>' +

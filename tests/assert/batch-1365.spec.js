@@ -15,6 +15,7 @@ const allErrors = [];
   console.log('• راه‌اندازی بار اول');
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, timezoneId: 'Asia/Tehran' });
   await ctx.addInitScript(() => {
+    try { localStorage.setItem('hk_perm_disc_v1', '1'); } catch (e) {}
     if (sessionStorage.getItem('__seeded')) return; sessionStorage.setItem('__seeded', '1');
     const now = Date.now(), d = 86400000;
     window.__inbox = [
@@ -54,7 +55,7 @@ const allErrors = [];
 
   /* بدون اجازه/پلاگین: مسیر دستی، و «بعداً» */
   const ctxM = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
-  await ctxM.addInitScript(() => { ['tourDone', 'cardSwipeHintDone', 'recCleanupAsked'].forEach(k => localStorage.setItem('hesabKetabArchive_v5_' + k, '1')); });
+  await ctxM.addInitScript(() => { try { localStorage.setItem('hk_perm_disc_v1', '1'); } catch (e) {} ['tourDone', 'cardSwipeHintDone', 'recCleanupAsked'].forEach(k => localStorage.setItem('hesabKetabArchive_v5_' + k, '1')); });
   const pm = await ctxM.newPage(); pm.on('pageerror', e => allErrors.push(e.message));
   await pm.goto(INDEX); await pm.waitForTimeout(1800);
   const m1 = await pm.evaluate(async () => {
