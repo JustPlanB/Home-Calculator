@@ -42,7 +42,7 @@
         '<div class="hk-bulk-title">حساب‌هایت را پیدا کنیم</div>' +
         '<div class="hk-bulk-list" id="hkSetupList"><div class="hk-bulk-hint hk-setup-txt">' +
           (canRead ? '<div class="hk-setup-p">نرم‌افزار پیامک‌های بانکی را روی همین گوشی می‌خواند (جایی فرستاده نمی‌شود) و کارت‌ها و ماندهٔ هر کدام را پیدا می‌کند. تا «پیدا کن» را نزنید چیزی ساخته نمی‌شود.</div>' +
-                     '<div class="hk-setup-p">اگر الان «بعداً» را بزنید، هر وقت خواستید از این مسیر بروید: ' + HK_SETUP_PATH + '</div>'
+                     '<div class="hk-setup-p">اگر «بعداً» را بزنید، هر وقت خواستید می‌توانید از این مسیر به همین منو دسترسی پیدا کنید:<br>' + HK_SETUP_PATH + '</div>'
                    : '<div class="hk-setup-p">حساب‌هایتان را با نام و ماندهٔ فعلی اضافه کنید.</div>') +
         '</div></div>' +
         '<div class="hk-bulk-btns"><button type="button" class="hk-bulk-ok">' + (canRead ? 'پیدا کن' : 'افزودن حساب') + '</button><button type="button" class="hk-bulk-close">بعداً</button></div>' +
