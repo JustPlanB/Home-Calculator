@@ -35,10 +35,9 @@ const allErrors = [];
   await p.clock.setFixedTime(new Date('2026-10-29T09:10:00Z'));
   await p.goto(INDEX); await p.waitForTimeout(6000);
   const tourOn = await p.evaluate(() => !!document.getElementById('appTour'));
-  ok(tourOn, 'نصب تازه: اول راهنما');
-  if (tourOn) { await p.evaluate(() => document.querySelector('#appTour .tour-skip').click()); await p.waitForTimeout(1000); }
+  ok(!tourOn, 'نصب تازه (نسخهٔ بازار): اول «حساب‌هایت را پیدا کنیم»؛ راهنما بعد از تعیین حساب‌ها');
   const s1 = await p.evaluate(() => ({ open: !!document.getElementById('hkSetupOv'), title: (document.querySelector('#hkSetupOv .hk-bulk-title') || {}).textContent, sameBox: !!document.querySelector('#hkSetupOv.hk-bulk-ov .hk-bulk-box .hk-bulk-btns .hk-bulk-ok') }));
-  ok(s1.open && s1.title === 'حساب‌هایت را پیدا کنیم' && s1.sameBox, 'بعد از راهنما «حساب‌هایت را پیدا کنیم» با ظاهر پنجرهٔ ثبت گروهی');
+  ok(s1.open && s1.title === 'حساب‌هایت را پیدا کنیم' && s1.sameBox, '«حساب‌هایت را پیدا کنیم» با ظاهر پنجرهٔ ثبت گروهی');
   /* ۱.۳.۹۸: «پیدا کن» مستقیم «ثبت گروهی» را باز می‌کند (بازه همان‌جا)؛ تب‌های «از اول ماه / از امروز» برداشته شد */
   const s2 = await p.evaluate(async () => {
     const w = ms => new Promise(r => setTimeout(r, ms));

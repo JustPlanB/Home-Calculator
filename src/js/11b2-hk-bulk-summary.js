@@ -564,8 +564,7 @@
           localStorage.setItem(STORAGE_KEY + '_bankSetupDone', '1');
           return;
         }
-        /* ۱.۳.۶۵: بار اول: بعد از راهنما «حساب‌هایت را پیدا کنیم» (راهنما که تمام شود خودش باز می‌کند) */
-        if (localStorage.getItem(STORAGE_KEY + '_tourDone') !== '1') return;
+        /* نسخهٔ بازار: بعد از مجوزها مستقیم «حساب‌هایت را پیدا کنیم»؛ راهنما بعد از آن و در صفحهٔ اصلی نشان داده می‌شود */
       } catch (e) {}
       Promise.resolve().then(() => hkStoreFirstRunPerms()).catch(() => {}).then(() => setTimeout(() => {
         try { hkOpenSetup(); } catch (e) {}

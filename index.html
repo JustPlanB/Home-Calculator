@@ -10809,6 +10809,10 @@ html[data-theme="light"] {
     .hk-bulk-read { width: 100%; min-height: 40px; border: 0; border-radius: 9px; background: var(--accent, #08b5f5); color: #fff; font-family: inherit; font-weight: 700; margin-bottom: 10px; }
     .hk-bulk-list { flex: 1; overflow-y: auto; min-height: 60px; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
     .hk-bulk-hint { font-size: var(--hk-fs-label); line-height: 1.8; color: var(--muted, var(--hk-muted)); padding: 6px 2px; }
+    /* صفحهٔ «حساب‌هایت را پیدا کنیم»: همهٔ نوشته‌ها یک‌اندازه و درشت‌تر */
+    .hk-setup-txt { font-size: var(--hk-fs-body); line-height: 2; }
+    .hk-setup-txt .hk-setup-p + .hk-setup-p { margin-top: 10px; }
+    .hk-setup-txt b { color: var(--text); font-weight: 800; }
     .hk-bulk-folder { border: 1px solid var(--border, rgba(255,255,255,0.12)); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
     .hk-bulk-folder.on { border-color: #08b5f5; box-shadow: 0 0 0 1px rgba(8,181,245,0.45); }
     .hk-bulk-folder.pick .hk-bulk-dsel { outline: 1.5px solid #08b5f5; outline-offset: 1px; border-radius: 10px; }
@@ -25855,6 +25859,8 @@ async function openPdfPrintWindow(){
         tries++;
         if (tries > 600) { _tourPolling = false; return; }
         try { if (localStorage.getItem(APP_TOUR_KEY) === '1') { _tourPolling = false; return; } } catch (e0) {}
+        /* نسخهٔ بازار: راهنما تا تعیین حساب‌ها («حساب‌هایت را پیدا کنیم») صبر می‌کند و در صفحهٔ اصلی نشان داده می‌شود */
+        if (typeof HK_STORE !== 'undefined' && HK_STORE === true && typeof hkSetupNeeded === 'function' && hkSetupNeeded()) { stable = 0; setTimeout(tick, 500); return; }
         var card = document.querySelector('#homeCards .person-card'), panel = document.getElementById('panel-home'), ok = false;
         if (card && panel && panel.classList.contains('active') && !document.hidden && !document.body.classList.contains('card-reorder-mode')) {
           var r = card.getBoundingClientRect();
@@ -39089,8 +39095,8 @@ function confirmSmsEntry() {
         var box = document.createElement('div'); box.className = 'modal-box hk-prefs hk-pf'; ov.appendChild(box);
         box.innerHTML = '<div class="hk-pf-h"><div class="hk-prefs-t hk-pf-t">مجوزهای نرم‌افزار</div></div>' +
           '<div class="hk-pf-body">' +
-          '<div class="hk-pf-note"><b>پیامک:</b> فقط برای شناختن پیامک تراکنش بانکی و ثبت آن در دفتر شما. پیامک‌های رمز، کد تأیید و CVV2 هرگز خوانده یا ذخیره نمی‌شوند و هیچ پیامکی از گوشی بیرون نمی‌رود.</div>' +
-          '<div class="hk-pf-note"><b>اعلان:</b> برای خبر دادن تراکنش تازه و یادآورهایی که خودتان می‌سازید.</div>' +
+          '<div class="hk-pf-note"><b style="font-weight:800;color:var(--text)">پیامک:</b> فقط برای شناختن پیامک تراکنش بانکی و ثبت آن در دفتر شما. پیامک‌های رمز، کد تأیید و CVV2 هرگز خوانده یا ذخیره نمی‌شوند و هیچ پیامکی از گوشی بیرون نمی‌رود.</div>' +
+          '<div class="hk-pf-note"><b style="font-weight:800;color:var(--text)">اعلان:</b> برای خبر دادن تراکنش تازه و یادآورهایی که خودتان می‌سازید.</div>' +
           '<button type="button" class="hk-pf-go" data-k="disc-ok" style="display:block;width:100%;margin-top:14px;padding:13px;border:0;border-radius:14px;background:#08b5f5;color:#fff;font:inherit;font-weight:700;font-size:15px;">ادامه بده</button></div>';
         document.body.appendChild(ov);
         var done = function (yes) {
@@ -41462,8 +41468,7 @@ if (item.type === 'recurring') {
           localStorage.setItem(STORAGE_KEY + '_bankSetupDone', '1');
           return;
         }
-        /* ۱.۳.۶۵: بار اول: بعد از راهنما «حساب‌هایت را پیدا کنیم» (راهنما که تمام شود خودش باز می‌کند) */
-        if (localStorage.getItem(STORAGE_KEY + '_tourDone') !== '1') return;
+        /* نسخهٔ بازار: بعد از مجوزها مستقیم «حساب‌هایت را پیدا کنیم»؛ راهنما بعد از آن و در صفحهٔ اصلی نشان داده می‌شود */
       } catch (e) {}
       Promise.resolve().then(() => hkStoreFirstRunPerms()).catch(() => {}).then(() => setTimeout(() => {
         try { hkOpenSetup(); } catch (e) {}
@@ -41473,6 +41478,9 @@ if (item.type === 'recurring') {
        ظاهر همان پنجرهٔ ثبت گروهی (قاب، عنوان، کارت پوشه، باکس «حساب جدید»، دکمه‌ها). تا «پیدا کن» زده نشود هیچ حسابی ساخته نمی‌شود.
        ۱.۳.۹۸: «پیدا کن» مستقیم «ثبت گروهی» را باز می‌کند تا بازه همان‌جا انتخاب شود (تب‌های «از اول ماه / از امروز» برداشته شد).
        افزودن دستی حساب فقط وقتی پیامک خواندنی نیست (آیفون، بی‌اجازه). */
+    /* مسیر دقیق منو با فلش کوچک رو به منوی بعدی */
+    var HK_SETUP_ARR = '<svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true" style="vertical-align:middle;margin:0 5px"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    var HK_SETUP_PATH = '<b>منو</b>' + HK_SETUP_ARR + '<b>حساب‌ها و پیامک</b>' + HK_SETUP_ARR + '<b>ثبت تکی و گروهی پیامک‌ها</b>' + HK_SETUP_ARR + '<b>ثبت گروهی</b>';
     var HK_SETUP_DAYS = 90, HK_SETUP_STALE_DAYS = 30;
     function hkSetupNeeded() {
       try { return localStorage.getItem(STORAGE_KEY + '_bankSetupDone') !== '1' && !(selectedBankAccounts || []).length; } catch (e) { return false; }
@@ -41508,9 +41516,10 @@ if (item.type === 'recurring') {
       var ov = document.createElement('div'); ov.id = 'hkSetupOv'; ov.className = 'hk-bulk-ov';
       ov.innerHTML = '<div class="hk-bulk-box">' +
         '<div class="hk-bulk-title">حساب‌هایت را پیدا کنیم</div>' +
-        '<div class="hk-bulk-list" id="hkSetupList"><div class="hk-bulk-hint">' +
-          (canRead ? 'نرم‌افزار پیامک‌های بانکی را روی همین گوشی می‌خواند (جایی فرستاده نمی‌شود) و کارت‌ها و ماندهٔ هر کدام را پیدا می‌کند. تا «پیدا کن» را نزنید چیزی ساخته نمی‌شود.'
-                   : 'حساب‌هایتان را با نام و ماندهٔ فعلی اضافه کنید.') +
+        '<div class="hk-bulk-list" id="hkSetupList"><div class="hk-bulk-hint hk-setup-txt">' +
+          (canRead ? '<div class="hk-setup-p">نرم‌افزار پیامک‌های بانکی را روی همین گوشی می‌خواند (جایی فرستاده نمی‌شود) و کارت‌ها و ماندهٔ هر کدام را پیدا می‌کند. تا «پیدا کن» را نزنید چیزی ساخته نمی‌شود.</div>' +
+                     '<div class="hk-setup-p">اگر الان «بعداً» را بزنید، هر وقت خواستید از این مسیر بروید: ' + HK_SETUP_PATH + '</div>'
+                   : '<div class="hk-setup-p">حساب‌هایتان را با نام و ماندهٔ فعلی اضافه کنید.</div>') +
         '</div></div>' +
         '<div class="hk-bulk-btns"><button type="button" class="hk-bulk-ok">' + (canRead ? 'پیدا کن' : 'افزودن حساب') + '</button><button type="button" class="hk-bulk-close">بعداً</button></div>' +
       '</div>';

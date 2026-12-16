@@ -13,8 +13,8 @@
         var box = document.createElement('div'); box.className = 'modal-box hk-prefs hk-pf'; ov.appendChild(box);
         box.innerHTML = '<div class="hk-pf-h"><div class="hk-prefs-t hk-pf-t">مجوزهای نرم‌افزار</div></div>' +
           '<div class="hk-pf-body">' +
-          '<div class="hk-pf-note"><b>پیامک:</b> فقط برای شناختن پیامک تراکنش بانکی و ثبت آن در دفتر شما. پیامک‌های رمز، کد تأیید و CVV2 هرگز خوانده یا ذخیره نمی‌شوند و هیچ پیامکی از گوشی بیرون نمی‌رود.</div>' +
-          '<div class="hk-pf-note"><b>اعلان:</b> برای خبر دادن تراکنش تازه و یادآورهایی که خودتان می‌سازید.</div>' +
+          '<div class="hk-pf-note"><b style="font-weight:800;color:var(--text)">پیامک:</b> فقط برای شناختن پیامک تراکنش بانکی و ثبت آن در دفتر شما. پیامک‌های رمز، کد تأیید و CVV2 هرگز خوانده یا ذخیره نمی‌شوند و هیچ پیامکی از گوشی بیرون نمی‌رود.</div>' +
+          '<div class="hk-pf-note"><b style="font-weight:800;color:var(--text)">اعلان:</b> برای خبر دادن تراکنش تازه و یادآورهایی که خودتان می‌سازید.</div>' +
           '<button type="button" class="hk-pf-go" data-k="disc-ok" style="display:block;width:100%;margin-top:14px;padding:13px;border:0;border-radius:14px;background:#08b5f5;color:#fff;font:inherit;font-weight:700;font-size:15px;">ادامه بده</button></div>';
         document.body.appendChild(ov);
         var done = function (yes) {

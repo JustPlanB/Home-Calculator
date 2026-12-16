@@ -2,6 +2,9 @@
        ظاهر همان پنجرهٔ ثبت گروهی (قاب، عنوان، کارت پوشه، باکس «حساب جدید»، دکمه‌ها). تا «پیدا کن» زده نشود هیچ حسابی ساخته نمی‌شود.
        ۱.۳.۹۸: «پیدا کن» مستقیم «ثبت گروهی» را باز می‌کند تا بازه همان‌جا انتخاب شود (تب‌های «از اول ماه / از امروز» برداشته شد).
        افزودن دستی حساب فقط وقتی پیامک خواندنی نیست (آیفون، بی‌اجازه). */
+    /* مسیر دقیق منو با فلش کوچک رو به منوی بعدی */
+    var HK_SETUP_ARR = '<svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true" style="vertical-align:middle;margin:0 5px"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    var HK_SETUP_PATH = '<b>منو</b>' + HK_SETUP_ARR + '<b>حساب‌ها و پیامک</b>' + HK_SETUP_ARR + '<b>ثبت تکی و گروهی پیامک‌ها</b>' + HK_SETUP_ARR + '<b>ثبت گروهی</b>';
     var HK_SETUP_DAYS = 90, HK_SETUP_STALE_DAYS = 30;
     function hkSetupNeeded() {
       try { return localStorage.getItem(STORAGE_KEY + '_bankSetupDone') !== '1' && !(selectedBankAccounts || []).length; } catch (e) { return false; }
@@ -37,9 +40,10 @@
       var ov = document.createElement('div'); ov.id = 'hkSetupOv'; ov.className = 'hk-bulk-ov';
       ov.innerHTML = '<div class="hk-bulk-box">' +
         '<div class="hk-bulk-title">حساب‌هایت را پیدا کنیم</div>' +
-        '<div class="hk-bulk-list" id="hkSetupList"><div class="hk-bulk-hint">' +
-          (canRead ? 'نرم‌افزار پیامک‌های بانکی را روی همین گوشی می‌خواند (جایی فرستاده نمی‌شود) و کارت‌ها و ماندهٔ هر کدام را پیدا می‌کند. تا «پیدا کن» را نزنید چیزی ساخته نمی‌شود.'
-                   : 'حساب‌هایتان را با نام و ماندهٔ فعلی اضافه کنید.') +
+        '<div class="hk-bulk-list" id="hkSetupList"><div class="hk-bulk-hint hk-setup-txt">' +
+          (canRead ? '<div class="hk-setup-p">نرم‌افزار پیامک‌های بانکی را روی همین گوشی می‌خواند (جایی فرستاده نمی‌شود) و کارت‌ها و ماندهٔ هر کدام را پیدا می‌کند. تا «پیدا کن» را نزنید چیزی ساخته نمی‌شود.</div>' +
+                     '<div class="hk-setup-p">اگر الان «بعداً» را بزنید، هر وقت خواستید از این مسیر بروید: ' + HK_SETUP_PATH + '</div>'
+                   : '<div class="hk-setup-p">حساب‌هایتان را با نام و ماندهٔ فعلی اضافه کنید.</div>') +
         '</div></div>' +
         '<div class="hk-bulk-btns"><button type="button" class="hk-bulk-ok">' + (canRead ? 'پیدا کن' : 'افزودن حساب') + '</button><button type="button" class="hk-bulk-close">بعداً</button></div>' +
       '</div>';

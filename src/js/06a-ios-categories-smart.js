@@ -909,6 +909,8 @@
         tries++;
         if (tries > 600) { _tourPolling = false; return; }
         try { if (localStorage.getItem(APP_TOUR_KEY) === '1') { _tourPolling = false; return; } } catch (e0) {}
+        /* نسخهٔ بازار: راهنما تا تعیین حساب‌ها («حساب‌هایت را پیدا کنیم») صبر می‌کند و در صفحهٔ اصلی نشان داده می‌شود */
+        if (typeof HK_STORE !== 'undefined' && HK_STORE === true && typeof hkSetupNeeded === 'function' && hkSetupNeeded()) { stable = 0; setTimeout(tick, 500); return; }
         var card = document.querySelector('#homeCards .person-card'), panel = document.getElementById('panel-home'), ok = false;
         if (card && panel && panel.classList.contains('active') && !document.hidden && !document.body.classList.contains('card-reorder-mode')) {
           var r = card.getBoundingClientRect();
