@@ -12,14 +12,14 @@ function ok(c, m) { if (c) { passed++; console.log('  ✓ ' + m); } else { faile
     window.__calls = [];
     window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'android', Plugins: { BankSms: {
       requestPermission: async () => { window.__calls.push('req'); return { granted: true }; },
-      permStatus: async () => ({ sms: true, notif: true, smsRead: true, mic: true }),
+      permStatus: async () => ({ sms: false, notif: false, smsRead: false, mic: true }),
       getAllPending: async () => ({ items: [] }), getPendingSms: async () => ({ has: false }), cancelHandledNotifications: async () => ({}),
-      readInbox: async () => ({ items: [] })
+      readInbox: async () => { window.__calls.push('inbox'); return { items: [] }; }
     } } };
   });
   const page = await ctx.newPage(); page.on('pageerror', e => errs.push(e.message));
   await page.goto(INDEX);
-  await page.waitForTimeout(2500);
+  await page.waitForTimeout(7500);
   const R = await page.evaluate(() => ({ dlg: !!document.getElementById('hkPermDisc'), tour: !!document.querySelector('.tour-skip'), setup: !!document.getElementById('hkSetupOv'), calls: window.__calls.slice() }));
   ok(R.dlg && !R.tour && !R.setup && R.calls.length === 0, 'همان لحظهٔ باز شدن، پیش از راهنما، پنجرهٔ توضیح می‌آید و هنوز هیچ درخواستی نیست');
   const BT = await page.evaluate(() => Array.from(document.querySelectorAll('#hkPermDisc button')).map(b => b.textContent.trim()));

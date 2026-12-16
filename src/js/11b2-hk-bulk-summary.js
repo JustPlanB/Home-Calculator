@@ -270,7 +270,11 @@
         var fill = !localStorage.getItem(K), fx = !localStorage.getItem(K2);
         if (!fill && !fx) return;
         /* ۱.۳.۴۲: یک‌بار دیگر هم با اصلاح ساعت‌های خرابِ پیامک‌های چندبخشی */
-        hkBackfillTimes({ fix: fx }).then(function (n) { if (n >= 0) { try { localStorage.setItem(K, '1'); localStorage.setItem(K2, '1'); } catch (e) {} } });
+        /* نسخهٔ بازار: خواندن صندوق پیامک پنجرهٔ مجوز می‌سازد؛ فقط وقتی مجوز خواندن از قبل داده شده اجرا می‌شود (نصب تازه پیش از «ادامه بده» هیچ پنجره‌ای نمی‌گیرد) */
+        var runBackfill = function () { hkBackfillTimes({ fix: fx }).then(function (n) { if (n >= 0) { try { localStorage.setItem(K, '1'); localStorage.setItem(K2, '1'); } catch (e) {} } }); };
+        var Bp = hkBankSmsPlugin();
+        if (typeof HK_STORE !== 'undefined' && HK_STORE === true && Bp && typeof Bp.permStatus === 'function') { Bp.permStatus().then(function (r) { if (r && r.smsRead) runBackfill(); }).catch(function () {}); return; }
+        runBackfill();
       } catch (e) {}
     }, 5000);
     /* ===== ۱.۳.۳۷: برگرداندن همهٔ وصل‌های خودکار قسط (ثبت گروهی و ترمیم نسخه‌های ۱.۳.۲۸ تا ۱.۳.۳۶) =====
