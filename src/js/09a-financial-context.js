@@ -142,7 +142,8 @@
           return {
             id: s.id || ('s' + Math.random().toString(36).slice(2,9)),
             name: String(s.name || '').trim(),
-            highlightColor: s.highlightColor || PROJECT_HIGHLIGHT_PALETTE[idx % PROJECT_HIGHLIGHT_PALETTE.length].id
+            highlightColor: s.highlightColor || PROJECT_HIGHLIGHT_PALETTE[idx % PROJECT_HIGHLIGHT_PALETTE.length].id,
+            closed: s.closed ? true : undefined
           };
         }).filter(function(s){ return s && s.name; });
         // اطمینان از ذخیره رنگ برای تنخواه‌های قدیمی
@@ -187,7 +188,10 @@
         return;
       }
       box.innerHTML = '';
-      list.forEach(function(s) {
+      /* ۱.۴.۶۲: تنخواه‌های مختومه پایین فهرست، زیر سرتیتر خودشان */
+      var hkOpenL = list.filter(function (q) { return !q.closed; }), hkClosedL = list.filter(function (q) { return q.closed; });
+      hkOpenL.concat(hkClosedL).forEach(function(s, hkI) {
+        if (s.closed && hkI === hkOpenL.length) { var hd = document.createElement('div'); hd.className = 'project-closed-title'; hd.textContent = 'مختومه‌ها'; box.appendChild(hd); }
         var meta = getProjectHighlightMeta(s.highlightColor);
         var rep = { received: 0, totalExpense: 0 };
         try { rep = computeSubjectReport(s.id) || rep; } catch (eR) {}
@@ -196,7 +200,7 @@
         var net = deposits - expenses;
 
         var card = document.createElement('div');
-        card.className = 'project-card';
+        card.className = 'project-card' + (s.closed ? ' is-closed' : '');
         card.dataset.id = s.id;
         card.style.setProperty('--proj-accent', meta.accent);
         card.style.setProperty('--proj-bg', meta.bg);
@@ -220,6 +224,7 @@
         } else {
           status.textContent = 'تسویه';
         }
+        if (s.closed) { status.className = 'project-card-status'; status.textContent = 'مختومه'; }
         body.appendChild(status);
         card.appendChild(body);
 
@@ -253,8 +258,37 @@
           openProjectReportModal(s.id);
         };
 
+        /* ۱.۴.۶۲: لانگ‌پرس روی تنخواه: «مختومه شود» / «باز شود» */
+        try {
+          hkBindRowLongPress(card, function () {
+            hkAsk3('تنخواهٔ «' + (s.name || '') + '»', [{ v: 'tog', t: s.closed ? 'باز شود' : 'مختومه شود' }], function (v) { if (v === 'tog') hkToggleSubjectClosed(s.id); });
+          });
+        } catch (eLpS) {}
+
         box.appendChild(card);
       });
+    }
+    /* ۱.۴.۶۲: «تسویه شد» روی یک ردیف تنخواه (کامل): طلب/بدهی تنخواه همان لحظه کم/زیاد می‌شود */
+    function hkToggleTkSettled(row, subjectId) {
+      if (!row) return;
+      if (row.tkSettled) delete row.tkSettled; else row.tkSettled = true;
+      row.updatedAt = Date.now();
+      try { persistCurrent(); saveArchive(); scheduleSave(); } catch (eP) {}
+      showToast(row.tkSettled ? 'تسویه شد؛ ردیف می‌ماند ولی در طلب/بدهی تنخواه حساب نمی‌شود' : 'از حالت تسویه برگشت');
+      try { if (subjectId && document.getElementById('projectReportModal') && document.getElementById('projectReportModal').style.display === 'flex') openProjectReportModal(subjectId); } catch (e1) {}
+      try { renderSubjectsList(); } catch (e2) {}
+      try { renderAll(); } catch (e3) {}
+    }
+    function hkToggleSubjectClosed(id) {
+      var list = loadFinancialSubjects(), s = null;
+      for (var i = 0; i < list.length; i++) if (list[i].id === id) s = list[i];
+      if (!s) return;
+      if (s.closed) delete s.closed; else s.closed = true;
+      saveFinancialSubjects();
+      try { persistCurrent(); saveArchive(); scheduleSave(); } catch (eP) {}
+      showToast(s.closed ? 'تنخواه مختومه شد؛ ردیف‌ها می‌مانند ولی اثری ندارند' : 'تنخواه دوباره باز شد');
+      try { renderSubjectsList(); } catch (e1) {}
+      try { renderAll(); } catch (e2) {}
     }
     function addSubjectFromModal() {
       var inp = document.getElementById('subjectNewName');
@@ -589,13 +623,16 @@
         }
       } catch (e1) {}
     }
+    /* ۱.۴.۶۲: «مختومه شود» (روی تنخواه) و «تسویه شد» (روی یک ردیف تنخواه): ردیف‌ها می‌مانند ولی در طلب/بدهی و موجودی تنخواه حساب نمی‌شوند */
+    function hkSubjClosed(id) { try { var q = getSubjectById(id); return !!(q && q.closed); } catch (e) { return false; } }
+    function hkTkSettledRow(r) { return !!(r && r.tkSettled); }
     function computeSubjectReport(subjectId) {
       subjectId = (subjectId || '').trim();
       if (!subjectId || subjectId === 'personal') {
         return { received: 0, spentSubject: 0, spentPersonal: 0, totalExpense: 0, balance: 0, receivable: 0, totalCost: 0, rows: [] };
       }
       var received = 0, spentSubject = 0, spentPersonal = 0, totalExpense = 0;
-      var rows = [];
+      var rows = [], settledRows = [];
       var seen = Object.create(null);
       var curKey = periodKey(currentYear, currentMonth);
       iterAllPeriodData(function(pd, key) {
@@ -616,9 +653,11 @@
               var dedupe = tab + '|' + key + '|' + day + '|' + bank + '|' + amt + '|' + desc + '|' + (r.id || ri);
               if (seen[dedupe]) return;
               seen[dedupe] = true;
+              /* ۱.۴.۶۲: ردیف تسویه‌شده در جمع‌ها نیست؛ فقط در جدول (کم‌رنگ) دیده می‌شود تا بشود برگرداند */
+              if (hkTkSettledRow(r)) { settledRows.push({ tab: tab, amt: amt, desc: desc, key: key, bank: bank, day: day, time: r.time || '', settled: true, row: r }); return; }
               if (tab === 'income') {
                 received += amt;
-                rows.push({ tab: tab, amt: amt, desc: desc, key: key, bank: bank, day: day, time: r.time || '' });
+                rows.push({ tab: tab, amt: amt, desc: desc, key: key, bank: bank, day: day, time: r.time || '', row: r });
               } else {
                 totalExpense += amt;
                 var pAmt = Number(fc.projectAmount) || 0;
@@ -636,7 +675,7 @@
                 spentSubject += pAmt;
                 spentPersonal += aAmt;
                 // یک ردیف با مبلغ کامل تراکنش بانکی — نه دو ردیف allocation
-                rows.push({ tab: tab, amt: amt, desc: desc, key: key, bank: bank, day: day, time: r.time || '' });
+                rows.push({ tab: tab, amt: amt, desc: desc, key: key, bank: bank, day: day, time: r.time || '', row: r });
               }
             });
           });
@@ -650,7 +689,8 @@
         balance: received - spentSubject,
         receivable: spentPersonal,
         totalCost: totalExpense,
-        rows: rows
+        rows: rows,
+        settledRows: settledRows
       };
     }
     function refreshOpenProjectViews(preferSubjectId, opts) {
@@ -725,7 +765,8 @@
             '</tr></thead><tbody>';
           (list || []).forEach(function(r) {
             var fullDesc = r.desc || '—';
-            h += '<tr>' +
+            if (r.row) hkSetRef.push(r);
+            h += '<tr' + (r.row ? ' data-sref="' + (hkSetRef.length - 1) + '"' : '') + (r.settled ? ' class="tk-settled"' : '') + '>' +
               '<td class="proj-td-date">' + formatRowDate(r.key, r.day) + '</td>' +
               '<td class="proj-td-desc" data-full-desc="' + escapeHtml(fullDesc).replace(/"/g, '&quot;') + '">' +
                 '<span class="proj-desc-text">' + escapeHtml(fullDesc) + '</span></td>' +
@@ -738,8 +779,9 @@
         }
 
         /* ۱.۳.۶۸: به ترتیب تاریخ (اول ماه به آخر ماه، ماه‌های قبل بالاتر)، مثل بقیهٔ جدول‌ها */
-        var inRows = hkSortRowsByDate((rep.rows || []).filter(function(x){ return x.tab === 'income'; }));
-        var outRows = hkSortRowsByDate((rep.rows || []).filter(function(x){ return x.tab === 'expense'; }));
+        var inRows = hkSortRowsByDate((rep.rows || []).concat(rep.settledRows || []).filter(function(x){ return x.tab === 'income'; }));
+        var outRows = hkSortRowsByDate((rep.rows || []).concat(rep.settledRows || []).filter(function(x){ return x.tab === 'expense'; }));
+        var hkSetRef = [];
 
         body.innerHTML =
           '<div class="proj-summary">' +
@@ -750,6 +792,15 @@
           txTable(inRows, 'واریزی‌ها', 'proj-amt-in') +
           txTable(outRows, 'مخارج', 'proj-amt-out');
 
+        /* ۱.۴.۶۲: لانگ‌پرس روی ردیف تنخواه: «تسویه شد» (کامل) / «برگشت از تسویه»؛ ردیف‌ها می‌مانند */
+        try {
+          body.querySelectorAll('tr[data-sref]').forEach(function (tr) {
+            var o = hkSetRef[+tr.getAttribute('data-sref')]; if (!o || !o.row) return;
+            hkBindRowLongPress(tr, function () {
+              hkAsk3((o.desc || 'ردیف') + ' · ' + formatNum(o.amt), [{ v: 'tog', t: o.settled ? 'برگشت از تسویه' : 'تسویه شد' }], function (v) { if (v === 'tog') hkToggleTkSettled(o.row, sub.id); });
+            });
+          });
+        } catch (eLpR) {}
         try {
           body.querySelectorAll('.proj-td-desc').forEach(function(td) {
             td.addEventListener('click', function(ev) {
@@ -958,7 +1009,7 @@
             if (!sel) return;
             sel.innerHTML = '';
             var subjects = (typeof loadFinancialSubjects === 'function' ? loadFinancialSubjects() : []).filter(function(s) {
-              return s && s.id && s.id !== 'personal';
+              return s && s.id && s.id !== 'personal' && !s.closed;
             });
             if (!subjects.length) {
               var o0 = document.createElement('option');
@@ -1104,6 +1155,7 @@
     function projectTouchesAccounts(subjectId, accountSet, onlyKey) {
       subjectId = (subjectId || '').trim();
       if (!subjectId || subjectId === 'personal') return false;
+      if (hkSubjClosed(subjectId)) return false;
       if (!accountSet || typeof accountSet.has !== 'function' || accountSet.size === 0) return false;
       var seen = false;
       var curKey = (typeof periodKey === 'function' && typeof currentYear !== 'undefined')
@@ -1119,7 +1171,7 @@
               if (seen) return;
               (sec.rows || []).forEach(function(r) {
                 if (seen) return;
-                if (!r || (r.status || 'paid') !== 'paid') return;
+                if (!r || (r.status || 'paid') !== 'paid' || r.tkSettled) return;
                 var fc = (typeof rowFinancialContext === 'function') ? rowFinancialContext(r) : null;
                 if (!fc || fc.subjectId !== subjectId) return;
                 if (fc.classification !== 'third_party' && fc.accountType !== 'project') return;
@@ -1136,6 +1188,7 @@
 function projectMoneyOnAccounts(subjectId, accountSet, onlyKey) {
       subjectId = (subjectId || '').trim();
       if (!subjectId || subjectId === 'personal') return 0;
+      if (hkSubjClosed(subjectId)) return 0;
       if (!accountSet || typeof accountSet.has !== 'function') return 0;
       var total = 0;
       var seen = Object.create(null);
@@ -1147,7 +1200,7 @@ function projectMoneyOnAccounts(subjectId, accountSet, onlyKey) {
         ['income', 'expense'].forEach(function(tab) {
           ((pd[tab] && pd[tab].sections) || []).forEach(function(sec) {
             (sec.rows || []).forEach(function(r, ri) {
-              if (!r || (r.status || 'paid') !== 'paid') return;
+              if (!r || (r.status || 'paid') !== 'paid' || r.tkSettled) return;
               var fc = (typeof rowFinancialContext === 'function') ? rowFinancialContext(r) : null;
               if (!fc) return;
               if (fc.subjectId !== subjectId) return;
@@ -1192,6 +1245,7 @@ function getProjectBalance(subjectId) {
     function projectReceivableOnAccounts(subjectId, accountSet, onlyKey) {
       subjectId = (subjectId || '').trim();
       if (!subjectId || subjectId === 'personal') return 0;
+      if (hkSubjClosed(subjectId)) return 0;
       if (!accountSet || typeof accountSet.has !== 'function') return 0;
       var total = 0;
       var seen = Object.create(null);
@@ -1203,7 +1257,7 @@ function getProjectBalance(subjectId) {
           if (onlyKey && !hkKeyIn(key, onlyKey)) return;   /* یک ماه، یا «<=ماه» = از ابتدا تا همان ماه */
           ((pd.expense && pd.expense.sections) || []).forEach(function(sec) {
             (sec.rows || []).forEach(function(r, ri) {
-              if (!r || (r.status || 'paid') !== 'paid') return;
+              if (!r || (r.status || 'paid') !== 'paid' || r.tkSettled) return;
               var fc = (typeof rowFinancialContext === 'function') ? rowFinancialContext(r) : null;
               if (!fc) return;
               if (fc.subjectId !== subjectId) return;

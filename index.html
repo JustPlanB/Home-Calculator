@@ -2796,7 +2796,8 @@ html[data-theme="light"] {
       margin: 0 auto 14px auto;
       box-sizing: border-box !important;
       aspect-ratio: 1.62 / 1;
-      border-radius: 12px;
+      /* هم‌مرکز با کادرهای داخلی: گردی داخلی (۹) + فاصله از لبه (۸) */
+      border-radius: 17px;
       overflow: hidden;
       border: none !important;
       outline: none !important;
@@ -2823,7 +2824,6 @@ html[data-theme="light"] {
       border: 1px solid rgba(255,255,255,0.22) !important;
       box-shadow: none !important;
       outline: none !important;
-      border-radius: 5px !important;
     }
 
     .person-card::before,
@@ -12307,7 +12307,7 @@ button, input, select, textarea { font-family: inherit; }
     .hk-mi svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     html[data-theme="light"] .hk-mi { filter: saturate(1.15) brightness(0.86); }
     /* پروفایل */
-    .hk-mprof { flex-shrink: 0; display: flex; align-items: center; gap: 12px; margin: -2px 14px 10px; padding: 8px 10px; border-radius: 14px; background: var(--hk-mg-bg); }
+    .hk-mprof { flex-shrink: 0; display: flex; align-items: center; gap: 12px; margin: -2px 14px 10px; padding: 8px 10px; border-radius: 22px; background: var(--hk-mg-bg); }
     .hk-mprof.open { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
     .hk-mprof-av { width: 50px; height: 50px; flex: 0 0 50px; border-radius: 14px; border: none; padding: 0; cursor: pointer; position: relative; overflow: visible;
       background: linear-gradient(135deg, #2f7fb8, #1d4f78); color: #fff; font-family: inherit; font-weight: 700; font-size: 1.3rem; display: flex; align-items: center; justify-content: center; }
@@ -12695,7 +12695,7 @@ button, input, select, textarea { font-family: inherit; }
     #bankAccountsModal .hk-bank-add-row:last-child { border-bottom: none; }
     #bankAccountsModal .bank-custom-row { display: flex; align-items: center; gap: 8px; padding: 5px 4px; }
     #bankAccountsModal .hk-bank-custom-in { flex: 1; min-width: 0; height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg2, #1c1c1e); color: var(--text); font-family: inherit; font-size: 0.85rem; box-sizing: border-box; }
-    #bankAccountsModal .hk-bank-plus { width: 26px; height: 26px; padding: 0; border: none; border-radius: 7px; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    #bankAccountsModal .hk-bank-plus { width: 26px; height: 26px; padding: 0; border: none; border-radius: 11px; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
     #bankAccountsModal.hk-page .modal-box > .modal-btn.no { display: none !important; }
     /* ===== ۱.۴.۰: صفحهٔ قرض ===== */
     #featureSheet.hk-led-page .feature-sheet-body { -webkit-mask-image: none !important; mask-image: none !important; overflow: hidden !important; }
@@ -13163,6 +13163,15 @@ html[data-theme="light"] .ib-gonow { background: #dc2626; }
 
     /* ۱.۴.۵۷: هنگام تایپ، همهٔ انیمیشن‌های بی‌پایان صفحه می‌ایستند (هر فریمشان پردازندهٔ گوشی را از تایپ می‌گرفت)؛ با بستن صفحه‌کلید ادامه می‌دهند */
     html.hk-typing *, html.hk-typing *::before, html.hk-typing *::after { animation-play-state: paused !important; }
+
+/* ۱.۴.۶۲: دکمه‌های کوچک‌تر از ۴۰ پیکسل: ناحیهٔ لمس تا ۴۰ پیکسل بزرگ می‌شود، ظاهر عوض نمی‌شود (همان روش .hk-info-btn) */
+#menuSearchMic, .hk-bank-plus, .st-nav-b { position: relative; }
+#menuSearchMic::after, .hk-bank-plus::after, .st-nav-b::after { content: ''; position: absolute; inset: -7px; }
+
+/* ۱.۴.۶۲: تنخواه‌های مختومه (پایین فهرست) و ردیف تسویه‌شدهٔ تنخواه */
+.project-closed-title { margin: 14px 4px 6px; font-size: var(--hk-fs-label); font-weight: 700; color: var(--muted, var(--hk-muted)); }
+#subjectsList .project-card.is-closed { opacity: 0.55; }
+.proj-table tr.tk-settled { opacity: 0.5; }
     /* ===== ۱.۴.۲۴: دستیار هوشمند — استایل =====
        دکمهٔ دایره‌ای پایین-چپ صفحهٔ اصلی، آیکون حباب درخشان (بی‌زمینه)، و پنجرهٔ گفتگو با رنگ‌ها و فونت موجود. */
     .hk-asst-fab { position: fixed; right: 8px; top: calc(2px + env(safe-area-inset-top, 0px)); width: 44px; height: 44px; border: 0; background: transparent; box-shadow: none; z-index: 240; display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -14119,12 +14128,21 @@ html[data-theme="light"] .ib-gonow { background: #dc2626; }
         cssBg: p.solid
       };
     }
+    /* ۱.۴.۶۲: ردیف بی‌اثر در جمع‌ها: تنخواهٔ مختومه، یا حسابِ مسدودشده (پنهان) */
+    function hkRowInClosedSubject(r) {
+      try {
+        if (r && r.account && typeof hkAccHidden === 'function' && hkAccHidden(r.account)) return true;
+        var fc = r && r.financialContext, id = fc && fc.subjectId; return !!(id && id !== 'personal' && typeof hkSubjClosed === 'function' && hkSubjClosed(id));
+      } catch (e) { return false; }
+    }
     function sectionPaidUnpaidTotal(sec, opts) {
       opts = opts || {};
       let paid = 0, unpaid = 0;
       (sec.rows || []).forEach(r => {
         /* ۱.۳.۸۲: «جیب به جیب» (جابه‌جایی بین کارت‌های خود) در هیچ جمع درآمد/مخارج حساب نمی‌شود؛ فقط موجودی کارت‌ها */
         if (r && r.p2p && !opts.withP2P) return;
+        /* ۱.۴.۶۲: ردیف‌های تنخواهٔ مختومه در جمع درآمد/مخارج حساب نمی‌شوند (ردیف‌ها می‌مانند) */
+        if (r && hkRowInClosedSubject(r)) return;
         if (opts.personalIncomeOnly && typeof isPersonalIncomeRow === 'function' && !isPersonalIncomeRow(r)) return;
         /* مخارج تنخواه: فقط سهم پیش‌پرداخت شخصی روی موجودی شخصی اثر بگذارد */
         if (opts.personalExpenseOnly && r) {
@@ -15047,7 +15065,7 @@ html[data-theme="light"] .ib-gonow { background: #dc2626; }
 
     function sectionTotal(sec) {
       let t = 0;
-      sec.rows.forEach(r => { if (r && r.p2p) return; t += Number(r.amount) || 0; });
+      sec.rows.forEach(r => { if (r && r.p2p) return; if (r && hkRowInClosedSubject(r)) return; t += Number(r.amount) || 0; });
       return t;
     }
 
@@ -25501,6 +25519,7 @@ async function openPdfPrintWindow(){
           (sec && sec.rows || []).forEach(function(r) {
             if ((r.status || 'paid') !== 'paid') return;
             const acc0 = (r.account || '').trim();
+            if (acc0 && typeof hkAccHidden === 'function' && hkAccHidden(acc0)) return; /* ۱.۴.۶۲: حساب مسدود (پنهان) */
             /* ردیف‌های حسابِ حذف‌شده (کاربر «حذف حساب، نگه‌داشتن ردیف‌ها» را زده) در موجودی حساب نمی‌شوند */
             if (acc0 && typeof isLiveAccountLabel === 'function' && !isLiveAccountLabel(acc0)) return;
             const acc = acc0 || 'بدون حساب';
@@ -25523,6 +25542,7 @@ async function openPdfPrintWindow(){
         Object.keys(amap).forEach(function(k) { if (k && isLiveAccountLabel(k)) labels[k] = true; });
       } catch (eA) {}
       Object.keys(labels).forEach(function(lb) {
+        if (typeof hkAccHidden === 'function' && hkAccHidden(lb)) { delete map[lb]; return; } /* ۱.۴.۶۲ */
         map[lb] = (map[lb] || 0) + (getAccountOpeningBalance(lb) || 0);
       });
       return map;
@@ -25996,6 +26016,7 @@ async function openPdfPrintWindow(){
           (selectedBankAccounts || []).forEach(function(a) {
             if (!a) return;
             var lb = (typeof accountLabel === 'function') ? accountLabel(a) : (a.label || '');
+            if (lb && typeof hkAccHidden === 'function' && hkAccHidden(lb)) return; /* ۱.۴.۶۲: حساب مسدود پنهان */
             if (lb) allowed[lb] = true;
             if (a.bank) allowed[String(a.bank)] = true;
             if (a.name) allowed[String(a.name)] = true;
@@ -26698,7 +26719,7 @@ async function openPdfPrintWindow(){
           var pd = (key === periodKey(currentYear, currentMonth)) ? periodData : (archive && archive[key]);
           (((pd && pd.expense && pd.expense.sections) || [])).forEach(function (sec) {
             (sec.rows || []).forEach(function (r) {
-              if (!r || r.deletedAt || r.p2p || (r.status || 'paid') !== 'paid') return;
+              if (!r || r.deletedAt || r.p2p || (r.status || 'paid') !== 'paid' || hkRowInClosedSubject(r)) return;
               mSpent += Number(r.amount) || 0; /* ۱.۴.۵: خرج پرداخت‌شدهٔ کل ماه برای درصد ویجت کپسولی */
               if (dayNum(r) === t.d) spent += Number(r.amount) || 0;
             });
@@ -26756,7 +26777,7 @@ async function openPdfPrintWindow(){
           (kind === 'all' ? ['expense', 'income'] : [kind]).forEach(function (kd) {
           (((pd && pd[kd] && pd[kd].sections) || [])).forEach(function (sec) {
             (sec.rows || []).forEach(function (r, ix) {
-              if (!r || r.deletedAt || r.p2p) return;
+              if (!r || r.deletedAt || r.p2p || hkRowInClosedSubject(r)) return;
               var a = Number(r.amount) || 0;
               if (!(a > 0)) return;
               /* ۱.۳.۸۸: پرداخت‌نشده/دریافت‌نشده هم می‌آید (زرد در ویجت) */
@@ -33482,6 +33503,8 @@ container.innerHTML = '';
             canDelete: true,
             onDelete: () => { deleteRow(); },
             onEdit: () => { if (preApp) { lockedMsg(tdDesc); return; } hkOpenRowEdit({ row: row, tab: tab, title: title, sec: sec, num: hkRowNum(sec, idx), onSaved: sortAndRebuild, onAtt: markAtt }); },
+            onSettle: (() => { try { var fcS = (typeof rowFinancialContext === 'function') ? rowFinancialContext(row) : (row && row.financialContext); return fcS && (fcS.accountType === 'project' || fcS.classification === 'third_party') && fcS.subjectId && fcS.subjectId !== 'personal' ? (() => { hkToggleTkSettled(row, fcS.subjectId); }) : null; } catch (eS0) { return null; } })(),
+            settled: !!row.tkSettled,
             onNormal: row.reconGap ? () => { row.reconGap = false; row.updatedAt = Date.now(); tr.classList.remove('recon-gap'); try { persistCurrent(); } catch (eP) {} try { scheduleSave(); } catch (eS) {} } : null
           });
         });
@@ -34735,7 +34758,22 @@ container.innerHTML = '';
        نه در ثبت گروهی می‌آیند. برداشتن از فهرست = برگشت کامل. ===== */
     var HK_BLOCK_KEY = STORAGE_KEY + '_smsBlocked';
     function hkBlockedLoad() { try { var a = JSON.parse(localStorage.getItem(HK_BLOCK_KEY) || '[]'); return Array.isArray(a) ? a.filter(function (x) { return x && (x.d || (Array.isArray(x.s) && x.s.length)); }) : []; } catch (e) { return []; } }
-    function hkBlockedSave(a) { var ok = hkStorageSet(HK_BLOCK_KEY, JSON.stringify(a || [])); try { hkSyncNotifCats(); } catch (e) {} try { hkBlockedMenuBadge(); } catch (eB) {} return ok; }
+    function hkBlockedSave(a) { var ok = hkStorageSet(HK_BLOCK_KEY, JSON.stringify(a || [])); try { hkSyncNotifCats(); } catch (e) {} try { hkBlockedMenuBadge(); } catch (eB) {} try { hkHiddenRefresh(); } catch (eH) {} return ok; }
+    /* ۱.۴.۶۲: حساب مسدود = پنهان از مانده، ویجت، آمار و فهرست حساب‌ها؛ ردیف‌ها می‌مانند و با «برداشتن از مسدودها» همه‌چیز برمی‌گردد */
+    var _hkHidRaw = null, _hkHidSet = {};
+    function hkHiddenAccSet() {
+      var raw = ''; try { raw = localStorage.getItem(HK_BLOCK_KEY) || ''; } catch (e) {}
+      if (raw === _hkHidRaw) return _hkHidSet;
+      _hkHidRaw = raw; _hkHidSet = {};
+      try { (JSON.parse(raw || '[]') || []).forEach(function (x) { ((x && x.accts) || []).forEach(function (n) { n = String(n || '').trim(); if (n) _hkHidSet[n] = true; }); }); } catch (e2) {}
+      return _hkHidSet;
+    }
+    function hkAccHidden(name) { name = String(name || '').trim(); return !!name && hkHiddenAccSet()[name] === true; }
+    function hkHiddenRefresh() {
+      try { if (typeof renderAll === 'function') renderAll(); } catch (e1) {}
+      try { if (typeof updateHomeBalanceCircle === 'function') updateHomeBalanceCircle(); } catch (e2) {}
+      try { if (typeof renderHomeCards === 'function') renderHomeCards(); } catch (e3) {}
+    }
     /* ۱.۳.۹۹: تعداد حساب‌های مسدود در دایرهٔ قرمز کنار «حساب‌های مسدود شده» (مثل پیامک‌های نفهمیده) */
     function hkBlockedMenuBadge() {
       var btn = document.getElementById('menuBlockedBtn'); if (!btn) return;
@@ -34801,7 +34839,17 @@ container.innerHTML = '';
       var x = d ? { d: d, bank: bank || '', at: Date.now() } : { s: (opt.senders || []).filter(Boolean), bank: bank || '', nodig: !!opt.nodig, personal: !!opt.personal, at: Date.now() };
       if (!d && opt.pd) x.pd = String(opt.pd).replace(/[^0-9]/g, '');
       if (!x.d && !(x.s && x.s.length)) return false;
-      var L = hkBlockedLoad(), k = hkBlockKey(x); if (L.some(function (y) { return hkBlockKey(y) === k; })) return true;
+      var addAcc = (opt.accts || []).map(function (n) { return String(n || '').trim(); }).filter(Boolean);
+      if (addAcc.length) x.accts = addAcc;
+      var L = hkBlockedLoad(), k = hkBlockKey(x), ex = L.filter(function (y) { return hkBlockKey(y) === k; })[0];
+      if (ex) {
+        /* همین مسدود از قبل هست: فقط نام حساب‌های تازه به فهرست پنهان اضافه شود */
+        var cur = Array.isArray(ex.accts) ? ex.accts.slice() : [], add = false;
+        addAcc.forEach(function (n) { if (cur.indexOf(n) < 0) { cur.push(n); add = true; } });
+        if (!add) return true;
+        ex.accts = cur;
+        return hkBlockedSave(L);
+      }
       L.push(x);
       return hkBlockedSave(L);
     }
@@ -35333,7 +35381,8 @@ container.innerHTML = '';
           return {
             id: s.id || ('s' + Math.random().toString(36).slice(2,9)),
             name: String(s.name || '').trim(),
-            highlightColor: s.highlightColor || PROJECT_HIGHLIGHT_PALETTE[idx % PROJECT_HIGHLIGHT_PALETTE.length].id
+            highlightColor: s.highlightColor || PROJECT_HIGHLIGHT_PALETTE[idx % PROJECT_HIGHLIGHT_PALETTE.length].id,
+            closed: s.closed ? true : undefined
           };
         }).filter(function(s){ return s && s.name; });
         // اطمینان از ذخیره رنگ برای تنخواه‌های قدیمی
@@ -35378,7 +35427,10 @@ container.innerHTML = '';
         return;
       }
       box.innerHTML = '';
-      list.forEach(function(s) {
+      /* ۱.۴.۶۲: تنخواه‌های مختومه پایین فهرست، زیر سرتیتر خودشان */
+      var hkOpenL = list.filter(function (q) { return !q.closed; }), hkClosedL = list.filter(function (q) { return q.closed; });
+      hkOpenL.concat(hkClosedL).forEach(function(s, hkI) {
+        if (s.closed && hkI === hkOpenL.length) { var hd = document.createElement('div'); hd.className = 'project-closed-title'; hd.textContent = 'مختومه‌ها'; box.appendChild(hd); }
         var meta = getProjectHighlightMeta(s.highlightColor);
         var rep = { received: 0, totalExpense: 0 };
         try { rep = computeSubjectReport(s.id) || rep; } catch (eR) {}
@@ -35387,7 +35439,7 @@ container.innerHTML = '';
         var net = deposits - expenses;
 
         var card = document.createElement('div');
-        card.className = 'project-card';
+        card.className = 'project-card' + (s.closed ? ' is-closed' : '');
         card.dataset.id = s.id;
         card.style.setProperty('--proj-accent', meta.accent);
         card.style.setProperty('--proj-bg', meta.bg);
@@ -35411,6 +35463,7 @@ container.innerHTML = '';
         } else {
           status.textContent = 'تسویه';
         }
+        if (s.closed) { status.className = 'project-card-status'; status.textContent = 'مختومه'; }
         body.appendChild(status);
         card.appendChild(body);
 
@@ -35444,8 +35497,37 @@ container.innerHTML = '';
           openProjectReportModal(s.id);
         };
 
+        /* ۱.۴.۶۲: لانگ‌پرس روی تنخواه: «مختومه شود» / «باز شود» */
+        try {
+          hkBindRowLongPress(card, function () {
+            hkAsk3('تنخواهٔ «' + (s.name || '') + '»', [{ v: 'tog', t: s.closed ? 'باز شود' : 'مختومه شود' }], function (v) { if (v === 'tog') hkToggleSubjectClosed(s.id); });
+          });
+        } catch (eLpS) {}
+
         box.appendChild(card);
       });
+    }
+    /* ۱.۴.۶۲: «تسویه شد» روی یک ردیف تنخواه (کامل): طلب/بدهی تنخواه همان لحظه کم/زیاد می‌شود */
+    function hkToggleTkSettled(row, subjectId) {
+      if (!row) return;
+      if (row.tkSettled) delete row.tkSettled; else row.tkSettled = true;
+      row.updatedAt = Date.now();
+      try { persistCurrent(); saveArchive(); scheduleSave(); } catch (eP) {}
+      showToast(row.tkSettled ? 'تسویه شد؛ ردیف می‌ماند ولی در طلب/بدهی تنخواه حساب نمی‌شود' : 'از حالت تسویه برگشت');
+      try { if (subjectId && document.getElementById('projectReportModal') && document.getElementById('projectReportModal').style.display === 'flex') openProjectReportModal(subjectId); } catch (e1) {}
+      try { renderSubjectsList(); } catch (e2) {}
+      try { renderAll(); } catch (e3) {}
+    }
+    function hkToggleSubjectClosed(id) {
+      var list = loadFinancialSubjects(), s = null;
+      for (var i = 0; i < list.length; i++) if (list[i].id === id) s = list[i];
+      if (!s) return;
+      if (s.closed) delete s.closed; else s.closed = true;
+      saveFinancialSubjects();
+      try { persistCurrent(); saveArchive(); scheduleSave(); } catch (eP) {}
+      showToast(s.closed ? 'تنخواه مختومه شد؛ ردیف‌ها می‌مانند ولی اثری ندارند' : 'تنخواه دوباره باز شد');
+      try { renderSubjectsList(); } catch (e1) {}
+      try { renderAll(); } catch (e2) {}
     }
     function addSubjectFromModal() {
       var inp = document.getElementById('subjectNewName');
@@ -35780,13 +35862,16 @@ container.innerHTML = '';
         }
       } catch (e1) {}
     }
+    /* ۱.۴.۶۲: «مختومه شود» (روی تنخواه) و «تسویه شد» (روی یک ردیف تنخواه): ردیف‌ها می‌مانند ولی در طلب/بدهی و موجودی تنخواه حساب نمی‌شوند */
+    function hkSubjClosed(id) { try { var q = getSubjectById(id); return !!(q && q.closed); } catch (e) { return false; } }
+    function hkTkSettledRow(r) { return !!(r && r.tkSettled); }
     function computeSubjectReport(subjectId) {
       subjectId = (subjectId || '').trim();
       if (!subjectId || subjectId === 'personal') {
         return { received: 0, spentSubject: 0, spentPersonal: 0, totalExpense: 0, balance: 0, receivable: 0, totalCost: 0, rows: [] };
       }
       var received = 0, spentSubject = 0, spentPersonal = 0, totalExpense = 0;
-      var rows = [];
+      var rows = [], settledRows = [];
       var seen = Object.create(null);
       var curKey = periodKey(currentYear, currentMonth);
       iterAllPeriodData(function(pd, key) {
@@ -35807,9 +35892,11 @@ container.innerHTML = '';
               var dedupe = tab + '|' + key + '|' + day + '|' + bank + '|' + amt + '|' + desc + '|' + (r.id || ri);
               if (seen[dedupe]) return;
               seen[dedupe] = true;
+              /* ۱.۴.۶۲: ردیف تسویه‌شده در جمع‌ها نیست؛ فقط در جدول (کم‌رنگ) دیده می‌شود تا بشود برگرداند */
+              if (hkTkSettledRow(r)) { settledRows.push({ tab: tab, amt: amt, desc: desc, key: key, bank: bank, day: day, time: r.time || '', settled: true, row: r }); return; }
               if (tab === 'income') {
                 received += amt;
-                rows.push({ tab: tab, amt: amt, desc: desc, key: key, bank: bank, day: day, time: r.time || '' });
+                rows.push({ tab: tab, amt: amt, desc: desc, key: key, bank: bank, day: day, time: r.time || '', row: r });
               } else {
                 totalExpense += amt;
                 var pAmt = Number(fc.projectAmount) || 0;
@@ -35827,7 +35914,7 @@ container.innerHTML = '';
                 spentSubject += pAmt;
                 spentPersonal += aAmt;
                 // یک ردیف با مبلغ کامل تراکنش بانکی — نه دو ردیف allocation
-                rows.push({ tab: tab, amt: amt, desc: desc, key: key, bank: bank, day: day, time: r.time || '' });
+                rows.push({ tab: tab, amt: amt, desc: desc, key: key, bank: bank, day: day, time: r.time || '', row: r });
               }
             });
           });
@@ -35841,7 +35928,8 @@ container.innerHTML = '';
         balance: received - spentSubject,
         receivable: spentPersonal,
         totalCost: totalExpense,
-        rows: rows
+        rows: rows,
+        settledRows: settledRows
       };
     }
     function refreshOpenProjectViews(preferSubjectId, opts) {
@@ -35916,7 +36004,8 @@ container.innerHTML = '';
             '</tr></thead><tbody>';
           (list || []).forEach(function(r) {
             var fullDesc = r.desc || '—';
-            h += '<tr>' +
+            if (r.row) hkSetRef.push(r);
+            h += '<tr' + (r.row ? ' data-sref="' + (hkSetRef.length - 1) + '"' : '') + (r.settled ? ' class="tk-settled"' : '') + '>' +
               '<td class="proj-td-date">' + formatRowDate(r.key, r.day) + '</td>' +
               '<td class="proj-td-desc" data-full-desc="' + escapeHtml(fullDesc).replace(/"/g, '&quot;') + '">' +
                 '<span class="proj-desc-text">' + escapeHtml(fullDesc) + '</span></td>' +
@@ -35929,8 +36018,9 @@ container.innerHTML = '';
         }
 
         /* ۱.۳.۶۸: به ترتیب تاریخ (اول ماه به آخر ماه، ماه‌های قبل بالاتر)، مثل بقیهٔ جدول‌ها */
-        var inRows = hkSortRowsByDate((rep.rows || []).filter(function(x){ return x.tab === 'income'; }));
-        var outRows = hkSortRowsByDate((rep.rows || []).filter(function(x){ return x.tab === 'expense'; }));
+        var inRows = hkSortRowsByDate((rep.rows || []).concat(rep.settledRows || []).filter(function(x){ return x.tab === 'income'; }));
+        var outRows = hkSortRowsByDate((rep.rows || []).concat(rep.settledRows || []).filter(function(x){ return x.tab === 'expense'; }));
+        var hkSetRef = [];
 
         body.innerHTML =
           '<div class="proj-summary">' +
@@ -35941,6 +36031,15 @@ container.innerHTML = '';
           txTable(inRows, 'واریزی‌ها', 'proj-amt-in') +
           txTable(outRows, 'مخارج', 'proj-amt-out');
 
+        /* ۱.۴.۶۲: لانگ‌پرس روی ردیف تنخواه: «تسویه شد» (کامل) / «برگشت از تسویه»؛ ردیف‌ها می‌مانند */
+        try {
+          body.querySelectorAll('tr[data-sref]').forEach(function (tr) {
+            var o = hkSetRef[+tr.getAttribute('data-sref')]; if (!o || !o.row) return;
+            hkBindRowLongPress(tr, function () {
+              hkAsk3((o.desc || 'ردیف') + ' · ' + formatNum(o.amt), [{ v: 'tog', t: o.settled ? 'برگشت از تسویه' : 'تسویه شد' }], function (v) { if (v === 'tog') hkToggleTkSettled(o.row, sub.id); });
+            });
+          });
+        } catch (eLpR) {}
         try {
           body.querySelectorAll('.proj-td-desc').forEach(function(td) {
             td.addEventListener('click', function(ev) {
@@ -36149,7 +36248,7 @@ container.innerHTML = '';
             if (!sel) return;
             sel.innerHTML = '';
             var subjects = (typeof loadFinancialSubjects === 'function' ? loadFinancialSubjects() : []).filter(function(s) {
-              return s && s.id && s.id !== 'personal';
+              return s && s.id && s.id !== 'personal' && !s.closed;
             });
             if (!subjects.length) {
               var o0 = document.createElement('option');
@@ -36295,6 +36394,7 @@ container.innerHTML = '';
     function projectTouchesAccounts(subjectId, accountSet, onlyKey) {
       subjectId = (subjectId || '').trim();
       if (!subjectId || subjectId === 'personal') return false;
+      if (hkSubjClosed(subjectId)) return false;
       if (!accountSet || typeof accountSet.has !== 'function' || accountSet.size === 0) return false;
       var seen = false;
       var curKey = (typeof periodKey === 'function' && typeof currentYear !== 'undefined')
@@ -36310,7 +36410,7 @@ container.innerHTML = '';
               if (seen) return;
               (sec.rows || []).forEach(function(r) {
                 if (seen) return;
-                if (!r || (r.status || 'paid') !== 'paid') return;
+                if (!r || (r.status || 'paid') !== 'paid' || r.tkSettled) return;
                 var fc = (typeof rowFinancialContext === 'function') ? rowFinancialContext(r) : null;
                 if (!fc || fc.subjectId !== subjectId) return;
                 if (fc.classification !== 'third_party' && fc.accountType !== 'project') return;
@@ -36327,6 +36427,7 @@ container.innerHTML = '';
 function projectMoneyOnAccounts(subjectId, accountSet, onlyKey) {
       subjectId = (subjectId || '').trim();
       if (!subjectId || subjectId === 'personal') return 0;
+      if (hkSubjClosed(subjectId)) return 0;
       if (!accountSet || typeof accountSet.has !== 'function') return 0;
       var total = 0;
       var seen = Object.create(null);
@@ -36338,7 +36439,7 @@ function projectMoneyOnAccounts(subjectId, accountSet, onlyKey) {
         ['income', 'expense'].forEach(function(tab) {
           ((pd[tab] && pd[tab].sections) || []).forEach(function(sec) {
             (sec.rows || []).forEach(function(r, ri) {
-              if (!r || (r.status || 'paid') !== 'paid') return;
+              if (!r || (r.status || 'paid') !== 'paid' || r.tkSettled) return;
               var fc = (typeof rowFinancialContext === 'function') ? rowFinancialContext(r) : null;
               if (!fc) return;
               if (fc.subjectId !== subjectId) return;
@@ -36383,6 +36484,7 @@ function getProjectBalance(subjectId) {
     function projectReceivableOnAccounts(subjectId, accountSet, onlyKey) {
       subjectId = (subjectId || '').trim();
       if (!subjectId || subjectId === 'personal') return 0;
+      if (hkSubjClosed(subjectId)) return 0;
       if (!accountSet || typeof accountSet.has !== 'function') return 0;
       var total = 0;
       var seen = Object.create(null);
@@ -36394,7 +36496,7 @@ function getProjectBalance(subjectId) {
           if (onlyKey && !hkKeyIn(key, onlyKey)) return;   /* یک ماه، یا «<=ماه» = از ابتدا تا همان ماه */
           ((pd.expense && pd.expense.sections) || []).forEach(function(sec) {
             (sec.rows || []).forEach(function(r, ri) {
-              if (!r || (r.status || 'paid') !== 'paid') return;
+              if (!r || (r.status || 'paid') !== 'paid' || r.tkSettled) return;
               var fc = (typeof rowFinancialContext === 'function') ? rowFinancialContext(r) : null;
               if (!fc) return;
               if (fc.subjectId !== subjectId) return;
@@ -42592,7 +42694,7 @@ if (item.type === 'recurring') {
           } else {
             grpF.forEach(function (f) {
               var e0 = blkEntry(f);
-              hkBlockAccount(f.acc4 && !f.personal ? f.acc4 : '', f.personal ? 'پیامک شخصی' + (f.bank && f.bank !== 'بانک نامشخص' ? ' · ' + f.bank : '') : f.bank, { senders: e0.s, pd: e0.pd, nodig: !f.acc4 && !f.personal, personal: !!f.personal });
+              hkBlockAccount(f.acc4 && !f.personal ? f.acc4 : '', f.personal ? 'پیامک شخصی' + (f.bank && f.bank !== 'بانک نامشخص' ? ' · ' + f.bank : '') : f.bank, { senders: e0.s, pd: e0.pd, nodig: !f.acc4 && !f.personal, personal: !!f.personal, accts: f.account ? [f.account] : [] });
               /* ۱.۴.۰: تراکنش‌های همین پوشه (که حالا نادیده گرفته می‌شوند) در اطلاعات حساب مسدود می‌مانند */
               try { (f.all || f.inRange || []).forEach(function (r) { if (r && r.body) hkBlockedNoteHit(e0, r.body, { ts: r.ts, amount: r.amount, type: r.type }); }); } catch (eNh) {}
               f._blocked = true;
@@ -43485,6 +43587,30 @@ if (item.type === 'recurring') {
     var HK_SETUP_DAYS = 90, HK_SETUP_STALE_DAYS = 30;
     function hkSetupNeeded() {
       try { return localStorage.getItem(STORAGE_KEY + '_bankSetupDone') !== '1' && !(selectedBankAccounts || []).length; } catch (e) { return false; }
+    }
+    /* ۱.۴.۶۲: ردیف «موجودی اولیه» در درآمد امروز برای کارت تازه (اولین کارت درآمد همان ماه) */
+    function hkAddOpeningIncomeRow(accName, amount) {
+      try {
+        var t = getTodayPersian(), pk = periodKey(t.y, t.m), pd = null;
+        if (pk === periodKey(currentYear, currentMonth) && periodData) pd = periodData;
+        else pd = ensurePeriodInArchive(pk);
+        if (!pd || !pd.income) return false;
+        if (!Array.isArray(pd.income.sections)) pd.income.sections = [];
+        var sec = pd.income.sections[0];
+        if (!sec) { var nid = pd.income.nextId || 1; sec = { id: 's' + nid, title: '', color: tabAccentColor('income'), collapsed: false, rows: [] }; pd.income.sections.push(sec); pd.income.nextId = nid + 1; }
+        if (!Array.isArray(sec.rows)) sec.rows = [];
+        var row = emptyRow('income');
+        row.day = String(t.d); row.desc = 'موجودی اولیه'; row.amount = amount; row.status = 'paid'; row.account = accName;
+        row.createdAt = Date.now(); row.updatedAt = row.createdAt;
+        try { if (typeof stampRowOwner === 'function') stampRowOwner(row); } catch (eS) {}
+        var ei = sec.rows.findIndex(function (x) { return x && !x.desc && !x.amount && !x.day && !x.fromPlanId; });
+        if (ei >= 0) sec.rows.splice(ei, 1);
+        sec.rows.push(row);
+        sec.rows.sort(function (a, b) { return (parseInt(a.day, 10) || 99) - (parseInt(b.day, 10) || 99) || hkTimeCmp(a, b); });
+        try { persistCurrent(); saveArchive(); scheduleSave(); } catch (eP) {}
+        try { renderAll(); } catch (eR) {}
+        return true;
+      } catch (e) { return false; }
     }
     function hkSetupFinish() { try { localStorage.setItem(STORAGE_KEY + '_bankSetupDone', '1'); } catch (e) {} }
     function hkSetupDetect(items) {
@@ -44421,11 +44547,13 @@ if (item.type === 'recurring') {
           if (editor._smsNeedPick && !editor._smsPick) { showToast('کارت این حساب را انتخاب کنید'); return; }
           if (editor._smsPick && editor._smsPick.acc4) { try { smsAccountBankMap['L4:' + editor._smsPick.acc4] = name; saveSmsAccountBankMap(); } catch (eMp) {} }
           var _tNew = getTodayPersian();
+          /* ۱.۴.۶۲: موجودی کارت تازه = یک ردیف «موجودی اولیه» در درآمد (در جمع درآمد حساب می‌شود)؛ موجودی اولیهٔ خود حساب صفر می‌ماند تا دو بار شمرده نشود */
+          var _obRow = Number(openingBalance) > 0 && hkAddOpeningIncomeRow(name, Number(openingBalance));
           selectedBankAccounts.push({
             id: 'ba_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
             bank: bankName,
             label: name,
-            openingBalance: openingBalance,
+            openingBalance: _obRow ? 0 : openingBalance,
             createdAt: { y: _tNew.y, m: _tNew.m, d: _tNew.d }
           });
         }
@@ -49030,7 +49158,7 @@ function openProjectRowPicker(secId) {
       var projects = [];
       try {
         projects = (typeof loadFinancialSubjects === 'function' ? loadFinancialSubjects() : []).filter(function(s) {
-          return s && s.id && s.id !== 'personal';
+          return s && s.id && s.id !== 'personal' && !s.closed;
         });
       } catch (e) { projects = []; }
       if (!projects.length) {
@@ -53593,7 +53721,7 @@ function openProjectRowPicker(secId) {
       var sel = document.getElementById('balanceSearchProj');
       if (!sel) return;
       var keep = sel.value, html = '<option value="">ندارد</option>';
-      (loadFinancialSubjects() || []).forEach(function (s) { if (s && s.id && s.id !== 'personal') html += '<option value="' + escapeHtml(s.id) + '">' + escapeHtml(s.name) + '</option>'; });
+      (loadFinancialSubjects() || []).forEach(function (s) { if (s && s.id && s.id !== 'personal' && !s.closed) html += '<option value="' + escapeHtml(s.id) + '">' + escapeHtml(s.name) + '</option>'; });
       if (sel._bsHtml !== html) {
         sel.innerHTML = html; sel._bsHtml = html;
         sel.value = [].some.call(sel.options, function (o) { return o.value === keep; }) ? keep : '';

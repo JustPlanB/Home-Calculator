@@ -379,7 +379,7 @@
       var sel = document.getElementById('balanceSearchProj');
       if (!sel) return;
       var keep = sel.value, html = '<option value="">ندارد</option>';
-      (loadFinancialSubjects() || []).forEach(function (s) { if (s && s.id && s.id !== 'personal') html += '<option value="' + escapeHtml(s.id) + '">' + escapeHtml(s.name) + '</option>'; });
+      (loadFinancialSubjects() || []).forEach(function (s) { if (s && s.id && s.id !== 'personal' && !s.closed) html += '<option value="' + escapeHtml(s.id) + '">' + escapeHtml(s.name) + '</option>'; });
       if (sel._bsHtml !== html) {
         sel.innerHTML = html; sel._bsHtml = html;
         sel.value = [].some.call(sel.options, function (o) { return o.value === keep; }) ? keep : '';

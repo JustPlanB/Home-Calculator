@@ -157,7 +157,7 @@ function openProjectRowPicker(secId) {
       var projects = [];
       try {
         projects = (typeof loadFinancialSubjects === 'function' ? loadFinancialSubjects() : []).filter(function(s) {
-          return s && s.id && s.id !== 'personal';
+          return s && s.id && s.id !== 'personal' && !s.closed;
         });
       } catch (e) { projects = []; }
       if (!projects.length) {

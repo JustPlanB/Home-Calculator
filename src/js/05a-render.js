@@ -684,6 +684,7 @@
           (sec && sec.rows || []).forEach(function(r) {
             if ((r.status || 'paid') !== 'paid') return;
             const acc0 = (r.account || '').trim();
+            if (acc0 && typeof hkAccHidden === 'function' && hkAccHidden(acc0)) return; /* ۱.۴.۶۲: حساب مسدود (پنهان) */
             /* ردیف‌های حسابِ حذف‌شده (کاربر «حذف حساب، نگه‌داشتن ردیف‌ها» را زده) در موجودی حساب نمی‌شوند */
             if (acc0 && typeof isLiveAccountLabel === 'function' && !isLiveAccountLabel(acc0)) return;
             const acc = acc0 || 'بدون حساب';
@@ -706,6 +707,7 @@
         Object.keys(amap).forEach(function(k) { if (k && isLiveAccountLabel(k)) labels[k] = true; });
       } catch (eA) {}
       Object.keys(labels).forEach(function(lb) {
+        if (typeof hkAccHidden === 'function' && hkAccHidden(lb)) { delete map[lb]; return; } /* ۱.۴.۶۲ */
         map[lb] = (map[lb] || 0) + (getAccountOpeningBalance(lb) || 0);
       });
       return map;
