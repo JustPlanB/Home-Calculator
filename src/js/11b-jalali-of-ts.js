@@ -501,7 +501,7 @@
           } else {
             grpF.forEach(function (f) {
               var e0 = blkEntry(f);
-              hkBlockAccount(f.acc4 && !f.personal ? f.acc4 : '', f.personal ? 'پیامک شخصی' + (f.bank && f.bank !== 'بانک نامشخص' ? ' · ' + f.bank : '') : f.bank, { senders: e0.s, pd: e0.pd, nodig: !f.acc4 && !f.personal, personal: !!f.personal });
+              hkBlockAccount(f.acc4 && !f.personal ? f.acc4 : '', f.personal ? 'پیامک شخصی' + (f.bank && f.bank !== 'بانک نامشخص' ? ' · ' + f.bank : '') : f.bank, { senders: e0.s, pd: e0.pd, nodig: !f.acc4 && !f.personal, personal: !!f.personal, accts: f.account ? [f.account] : [] });
               /* ۱.۴.۰: تراکنش‌های همین پوشه (که حالا نادیده گرفته می‌شوند) در اطلاعات حساب مسدود می‌مانند */
               try { (f.all || f.inRange || []).forEach(function (r) { if (r && r.body) hkBlockedNoteHit(e0, r.body, { ts: r.ts, amount: r.amount, type: r.type }); }); } catch (eNh) {}
               f._blocked = true;

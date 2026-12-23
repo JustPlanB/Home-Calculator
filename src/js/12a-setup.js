@@ -9,6 +9,30 @@
     function hkSetupNeeded() {
       try { return localStorage.getItem(STORAGE_KEY + '_bankSetupDone') !== '1' && !(selectedBankAccounts || []).length; } catch (e) { return false; }
     }
+    /* ۱.۴.۶۲: ردیف «موجودی اولیه» در درآمد امروز برای کارت تازه (اولین کارت درآمد همان ماه) */
+    function hkAddOpeningIncomeRow(accName, amount) {
+      try {
+        var t = getTodayPersian(), pk = periodKey(t.y, t.m), pd = null;
+        if (pk === periodKey(currentYear, currentMonth) && periodData) pd = periodData;
+        else pd = ensurePeriodInArchive(pk);
+        if (!pd || !pd.income) return false;
+        if (!Array.isArray(pd.income.sections)) pd.income.sections = [];
+        var sec = pd.income.sections[0];
+        if (!sec) { var nid = pd.income.nextId || 1; sec = { id: 's' + nid, title: '', color: tabAccentColor('income'), collapsed: false, rows: [] }; pd.income.sections.push(sec); pd.income.nextId = nid + 1; }
+        if (!Array.isArray(sec.rows)) sec.rows = [];
+        var row = emptyRow('income');
+        row.day = String(t.d); row.desc = 'موجودی اولیه'; row.amount = amount; row.status = 'paid'; row.account = accName;
+        row.createdAt = Date.now(); row.updatedAt = row.createdAt;
+        try { if (typeof stampRowOwner === 'function') stampRowOwner(row); } catch (eS) {}
+        var ei = sec.rows.findIndex(function (x) { return x && !x.desc && !x.amount && !x.day && !x.fromPlanId; });
+        if (ei >= 0) sec.rows.splice(ei, 1);
+        sec.rows.push(row);
+        sec.rows.sort(function (a, b) { return (parseInt(a.day, 10) || 99) - (parseInt(b.day, 10) || 99) || hkTimeCmp(a, b); });
+        try { persistCurrent(); saveArchive(); scheduleSave(); } catch (eP) {}
+        try { renderAll(); } catch (eR) {}
+        return true;
+      } catch (e) { return false; }
+    }
     function hkSetupFinish() { try { localStorage.setItem(STORAGE_KEY + '_bankSetupDone', '1'); } catch (e) {} }
     function hkSetupDetect(items) {
       var map = {}, now = Date.now(), seen = {}, bctx = hkInboxBankCtx(items);
@@ -945,11 +969,13 @@
           if (editor._smsNeedPick && !editor._smsPick) { showToast('کارت این حساب را انتخاب کنید'); return; }
           if (editor._smsPick && editor._smsPick.acc4) { try { smsAccountBankMap['L4:' + editor._smsPick.acc4] = name; saveSmsAccountBankMap(); } catch (eMp) {} }
           var _tNew = getTodayPersian();
+          /* ۱.۴.۶۲: موجودی کارت تازه = یک ردیف «موجودی اولیه» در درآمد (در جمع درآمد حساب می‌شود)؛ موجودی اولیهٔ خود حساب صفر می‌ماند تا دو بار شمرده نشود */
+          var _obRow = Number(openingBalance) > 0 && hkAddOpeningIncomeRow(name, Number(openingBalance));
           selectedBankAccounts.push({
             id: 'ba_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
             bank: bankName,
             label: name,
-            openingBalance: openingBalance,
+            openingBalance: _obRow ? 0 : openingBalance,
             createdAt: { y: _tNew.y, m: _tNew.m, d: _tNew.d }
           });
         }

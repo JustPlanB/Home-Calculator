@@ -640,7 +640,22 @@
        نه در ثبت گروهی می‌آیند. برداشتن از فهرست = برگشت کامل. ===== */
     var HK_BLOCK_KEY = STORAGE_KEY + '_smsBlocked';
     function hkBlockedLoad() { try { var a = JSON.parse(localStorage.getItem(HK_BLOCK_KEY) || '[]'); return Array.isArray(a) ? a.filter(function (x) { return x && (x.d || (Array.isArray(x.s) && x.s.length)); }) : []; } catch (e) { return []; } }
-    function hkBlockedSave(a) { var ok = hkStorageSet(HK_BLOCK_KEY, JSON.stringify(a || [])); try { hkSyncNotifCats(); } catch (e) {} try { hkBlockedMenuBadge(); } catch (eB) {} return ok; }
+    function hkBlockedSave(a) { var ok = hkStorageSet(HK_BLOCK_KEY, JSON.stringify(a || [])); try { hkSyncNotifCats(); } catch (e) {} try { hkBlockedMenuBadge(); } catch (eB) {} try { hkHiddenRefresh(); } catch (eH) {} return ok; }
+    /* ۱.۴.۶۲: حساب مسدود = پنهان از مانده، ویجت، آمار و فهرست حساب‌ها؛ ردیف‌ها می‌مانند و با «برداشتن از مسدودها» همه‌چیز برمی‌گردد */
+    var _hkHidRaw = null, _hkHidSet = {};
+    function hkHiddenAccSet() {
+      var raw = ''; try { raw = localStorage.getItem(HK_BLOCK_KEY) || ''; } catch (e) {}
+      if (raw === _hkHidRaw) return _hkHidSet;
+      _hkHidRaw = raw; _hkHidSet = {};
+      try { (JSON.parse(raw || '[]') || []).forEach(function (x) { ((x && x.accts) || []).forEach(function (n) { n = String(n || '').trim(); if (n) _hkHidSet[n] = true; }); }); } catch (e2) {}
+      return _hkHidSet;
+    }
+    function hkAccHidden(name) { name = String(name || '').trim(); return !!name && hkHiddenAccSet()[name] === true; }
+    function hkHiddenRefresh() {
+      try { if (typeof renderAll === 'function') renderAll(); } catch (e1) {}
+      try { if (typeof updateHomeBalanceCircle === 'function') updateHomeBalanceCircle(); } catch (e2) {}
+      try { if (typeof renderHomeCards === 'function') renderHomeCards(); } catch (e3) {}
+    }
     /* ۱.۳.۹۹: تعداد حساب‌های مسدود در دایرهٔ قرمز کنار «حساب‌های مسدود شده» (مثل پیامک‌های نفهمیده) */
     function hkBlockedMenuBadge() {
       var btn = document.getElementById('menuBlockedBtn'); if (!btn) return;
@@ -706,7 +721,17 @@
       var x = d ? { d: d, bank: bank || '', at: Date.now() } : { s: (opt.senders || []).filter(Boolean), bank: bank || '', nodig: !!opt.nodig, personal: !!opt.personal, at: Date.now() };
       if (!d && opt.pd) x.pd = String(opt.pd).replace(/[^0-9]/g, '');
       if (!x.d && !(x.s && x.s.length)) return false;
-      var L = hkBlockedLoad(), k = hkBlockKey(x); if (L.some(function (y) { return hkBlockKey(y) === k; })) return true;
+      var addAcc = (opt.accts || []).map(function (n) { return String(n || '').trim(); }).filter(Boolean);
+      if (addAcc.length) x.accts = addAcc;
+      var L = hkBlockedLoad(), k = hkBlockKey(x), ex = L.filter(function (y) { return hkBlockKey(y) === k; })[0];
+      if (ex) {
+        /* همین مسدود از قبل هست: فقط نام حساب‌های تازه به فهرست پنهان اضافه شود */
+        var cur = Array.isArray(ex.accts) ? ex.accts.slice() : [], add = false;
+        addAcc.forEach(function (n) { if (cur.indexOf(n) < 0) { cur.push(n); add = true; } });
+        if (!add) return true;
+        ex.accts = cur;
+        return hkBlockedSave(L);
+      }
       L.push(x);
       return hkBlockedSave(L);
     }

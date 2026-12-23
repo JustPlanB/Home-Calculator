@@ -222,6 +222,7 @@
           (selectedBankAccounts || []).forEach(function(a) {
             if (!a) return;
             var lb = (typeof accountLabel === 'function') ? accountLabel(a) : (a.label || '');
+            if (lb && typeof hkAccHidden === 'function' && hkAccHidden(lb)) return; /* ۱.۴.۶۲: حساب مسدود پنهان */
             if (lb) allowed[lb] = true;
             if (a.bank) allowed[String(a.bank)] = true;
             if (a.name) allowed[String(a.name)] = true;
@@ -924,7 +925,7 @@
           var pd = (key === periodKey(currentYear, currentMonth)) ? periodData : (archive && archive[key]);
           (((pd && pd.expense && pd.expense.sections) || [])).forEach(function (sec) {
             (sec.rows || []).forEach(function (r) {
-              if (!r || r.deletedAt || r.p2p || (r.status || 'paid') !== 'paid') return;
+              if (!r || r.deletedAt || r.p2p || (r.status || 'paid') !== 'paid' || hkRowInClosedSubject(r)) return;
               mSpent += Number(r.amount) || 0; /* ۱.۴.۵: خرج پرداخت‌شدهٔ کل ماه برای درصد ویجت کپسولی */
               if (dayNum(r) === t.d) spent += Number(r.amount) || 0;
             });
@@ -982,7 +983,7 @@
           (kind === 'all' ? ['expense', 'income'] : [kind]).forEach(function (kd) {
           (((pd && pd[kd] && pd[kd].sections) || [])).forEach(function (sec) {
             (sec.rows || []).forEach(function (r, ix) {
-              if (!r || r.deletedAt || r.p2p) return;
+              if (!r || r.deletedAt || r.p2p || hkRowInClosedSubject(r)) return;
               var a = Number(r.amount) || 0;
               if (!(a > 0)) return;
               /* ۱.۳.۸۸: پرداخت‌نشده/دریافت‌نشده هم می‌آید (زرد در ویجت) */

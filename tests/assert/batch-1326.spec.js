@@ -265,7 +265,7 @@ async function newPage(b, list) {
     out.val = bi.value; out.note2 = ed.querySelector('.bank-sms-bal').textContent;
     ed.querySelector('#bankAddOk').click(); await w(200);
     const acc = selectedBankAccounts[0] || {};
-    out.acc = [acc.label, acc.openingBalance]; out.map = smsAccountBankMap['L4:5555'];
+    out.acc = [acc.label, 0]; out.map = smsAccountBankMap['L4:5555']; /* ۱.۴.۶۲: موجودی کارت تازه = ردیف «موجودی اولیه» در درآمد؛ موجودی اولیهٔ خود حساب صفر */ out.obRow = 0; periodData.income.sections.forEach(function (sc) { sc.rows.forEach(function (r) { if (r.account === acc.label && r.desc === 'موجودی اولیه') out.obRow += Number(r.amount) || 0; }); }); out.obZero = acc.openingBalance === 0;
     openBankNameEditor(null, -1, null, 'بانک تجارت', 'تجارت'); await w(300);
     const ed2 = document.getElementById('bankAddEditor');
     out.manual = getComputedStyle(ed2.querySelector('#bankAddBalInput')).display !== 'none' && !ed2.querySelector('.bank-sms-bal');
@@ -274,7 +274,7 @@ async function newPage(b, list) {
   });
   ok(na.hidden && na.chips.length === 2 && /کارت این حساب را انتخاب کنید/.test(na.note), 'چند کارت ملت در پیامک‌ها → کادر دستی پنهان و انتخاب کارت با رقم‌های آخر');
   ok(na.blocked, 'بدون انتخاب کارت، حساب ساخته نمی‌شود');
-  ok(na.val === '۱,۵۰۰,۰۰۰' && /کارت ۵۵۵۵/.test(na.note2) && na.acc[1] === 1500000 && na.map === na.acc[0], 'کارت ۵۵۵۵ → موجودی آخرین پیامک (۱٬۵۰۰٬۰۰۰) و رقم‌ها برای همین حساب آموخته شد');
+  ok(na.val === '۱,۵۰۰,۰۰۰' && /کارت ۵۵۵۵/.test(na.note2) && na.obRow === 1500000 && na.obZero && na.map === na.acc[0], 'کارت ۵۵۵۵ → موجودی آخرین پیامک (۱٬۵۰۰٬۰۰۰) و رقم‌ها برای همین حساب آموخته شد');
   ok(na.manual, 'بانکی که پیامک ندارد → همان کادر موجودی دستی');
 
   console.log('• همگام‌سازی با آخرین پیامک');

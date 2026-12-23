@@ -995,6 +995,8 @@ container.innerHTML = '';
             canDelete: true,
             onDelete: () => { deleteRow(); },
             onEdit: () => { if (preApp) { lockedMsg(tdDesc); return; } hkOpenRowEdit({ row: row, tab: tab, title: title, sec: sec, num: hkRowNum(sec, idx), onSaved: sortAndRebuild, onAtt: markAtt }); },
+            onSettle: (() => { try { var fcS = (typeof rowFinancialContext === 'function') ? rowFinancialContext(row) : (row && row.financialContext); return fcS && (fcS.accountType === 'project' || fcS.classification === 'third_party') && fcS.subjectId && fcS.subjectId !== 'personal' ? (() => { hkToggleTkSettled(row, fcS.subjectId); }) : null; } catch (eS0) { return null; } })(),
+            settled: !!row.tkSettled,
             onNormal: row.reconGap ? () => { row.reconGap = false; row.updatedAt = Date.now(); tr.classList.remove('recon-gap'); try { persistCurrent(); } catch (eP) {} try { scheduleSave(); } catch (eS) {} } : null
           });
         });
