@@ -93,12 +93,21 @@
         cssBg: p.solid
       };
     }
+    /* ۱.۴.۶۲: ردیف بی‌اثر در جمع‌ها: تنخواهٔ مختومه، یا حسابِ مسدودشده (پنهان) */
+    function hkRowInClosedSubject(r) {
+      try {
+        if (r && r.account && typeof hkAccHidden === 'function' && hkAccHidden(r.account)) return true;
+        var fc = r && r.financialContext, id = fc && fc.subjectId; return !!(id && id !== 'personal' && typeof hkSubjClosed === 'function' && hkSubjClosed(id));
+      } catch (e) { return false; }
+    }
     function sectionPaidUnpaidTotal(sec, opts) {
       opts = opts || {};
       let paid = 0, unpaid = 0;
       (sec.rows || []).forEach(r => {
         /* ۱.۳.۸۲: «جیب به جیب» (جابه‌جایی بین کارت‌های خود) در هیچ جمع درآمد/مخارج حساب نمی‌شود؛ فقط موجودی کارت‌ها */
         if (r && r.p2p && !opts.withP2P) return;
+        /* ۱.۴.۶۲: ردیف‌های تنخواهٔ مختومه در جمع درآمد/مخارج حساب نمی‌شوند (ردیف‌ها می‌مانند) */
+        if (r && hkRowInClosedSubject(r)) return;
         if (opts.personalIncomeOnly && typeof isPersonalIncomeRow === 'function' && !isPersonalIncomeRow(r)) return;
         /* مخارج تنخواه: فقط سهم پیش‌پرداخت شخصی روی موجودی شخصی اثر بگذارد */
         if (opts.personalExpenseOnly && r) {
@@ -1021,7 +1030,7 @@
 
     function sectionTotal(sec) {
       let t = 0;
-      sec.rows.forEach(r => { if (r && r.p2p) return; t += Number(r.amount) || 0; });
+      sec.rows.forEach(r => { if (r && r.p2p) return; if (r && hkRowInClosedSubject(r)) return; t += Number(r.amount) || 0; });
       return t;
     }
 
