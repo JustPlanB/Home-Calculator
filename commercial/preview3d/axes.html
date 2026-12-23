@@ -1,0 +1,10 @@
+<!doctype html><script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three'; import { buildRoom } from '/src/scene/room.mjs'; import { bind } from '/src/preview/animate.mjs';
+const room = await buildRoom(); const s = new THREE.Scene(); s.add(room); room.updateWorldMatrix(true, true);
+const rootOf = (n) => { let x = null; room.traverse((o) => { if (!x && o.name === n) x = o; }); let p = x; while (p && p.parent !== room) p = p.parent; return p; };
+const chars = { hu: rootOf('hips'), cl: rootOf('torso'), ca: rootOf('tail') }; const b = bind(chars);
+// محور محلی هر استخوان در جهان
+const out = {}; for (const [k, g] of Object.entries(b)) for (const [n, r] of Object.entries(g)) { const m = r.o.matrixWorld; const e = m.elements; out[k + '.' + n] = { pos: [e[12], e[13], e[14]].map((v) => +v.toFixed(2)), X: [e[0], e[1], e[2]].map((v) => +v.toFixed(2)), Y: [e[4], e[5], e[6]].map((v) => +v.toFixed(2)), Z: [e[8], e[9], e[10]].map((v) => +v.toFixed(2)) }; }
+window.__info = JSON.stringify(out); window.__ready = true;
+</script>

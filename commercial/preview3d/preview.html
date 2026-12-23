@@ -1,0 +1,133 @@
+<!doctype html><meta charset="utf-8"><style>html,body{margin:0;background:#000;overflow:hidden}#w{position:relative}canvas{display:block}#ov{position:absolute;left:0;top:0;pointer-events:none}
+#sub{position:absolute;left:5%;right:5%;top:8%;text-align:center;direction:rtl;font:600 calc(var(--W)*.05) Vazirmatn,sans-serif;line-height:1.5;color:#fff;text-shadow:0 2px 10px #000c}
+#cnt{position:absolute;display:flex;gap:calc(var(--W)*.012);direction:ltr;transform-origin:100% 100%}
+#cnt b{display:block;background:#f6f6f6;color:#3a3a40;border-radius:calc(var(--W)*.018);font:900 calc(var(--W)*.13)/1.3 Vazirmatn,sans-serif;width:calc(var(--W)*.1);text-align:center;position:relative;box-shadow:0 4px 12px #0008}
+#cnt b:after{content:'';position:absolute;left:0;right:0;top:50%;height:2px;background:#0003}
+#ui{position:absolute;inset:0;background:#000;display:none;align-items:flex-start;justify-content:center;z-index:3;box-sizing:border-box;padding-top:calc(var(--W)*.27)}#ui img{position:absolute;top:calc(var(--W)*.27);height:calc(100% - var(--W)*.27);max-width:100%;object-fit:contain}#mont{position:absolute;left:0;right:0;top:calc(var(--W)*.27);bottom:0;display:none;overflow:hidden}#mont i{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;direction:rtl;font:900 calc(var(--W)*.039)/1.3 Vazirmatn,sans-serif;color:#fff;background:#141416;border:3px solid #e6e6e6;border-radius:calc(var(--W)*.04);box-shadow:0 0 22px #000a;padding:calc(var(--W)*.008);font-style:normal;box-sizing:border-box}#hamb{position:absolute;display:none;border:5px solid #08b5f5;border-radius:50%;z-index:4;box-sizing:border-box}#uitag{position:absolute;top:30%;left:0;right:0;text-align:center;direction:rtl;font:600 calc(var(--W)*.05) Vazirmatn;color:#ff6b4a;background:#2410187a;padding:12px;display:none}#ov{z-index:5}#logo{z-index:6;position:absolute;inset:0;background:#08b5f5;display:none;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:Vazirmatn}#logo i{font:900 calc(var(--W)*.3) Vazirmatn;font-style:normal}#logo span{font:600 calc(var(--W)*.06) Vazirmatn}#logo em{font:700 calc(var(--W)*.045) Vazirmatn;font-style:normal;direction:ltr;margin-top:calc(var(--W)*.08);padding:calc(var(--W)*.025) calc(var(--W)*.05);background:#fff;color:#08577a;border-radius:calc(var(--W)*.04)}#logo b{font:600 calc(var(--W)*.04) Vazirmatn;margin-top:calc(var(--W)*.1)}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<div id="w"><div id="ui"><img id="uiimg2"><img id="uiimg"><img id="drawer"><div id="mont"></div><div id="hamb"></div><div id="uitag"></div></div><div id="ov"><canvas id="code"></canvas><div id="sub"></div><div id="cnt"></div></div><div id="logo"><i>ح‌ک</i><span>هر خرج، سر جای خودش.</span><b>دانلود از کافه‌بازار</b><em>cafebazaar.ir/app/ir.hesabketab.app</em></div></div>
+<script type="module">
+import * as THREE from 'three'; import { buildRoom, addBokeh, SHOTS } from '/src/scene/room.mjs'; import { bind, animate, camAt, clamp, S, hash } from '/src/preview/animate.mjs'; import { SHOTS as TL } from '/src/timeline/storyboard.mjs';
+const q = new URLSearchParams(location.search), W = +q.get('w') || 540, H = Math.round(W * 16 / 9);
+document.documentElement.style.setProperty('--W', W + 'px');
+const f = new FontFace('Vazirmatn', 'url(/assets/fonts/app-vazirmatn-600.woff2)'); await f.load(); document.fonts.add(f);
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(W, H); r.outputColorSpace = THREE.SRGBColorSpace; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.35; document.getElementById('w').prepend(r.domElement);
+const s = new THREE.Scene(); s.background = new THREE.Color('#05060f'); const room = await buildRoom(); s.add(room);
+const chars = {}; room.traverse((o) => { if (o.name === 'human_rig' || /human/.test(o.name) && o.children.length > 5) chars.hu ??= o; });
+// پیدا کردن ریشهٔ هر کارکتر از روی نام استخوان‌های یکتا
+const rootOf = (boneName) => { let n = null; room.traverse((o) => { if (!n && o.name === boneName) n = o; }); let p = n; while (p && p.parent !== room) p = p.parent; return p; };
+chars.hu = rootOf('thigh_L'); chars.hs = rootOf('leg_L'); chars.cl = rootOf('torso'); chars.ca = rootOf('tail');
+const rig = bind(chars);
+const cam = new THREE.PerspectiveCamera(38, W / H, .05, 60); const ov = document.getElementById('ov'); ov.style.width = W + 'px'; ov.style.height = H + 'px';
+const cv = document.getElementById('code'); cv.width = W; cv.height = H; const cx = cv.getContext('2d');
+const sub = document.getElementById('sub'), cnt = document.getElementById('cnt'), logo = document.getElementById('logo');
+let bokehG = null, bokehKey = null;
+const frag = ['const', 'fn()', 'return', '0x3f', 'if (i<n)', '{', '}', '=>', 'await', 'git', 'v852', '10110', 'let x=', ';', 'map(', 'push', 'import', '3.14', 'NaN', '</>'];
+// کد/عدد دیجیتال کم‌رنگ: متن ثابت که فقط آرام بالا می‌رود (بی‌سوسو؛ بی‌تغییر رنگ صحنه)
+const CODE = []; for (let l = 0; l < 60; l++) { let line = '', n = 3 + Math.floor(hash(l, 7) * 4); for (let k = 0; k < n; k++) line += (hash(l, k + 31) > .72 ? Math.floor(hash(l * 3, k) * 9999) : frag[Math.floor(hash(l * 7, k) * frag.length)]) + ' '; CODE.push(line); }
+function drawCode(t, a) {
+  cx.clearRect(0, 0, W, H); if (a <= 0) return; cx.font = `${W * .022}px monospace`; cx.fillStyle = '#ffffff'; cx.globalAlpha = a; const lh = W * .03, tot = 60 * lh;
+  for (let c = 0; c < 3; c++) for (let l = 0; l < 60; l++) { const y = (((l * lh - t * 60 * (1 + c * .25)) % tot) + tot) % tot - lh; if (y < -lh || y > H) continue; cx.fillText(CODE[(l + c * 17) % 60], W * (.04 + c * .33), y); }
+  cx.globalAlpha = 1;
+}
+function setCounter(shot, t) {
+  if (!shot.counter) { cnt.style.display = 'none'; return; }
+  const lead = shot.part === 3 && !shot.who && shot.counter[1] === 852 && shot.counter[0] === 1;
+  let v, sc = .55, bump = 0;
+  if (lead) { const u = clamp((t - shot.t0) / (shot.t1 - shot.t0)); v = Math.round(1 + 851 * Math.pow(u, 1.25)); sc = 1; }
+  else if (shot.counter[0] !== shot.counter[1]) { const k = clamp((t - shot.speechStart) / .35); v = k >= .5 ? shot.counter[1] : shot.counter[0]; sc = .55 + .6 * S(clamp((t - shot.t0) / 1)); bump = Math.sin(Math.PI * k) * .15; }
+  else { v = shot.counter[1]; sc = .55; }
+  const d = String(v).padStart(3, '0').split('');
+  if (!cnt.children.length) for (let i = 0; i < 3; i++) cnt.appendChild(document.createElement('b'));
+  cnt.style.display = 'flex'; cnt.style.right = W * .05 + 'px'; cnt.style.bottom = W * .07 + 'px';
+  d.forEach((c, i) => { cnt.children[i].textContent = c; cnt.children[i].style.transform = `scaleY(${lead ? 1 - .12 * (hash(v, i) > .6 ? 1 : 0) : 1 - bump})`; });
+  cnt.style.transform = `scale(${sc})`;
+}
+// گذر شب و روز: آسمان پنجره + نور اتاق (واقعی، نه لایهٔ رنگی)
+const KEYS = [[0, '#10163a', .22, '#3a4580', .9, '#8fa8ff', 1.4], [.17, '#10163a', .22, '#3a4580', .9, '#8fa8ff', 1.4], [.27, '#ff9a6a', 1.1, '#8a6a7a', 1.3, '#ffb48a', 1.8], [.38, '#8fc8ff', 1.6, '#9fb8d8', 2.1, '#fff2d8', 2.6], [.6, '#8fc8ff', 1.6, '#9fb8d8', 2.1, '#fff2d8', 2.6], [.72, '#ff7a4a', 1.1, '#8a5a5a', 1.3, '#ff9a60', 1.8], [.83, '#10163a', .22, '#3a4580', .9, '#8fa8ff', 1.4], [1, '#10163a', .22, '#3a4580', .9, '#8fa8ff', 1.4]];
+const _c = new THREE.Color(), _d = new THREE.Color();
+function sky(cyc) { let i = 0; while (i < KEYS.length - 2 && cyc > KEYS[i + 1][0]) i++; const a = KEYS[i], b = KEYS[i + 1], k = S(clamp((cyc - a[0]) / (b[0] - a[0])));
+  const mix = (c1, c2) => _c.set(c1).lerp(_d.set(c2), k).clone(), num = (x, y) => x + (y - x) * k; return { sky: mix(a[1], b[1]), skyI: num(a[2], b[2]), hemi: mix(a[3], b[3]), hemiI: num(a[4], b[4]), sun: mix(a[5], b[5]), sunI: num(a[6], b[6]), day: num(a[2], b[2]) > .5 ? 1 : 0 }; }
+const winPane = room.getObjectByName('winPane'), hemiL = room.getObjectByName('hemiL'), moonL = room.getObjectByName('moonL'), mn = room.getObjectByName('clockMin'), hr = room.getObjectByName('clockHr');
+const lapFace = room.getObjectByName('laptopFace');
+const BASE = { sky: winPane.material.color.clone(), emi: winPane.material.emissive.clone() };
+const COUNT = await (await fetch('/assets/app-footage/video/count.json')).json(); const ui = document.getElementById('ui'); const uiImg = document.getElementById('uiimg'), uiTag = document.getElementById('uitag');
+const acc = document.createElement('canvas'); acc.width = W; acc.height = H; const ax = acc.getContext('2d'); r.domElement.style.display = 'none'; document.getElementById('w').prepend(acc);
+const uiImg2 = document.getElementById('uiimg2'), mont = document.getElementById('mont');
+// ——— زیرنویس تک‌خطی: جمله به تکه‌های معنادار (هر تکه یک خط) شکسته می‌شود؛ زمان هر تکه متناسب با طول آن در بازهٔ گفتار
+const MAXC = 34, FUNC = new Set(['هر','به','در','با','و','از','که','تا','را','این','یه','یک','هم','برای','پس','چه','اگه','ولی','اما']), strip = (c) => c.replace(/[،؛,]+$/, '').trim();
+function split(text) {
+  if (text.length <= MAXC) return [text]; const w = text.split(' '); let best = -1, bs = 1e9;
+  for (let i = 1; i < w.length; i++) { const l = w.slice(0, i).join(' '), rr = w.slice(i).join(' '); let sc = Math.abs(l.length - rr.length) + (/[،؛.!؟…]$/.test(w[i - 1]) ? -8 : 0) + (FUNC.has(w[i - 1].replace(/[،؛.!؟…]/g, '')) ? 14 : 0) + (l.length > MAXC || rr.length > MAXC * 1.6 ? 8 : 0); if (sc < bs) { bs = sc; best = i; } }
+  return [...split(w.slice(0, best).join(' ')), ...split(w.slice(best).join(' '))];
+}
+const CH = new Map(); const chunksOf = (shot) => { if (!CH.has(shot.id)) { const c = shot.text.includes('|') ? shot.text.split('|') : split(shot.text), tot = c.reduce((a, x) => a + x.length, 0); let acc2 = 0; CH.set(shot.id, c.map((x) => { const a0 = acc2 / tot; acc2 += x.length; return { x: strip(x), a: a0, b: acc2 / tot }; })); } return CH.get(shot.id); };
+function setSub(shot, t) {
+  let txt = ''; if (shot.text && shot.speechStart !== undefined && t >= (shot.t0 === 0 ? 0 : shot.speechStart) && t <= shot.speechEnd + .2) { const k = clamp((t - shot.speechStart) / (shot.speechEnd - shot.speechStart)), cs = chunksOf(shot); txt = (cs.find((c) => k >= c.a && k < c.b) || cs.at(-1)).x; }
+  sub.textContent = txt; sub.style.whiteSpace = 'nowrap'; sub.style.fontSize = ''; if (txt && sub.scrollWidth > sub.clientWidth) sub.style.fontSize = `calc(var(--W)*.05*${(sub.clientWidth / sub.scrollWidth * .98).toFixed(3)})`;
+}
+// ——— نمای «مربع‌های گرد» همهٔ منوها که در منو جمع می‌شوند
+const TILES = [['درآمدهای ثابت', 0], ['تنخواه‌ها', 0], ['قرض', 0], ['دُنگ', 0], ['پس‌انداز', 0], ['یادآور', 0], ['پیامک‌ها', 1], ['انتخاب حساب', 1], ['حساب‌های مسدود', 1], ['پشتیبان‌گیری', 2], ['بازیابی', 2], ['سطل زباله', 2], ['آمار و نمودار', 3], ['ماهی که گذشت', 3], ['خروجی اکسل و PDF', 3], ['امنیت و قفل', 4], ['شخصی‌سازی', 4]];
+const GROW = [.233, .319, .405, .49, .577]; // مرکز ردیف هر گروه در صفحهٔ منو (نسبت به ارتفاع تصویر)
+const tileEls = TILES.map(([n]) => { const e = document.createElement('i'); e.textContent = n; mont.appendChild(e); return e; });
+const hamb = document.getElementById('hamb'), drawer = document.getElementById('drawer');
+function drawMont(u) {
+  const bh = H - W * .27, bw = bh * 412 / 860, bx0 = (W - bw) / 2, cols = 3, rows = 6, g = bw * .03, tw = (bw - g * (cols + 1)) / cols, th = (bh - g * (rows + 1) - bh * .02) / rows;
+  const pulse = clamp((u - .40) / .07) * (1 - clamp((u - .47) / .03)), dk = S(clamp((u - .44) / .1)) * (1 - S(clamp((u - .88) / .08)));
+  hamb.style.display = u > .38 && u < .5 ? 'block' : 'none'; const hs = W * .1; hamb.style.left = bx0 + bw * .905 - hs / 2 + 'px'; hamb.style.top = W * .27 + bh * .09 - hs / 2 + 'px'; hamb.style.width = hamb.style.height = hs + 'px'; hamb.style.transform = `scale(${1 + .35 * Math.sin(Math.PI * clamp(pulse))})`;
+  drawer.style.display = dk > .001 ? 'block' : 'none'; drawer.style.transform = `translateX(${(1 - dk) * bw * 1.15}px)`; drawer.style.opacity = 1;
+  tileEls.forEach((e, i) => { const [, gi] = TILES[i], c = i % cols, rr = Math.floor(i / cols), cx = bx0 + g + c * (tw + g) + tw / 2, cy = g + rr * (th + g) + th / 2;
+    const ki = S(clamp((u - i * .011) / .15)), kd = S(clamp((u - .56 - i * .011) / .13)), tx = bx0 + bw * .52, ty = bh * GROW[gi];
+    const sc = (.25 + .75 * ki) * (1 - .86 * kd), fx = (1 - ki) * (W / 2 - cx) * .5, fy = (1 - ki) * (bh * .5 - cy) * .5;
+    e.style.width = tw + 'px'; e.style.height = th + 'px'; e.style.left = cx - tw / 2 + 'px'; e.style.top = cy - th / 2 + 'px'; e.style.opacity = clamp(ki * 1.4) * (1 - clamp((kd - .7) * 3.3));
+    e.style.transform = `translate(${fx + kd * (tx - cx)}px,${fy + kd * (ty - cy)}px) scale(${sc}) rotate(${(1 - ki) * (i % 2 ? 8 : -8)}deg)`; });
+}
+const frameURL = (nm, k) => `/assets/app-footage/video/${nm}/${String(Math.max(1, Math.min(COUNT[nm], k))).padStart(4, '0')}.jpg`;
+function uiSrc(sh, t) { const im = sh.img; if (im.startsWith('ui:video/')) { const [nm, off] = im.slice(9).split('+'); return frameURL(nm, Math.floor((t - sh.t0 + (+off || 0)) * 30) + 1); } if (im === 'montage') return frameURL('tour-home', 1); return im.startsWith('ref:') ? '/' + im.slice(4) : im.startsWith('pending:') ? '' : '/assets/app-footage/' + im.slice(3) + '.png'; }
+const zoomT = (sh, t) => { const im = sh.img, k = clamp((t - sh.t0) / (sh.t1 - sh.t0)); let z = 1; if (im === 'ui:video/tour-home') z = 1 + .9 * S(clamp(k * 1.25)); else if (im === 'ui:video/tour-balance') z = 1.9 - .9 * S(clamp((t - sh.t0 - .9) / .9)); else if (im !== 'montage') z = 1 + .06 * S(k); return `scale(${z.toFixed(4)})`; };
+const setImg = async (el, src) => { if (!src) { el.style.display = 'none'; return; } el.style.display = 'block'; if (el.getAttribute('src') !== src) { el.src = src; try { await el.decode(); } catch (e) {} } };
+function scene(t, shot, u, lap, c) {
+  cam.fov = c.fov; cam.updateProjectionMatrix(); cam.position.set(...c.p); cam.lookAt(...c.t);
+  const key = shot.cam === 'pan' ? 'wide' : shot.cam; if (key !== bokehKey) { if (bokehG) s.remove(bokehG); bokehG = new THREE.Group(); addBokeh(bokehG, c.base, H); s.add(bokehG); bokehKey = key; }
+  const w = actW(t), catSleep = false;
+  animate(rig, t, c.base, { talk: w.h > w.c ? 'human' : w.c > .05 ? 'claude' : null, wh: w.h, wc: w.c, lap, u, id: shot.id, cam: shot.cam, chars, catSleep, T: LAPT(t), room, lapT0: LAPSHOT ? LAPSHOT.t0 : null });
+  const lp = LAPT(t), clk = ((H0 + lp.u * LAPH) % 24) / 24, sk = sky(clk);
+  if (lapFace) lapFace.material.map.offset.y = (t * (lap ? .12 : .02)) % 1;
+  winPane.material.color.copy(sk.sky); winPane.material.emissive.copy(sk.sky); winPane.material.emissiveIntensity = sk.skyI; hemiL.color.copy(sk.hemi); hemiL.intensity = sk.hemiI; moonL.color.copy(sk.sun); moonL.intensity = sk.sunI; if (bokehG) bokehG.visible = sk.day < .5;
+  const hrs = H0 + lp.u * LAPH; if (mn) mn.rotation.z = -hrs * 2 * Math.PI; if (hr) hr.rotation.z = -hrs / 12 * 2 * Math.PI;
+}
+// ساعت: از شروع فیلم تا تایم‌لپس ثابت (H0)، در تایم‌لپس ۴ شبانه‌روز می‌چرخد، بعد از آن روی همان لحظهٔ پایان می‌ماند
+const H0 = 22, LAPH = 100, LAPSHOT = TL.find((x) => x.cam === 'pan'), LAPT = (t) => ({ u: LAPSHOT ? clamp((t - LAPSHOT.t0) / (LAPSHOT.t1 - LAPSHOT.t0)) : 0, n: Math.round((LAPSHOT.t1 - LAPSHOT.t0) * 4) });
+// وزن فعالیت هر گوینده: هموار (سیگموید) تا حرکت دست‌ها بین نماها یک‌باره نپرد
+const actW = (t) => { let h = 0, c = 0; for (const x of TL) { if (!x.who || x.speechStart === undefined) continue; const k = S(clamp((t - (x.speechStart - .5)) / .6)) * (1 - S(clamp((t - (x.speechEnd + .3)) / .8))); if (x.who === 'human') h = Math.max(h, k); else c = Math.max(c, k); } return { h, c }; };
+const isUIs = (x) => x && x.cam === 'ui';
+window.setT = async (t) => {
+  const idx = TL.findIndex((x) => t >= x.t0 && t < x.t1), shot = TL[idx < 0 ? TL.length - 1 : idx], prev = TL[(idx < 0 ? TL.length - 1 : idx) - 1], isLogo = shot.img === 'logo', isUI = isUIs(shot);
+  logo.style.display = isLogo ? 'flex' : 'none';
+  const lap = shot.cam === 'pan', dis = prev ? clamp((t - shot.t0) / .35) : 1, cut = prev && prev.cam !== shot.cam && dis < 1 && !(prev.who && shot.who && prev.cam !== 'ui' && shot.cam !== 'ui' && prev.cam !== 'logo' && shot.cam !== 'logo'); // برش مستقیم بین دیالوگ‌ها؛ محو فقط برای تغییر صحنه
+  const N = lap ? 5 : 1, shutter = 1 / 30; ax.clearRect(0, 0, W, H);
+  const draw = (sh, a) => { const l = sh.cam === 'pan'; const NN = 1; for (let i = 0; i < NN; i++) { const tt = t + (NN > 1 ? (i / (NN - 1) - .5) * shutter : 0), uu = clamp((tt - sh.t0) / (sh.t1 - sh.t0)); scene(tt, sh, uu, l, camAt(SHOTS, sh, tt)); r.render(s, cam); ax.globalAlpha = a / (i + 1); ax.drawImage(r.domElement, 0, 0); } ax.globalAlpha = 1; };
+  const sceneShot = (x) => x && x.cam !== 'ui' && x.cam !== 'logo';
+  if (sceneShot(shot)) { if (cut && sceneShot(prev)) { draw(prev, 1); draw(shot, S(dis)); } else draw(shot, 1); }
+  else if (isUI && sceneShot(prev) && dis < 1) draw(prev, 1);
+  else if (isUI) { const last = [...TL].reverse().find((x) => x.t1 <= t && sceneShot(x)); if (last) draw(last, 1); }
+  else if (isLogo) ax.clearRect(0, 0, W, H);
+  drawCode(t, lap ? .1 : 0); setCounter(shot, t);
+  // رابط اپ: محو نرم ورود/خروج؛ بالای صفحه یک خط سیاه برای زیرنویس
+  const showUI = isUI || (isUIs(prev) && dis < 1 && !isLogo); const uiShot = isUI ? shot : prev;
+  ui.style.display = showUI ? 'flex' : 'none';
+  if (showUI) {
+    const im = uiShot.img, pend = im.startsWith('pending:'); uiTag.style.display = pend || im.startsWith('ref:') ? 'block' : 'none'; uiTag.textContent = pend ? 'ضبط روی گوشی واقعی — در انتظار' : 'مرجع آزمون؛ ضبط نهایی روی گوشی';
+    const tUse = isUI ? t : uiShot.t1 - 1 / 30;
+    if (isUI && isUIs(prev) && prev.img !== shot.img && dis < 1) { await setImg(uiImg2, uiSrc(prev, shot.t0 - 1 / 30)); uiImg2.style.opacity = 1; await setImg(uiImg, uiSrc(shot, t)); uiImg.style.opacity = S(clamp(dis * 1.5)); }
+    else { uiImg2.style.display = 'none'; await setImg(uiImg, uiSrc(uiShot, tUse)); uiImg.style.opacity = 1; }
+    uiImg.style.transformOrigin = uiImg2.style.transformOrigin = /tour-(home|balance)/.test(uiShot.img) ? '50% 85.5%' : '50% 40%'; uiImg.style.transform = zoomT(uiShot, tUse); uiImg2.style.transform = prev ? zoomT(prev, shot.t0 - 1 / 30) : 'none';
+    ui.style.background = '#000'; ui.style.opacity = isUI ? (isUIs(prev) ? 1 : S(dis)) : 1 - S(dis);
+    ui.style.setProperty('--bg', '#000'); mont.style.display = im === 'montage' ? 'block' : 'none'; if (im !== 'montage') { hamb.style.display = 'none'; drawer.style.display = 'none'; } if (im === 'montage') { { const mu = clamp((t - uiShot.t0) / (uiShot.t1 - uiShot.t0)); await setImg(drawer, frameURL('tour-menu', 24)); drawMont(mu); uiImg.style.opacity = .3 + .7 * S(clamp((mu - .55) / .3)); } }
+  }
+  setSub(shot, t); if (isLogo) sub.textContent = '';
+};
+window.__pose = (t) => { const idx = TL.findIndex((x) => t >= x.t0 && t < x.t1), shot = TL[idx < 0 ? TL.length - 1 : idx]; if (shot.cam === 'ui' || shot.cam === 'logo') return null; const u = clamp((t - shot.t0) / (shot.t1 - shot.t0)), lap = shot.cam === 'pan'; scene(t, shot, u, lap, camAt(SHOTS, shot, t)); s.updateMatrixWorld(true); const P = (o) => { const v = new THREE.Vector3(); o.getWorldPosition(v); return v.toArray(); }, out = { shot: shot.id, cam: shot.cam }; for (const [k, who] of [['hu', 'hu'], ['hs', 'hs'], ['cl', 'cl']]) { const r = rig[who]; if (!r) continue; out[k] = {}; for (const n of ['head', 'arm_L', 'arm_R', 'shin_L', 'shin_R', 'torso', 'hips']) if (r[n]) out[k][n] = P(r[n].o); } const box = new THREE.Box3(); for (const [k, ch] of [['hu', chars.hu], ['cl', chars.cl]]) { if (ch && ch.visible) { box.setFromObject(ch); out[k + 'Box'] = [box.min.toArray(), box.max.toArray()]; } } return out; };
+window.__cam = cam; window.__r = r; window.__s = s; window.__room = room; window.__chars = chars; window.__rig = rig; window.__THREE = THREE;
+window.__ready = true;
+</script>

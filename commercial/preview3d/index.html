@@ -1,0 +1,21 @@
+<!doctype html><meta charset="utf-8"><title>پیش‌نمایش مدل‌ها</title>
+<style>html,body{margin:0;background:#14152a}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { buildHuman } from '/src/models3d/human.mjs'; import { buildClaude } from '/src/models3d/claude.mjs'; import { buildCat } from '/src/models3d/cat.mjs';
+const q = new URLSearchParams(location.search), W = +q.get('w') || 1080, H = +q.get('h') || 1920, view = q.get('v') || 'lineup';
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(W, H); r.outputColorSpace = THREE.SRGBColorSpace; document.body.appendChild(r.domElement);
+const s = new THREE.Scene(); s.background = new THREE.Color('#1a1d3a');
+s.add(new THREE.HemisphereLight('#ffffff', '#b8aec8', 3.0)); const key = new THREE.DirectionalLight('#fff0dc', 1.4); key.position.set(3, 4, 3); s.add(key); const rim = new THREE.DirectionalLight('#8ab8ff', 0.6); rim.position.set(-3, 2, -2); s.add(rim);
+const floor = new THREE.Mesh(new THREE.CircleGeometry(6, 40), new THREE.MeshStandardMaterial({ color: '#2a2438', roughness: 1 })); floor.rotation.x = -Math.PI / 2; s.add(floor);
+const hu = buildHuman(), cl = buildClaude(), ca = buildCat();
+const cam = new THREE.PerspectiveCamera(32, W / H, 0.1, 50);
+const set = (a, x, z, ry) => { a.position.set(x, 0, z); a.rotation.y = ry; s.add(a); };
+if (view === 'lineup') { set(hu, -0.85, 0, 0.3); set(cl, 0.45, -0.2, -0.4); set(ca, -0.15, 1.3, -0.15); cam.position.set(0.1, 1.35, 9.2); cam.lookAt(-0.1, 0.75, 0); }
+else if (view === 'human') { set(hu, 0, 0, q.get('ry') ? +q.get('ry') : 0.35); cam.position.set(0, 1.0, 4.2); cam.lookAt(0, 0.82, 0); }
+else if (view === 'head') { set(hu, 0, 0, q.get('ry') ? +q.get('ry') : 0.5); cam.position.set(0, 1.45, 1.7); cam.lookAt(0, 1.4, 0); }
+else if (view === 'claude') { set(cl, 0, 0, -0.5); cam.position.set(0, 0.7, 3.2); cam.lookAt(0, 0.45, 0); }
+else if (view === 'cat') { set(ca, 0, 0, -0.5); cam.position.set(0, 0.7, 1.9); cam.lookAt(0, 0.25, 0); }
+r.render(s, cam); window.__ready = true; window.__info = r.getContext().getParameter(r.getContext().VERSION);
+</script>

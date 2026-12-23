@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><style>html,body{margin:0;background:#000}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three'; import { buildRoom, addBokeh, SHOTS } from '/src/scene/room.mjs';
+const q = new URLSearchParams(location.search), W = +q.get('w') || 1080, H = +q.get('h') || 1920, sh = SHOTS[q.get('s') || 'wide'];
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(W, H); r.outputColorSpace = THREE.SRGBColorSpace; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = +q.get('exp') || 1.35; document.body.appendChild(r.domElement);
+const s = new THREE.Scene(); s.background = new THREE.Color('#05060f'); const room = await buildRoom(); s.add(room); addBokeh(s, sh, H);
+const cam = new THREE.PerspectiveCamera(sh.fov, W / H, .05, 60); cam.position.set(...sh.p); cam.lookAt(...sh.t);
+if (q.get('pose')) { const B = (n) => room.getObjectByName(n); // آزمون اسکلت: چرخش استخوان‌ها
+  for (const n of ['arm_L', 'arm_R']) B(n)?.rotateX(.9); B('head')?.rotateY(.5); B('spine')?.rotateX(.15); B('tail')?.rotateZ(.5); }
+r.render(s, cam);
+const sub = q.get('sub'); if (sub) { const f = new FontFace('Vazirmatn', 'url(/assets/fonts/app-vazirmatn-600.woff2)'); await f.load(); document.fonts.add(f);
+  const d = document.createElement('div'); d.textContent = sub; d.style.cssText = 'position:absolute;top:150px;left:60px;right:60px;text-align:center;direction:rtl;font:600 54px/1.5 Vazirmatn,sans-serif;color:#fff;text-shadow:0 3px 14px rgba(0,0,0,.85);'; document.body.appendChild(d); await new Promise((r2) => setTimeout(r2, 100)); }
+window.__ready = true;
+</script>

@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><style>html,body{margin:0;background:#14152a}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+const W=1080,H=1920,r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(W,H);r.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(r.domElement);
+const s=new THREE.Scene();s.background=new THREE.Color('#1a1d3a');
+s.add(new THREE.HemisphereLight('#fff','#b8aec8',2.2));const k=new THREE.DirectionalLight('#fff0dc',2);k.position.set(3,4,4);s.add(k);
+const fl=new THREE.Mesh(new THREE.CircleGeometry(8,40),new THREE.MeshStandardMaterial({color:'#2a2438'}));fl.rotation.x=-Math.PI/2;s.add(fl);
+const L=new GLTFLoader(),pos={human:[-.7,0,0],claude:[.7,0,-.3],cat:[-.1,0,1.1]};
+const info={};
+await Promise.all(Object.entries(pos).map(([n,p])=>new Promise(res=>L.load('/assets/models/'+n+'.glb',g=>{g.scene.position.set(...p);s.add(g.scene);let c=0;g.scene.traverse(o=>{if(o.isMesh)c++});info[n]=c;res()}))));
+const cam=new THREE.PerspectiveCamera(30,W/H,.1,50);cam.position.set(0,1.2,6.8);cam.lookAt(0,.75,0);r.render(s,cam);window.__info=info;window.__ready=true;
+</script>

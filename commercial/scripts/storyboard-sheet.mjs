@@ -1,0 +1,23 @@
+// ورق استوری‌بورد → docs/storyboard/storyboard-sheet.png (از src/timeline/storyboard.mjs)
+import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module';
+import { SHOTS, TOTAL } from '../src/timeline/storyboard.mjs';
+const { chromium } = createRequire(import.meta.url)(process.env.PW || 'playwright');
+const ROOT = path.resolve(import.meta.dirname, '..');
+const b64 = (f) => 'data:image/png;base64,' + fs.readFileSync(f).toString('base64');
+const font = 'data:font/woff2;base64,' + fs.readFileSync(path.join(ROOT, 'assets/fonts/app-vazirmatn-600.woff2')).toString('base64');
+const partN = { 1: '۱ مشکل', 2: '۲ تعریف محصول', 3: '۳ ۸۵۳ بروزرسانی', 4: '۴ نمایش محصول (UI واقعی)', 5: 'پایان' };
+const fa = (n) => String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
+const cards = SHOTS.map((s) => {
+  let im;
+  if (s.img === 'logo') im = `<div class="logo"><b>ح‌ک</b><span>لوگوی موقت (جایگزین‌شدنی)</span></div>`;
+  else if (s.img.startsWith('pending:')) im = `<div class="pend"><b>ضبط روی گوشی واقعی</b><span>در انتظار — تصویر ساختگی نمی‌سازیم</span></div>`;
+  else if (s.img.startsWith('ref:')) im = `<img src="${b64(path.join(ROOT, s.img.slice(4)))}"><em>مرجع آزمون JS؛ ضبط نهایی روی گوشی لازم</em>`;
+  else if (s.img.startsWith('ui:video/')) { const n = s.img.slice(9), dir = path.join(ROOT, 'assets/app-footage/video', n); im = `<img src="${b64(path.join(dir, fs.readdirSync(dir).sort().at(-1)))}"><em>ویدیوی واقعی رابط (فریم آخر)</em>`; }
+  else if (s.img.startsWith('ui:')) im = `<img src="${b64(path.join(ROOT, 'assets/app-footage', s.img.slice(3) + '.png'))}">`;
+  else im = `<img src="${b64(path.join(ROOT, 'docs/scene', s.img + '.png'))}">`;
+  return `<div class="c p${s.part}"><div class="im">${im}${s.overlay ? `<div class="code">${'const x=0x3f; fn(a,b){return a+b}\n10110 0x7a 3.14 852 for(i<n)\n'.repeat(60)}</div>` : ''}${s.counter ? `<i class="${s.counter[1] === 853 ? 'big' : s.counterStyle ? '' : 'sm'}">${[...String(s.counter[1])].map((d) => `<b>${d}</b>`).join('')}</i>` : ''}${s.move ? `<u>پن ${s.move}</u>` : ''}</div><h4>${s.id} · ${fa(s.t0)}–${fa(s.t1)} ث${s.speechStart !== undefined ? ` · گفتار ${fa(s.speechStart)}–${fa(s.speechEnd)}` : ''} · ${s.cam}</h4><p>${s.act}</p>${s.text ? `<q>${s.who ? (s.who === 'human' ? 'آدم: ' : 'کلاود: ') : ''}${s.text}</q>` : ''}</div>`;
+}).join('');
+const html = `<html dir="rtl"><style>@font-face{font-family:V;src:url(${font})}*{box-sizing:border-box}body{margin:0;background:#0b0d1a;color:#eee;font:15px V;padding:24px;width:2100px}h1{font-size:28px;margin:0 0 16px}.g{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}.c{background:#161a30;border-radius:10px;padding:10px;border-top:4px solid #08b5f5}.p2{border-color:#9ee858}.p3{border-color:#ffec0a}.p4{border-color:#ff9f0a}.p5{border-color:#ff6b4a}.im{position:relative;aspect-ratio:9/16;overflow:hidden;border-radius:6px;background:#000}.im img{width:100%;height:100%;object-fit:cover}.im i{position:absolute;right:6px;bottom:8px;display:flex;gap:3px;direction:ltr;font-style:normal}.im i b{background:#fff;color:#333;border-radius:5px;min-width:22px;text-align:center;font:900 22px V;padding:4px 3px;position:relative}.im i b:after{content:'';position:absolute;left:0;right:0;top:50%;height:1px;background:#0003}.im i.sm b{font-size:13px;min-width:13px;padding:2px}.im i.big b{font-size:34px;min-width:30px}.code{position:absolute;inset:0;color:#8fd;opacity:.55;font:9px monospace;direction:ltr;white-space:pre;overflow:hidden;pointer-events:none;line-height:1.1}.im u{position:absolute;left:0;right:0;top:8px;text-align:center;background:#08b5f5cc;color:#000;font:13px V;text-decoration:none;padding:2px}h4{margin:8px 0 2px;font-size:14px;color:#8fd}p{margin:2px 0;color:#cbd}q{display:block;margin-top:4px;color:#fff;font-size:16px}.pend{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#241018;border:2px dashed #ff6b4a;padding:10px;text-align:center}.pend b{color:#ff6b4a;font-size:20px}.pend span{font-size:12px;color:#caa}.im em{position:absolute;inset:0 0 auto 0;background:#ff6b4acc;color:#000;font:12px V;padding:3px;text-align:center;font-style:normal}.logo{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#08b5f5}.logo b{font-size:90px;color:#fff}.logo span{font-size:13px}</style><h1>استوری‌بورد v3.3 — ${fa(TOTAL)} ثانیه · ۹:۱۶ · بدون صدا</h1><div class="g">${cards}</div></html>`;
+const br = await chromium.launch(); const pg = await br.newPage({ viewport: { width: 2148, height: 800 } });
+await pg.setContent(html); await pg.waitForTimeout(500);
+await pg.screenshot({ path: path.join(ROOT, 'docs/storyboard/storyboard-sheet.png'), fullPage: true }); await br.close();
