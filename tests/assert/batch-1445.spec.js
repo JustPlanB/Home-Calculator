@@ -48,10 +48,10 @@ const NUM = /[۰-۹][۰-۹,]{3,}/;
   ok(R[4].kind === 'result' && R[4].tool === 'insights.overview', 'تحلیل: ابزار و متن موجود');
   // ۳) زمینهٔ گفتگو
   const C = await page.evaluate(() => { hkAsstChainReset(); _hkAsstCtx = null; const o = {};
-    o.a = hkAsstAsk('بنزین این ماه چقدر شد').text; o.b = hkAsstAsk('جمعش؟').text; o.c = hkAsstAsk('ماه قبلش؟').text; o.d = hkAsstAsk('بدون اسنپ').text;
+    o.a = hkAsstAsk('بنزین این ماه چقدر شد').text; o.b = hkAsstAsk('جمعش؟').text; o.c = hkAsstAsk('ماه قبلش؟').text; o.pm = MONTHS[((currentMonth + 10) % 12)]; o.d = hkAsstAsk('بدون اسنپ').text;
     hkAsstChainReset(); _hkAsstCtx = null; o.e = hkAsstAsk('خرج بدون زرتی').text; o.f = hkAsstAsk('نه منظورم اسنپ بود').text; o.g = hkAsstAsk('سلام').text; o.h = hkAsstAsk('جمعش؟').text;
     return o; });
-  ok(C.b.indexOf(fmt(730000)) >= 0 && /ماه قبل|آبان/.test(C.c) && /بدون «اسنپ»/.test(C.d), 'ادامه: «جمعش؟»، «ماه قبلش؟»، «بدون اسنپ» روی سؤال قبلی');
+  ok(C.b.indexOf(fmt(730000)) >= 0 && new RegExp('ماه قبل|' + C.pm).test(C.c) && /بدون «اسنپ»/.test(C.d), 'ادامه: «جمعش؟»، «ماه قبلش؟»، «بدون اسنپ» روی سؤال قبلی');
   ok(/بدون «اسنپ»/.test(C.f) && C.f.indexOf(fmt(2810000)) >= 0, 'پاسخ به پرسش واژهٔ ناشناخته، سؤال اصلی را اجرا می‌کند');
   ok(/بدون «اسنپ»/.test(C.h) || C.h.length > 0, 'گفتگوی عادی (سلام) زمینه را پاک نمی‌کند و پاسخ می‌دهد');
   // ۴) عملیات جانبی فقط یک بار (مسیر قبلی برای گفتگو/ناوبری/تم)
