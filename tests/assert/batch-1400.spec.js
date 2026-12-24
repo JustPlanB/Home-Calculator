@@ -221,7 +221,7 @@ async function fresh(b) {
     hkBlockedMenuBadge();
     const bdg = document.querySelector('#menuBlockedBtn .hk-unread-n'); out.badgeRed = bdg && /rgb\(255, 69, 58\)|rgb\(255, 59, 48\)/.test(getComputedStyle(bdg).backgroundColor);
     hkOpenBlockedAccounts(); await w(600);
-    document.querySelector('#hkBlockOv .hk-block-r').click(); await w(300);
+    document.querySelector('#hkBlockOv .hk-block-r:not(.hk-block-a)').click(); await w(300);
     const ov = document.getElementById('hkBlockOv');
     out.hits = /پیامک‌های نادیده‌گرفته\s*۲/.test(ov.textContent) && ov.querySelectorAll('.hk-block-txr').length === 2;
     ov.querySelector('.hk-block-txr').click(); await w(100);

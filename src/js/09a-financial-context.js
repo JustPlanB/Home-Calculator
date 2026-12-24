@@ -211,6 +211,7 @@
         var name = document.createElement('div');
         name.className = 'project-card-name';
         name.textContent = s.name;
+        if (s.closed) name.insertAdjacentHTML('afterbegin', HK_TICK_SVG.replace('class="hk-tick"', 'class="hk-led-tick"'));
         body.appendChild(name);
 
         var status = document.createElement('div');
@@ -261,7 +262,7 @@
         /* ۱.۴.۶۲: لانگ‌پرس روی تنخواه: «مختومه شود» / «باز شود» */
         try {
           hkBindRowLongPress(card, function () {
-            hkAsk3('تنخواهٔ «' + (s.name || '') + '»', [{ v: 'tog', t: s.closed ? 'باز شود' : 'مختومه شود' }], function (v) { if (v === 'tog') hkToggleSubjectClosed(s.id); });
+            hkOpenRowActions(card, { settleOnly: true, settled: !!s.closed, lblOn: 'مختومه شود', lblUndo: 'باز شود', onSettle: function () { hkToggleSubjectClosed(s.id); } });
           });
         } catch (eLpS) {}
 
@@ -767,7 +768,7 @@
             var fullDesc = r.desc || '—';
             if (r.row) hkSetRef.push(r);
             h += '<tr' + (r.row ? ' data-sref="' + (hkSetRef.length - 1) + '"' : '') + (r.settled ? ' class="tk-settled"' : '') + '>' +
-              '<td class="proj-td-date">' + formatRowDate(r.key, r.day) + '</td>' +
+              '<td class="proj-td-date">' + (r.settled ? HK_TICK_SVG.replace('class="hk-tick"', 'class="hk-led-tick"') : '') + formatRowDate(r.key, r.day) + '</td>' +
               '<td class="proj-td-desc" data-full-desc="' + escapeHtml(fullDesc).replace(/"/g, '&quot;') + '">' +
                 '<span class="proj-desc-text">' + escapeHtml(fullDesc) + '</span></td>' +
               '<td class="proj-td-amt ' + (cls || '') + '" data-full-amt="' + escapeHtml(String(formatNum(r.amt))).replace(/"/g, '&quot;') + '">' + formatNum(r.amt) + '</td>' +
@@ -797,7 +798,7 @@
           body.querySelectorAll('tr[data-sref]').forEach(function (tr) {
             var o = hkSetRef[+tr.getAttribute('data-sref')]; if (!o || !o.row) return;
             hkBindRowLongPress(tr, function () {
-              hkAsk3((o.desc || 'ردیف') + ' · ' + formatNum(o.amt), [{ v: 'tog', t: o.settled ? 'برگشت از تسویه' : 'تسویه شد' }], function (v) { if (v === 'tog') hkToggleTkSettled(o.row, sub.id); });
+              hkOpenRowActions(tr, { settleOnly: true, settled: !!o.settled, onSettle: function () { hkToggleTkSettled(o.row, sub.id); } });
             });
           });
         } catch (eLpR) {}
