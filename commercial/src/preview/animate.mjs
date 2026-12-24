@@ -61,7 +61,7 @@ export function animate(b, t, sh, ctx) {
   // ——— جای کلاود: پیش از تایم‌لپس گوشهٔ میز روبروی آدم؛ با شروع تایم‌لپس می‌رود پشت لپ‌تاپ
   const clO = ctx.chars.cl, mvK = ctx.lapT0 == null ? 1 : S(clamp((t - ctx.lapT0) / 1.1)), cc0 = LAYOUT.claudeCorner, cc1 = LAYOUT.claude;
   clO.position.set(cc0[0] + (cc1[0] - cc0[0]) * mvK, cc0[1] + .16 * Math.sin(Math.PI * mvK), cc0[2] + (cc1[2] - cc0[2]) * mvK); clO.rotation.y = LAYOUT.claudeCornerYaw * (1 - mvK); clO.updateWorldMatrix(true, true);
-  { let k = 0; const per = 3.7, m = ((t + 1.3) % per) / .17; k = m < 1 ? Math.sin(Math.PI * m) : 0; clO.traverse((o) => { if (o.isMesh && /^eye/.test(o.name)) { o.scale.y = 1 - .9 * k; } }); } // پلک‌زدن کلاود
+  { let k = 0; const per = 3.7, m = ((t + 1.3) % per) / .17; k = m < 1 ? Math.sin(Math.PI * m) : 0; clO.traverse((o) => { if (o.isMesh && /^eye/.test(o.name)) { o.userData.s0 ??= o.scale.clone(); o.scale.copy(o.userData.s0); o.scale.y *= 1 - .88 * k; } }); } // پلک‌زدن کلاود
   const hu = ctx.chars.hu, hs = ctx.chars.hs, mug = ctx.room && ctx.room.getObjectByName('handMug'), LU = lap ? Math.floor(clamp(ctx.T.u) * ctx.T.n) / ctx.T.n : 0;
   const walk = 0, endK = S(clamp((LU - .9) / .1)); CL = V(clO.position.x, clO.position.y + .35, clO.position.z);
   const gH = lap ? 1 + (ctx.wh - 1) * endK : ctx.wh, gC = lap ? 1 + (ctx.wc - 1) * endK : ctx.wc;
