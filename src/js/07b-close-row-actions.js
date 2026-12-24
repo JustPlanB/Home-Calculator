@@ -19,12 +19,12 @@
         return b;
       };
       /* RTL: نیمهٔ راست ویرایش، نیمهٔ چپ حذف */
-      ov.appendChild(mk('hk-ra-edit', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>', 'ویرایش', opts.onEdit));
-      /* ۱.۳.۵۶: گزینهٔ سبز «تسویه شد» بین ویرایش و حذف (قرض) */
-      if (opts.onSettle) ov.appendChild(mk('hk-ra-settle' + (opts.settled ? ' is-undo' : ''), (opts.settled ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>') + '<span>' + (opts.settled ? 'تسویه نشد' : 'تسویه شد') + '</span>', opts.settled ? 'تسویه نشد' : 'تسویه شد', opts.onSettle));
+      if (!opts.settleOnly) ov.appendChild(mk('hk-ra-edit', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>', 'ویرایش', opts.onEdit));
+      /* ۱.۳.۵۶: گزینهٔ «تسویه شد» بین ویرایش و حذف (قرض)؛ ۱.۴.۶۲: settleOnly = فقط همین گزینه، تمام عرض (تنخواه)، با برچسب دلخواه */
+      if (opts.onSettle) ov.appendChild(mk('hk-ra-settle' + (opts.settled ? ' is-undo' : ''), (opts.settled ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>') + '<span>' + (opts.settled ? (opts.lblUndo || 'تسویه نشد') : (opts.lblOn || 'تسویه شد')) + '</span>', opts.settled ? (opts.lblUndo || 'تسویه نشد') : (opts.lblOn || 'تسویه شد'), opts.onSettle));
       /* ۱.۳.۶۲: ردیف اختلاف → «ردیف معمولی» (زرد) بین ویرایش و حذف */
       if (opts.onNormal) ov.appendChild(mk('hk-ra-normal', '<span>ردیف معمولی</span>', 'ردیف معمولی', opts.onNormal));
-      ov.appendChild(mk('hk-ra-del' + (opts.canDelete ? '' : ' hk-ra-off'), '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', 'حذف', opts.onDelete));
+      if (!opts.settleOnly) ov.appendChild(mk('hk-ra-del' + (opts.canDelete ? '' : ' hk-ra-off'), '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', 'حذف', opts.onDelete));
       ov._hkCancel = hkCloseRowActions;
       document.body.appendChild(ov);
       setTimeout(function () {

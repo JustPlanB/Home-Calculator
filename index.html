@@ -12119,6 +12119,8 @@ button, input, select, textarea { font-family: inherit; }
     .hk-block-r:last-child { border-bottom: none; }
     .hk-block-r .nm { flex: 1; min-width: 0; font-size: 0.9rem; }
     .hk-block-un { border: 1px solid var(--border); background: transparent; color: var(--hk-primary, #08b5f5); font-family: inherit; font-weight: 700; font-size: 0.8rem; border-radius: 10px; padding: 6px 12px; cursor: pointer; }
+    .hk-block-do { border: 1px solid #ff6b4a; background: transparent; color: #ff6b4a; font-family: inherit; font-weight: 700; font-size: 0.8rem; border-radius: 10px; padding: 6px 12px; cursor: pointer; }
+    .hk-block-sec { margin: 10px 0 2px; font-weight: 800; color: var(--text); }
     .hk-block-empty { padding: 18px 4px; text-align: center; color: var(--muted); font-size: 0.88rem; }
     .hk-bulk-block { border: none; background: transparent; color: var(--muted); width: 30px; height: 30px; margin-right: auto; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; cursor: pointer; flex-shrink: 0; }
     .hk-bulk-block svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
@@ -13174,8 +13176,9 @@ html[data-theme="light"] .ib-gonow { background: #dc2626; }
 
 /* ۱.۴.۶۲: تنخواه‌های مختومه (پایین فهرست) و ردیف تسویه‌شدهٔ تنخواه */
 .project-closed-title { margin: 14px 4px 6px; font-size: var(--hk-fs-label); font-weight: 700; color: var(--muted, var(--hk-muted)); }
-#subjectsList .project-card.is-closed { opacity: 0.55; }
-.proj-table tr.tk-settled { opacity: 0.5; }
+#subjectsList .project-card.is-closed .project-card-name, #subjectsList .project-card.is-closed .project-card-status { color: #64748B; }
+#subjectsList .project-card.is-closed .hk-led-tick, .proj-table .proj-td-date .hk-led-tick { width: 16px; height: 16px; margin-inline-end: 4px; }
+.proj-table tr.tk-settled td { color: #64748B !important; -webkit-text-fill-color: #64748B; }
     /* ===== ۱.۴.۵۵: تم شب یلدا — فقط از ۲۹ آذر تا ۱ دی (روز پیش از شب یلدا تا روز پس از آن)؛ کد در src/js/15d-yalda.js ===== */
     #hkYalda { position: fixed; inset: 0; pointer-events: none; z-index: 800; overflow: hidden; contain: layout paint style; }
     #hkYalda .hky-sky { position: absolute; left: 0; right: 0; top: 0; height: 20%; background: linear-gradient(180deg, rgba(120,20,60,0.16), transparent); }
@@ -29261,12 +29264,12 @@ async function openPdfPrintWindow(){
         return b;
       };
       /* RTL: نیمهٔ راست ویرایش، نیمهٔ چپ حذف */
-      ov.appendChild(mk('hk-ra-edit', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>', 'ویرایش', opts.onEdit));
-      /* ۱.۳.۵۶: گزینهٔ سبز «تسویه شد» بین ویرایش و حذف (قرض) */
-      if (opts.onSettle) ov.appendChild(mk('hk-ra-settle' + (opts.settled ? ' is-undo' : ''), (opts.settled ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>') + '<span>' + (opts.settled ? 'تسویه نشد' : 'تسویه شد') + '</span>', opts.settled ? 'تسویه نشد' : 'تسویه شد', opts.onSettle));
+      if (!opts.settleOnly) ov.appendChild(mk('hk-ra-edit', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>', 'ویرایش', opts.onEdit));
+      /* ۱.۳.۵۶: گزینهٔ «تسویه شد» بین ویرایش و حذف (قرض)؛ ۱.۴.۶۲: settleOnly = فقط همین گزینه، تمام عرض (تنخواه)، با برچسب دلخواه */
+      if (opts.onSettle) ov.appendChild(mk('hk-ra-settle' + (opts.settled ? ' is-undo' : ''), (opts.settled ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>') + '<span>' + (opts.settled ? (opts.lblUndo || 'تسویه نشد') : (opts.lblOn || 'تسویه شد')) + '</span>', opts.settled ? (opts.lblUndo || 'تسویه نشد') : (opts.lblOn || 'تسویه شد'), opts.onSettle));
       /* ۱.۳.۶۲: ردیف اختلاف → «ردیف معمولی» (زرد) بین ویرایش و حذف */
       if (opts.onNormal) ov.appendChild(mk('hk-ra-normal', '<span>ردیف معمولی</span>', 'ردیف معمولی', opts.onNormal));
-      ov.appendChild(mk('hk-ra-del' + (opts.canDelete ? '' : ' hk-ra-off'), '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', 'حذف', opts.onDelete));
+      if (!opts.settleOnly) ov.appendChild(mk('hk-ra-del' + (opts.canDelete ? '' : ' hk-ra-off'), '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', 'حذف', opts.onDelete));
       ov._hkCancel = hkCloseRowActions;
       document.body.appendChild(ov);
       setTimeout(function () {
@@ -32731,7 +32734,7 @@ container.innerHTML = '';
     /* ===== ۱.۳.۷۴: حساب‌های مسدود شده — پیامک‌های این حساب‌ها (بر اساس رقم‌های آخر) نه نشان داده می‌شوند، نه اعلان دارند،
        نه در ثبت گروهی می‌آیند. برداشتن از فهرست = برگشت کامل. ===== */
     var HK_BLOCK_KEY = STORAGE_KEY + '_smsBlocked';
-    function hkBlockedLoad() { try { var a = JSON.parse(localStorage.getItem(HK_BLOCK_KEY) || '[]'); return Array.isArray(a) ? a.filter(function (x) { return x && (x.d || (Array.isArray(x.s) && x.s.length)); }) : []; } catch (e) { return []; } }
+    function hkBlockedLoad() { try { var a = JSON.parse(localStorage.getItem(HK_BLOCK_KEY) || '[]'); return Array.isArray(a) ? a.filter(function (x) { return x && (x.d || x.a || (Array.isArray(x.s) && x.s.length)); }) : []; } catch (e) { return []; } }
     function hkBlockedSave(a) { var ok = hkStorageSet(HK_BLOCK_KEY, JSON.stringify(a || [])); try { hkSyncNotifCats(); } catch (e) {} try { hkBlockedMenuBadge(); } catch (eB) {} try { hkHiddenRefresh(); } catch (eH) {} return ok; }
     /* ۱.۴.۶۲: حساب مسدود = پنهان از مانده، ویجت، آمار و فهرست حساب‌ها؛ ردیف‌ها می‌مانند و با «برداشتن از مسدودها» همه‌چیز برمی‌گردد */
     var _hkHidRaw = null, _hkHidSet = {};
@@ -32806,7 +32809,7 @@ container.innerHTML = '';
       }
       return null;
     }
-    function hkBlockKey(x) { return x.d ? 'd:' + x.d : 's:' + (x.s || []).map(hkSenderNorm).sort().join(',') + (x.pd ? '|' + x.pd : '') + (x.nodig && x.bank && !x.personal ? '|b:' + x.bank : ''); }
+    function hkBlockKey(x) { return x.a ? 'a:' + x.a : x.d ? 'd:' + x.d : 's:' + (x.s || []).map(hkSenderNorm).sort().join(',') + (x.pd ? '|' + x.pd : '') + (x.nodig && x.bank && !x.personal ? '|b:' + x.bank : ''); }
     function hkBlockAccount(d, bank, opt) {
       opt = opt || {};
       d = String(d || '').replace(/[^0-9]/g, '');
@@ -32827,24 +32830,58 @@ container.innerHTML = '';
       L.push(x);
       return hkBlockedSave(L);
     }
+    /* ۱.۴.۶۲: مسدود کردن یک حساب از خود صفحهٔ «حساب‌های مسدود شده»: اگر رقم حساب (۴ رقم) داشت، پیامک‌های بعدی‌اش هم نادیده می‌شود؛ وگرنه فقط پنهان می‌شود */
+    function hkAcc4OfAccount(a) {
+      try { var m = /(\d{4,})/.exec(toEnglishDigits(String(a && a.srcName || ''))); if (m) return m[1]; } catch (e) {}
+      try { var lb = accountLabel(a), mp = smsAccountBankMap || {}; for (var k in mp) { if (mp[k] === lb && /^L4:(\d{4,})$/.test(k)) return k.slice(3); } } catch (e2) {}
+      return '';
+    }
+    function hkBlockAccountObj(a) {
+      var lb = accountLabel(a), d = hkAcc4OfAccount(a), bank = a.bank || '';
+      if (d) return hkBlockAccount(d, bank, { accts: [lb] });
+      var L = hkBlockedLoad(), x = { a: lb, accts: [lb], bank: bank, at: Date.now() };
+      if (L.some(function (y) { return hkBlockKey(y) === hkBlockKey(x); })) return true;
+      L.push(x); return hkBlockedSave(L);
+    }
+    /* مسدودهای قبل از ۱.۴.۶۲ نام حساب ندارند؛ از روی رقم حساب به حساب‌های موجود وصل می‌شوند تا پنهان شوند */
+    function hkBlockedFillAccts() {
+      var L = hkBlockedLoad(), ch = false;
+      L.forEach(function (x) {
+        if (!x.d || (Array.isArray(x.accts) && x.accts.length)) return;
+        var names = [];
+        (selectedBankAccounts || []).forEach(function (a) { var d = hkAcc4OfAccount(a); if (d && (d === x.d || (d.length >= 4 && x.d.length >= 4 && d.slice(-4) === x.d.slice(-4)))) names.push(accountLabel(a)); });
+        try { var m = (smsAccountBankMap || {})['L4:' + x.d]; if (m && names.indexOf(m) < 0) names.push(m); } catch (e) {}
+        if (names.length) { x.accts = names; ch = true; }
+      });
+      if (ch) hkBlockedSave(L);
+    }
     function hkUnblockAccount(x) { var k = hkBlockKey(x), L = hkBlockedLoad().filter(function (y) { return hkBlockKey(y) !== k; }); return hkBlockedSave(L); }
     /* ۱.۴.۰: شماره‌ها چپ‌به‌راست جدا (علامت + اول شماره می‌ماند، نه آخرش) */
-    function hkBlockLabel(x) { return x.d ? '\u2066' + toPersianDigits(x.d) + '\u2069' : (x.s || []).map(function (q) { return '\u2066' + toPersianDigits(String(q)) + '\u2069'; }).join('، ') + (x.pd ? ' · \u2066' + toPersianDigits(x.pd) + '\u2069' : ''); }
+    function hkBlockLabel(x) { return x.a ? '\u2068' + x.a + '\u2069' : x.d ? '\u2066' + toPersianDigits(x.d) + '\u2069' : (x.s || []).map(function (q) { return '\u2066' + toPersianDigits(String(q)) + '\u2069'; }).join('، ') + (x.pd ? ' · \u2066' + toPersianDigits(x.pd) + '\u2069' : ''); }
     /* همهٔ مسدودهای یک فرستندهٔ شخصی */
     function hkUnblockSender(senders) { var sn = (senders || []).map(hkSenderNorm); var L = hkBlockedLoad().filter(function (y) { return !(y.s && !y.d && (y.s || []).some(function (q) { return sn.indexOf(hkSenderNorm(q)) >= 0; })); }); return hkBlockedSave(L); }
     function hkOpenBlockedAccounts() {
       try { closeSideMenu(); } catch (e) {}
       var old = document.getElementById('hkBlockOv'); if (old) old.remove();
       var ov = document.createElement('div'); ov.id = 'hkBlockOv'; ov.className = 'hk-bulk-ov hk-bulk-center'; ov.setAttribute('data-hk-back', '1');
+      try { hkBlockedFillAccts(); } catch (eF) {}
       var render = function () {
         var L = hkBlockedLoad();
+        /* ۱.۴.۶۲: بخش «حساب‌ها»: همهٔ حساب‌های باقی‌مانده با دکمهٔ «مسدود کن» */
+        var accs = (selectedBankAccounts || []).filter(function (a) { var lb = accountLabel(a); return lb && !hkAccHidden(lb); });
+        var accH = accs.length ? '<div class="hk-bulk-hint hk-block-sec">حساب‌ها</div><div class="hk-block-list">' + accs.map(function (a, i) {
+          var d = hkAcc4OfAccount(a);
+          return '<div class="hk-block-r hk-block-a"><i class="hk-mi" style="--c:#08b5f5"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M3 10.5h18"/></svg></i><div class="nm"><b>' + escapeHtml(accountLabel(a)) + '</b><div class="hk-acc-hint">' + escapeHtml(a.bank || '') + (d ? ' <span dir="ltr">' + escapeHtml(toPersianDigits(d)) + '</span>' : '') + '</div></div><button type="button" class="hk-block-do" data-i="' + i + '">مسدود کن</button></div>';
+        }).join('') + '</div>' : '';
         ov.innerHTML = '<div class="hk-bulk-box hk-block-box"><div class="hk-bulk-title">حساب‌های مسدود شده</div>' +
-          '<div class="hk-bulk-hint">پیامک‌های این حساب‌ها نادیده گرفته می‌شوند: اعلان نمی‌آید و در ثبت گروهی نشان داده نمی‌شوند. با برداشتن از فهرست، دوباره مثل قبل می‌شوند. برای مسدود کردن، در «ثبت تکی و گروهی پیامک‌ها» دکمهٔ مسدود کنار پوشهٔ آن حساب را بزنید.</div>' +
+          '<div class="hk-bulk-hint">با مسدود کردن یک حساب، تراکنش‌های قبلی‌اش از مانده، ویجت و آمار پنهان می‌شود (ردیف‌ها می‌مانند) و پیامک‌های بعدی‌اش ثبت نمی‌شود. با «برداشتن» همه‌چیز مثل قبل برمی‌گردد.</div>' + accH +
+          (L.length ? '<div class="hk-bulk-hint hk-block-sec">مسدودشده‌ها</div>' : '') +
           (L.length ? '<div class="hk-block-list">' + L.map(function (x, i) {
             return '<div class="hk-block-r" data-i="' + i + '" role="button"><i class="hk-mi" style="--c:#aeaeb2"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M6.4 6.4l11.2 11.2"/></svg></i><div class="nm"><b>' + escapeHtml(x.bank || 'حساب') + '</b><div class="hk-acc-hint"><span dir="ltr">' + escapeHtml(hkBlockLabel(x)) + '</span></div></div><button type="button" class="hk-block-un" data-i="' + i + '">برداشتن</button></div>';
           }).join('') + '</div>' : '<div class="hk-block-empty">حسابی مسدود نشده</div>') +
           '<div class="hk-bulk-btns"><button type="button" class="hk-bulk-close">بستن</button></div></div>';
         ov.querySelector('.hk-bulk-close').onclick = close;
+        ov.querySelectorAll('.hk-block-do').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); var a = accs[+b.dataset.i]; if (!a) return; hkBlockAccountObj(a); showToast('«' + accountLabel(a) + '» مسدود شد'); render(); }; });
         ov.querySelectorAll('.hk-block-r').forEach(function (r) { r.onclick = function () { var x = hkBlockedLoad()[+r.dataset.i]; if (x) info(x); }; });
         ov.querySelectorAll('.hk-block-un').forEach(function (b) {
           b.onclick = function (e) { e.stopPropagation(); var L2 = hkBlockedLoad(), x = L2[+b.dataset.i]; if (!x) return; /* ۱.۴.۸: آزاد کردن یک شماره = همهٔ بانک‌های همان شماره */ var sx = (x.s || []).map(hkSenderNorm); L2 = L2.filter(function (y, k) { return k !== +b.dataset.i && (x.d || !(y.s && !y.d && (y.s || []).some(function (q) { return sx.indexOf(hkSenderNorm(q)) >= 0; }))); }); hkBlockedSave(L2); showToast('«' + (x.bank || 'حساب') + ' ' + hkBlockLabel(x) + '» دوباره فعال شد'); render(); };
@@ -32877,7 +32914,7 @@ container.innerHTML = '';
       document.body.appendChild(ov);
       render();
     }
-    try { Object.assign(window, { hkBlockedLoad: hkBlockedLoad, hkSmsBlockedHit: hkSmsBlockedHit, hkBlockAccount: hkBlockAccount, hkUnblockAccount: hkUnblockAccount, hkUnblockSender: hkUnblockSender, hkBlockKey: hkBlockKey, hkOpenBlockedAccounts: hkOpenBlockedAccounts }); } catch (eWb) {}
+    try { Object.assign(window, { hkBlockedLoad: hkBlockedLoad, hkBlockAccountObj: hkBlockAccountObj, hkBlockedFillAccts: hkBlockedFillAccts, hkAccHidden: hkAccHidden, hkSmsBlockedHit: hkSmsBlockedHit, hkBlockAccount: hkBlockAccount, hkUnblockAccount: hkUnblockAccount, hkUnblockSender: hkUnblockSender, hkBlockKey: hkBlockKey, hkOpenBlockedAccounts: hkOpenBlockedAccounts }); } catch (eWb) {}
     function parseBankSms(text) {
       const t = hkSmsUnsplit(String(text || '').trim());
       if (!t) return null;
@@ -33424,6 +33461,7 @@ container.innerHTML = '';
         var name = document.createElement('div');
         name.className = 'project-card-name';
         name.textContent = s.name;
+        if (s.closed) name.insertAdjacentHTML('afterbegin', HK_TICK_SVG.replace('class="hk-tick"', 'class="hk-led-tick"'));
         body.appendChild(name);
 
         var status = document.createElement('div');
@@ -33474,7 +33512,7 @@ container.innerHTML = '';
         /* ۱.۴.۶۲: لانگ‌پرس روی تنخواه: «مختومه شود» / «باز شود» */
         try {
           hkBindRowLongPress(card, function () {
-            hkAsk3('تنخواهٔ «' + (s.name || '') + '»', [{ v: 'tog', t: s.closed ? 'باز شود' : 'مختومه شود' }], function (v) { if (v === 'tog') hkToggleSubjectClosed(s.id); });
+            hkOpenRowActions(card, { settleOnly: true, settled: !!s.closed, lblOn: 'مختومه شود', lblUndo: 'باز شود', onSettle: function () { hkToggleSubjectClosed(s.id); } });
           });
         } catch (eLpS) {}
 
@@ -33980,7 +34018,7 @@ container.innerHTML = '';
             var fullDesc = r.desc || '—';
             if (r.row) hkSetRef.push(r);
             h += '<tr' + (r.row ? ' data-sref="' + (hkSetRef.length - 1) + '"' : '') + (r.settled ? ' class="tk-settled"' : '') + '>' +
-              '<td class="proj-td-date">' + formatRowDate(r.key, r.day) + '</td>' +
+              '<td class="proj-td-date">' + (r.settled ? HK_TICK_SVG.replace('class="hk-tick"', 'class="hk-led-tick"') : '') + formatRowDate(r.key, r.day) + '</td>' +
               '<td class="proj-td-desc" data-full-desc="' + escapeHtml(fullDesc).replace(/"/g, '&quot;') + '">' +
                 '<span class="proj-desc-text">' + escapeHtml(fullDesc) + '</span></td>' +
               '<td class="proj-td-amt ' + (cls || '') + '" data-full-amt="' + escapeHtml(String(formatNum(r.amt))).replace(/"/g, '&quot;') + '">' + formatNum(r.amt) + '</td>' +
@@ -34010,7 +34048,7 @@ container.innerHTML = '';
           body.querySelectorAll('tr[data-sref]').forEach(function (tr) {
             var o = hkSetRef[+tr.getAttribute('data-sref')]; if (!o || !o.row) return;
             hkBindRowLongPress(tr, function () {
-              hkAsk3((o.desc || 'ردیف') + ' · ' + formatNum(o.amt), [{ v: 'tog', t: o.settled ? 'برگشت از تسویه' : 'تسویه شد' }], function (v) { if (v === 'tog') hkToggleTkSettled(o.row, sub.id); });
+              hkOpenRowActions(tr, { settleOnly: true, settled: !!o.settled, onSettle: function () { hkToggleTkSettled(o.row, sub.id); } });
             });
           });
         } catch (eLpR) {}

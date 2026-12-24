@@ -639,7 +639,7 @@
     /* ===== ۱.۳.۷۴: حساب‌های مسدود شده — پیامک‌های این حساب‌ها (بر اساس رقم‌های آخر) نه نشان داده می‌شوند، نه اعلان دارند،
        نه در ثبت گروهی می‌آیند. برداشتن از فهرست = برگشت کامل. ===== */
     var HK_BLOCK_KEY = STORAGE_KEY + '_smsBlocked';
-    function hkBlockedLoad() { try { var a = JSON.parse(localStorage.getItem(HK_BLOCK_KEY) || '[]'); return Array.isArray(a) ? a.filter(function (x) { return x && (x.d || (Array.isArray(x.s) && x.s.length)); }) : []; } catch (e) { return []; } }
+    function hkBlockedLoad() { try { var a = JSON.parse(localStorage.getItem(HK_BLOCK_KEY) || '[]'); return Array.isArray(a) ? a.filter(function (x) { return x && (x.d || x.a || (Array.isArray(x.s) && x.s.length)); }) : []; } catch (e) { return []; } }
     function hkBlockedSave(a) { var ok = hkStorageSet(HK_BLOCK_KEY, JSON.stringify(a || [])); try { hkSyncNotifCats(); } catch (e) {} try { hkBlockedMenuBadge(); } catch (eB) {} try { hkHiddenRefresh(); } catch (eH) {} return ok; }
     /* ۱.۴.۶۲: حساب مسدود = پنهان از مانده، ویجت، آمار و فهرست حساب‌ها؛ ردیف‌ها می‌مانند و با «برداشتن از مسدودها» همه‌چیز برمی‌گردد */
     var _hkHidRaw = null, _hkHidSet = {};
@@ -714,7 +714,7 @@
       }
       return null;
     }
-    function hkBlockKey(x) { return x.d ? 'd:' + x.d : 's:' + (x.s || []).map(hkSenderNorm).sort().join(',') + (x.pd ? '|' + x.pd : '') + (x.nodig && x.bank && !x.personal ? '|b:' + x.bank : ''); }
+    function hkBlockKey(x) { return x.a ? 'a:' + x.a : x.d ? 'd:' + x.d : 's:' + (x.s || []).map(hkSenderNorm).sort().join(',') + (x.pd ? '|' + x.pd : '') + (x.nodig && x.bank && !x.personal ? '|b:' + x.bank : ''); }
     function hkBlockAccount(d, bank, opt) {
       opt = opt || {};
       d = String(d || '').replace(/[^0-9]/g, '');
@@ -735,24 +735,58 @@
       L.push(x);
       return hkBlockedSave(L);
     }
+    /* ۱.۴.۶۲: مسدود کردن یک حساب از خود صفحهٔ «حساب‌های مسدود شده»: اگر رقم حساب (۴ رقم) داشت، پیامک‌های بعدی‌اش هم نادیده می‌شود؛ وگرنه فقط پنهان می‌شود */
+    function hkAcc4OfAccount(a) {
+      try { var m = /(\d{4,})/.exec(toEnglishDigits(String(a && a.srcName || ''))); if (m) return m[1]; } catch (e) {}
+      try { var lb = accountLabel(a), mp = smsAccountBankMap || {}; for (var k in mp) { if (mp[k] === lb && /^L4:(\d{4,})$/.test(k)) return k.slice(3); } } catch (e2) {}
+      return '';
+    }
+    function hkBlockAccountObj(a) {
+      var lb = accountLabel(a), d = hkAcc4OfAccount(a), bank = a.bank || '';
+      if (d) return hkBlockAccount(d, bank, { accts: [lb] });
+      var L = hkBlockedLoad(), x = { a: lb, accts: [lb], bank: bank, at: Date.now() };
+      if (L.some(function (y) { return hkBlockKey(y) === hkBlockKey(x); })) return true;
+      L.push(x); return hkBlockedSave(L);
+    }
+    /* مسدودهای قبل از ۱.۴.۶۲ نام حساب ندارند؛ از روی رقم حساب به حساب‌های موجود وصل می‌شوند تا پنهان شوند */
+    function hkBlockedFillAccts() {
+      var L = hkBlockedLoad(), ch = false;
+      L.forEach(function (x) {
+        if (!x.d || (Array.isArray(x.accts) && x.accts.length)) return;
+        var names = [];
+        (selectedBankAccounts || []).forEach(function (a) { var d = hkAcc4OfAccount(a); if (d && (d === x.d || (d.length >= 4 && x.d.length >= 4 && d.slice(-4) === x.d.slice(-4)))) names.push(accountLabel(a)); });
+        try { var m = (smsAccountBankMap || {})['L4:' + x.d]; if (m && names.indexOf(m) < 0) names.push(m); } catch (e) {}
+        if (names.length) { x.accts = names; ch = true; }
+      });
+      if (ch) hkBlockedSave(L);
+    }
     function hkUnblockAccount(x) { var k = hkBlockKey(x), L = hkBlockedLoad().filter(function (y) { return hkBlockKey(y) !== k; }); return hkBlockedSave(L); }
     /* ۱.۴.۰: شماره‌ها چپ‌به‌راست جدا (علامت + اول شماره می‌ماند، نه آخرش) */
-    function hkBlockLabel(x) { return x.d ? '\u2066' + toPersianDigits(x.d) + '\u2069' : (x.s || []).map(function (q) { return '\u2066' + toPersianDigits(String(q)) + '\u2069'; }).join('، ') + (x.pd ? ' · \u2066' + toPersianDigits(x.pd) + '\u2069' : ''); }
+    function hkBlockLabel(x) { return x.a ? '\u2068' + x.a + '\u2069' : x.d ? '\u2066' + toPersianDigits(x.d) + '\u2069' : (x.s || []).map(function (q) { return '\u2066' + toPersianDigits(String(q)) + '\u2069'; }).join('، ') + (x.pd ? ' · \u2066' + toPersianDigits(x.pd) + '\u2069' : ''); }
     /* همهٔ مسدودهای یک فرستندهٔ شخصی */
     function hkUnblockSender(senders) { var sn = (senders || []).map(hkSenderNorm); var L = hkBlockedLoad().filter(function (y) { return !(y.s && !y.d && (y.s || []).some(function (q) { return sn.indexOf(hkSenderNorm(q)) >= 0; })); }); return hkBlockedSave(L); }
     function hkOpenBlockedAccounts() {
       try { closeSideMenu(); } catch (e) {}
       var old = document.getElementById('hkBlockOv'); if (old) old.remove();
       var ov = document.createElement('div'); ov.id = 'hkBlockOv'; ov.className = 'hk-bulk-ov hk-bulk-center'; ov.setAttribute('data-hk-back', '1');
+      try { hkBlockedFillAccts(); } catch (eF) {}
       var render = function () {
         var L = hkBlockedLoad();
+        /* ۱.۴.۶۲: بخش «حساب‌ها»: همهٔ حساب‌های باقی‌مانده با دکمهٔ «مسدود کن» */
+        var accs = (selectedBankAccounts || []).filter(function (a) { var lb = accountLabel(a); return lb && !hkAccHidden(lb); });
+        var accH = accs.length ? '<div class="hk-bulk-hint hk-block-sec">حساب‌ها</div><div class="hk-block-list">' + accs.map(function (a, i) {
+          var d = hkAcc4OfAccount(a);
+          return '<div class="hk-block-r hk-block-a"><i class="hk-mi" style="--c:#08b5f5"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M3 10.5h18"/></svg></i><div class="nm"><b>' + escapeHtml(accountLabel(a)) + '</b><div class="hk-acc-hint">' + escapeHtml(a.bank || '') + (d ? ' <span dir="ltr">' + escapeHtml(toPersianDigits(d)) + '</span>' : '') + '</div></div><button type="button" class="hk-block-do" data-i="' + i + '">مسدود کن</button></div>';
+        }).join('') + '</div>' : '';
         ov.innerHTML = '<div class="hk-bulk-box hk-block-box"><div class="hk-bulk-title">حساب‌های مسدود شده</div>' +
-          '<div class="hk-bulk-hint">پیامک‌های این حساب‌ها نادیده گرفته می‌شوند: اعلان نمی‌آید و در ثبت گروهی نشان داده نمی‌شوند. با برداشتن از فهرست، دوباره مثل قبل می‌شوند. برای مسدود کردن، در «ثبت تکی و گروهی پیامک‌ها» دکمهٔ مسدود کنار پوشهٔ آن حساب را بزنید.</div>' +
+          '<div class="hk-bulk-hint">با مسدود کردن یک حساب، تراکنش‌های قبلی‌اش از مانده، ویجت و آمار پنهان می‌شود (ردیف‌ها می‌مانند) و پیامک‌های بعدی‌اش ثبت نمی‌شود. با «برداشتن» همه‌چیز مثل قبل برمی‌گردد.</div>' + accH +
+          (L.length ? '<div class="hk-bulk-hint hk-block-sec">مسدودشده‌ها</div>' : '') +
           (L.length ? '<div class="hk-block-list">' + L.map(function (x, i) {
             return '<div class="hk-block-r" data-i="' + i + '" role="button"><i class="hk-mi" style="--c:#aeaeb2"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M6.4 6.4l11.2 11.2"/></svg></i><div class="nm"><b>' + escapeHtml(x.bank || 'حساب') + '</b><div class="hk-acc-hint"><span dir="ltr">' + escapeHtml(hkBlockLabel(x)) + '</span></div></div><button type="button" class="hk-block-un" data-i="' + i + '">برداشتن</button></div>';
           }).join('') + '</div>' : '<div class="hk-block-empty">حسابی مسدود نشده</div>') +
           '<div class="hk-bulk-btns"><button type="button" class="hk-bulk-close">بستن</button></div></div>';
         ov.querySelector('.hk-bulk-close').onclick = close;
+        ov.querySelectorAll('.hk-block-do').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); var a = accs[+b.dataset.i]; if (!a) return; hkBlockAccountObj(a); showToast('«' + accountLabel(a) + '» مسدود شد'); render(); }; });
         ov.querySelectorAll('.hk-block-r').forEach(function (r) { r.onclick = function () { var x = hkBlockedLoad()[+r.dataset.i]; if (x) info(x); }; });
         ov.querySelectorAll('.hk-block-un').forEach(function (b) {
           b.onclick = function (e) { e.stopPropagation(); var L2 = hkBlockedLoad(), x = L2[+b.dataset.i]; if (!x) return; /* ۱.۴.۸: آزاد کردن یک شماره = همهٔ بانک‌های همان شماره */ var sx = (x.s || []).map(hkSenderNorm); L2 = L2.filter(function (y, k) { return k !== +b.dataset.i && (x.d || !(y.s && !y.d && (y.s || []).some(function (q) { return sx.indexOf(hkSenderNorm(q)) >= 0; }))); }); hkBlockedSave(L2); showToast('«' + (x.bank || 'حساب') + ' ' + hkBlockLabel(x) + '» دوباره فعال شد'); render(); };
@@ -785,7 +819,7 @@
       document.body.appendChild(ov);
       render();
     }
-    try { Object.assign(window, { hkBlockedLoad: hkBlockedLoad, hkSmsBlockedHit: hkSmsBlockedHit, hkBlockAccount: hkBlockAccount, hkUnblockAccount: hkUnblockAccount, hkUnblockSender: hkUnblockSender, hkBlockKey: hkBlockKey, hkOpenBlockedAccounts: hkOpenBlockedAccounts }); } catch (eWb) {}
+    try { Object.assign(window, { hkBlockedLoad: hkBlockedLoad, hkBlockAccountObj: hkBlockAccountObj, hkBlockedFillAccts: hkBlockedFillAccts, hkAccHidden: hkAccHidden, hkSmsBlockedHit: hkSmsBlockedHit, hkBlockAccount: hkBlockAccount, hkUnblockAccount: hkUnblockAccount, hkUnblockSender: hkUnblockSender, hkBlockKey: hkBlockKey, hkOpenBlockedAccounts: hkOpenBlockedAccounts }); } catch (eWb) {}
     function parseBankSms(text) {
       const t = hkSmsUnsplit(String(text || '').trim());
       if (!t) return null;

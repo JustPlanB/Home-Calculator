@@ -37,8 +37,26 @@ function ok(c, m) { if (c) { passed++; console.log('  ✓ ' + m); } else { faile
     /* برداشتن از مسدودها */
     hkUnblockSender(['BANKX']);
     o.back = { sum: sumGlobalAccountBalances(), inc: sectionPaidUnpaidTotal(incSec).paid, hid: hkAccHidden('کارتِ‌مسدود') };
+    /* صفحهٔ «حساب‌های مسدود شده»: همهٔ حساب‌ها با دکمهٔ «مسدود کن» */
+    hkOpenBlockedAccounts(); await w(200);
+    const ovb = document.getElementById('hkBlockOv');
+    o.accRows = ovb.querySelectorAll('.hk-block-a').length; o.doBtns = ovb.querySelectorAll('.hk-block-do').length;
+    const btn = [...ovb.querySelectorAll('.hk-block-a')].find(r => /کارتِ‌مسدود/.test(r.textContent)).querySelector('.hk-block-do'); btn.click(); await w(200);
+    o.afterBlockHidden = hkAccHidden('کارتِ‌مسدود'); o.listHas = [...document.querySelectorAll('#hkBlockOv .hk-block-a')].every(r => !/کارتِ‌مسدود/.test(r.textContent));
+    o.blockedRow = [...document.querySelectorAll('#hkBlockOv .hk-block-r:not(.hk-block-a)')].length;
+    o.sumHidden = sumGlobalAccountBalances();
+    document.querySelector('#hkBlockOv .hk-block-un').click(); await w(200);
+    o.sumBack = sumGlobalAccountBalances(); document.getElementById('hkBlockOv').remove();
+    /* مسدود قدیمی (بی‌نام حساب) با رقم حساب به حساب‌ها وصل می‌شود */
+    selectedBankAccounts.push({ id: 'ba_t3', bank: 'ملت', label: 'کارتِ‌شماره‌دار', srcName: 'ملت · 4321', openingBalance: 0, createdAt: { y: t.y, m: t.m, d: t.d } }); saveBankAccountsSelection();
+    localStorage.setItem(STORAGE_KEY + '_smsBlocked', JSON.stringify([{ d: '4321', bank: 'ملت', at: 1 }]));
+    hkBlockedFillAccts(); o.migrated = (hkBlockedLoad()[0].accts || []).join(',') === 'کارتِ‌شماره‌دار' && hkAccHidden('کارتِ‌شماره‌دار');
     return o;
   });
+  ok(R.accRows === 2 && R.doBtns === R.accRows, 'صفحهٔ مسدودها: همهٔ حساب‌ها با دکمهٔ «مسدود کن» ' + [R.accRows, R.doBtns]);
+  ok(R.afterBlockHidden && R.listHas && R.blockedRow === 1 && R.sumHidden === 400000, 'مسدود از همین صفحه: حساب پنهان می‌شود، از بخش حساب‌ها به مسدودشده‌ها می‌رود ' + [R.sumHidden]);
+  ok(R.sumBack === 1300000, 'برداشتن از همین صفحه: مانده برمی‌گردد ' + R.sumBack);
+  ok(R.migrated, 'مسدود قدیمی (فقط رقم حساب) به نام حساب وصل و پنهان می‌شود');
   ok(R.base.hasBlocked && R.base.sum === 1300000, 'پایه: هر دو حساب در مانده ' + JSON.stringify(R.base));
   ok(R.hidden, 'حساب مسدود پنهان است و حساب عادی نه');
   ok(R.after.sum === 400000 && !R.after.hasBlocked && R.after.hasOther, 'مانده: فقط حساب عادی ' + JSON.stringify(R.after));
