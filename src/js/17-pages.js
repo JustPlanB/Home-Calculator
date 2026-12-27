@@ -428,7 +428,7 @@
       /* ۱.۴.۴: نسخهٔ نصب‌شده از خود اندروید (نه ثابت قدیمی APP_VERSION) */
       var vi = (typeof _appInfo !== 'undefined' && _appInfo) ? (_appInfo.name + (_appInfo.code ? ' (' + _appInfo.code + ')' : '')) : '';
       var pl = window.__hkPermLogTxt ? '\n--- مجوزها (از اندروید) ---\n' + window.__hkPermLogTxt + '\n--- پایان مجوزها ---' : '';
-      return 'گزارش اشکال حساب‌کتاب ' + vi + pl + '\n' + _hkDiagBuf.join('\n');
+      return 'گزارش اشکال Qero ' + vi + pl + '\n' + _hkDiagBuf.join('\n');
     }
     try { setTimeout(function () { if (typeof getInstalledVersion === 'function') getInstalledVersion(); }, 2500); } catch (eV) {}
     /* ۱.۴.۶۲: ردّ مجوزها از اندروید (همیشه ثبت می‌شود) */

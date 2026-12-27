@@ -259,7 +259,7 @@
       var log = _hkAsstEl.querySelector('.hk-asst-log');
       log.textContent = '';
       var e = hkAsstEl('div', 'hk-asst-empty');
-      e.appendChild(hkAsstEl('div', 'hk-asst-hello', 'سلام! دربارهٔ تراکنش‌ها و مبالغ حساب‌کتاب بپرس.'));
+      e.appendChild(hkAsstEl('div', 'hk-asst-hello', 'سلام! دربارهٔ تراکنش‌ها و مبالغ خودت بپرس.'));
       e.appendChild(hkAsstEl('div', 'hk-asst-hint', 'فقط می‌خونم؛ چیزی رو تغییر نمی‌دم.'));
       HK_ASST_EXAMPLES.forEach(function (ex) {
         var b = hkAsstEl('button', 'hk-asst-chip', ex);

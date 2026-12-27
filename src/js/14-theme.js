@@ -105,7 +105,7 @@
       const body = document.getElementById('helpModalBody');
       if (body) {
         body.innerHTML = `
-<div class="help-intro">حساب‌کتاب دفتر مالی ماهانهٔ شماست: درآمدها، مخارج، اقساط، قرض‌ها و تنخواه‌ها را ثبت می‌کنید و نرم‌افزار جمع‌ها، مانده و تحلیل‌ها را خودش حساب می‌کند. همه‌چیز آفلاین و روی همین گوشی ذخیره می‌شود.</div>
+<div class="help-intro">Qero دفتر مالی ماهانهٔ شماست: درآمدها، مخارج، اقساط، قرض‌ها و تنخواه‌ها را ثبت می‌کنید و نرم‌افزار جمع‌ها، مانده و تحلیل‌ها را خودش حساب می‌کند. همه‌چیز آفلاین و روی همین گوشی ذخیره می‌شود.</div>
 <div class="help-section"><h4>بالای صفحه</h4><ul>
   <li><strong>ماه و سال:</strong> هر ماه دفتر جداگانه دارد؛ با عوض کردن ماه، اطلاعات همان ماه نمایش داده می‌شود.</li>
   <li><strong>منو (≡):</strong> دسترسی به همهٔ بخش‌ها، تنظیمات، حالت شب/روز، امنیت و خروجی‌ها.</li>
@@ -295,7 +295,7 @@
         }).catch(function (e) {
           var msg = String((e && (e.message || e.code)) || e || '');
           if (/need_permission/.test(msg)) {
-            st.textContent = 'در صفحهٔ بازشده اجازهٔ «نصب برنامه‌های ناشناس» را برای حساب‌کتاب روشن کنید، برگردید و «نصب» را بزنید.';
+            st.textContent = 'در صفحهٔ بازشده اجازهٔ «نصب برنامه‌های ناشناس» را برای Qero روشن کنید، برگردید و «نصب» را بزنید.';
             btn('نصب', install, 'upd-dl');
             var onVis = function () { if (!document.hidden) { document.removeEventListener('visibilitychange', onVis); setTimeout(install, 400); } };
             document.addEventListener('visibilitychange', onVis);

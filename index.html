@@ -6,6 +6,8 @@
   <!-- امنیت: فقط اسکریپت/استایل داخلی خود اپ؛ ارتباط شبکه فقط HTTPS؛ بدون افزونه، فرم یا تغییر آدرس پایه -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: data: blob:; frame-src 'self' blob: data: about:; worker-src 'self' blob:; media-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'none'">
   <title>Qero</title>
+  <!-- ۱.۴.۶۴: تا اسپلش هست پس‌زمینه سفید است (بی لحظهٔ تیره پیش از اسپلش)؛ اسپلش هنگام محو شدن این را برمی‌دارد -->
+  <style id="hkSpBg">html, body { background: #1b1b1b !important; }</style>
   <style>
     /* ===== HK-DS-TOKENS: سیستم طراحی (توکن‌ها) — design/system/tokens.css ===== */
 /* =====================================================================
@@ -12448,12 +12450,12 @@ button, input, select, textarea { font-family: inherit; }
     .hk-loading { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; min-height: 140px; padding: 18px 8px; text-align: center; }
     /* ۱.۳.۸۸: نوشته ثابت طوسی (بی موج)، کمی بزرگ‌تر از متن عادی؛ دایره‌های کوچک‌تر که از راست یکی‌یکی پر می‌شوند و بعد از سومی از اول */
     .hk-loading-t { font-size: var(--hk-fs-body); font-weight: 600; color: var(--muted, #98989f); }
-    /* ۱.۴.۶۴: سه نقطهٔ آبی روی یک حلقهٔ شیب‌دار می‌چرخند (نمای سه‌بعدی): نزدیک بزرگ‌تر و پررنگ، دور کوچک‌تر و کم‌رنگ. یک قاعده برای همهٔ جاها (خواندن پیامک‌ها، دستیار، پیدا کردن حساب‌ها). فقط transform/opacity. */
+    /* ۱.۴.۶۵: سه نقطهٔ آبی با همان حرکت لودینگ مرجع (سه‌بعدی، پادساعتگرد، پیوسته و بی‌مکث؛ نزدیک بزرگ‌تر، دور کوچک‌تر). یک مسیر برای هر سه نقطه؛ نقطهٔ دوم و سوم یک‌سوم و دوسوم چرخه عقب‌ترند. یک قاعده برای همهٔ جاها (خواندن پیامک‌ها، دستیار، پیدا کردن حساب‌ها). فقط transform. */
     .hk-loading-dots { position: relative; width: 30px; height: 30px; direction: ltr; }
-    .hk-loading-dots i { position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; background: #08b5f5; will-change: transform, opacity; animation: hkLoadOrb 1.2s linear infinite; }
-    .hk-loading-dots i:nth-child(2) { animation-delay: -0.4s; }
-    .hk-loading-dots i:nth-child(3) { animation-delay: -0.8s; }
-    @keyframes hkLoadOrb { 0% { transform: translate(11.00px, 0.00px) scale(1.000); opacity: 0.81; } 6.25% { transform: translate(10.16px, 1.34px) scale(1.153); opacity: 0.88; } 12.5% { transform: translate(7.78px, 2.47px) scale(1.283); opacity: 0.94; } 18.75% { transform: translate(4.21px, 3.23px) scale(1.370); opacity: 0.99; } 25% { transform: translate(0.00px, 3.50px) scale(1.400); opacity: 1.00; } 31.25% { transform: translate(-4.21px, 3.23px) scale(1.370); opacity: 0.99; } 37.5% { transform: translate(-7.78px, 2.47px) scale(1.283); opacity: 0.94; } 43.75% { transform: translate(-10.16px, 1.34px) scale(1.153); opacity: 0.88; } 50% { transform: translate(-11.00px, 0.00px) scale(1.000); opacity: 0.81; } 56.25% { transform: translate(-10.16px, -1.34px) scale(0.847); opacity: 0.74; } 62.5% { transform: translate(-7.78px, -2.47px) scale(0.717); opacity: 0.68; } 68.75% { transform: translate(-4.21px, -3.23px) scale(0.630); opacity: 0.63; } 75% { transform: translate(-0.00px, -3.50px) scale(0.600); opacity: 0.62; } 81.25% { transform: translate(4.21px, -3.23px) scale(0.630); opacity: 0.63; } 87.5% { transform: translate(7.78px, -2.47px) scale(0.717); opacity: 0.68; } 93.75% { transform: translate(10.16px, -1.34px) scale(0.847); opacity: 0.74; } 100% { transform: translate(11.00px, -0.00px) scale(1.000); opacity: 0.81; } }
+    .hk-loading-dots i { position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; background: #08b5f5; will-change: transform; animation: hkLoadOrb 3.4s linear infinite; }
+    .hk-loading-dots i:nth-child(2) { animation-delay: -1.1333s; }
+    .hk-loading-dots i:nth-child(3) { animation-delay: -2.2667s; }
+    @keyframes hkLoadOrb { 0% { transform: translate(-7.18px, -0.25px) scale(0.600); } 0.98% { transform: translate(-6.90px, -0.22px) scale(0.615); } 1.961% { transform: translate(-6.53px, -0.20px) scale(0.625); } 2.941% { transform: translate(-6.07px, -0.15px) scale(0.633); } 3.922% { transform: translate(-5.52px, -0.09px) scale(0.643); } 4.902% { transform: translate(-4.85px, 0.01px) scale(0.656); } 5.882% { transform: translate(-4.10px, 0.12px) scale(0.671); } 6.863% { transform: translate(-3.29px, 0.25px) scale(0.686); } 7.843% { transform: translate(-2.44px, 0.39px) scale(0.700); } 8.824% { transform: translate(-1.57px, 0.55px) scale(0.710); } 9.804% { transform: translate(-0.66px, 0.72px) scale(0.715); } 10.784% { transform: translate(0.32px, 0.92px) scale(0.715); } 11.765% { transform: translate(1.36px, 1.13px) scale(0.711); } 12.745% { transform: translate(2.46px, 1.35px) scale(0.703); } 13.725% { transform: translate(3.56px, 1.56px) scale(0.691); } 14.706% { transform: translate(4.60px, 1.74px) scale(0.676); } 15.686% { transform: translate(5.51px, 1.87px) scale(0.660); } 16.667% { transform: translate(6.25px, 1.90px) scale(0.643); } 17.647% { transform: translate(6.82px, 1.80px) scale(0.627); } 18.627% { transform: translate(7.22px, 1.58px) scale(0.611); } 19.608% { transform: translate(7.47px, 1.24px) scale(0.593); } 20.588% { transform: translate(7.57px, 0.79px) scale(0.574); } 21.569% { transform: translate(7.54px, 0.29px) scale(0.552); } 22.549% { transform: translate(7.42px, -0.21px) scale(0.529); } 23.529% { transform: translate(7.21px, -0.66px) scale(0.508); } 24.51% { transform: translate(6.87px, -1.07px) scale(0.492); } 25.49% { transform: translate(6.38px, -1.44px) scale(0.480); } 26.471% { transform: translate(5.76px, -1.71px) scale(0.470); } 27.451% { transform: translate(5.04px, -1.82px) scale(0.459); } 28.431% { transform: translate(4.22px, -1.75px) scale(0.445); } 29.412% { transform: translate(3.29px, -1.52px) scale(0.429); } 30.392% { transform: translate(2.32px, -1.19px) scale(0.412); } 31.373% { transform: translate(1.38px, -0.84px) scale(0.401); } 32.353% { transform: translate(0.54px, -0.53px) scale(0.395); } 33.333% { transform: translate(-0.18px, -0.31px) scale(0.391); } 34.314% { transform: translate(-0.80px, -0.19px) scale(0.387); } 35.294% { transform: translate(-1.34px, -0.15px) scale(0.384); } 36.275% { transform: translate(-1.83px, -0.15px) scale(0.383); } 37.255% { transform: translate(-2.29px, -0.18px) scale(0.384); } 38.235% { transform: translate(-2.75px, -0.22px) scale(0.393); } 39.216% { transform: translate(-3.24px, -0.27px) scale(0.408); } 40.196% { transform: translate(-3.75px, -0.33px) scale(0.426); } 41.176% { transform: translate(-4.27px, -0.38px) scale(0.444); } 42.157% { transform: translate(-4.78px, -0.43px) scale(0.457); } 43.137% { transform: translate(-5.28px, -0.48px) scale(0.465); } 44.118% { transform: translate(-5.75px, -0.50px) scale(0.469); } 45.098% { transform: translate(-6.20px, -0.48px) scale(0.474); } 46.078% { transform: translate(-6.61px, -0.42px) scale(0.484); } 47.059% { transform: translate(-6.96px, -0.29px) scale(0.501); } 48.039% { transform: translate(-7.25px, -0.08px) scale(0.522); } 49.02% { transform: translate(-7.45px, 0.23px) scale(0.546); } 50% { transform: translate(-7.52px, 0.63px) scale(0.569); } 50.98% { transform: translate(-7.42px, 1.14px) scale(0.590); } 51.961% { transform: translate(-7.13px, 1.74px) scale(0.606); } 52.941% { transform: translate(-6.66px, 2.43px) scale(0.621); } 53.922% { transform: translate(-6.06px, 3.15px) scale(0.635); } 54.902% { transform: translate(-5.34px, 3.82px) scale(0.650); } 55.882% { transform: translate(-4.56px, 4.35px) scale(0.662); } 56.863% { transform: translate(-3.70px, 4.67px) scale(0.670); } 57.843% { transform: translate(-2.68px, 4.76px) scale(0.675); } 58.824% { transform: translate(-1.43px, 4.64px) scale(0.678); } 59.804% { transform: translate(-0.04px, 4.32px) scale(0.681); } 60.784% { transform: translate(1.37px, 3.83px) scale(0.682); } 61.765% { transform: translate(2.74px, 3.17px) scale(0.678); } 62.745% { transform: translate(4.07px, 2.40px) scale(0.668); } 63.725% { transform: translate(5.26px, 1.62px) scale(0.654); } 64.706% { transform: translate(6.22px, 0.93px) scale(0.639); } 65.686% { transform: translate(6.92px, 0.40px) scale(0.625); } 66.667% { transform: translate(7.36px, 0.04px) scale(0.613); } 67.647% { transform: translate(7.59px, -0.15px) scale(0.604); } 68.627% { transform: translate(7.67px, -0.24px) scale(0.599); } 69.608% { transform: translate(7.66px, -0.28px) scale(0.594); } 70.588% { transform: translate(7.56px, -0.30px) scale(0.587); } 71.569% { transform: translate(7.38px, -0.33px) scale(0.577); } 72.549% { transform: translate(7.14px, -0.38px) scale(0.563); } 73.529% { transform: translate(6.87px, -0.42px) scale(0.546); } 74.51% { transform: translate(6.58px, -0.47px) scale(0.528); } 75.49% { transform: translate(6.27px, -0.52px) scale(0.509); } 76.471% { transform: translate(5.92px, -0.58px) scale(0.490); } 77.451% { transform: translate(5.49px, -0.68px) scale(0.473); } 78.431% { transform: translate(4.97px, -0.84px) scale(0.457); } 79.412% { transform: translate(4.37px, -1.06px) scale(0.444); } 80.392% { transform: translate(3.74px, -1.34px) scale(0.431); } 81.373% { transform: translate(3.07px, -1.64px) scale(0.422); } 82.353% { transform: translate(2.39px, -1.95px) scale(0.418); } 83.333% { transform: translate(1.67px, -2.27px) scale(0.419); } 84.314% { transform: translate(0.92px, -2.59px) scale(0.421); } 85.294% { transform: translate(0.14px, -2.89px) scale(0.422); } 86.275% { transform: translate(-0.65px, -3.16px) scale(0.424); } 87.255% { transform: translate(-1.44px, -3.38px) scale(0.427); } 88.235% { transform: translate(-2.20px, -3.50px) scale(0.432); } 89.216% { transform: translate(-2.90px, -3.50px) scale(0.438); } 90.196% { transform: translate(-3.54px, -3.36px) scale(0.445); } 91.176% { transform: translate(-4.19px, -3.04px) scale(0.452); } 92.157% { transform: translate(-4.89px, -2.57px) scale(0.460); } 93.137% { transform: translate(-5.59px, -2.04px) scale(0.468); } 94.118% { transform: translate(-6.20px, -1.54px) scale(0.478); } 95.098% { transform: translate(-6.67px, -1.12px) scale(0.491); } 96.078% { transform: translate(-7.03px, -0.78px) scale(0.509); } 97.059% { transform: translate(-7.27px, -0.54px) scale(0.533); } 98.039% { transform: translate(-7.38px, -0.39px) scale(0.557); } 99.02% { transform: translate(-7.34px, -0.30px) scale(0.580); } 100% { transform: translate(-7.18px, -0.25px) scale(0.600); } }
     /* ۱.۳.۸۸: تب‌های «اولویت دسته‌ها»: واریزی سبز، برداشت نارنجی (متن و خط زیر) */
     .hk-pri-tabs .hk-re-segb[data-k="in"].on { color: var(--hk-income, #CCFF00) !important; }
     .hk-pri-tabs .hk-re-segb[data-k="out"].on { color: var(--hk-expense, #ff6b4a) !important; }
@@ -13176,21 +13178,26 @@ html[data-theme="light"] .ib-gonow { background: #dc2626; }
 #subjectsList .project-card.is-closed .hk-led-tick, .proj-table .proj-td-date .hk-led-tick { width: 16px; height: 16px; margin-inline-end: 4px; }
 .proj-table tr.tk-settled td { color: #64748B !important; -webkit-text-fill-color: #64748B; }
 
-/* ۱.۴.۶۴: اسپلش Qero: پوشش تمام‌صفحهٔ سفید، بالاتر از همه (حتی صفحهٔ قفل)؛ رنگ فقط #9ee858 */
-#hkSplash { position: fixed; inset: 0; z-index: 2147483000; background: #fff; display: flex; align-items: center; justify-content: center; opacity: 1; transition: opacity .4s ease; pointer-events: all; direction: ltr; }
+/* ۱.۴.۶۴: اسپلش Qero: پوشش تمام‌صفحهٔ تیره، بالاتر از همه (حتی صفحهٔ قفل)؛ رنگ لوگو #CCFF00 */
+#hkSplash { position: fixed; inset: 0; z-index: 2147483000; background: #1b1b1b; display: flex; align-items: center; justify-content: center; opacity: 1; transition: opacity .4s ease; pointer-events: all; direction: ltr; }
 #hkSplash.hk-sp-out { opacity: 0; pointer-events: none; }
+#hkSplash:not(.hk-sp-go) * { animation-play-state: paused !important; }
 #hkSplash svg { width: min(80vw, 520px); height: auto; overflow: visible; }
-#hkSplash .hkSpG { fill: none; stroke: #9ee858; stroke-width: 14; stroke-linecap: round; stroke-linejoin: round; }
-#hkSplash .hkSpHalo { fill: none; stroke: #fff; stroke-width: 20; stroke-linecap: round; stroke-linejoin: round; }
 @keyframes hkSpFade { to { opacity: 1; } }
-#hkSpZero { transform-box: fill-box; transform-origin: center; animation: hkSpClick .4s linear 1.17s both; }
-@keyframes hkSpClick { 0% { transform: scale(1, 1); animation-timing-function: ease-out; } 28% { transform: scale(1.02, .962); animation-timing-function: ease-in-out; } 62% { transform: scale(.992, 1.01); animation-timing-function: ease-in-out; } 100% { transform: scale(1, 1); } }
+#hkSpAll { transform-box: fill-box; transform-origin: center; animation: hkSpClick .4s linear 1.17s both; }
+@keyframes hkSpClick { 0% { transform: scale(1, 1); animation-timing-function: ease-out; } 28% { transform: scale(1.015, .975); animation-timing-function: ease-in-out; } 62% { transform: scale(.995, 1.008); animation-timing-function: ease-in-out; } 100% { transform: scale(1, 1); } }
 #hkSpBody { opacity: 0; animation: hkSpFade .22s ease-out .06s forwards; }
-#hkSpShackle { opacity: 0; transform-box: fill-box; transform-origin: 0% 100%; transform: rotate(-72deg); animation: hkSpFade .22s ease-out .06s forwards, hkSpClose .6s linear .8s both; }
+#hkSpShackle { opacity: 0; transform-origin: 105px 1040px; transform: rotate(-72deg); animation: hkSpFade .22s ease-out .06s forwards, hkSpClose .6s linear .8s both; }
 @keyframes hkSpClose { 0% { transform: rotate(-72deg); animation-timing-function: cubic-bezier(.55, 0, .85, .45); } 62% { transform: rotate(2deg); animation-timing-function: cubic-bezier(.3, 0, .3, 1); } 80% { transform: rotate(-.9deg); animation-timing-function: cubic-bezier(.3, 0, .3, 1); } 100% { transform: none; } }
-#hkSpOne { opacity: 0; transform: translateY(96px); animation: hkSpRise .58s linear .12s forwards; }
-@keyframes hkSpRise { 0% { opacity: 0; transform: translateY(96px); animation-timing-function: cubic-bezier(.5, 0, .85, .5); } 8% { opacity: 1; } 38% { opacity: 1; transform: translateY(-10px); animation-timing-function: cubic-bezier(.35, 0, .3, 1); } 58% { transform: translateY(6px); animation-timing-function: cubic-bezier(.35, 0, .3, 1); } 77% { transform: translateY(-3px); animation-timing-function: cubic-bezier(.35, 0, .3, 1); } 90% { transform: translateY(1.2px); animation-timing-function: cubic-bezier(.35, 0, .3, 1); } 100% { opacity: 1; transform: none; } }
-#hkSplash.hk-sp-static #hkSpZero, #hkSplash.hk-sp-static #hkSpBody, #hkSplash.hk-sp-static #hkSpShackle, #hkSplash.hk-sp-static #hkSpOne { animation: none; opacity: 1; transform: none; }
+#hkSpOne { opacity: 0; transform: translateY(864px); animation: hkSpRise .58s linear .12s forwards; }
+@keyframes hkSpRise { 0% { opacity: 0; transform: translateY(864px); animation-timing-function: cubic-bezier(.5, 0, .85, .5); } 8% { opacity: 1; } 38% { opacity: 1; transform: translateY(-90px); animation-timing-function: cubic-bezier(.35, 0, .3, 1); } 58% { transform: translateY(54px); animation-timing-function: cubic-bezier(.35, 0, .3, 1); } 77% { transform: translateY(-27px); animation-timing-function: cubic-bezier(.35, 0, .3, 1); } 90% { transform: translateY(11px); animation-timing-function: cubic-bezier(.35, 0, .3, 1); } 100% { opacity: 1; transform: none; } }
+/* سرِ کلید (کلاه) دور محور ساقه می‌چرخد: آینه‌شده (راست) ← لبه ← شکل نهایی (چپ) */
+/* لحظهٔ برخورد «۱» با «۰»: کلاهک کمی جمع می‌شود و برمی‌گردد */
+#hkSpHatC { transform-origin: 657.5px 0; animation: hkSpSquash .26s ease-in-out .26s both; }
+@keyframes hkSpSquash { 0% { transform: scale(1, 1); } 45% { transform: scale(.55, 1); } 100% { transform: scale(1, 1); } }
+#hkSpHat { transform-origin: 657.5px 0; animation: hkSpSpin .6s linear .7s both; }
+@keyframes hkSpSpin { 0% { transform: scale(-0.588, 1); } 4.16667% { transform: scale(-0.612, 1); } 8.33333% { transform: scale(-0.666, 1); } 12.5% { transform: scale(-0.714, 1); } 16.6667% { transform: scale(-0.728, 1); } 20.8333% { transform: scale(-0.693, 1); } 25% { transform: scale(-0.599, 1); } 29.1667% { transform: scale(-0.437, 1); } 33.3333% { transform: scale(-0.207, 1); } 37.5% { transform: scale(0.077, 1); } 41.6667% { transform: scale(0.376, 1); } 45.8333% { transform: scale(0.645, 1); } 50% { transform: scale(0.843, 1); } 54.1667% { transform: scale(0.957, 1); } 58.3333% { transform: scale(0.998, 1); } 62.5% { transform: scale(0.995, 1); } 66.6667% { transform: scale(0.981, 1); } 70.8333% { transform: scale(0.976, 1); } 75% { transform: scale(0.988, 1); } 79.1667% { transform: scale(0.999, 1); } 83.3333% { transform: scale(0.998, 1); } 87.5% { transform: scale(0.996, 1); } 91.6667% { transform: scale(0.998, 1); } 95.8333% { transform: scale(1.000, 1); } 100% { transform: scale(1.000, 1); } }
+#hkSplash.hk-sp-static #hkSpAll, #hkSplash.hk-sp-static #hkSpBody, #hkSplash.hk-sp-static #hkSpShackle, #hkSplash.hk-sp-static #hkSpOne, #hkSplash.hk-sp-static #hkSpHatC, #hkSplash.hk-sp-static #hkSpHat { animation: none; opacity: 1; transform: none; }
     /* ===== ۱.۴.۵۵: تم شب یلدا — فقط از ۲۹ آذر تا ۱ دی (روز پیش از شب یلدا تا روز پس از آن)؛ کد در src/js/15d-yalda.js ===== */
     #hkYalda { position: fixed; inset: 0; pointer-events: none; z-index: 800; overflow: hidden; contain: layout paint style; }
     #hkYalda .hky-sky { position: absolute; left: 0; right: 0; top: 0; height: 20%; background: linear-gradient(180deg, rgba(120,20,60,0.16), transparent); }
@@ -13214,48 +13221,35 @@ html[data-theme="light"] .ib-gonow { background: #dc2626; }
 </style>
 </head>
 <body class="tabs-main-hidden">
-  <!-- ۱.۴.۶۴: اسپلش Qero (بالاترین لایه، سفید؛ حدود ۱٫۹ ثانیه، بعد محو نرم). شکل و حرکت از فایل مرجع تأییدشده بی‌تغییر. -->
+  <!-- ۱.۴.۶۴: اسپلش Qero (بالاترین لایه، تیره؛ حدود ۱٫۹ ثانیه، بعد محو نرم): مثل وارد شدن کلید در قفل: «۱» (آینه‌شده) از پایین می‌آید، در نیمهٔ پایینِ «۰» دریچه باز می‌کند، می‌چرخد و هم‌زمان نیمهٔ بالایی (قلاب) روی آن چفت می‌شود. -->
   <div id="hkSplash" aria-hidden="true">
-    <svg viewBox="-90 0 400 200" aria-label="Qero">
-      <g id="hkSpZero">
-        <path id="hkSpBody" class="hkSpG" stroke-linecap="butt" d="M73 99.4 L73 118 A34 34 0 0 0 107 152 L113 152 A34 34 0 0 0 147 118 L147 99.4"/>
-        <path id="hkSpShackle" class="hkSpG" stroke-linecap="butt" d="M73 100.6 L73 82 A34 34 0 0 1 107 48 L113 48 A34 34 0 0 1 147 82 L147 100.6"/>
-      </g>
-      <g id="hkSpOne">
-        <path id="hkSpHalo" class="hkSpHalo" d="M133 95 L120 80 L120 170"/>
-        <path class="hkSpG" d="M120 80 L120 170"/>
-        <path id="hkSpFhalo" class="hkSpHalo" d="M120 80 L133 95" opacity="0"/>
-        <path id="hkSpFlag" class="hkSpG" d="M120 80 L133 95"/>
+    <svg viewBox="-1265 162 3600 1890" aria-label="Qero">
+      <defs>
+        <clipPath id="hkSpClipTop"><polygon points="0,0 1200,0 1200,773 0,1072"/></clipPath>
+        <clipPath id="hkSpClipBot"><polygon points="0,1060 1200,761 1200,2200 0,2200"/></clipPath>
+      </defs>
+      <g id="hkSpAll">
+        <g id="hkSpBody" clip-path="url(#hkSpClipBot)"><path fill="#CCFF00" fill-rule="evenodd" d="M230 435 H840 A125 125 0 0 1 965 560 V1435 A125 125 0 0 1 840 1560 H230 A125 125 0 0 1 105 1435 V560 A125 125 0 0 1 230 435 Z M230 543 A17 17 0 0 0 213 560 V1435 A17 17 0 0 0 230 1452 H840 A17 17 0 0 0 857 1435 V560 A17 17 0 0 0 840 543 Z"/></g>
+        <g id="hkSpShackle" clip-path="url(#hkSpClipTop)"><path fill="#CCFF00" fill-rule="evenodd" d="M230 435 H840 A125 125 0 0 1 965 560 V1435 A125 125 0 0 1 840 1560 H230 A125 125 0 0 1 105 1435 V560 A125 125 0 0 1 230 435 Z M230 543 A17 17 0 0 0 213 560 V1435 A17 17 0 0 0 230 1452 H840 A17 17 0 0 0 857 1435 V560 A17 17 0 0 0 840 543 Z"/></g>
+        <g id="hkSpOne">
+          <path id="hkSpHalo" fill="#1b1b1b" stroke="#1b1b1b" stroke-width="90" stroke-linejoin="round" d="M604 1194 L665 1189 C698 1186 711 1205 711 1240 V1780 H604 Z"/>
+          <g id="hkSpHatC"><path id="hkSpHat" fill="#CCFF00" d="M455 1207 L604 1194 V1305 C604 1272 583 1257 545 1257 L450 1257 Z"/></g>
+          <path fill="#CCFF00" d="M604 1194 L665 1189 C698 1186 711 1205 711 1240 V1780 H604 Z"/>
+        </g>
       </g>
     </svg>
     <script>
     (function () {
       var el = document.getElementById('hkSplash'); if (!el) return;
+      function rmBg() { var bg = document.getElementById('hkSpBg'); if (bg && bg.parentNode) bg.parentNode.removeChild(bg); }
       /* در مرورگر خودکار (تست) اسپلش نمی‌آید، مگر خود تست اسپلش (HK_SPLASH_TEST) */
-      try { if (navigator.webdriver && !window.HK_SPLASH_TEST) { el.parentNode.removeChild(el); return; } } catch (e0) {}
-      var $ = function (i) { return document.getElementById(i); };
-      var flag = $('hkSpFlag'), fhalo = $('hkSpFhalo'), halo = $('hkSpHalo'), PI = Math.PI;
+      try { if (navigator.webdriver && !window.HK_SPLASH_TEST) { rmBg(); el.parentNode.removeChild(el); return; } } catch (e0) {}
       var reduce = false; try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
-      function done() { el.classList.add('hk-sp-out'); setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 420); }
-      /* سرِ کلید دور محور عمودیِ خودِ خط می‌چرخد (نمای سه‌بعدی)؛ θ=π نهایی (کلاه به چپ) */
-      var K = [[0, .30 * PI], [.16, .24 * PI], [.70, 1.07 * PI], [.87, .97 * PI], [1, PI]];
-      function ease(p) { return .5 - .5 * Math.cos(p * PI); }
-      function theta(u) { for (var i = 1; i < K.length; i++) { if (u <= K[i][0]) { var a = K[i - 1], b = K[i], p = (u - a[0]) / (b[0] - a[0]); return a[1] + (b[1] - a[1]) * ease(p); } } return PI; }
-      function draw(th) {
-        var s = Math.sin(th), x = 120 + 17 * Math.cos(th), y = 95 + 5 * s, w = 14 * (1 + .16 * s);
-        var f = 'M120 80 L' + x.toFixed(2) + ' ' + y.toFixed(2);
-        flag.setAttribute('d', f); flag.setAttribute('stroke-width', w.toFixed(2));
-        fhalo.setAttribute('d', f); fhalo.setAttribute('stroke-width', (w + 8).toFixed(2));
-        var m = Math.max(0, Math.min(1, s * 3.5));
-        fhalo.setAttribute('opacity', (th < .36 * PI || th > .97 * PI ? 0 : m).toFixed(2));
-        halo.setAttribute('d', 'M' + x.toFixed(2) + ' ' + y.toFixed(2) + ' L120 80 L120 170');
-      }
-      if (reduce) { el.classList.add('hk-sp-static'); draw(PI); setTimeout(done, 600); return; }
-      draw(K[0][1]);
-      var t0 = performance.now();
-      function tick(now) { var u = Math.min(1, Math.max(0, (now - t0 - 800) / 600)); draw(theta(u)); if (u < 1) requestAnimationFrame(tick); else draw(PI); }
-      requestAnimationFrame(tick);
-      setTimeout(done, 1900);
+      function done() { rmBg(); el.classList.add('hk-sp-out'); setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 420); }
+      if (reduce) { el.classList.add('hk-sp-static'); setTimeout(done, 600); return; }
+      /* ساعت اسپلش بعد از پایان بارگذاری و اجرای کدهای سنگین شروع می‌شود، تا ورود «۱» از پایین جا نیفتد */
+      function start() { setTimeout(function () { requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.add('hk-sp-go'); setTimeout(done, 1900); }); }); }, 120); }
+      if (document.readyState === 'complete') start(); else window.addEventListener('load', start);
     })();
     </script>
   </div>
@@ -13327,7 +13321,7 @@ html[data-theme="light"] .ib-gonow { background: #dc2626; }
       <select class="period-select" id="yearSelect" onchange="onPeriodChange()"></select>
       <div class="menu-backdrop" id="menuBackdrop" onclick="closeSideMenu()"></div>
       <div class="menu-dropdown" id="menuDropdown">
-        <div class="menu-app-title">حساب‌کتاب</div>
+        <div class="menu-app-title">Qero</div>
         <!-- ۱.۳.۷۴: پروفایل: عکس (زدن ← تغییر/حذف)، اسم (زدن ← ویرایش همان‌جا)، فلش ← خلاصه -->
         <!-- ۱.۳.۷۷: عکس = نمای بزرگ با تغییر/حذف؛ مداد = ویرایش اسم؛ بقیهٔ باکس = باز/بسته شدن خلاصه -->
         <div class="hk-mprof" id="menuUserName" title="پروفایل" onclick="event.stopPropagation(); if (!event.target.closest('input')) hkToggleProfile();">
@@ -13879,7 +13873,7 @@ html[data-theme="light"] .ib-gonow { background: #dc2626; }
 
   <div class="modal-overlay" id="helpModal">
     <div class="modal-box help-modal-box">
-      <div class="modal-msg">راهنمای حساب‌کتاب</div>
+      <div class="modal-msg">راهنمای Qero</div>
       <div id="helpModalBody"></div>
       <button class="modal-btn no" style="width:100%;margin-top:8px;" type="button" onclick="closeHelpModal()">بستن</button>
     </div>
@@ -37951,7 +37945,7 @@ function confirmSmsEntry() {
       _smsAtt.list = []; hkSmsAttRender();
     }
     /* ===== ۱.۳.۴۲: رسیدهای در انتظار =====
-       رسیدی که از برنامهٔ بانک به حساب‌کتاب اشتراک‌گذاری شد ولی هنوز تراکنشش (پیامک) نیامده، اینجا نگه داشته می‌شود
+       رسیدی که از برنامهٔ بانک به Qero اشتراک‌گذاری شد ولی هنوز تراکنشش (پیامک) نیامده، اینجا نگه داشته می‌شود
        (فایل در حافظهٔ پیوست، فهرست در localStorage، تا ۲۴ ساعت). با باز شدن منوی ثبت پیامک، نزدیک‌ترین رسید (از نظر زمان)
        خودکار زیر شرح پیشنهاد می‌شود؛ با «ثبت» روی ردیف می‌رود، با × یا انصراف دوباره به همین صف برمی‌گردد. */
     var HK_RCPT_KEY = STORAGE_KEY + '_pendRcpt', HK_RCPT_TTL = 24 * 3600 * 1000;
@@ -38569,7 +38563,7 @@ function confirmSmsEntry() {
       if (hint) hint.style.display = 'block';
       try {
         var r = await p.authenticateBiometric({
-          title: 'ورود به حساب‌کتاب',
+          title: 'ورود به Qero',
           subtitle: 'چهره یا اثرانگشت خود را تأیید کنید'
         });
         if (r && r.ok) {
@@ -48083,7 +48077,7 @@ function openProjectRowPicker(secId) {
       const body = document.getElementById('helpModalBody');
       if (body) {
         body.innerHTML = `
-<div class="help-intro">حساب‌کتاب دفتر مالی ماهانهٔ شماست: درآمدها، مخارج، اقساط، قرض‌ها و تنخواه‌ها را ثبت می‌کنید و نرم‌افزار جمع‌ها، مانده و تحلیل‌ها را خودش حساب می‌کند. همه‌چیز آفلاین و روی همین گوشی ذخیره می‌شود.</div>
+<div class="help-intro">Qero دفتر مالی ماهانهٔ شماست: درآمدها، مخارج، اقساط، قرض‌ها و تنخواه‌ها را ثبت می‌کنید و نرم‌افزار جمع‌ها، مانده و تحلیل‌ها را خودش حساب می‌کند. همه‌چیز آفلاین و روی همین گوشی ذخیره می‌شود.</div>
 <div class="help-section"><h4>بالای صفحه</h4><ul>
   <li><strong>ماه و سال:</strong> هر ماه دفتر جداگانه دارد؛ با عوض کردن ماه، اطلاعات همان ماه نمایش داده می‌شود.</li>
   <li><strong>منو (≡):</strong> دسترسی به همهٔ بخش‌ها، تنظیمات، حالت شب/روز، امنیت و خروجی‌ها.</li>
@@ -48273,7 +48267,7 @@ function openProjectRowPicker(secId) {
         }).catch(function (e) {
           var msg = String((e && (e.message || e.code)) || e || '');
           if (/need_permission/.test(msg)) {
-            st.textContent = 'در صفحهٔ بازشده اجازهٔ «نصب برنامه‌های ناشناس» را برای حساب‌کتاب روشن کنید، برگردید و «نصب» را بزنید.';
+            st.textContent = 'در صفحهٔ بازشده اجازهٔ «نصب برنامه‌های ناشناس» را برای Qero روشن کنید، برگردید و «نصب» را بزنید.';
             btn('نصب', install, 'upd-dl');
             var onVis = function () { if (!document.hidden) { document.removeEventListener('visibilitychange', onVis); setTimeout(install, 400); } };
             document.addEventListener('visibilitychange', onVis);
@@ -51079,7 +51073,7 @@ function openProjectRowPicker(secId) {
     }
     function hkLedReportHtml(sec) {
       var E = escapeHtml, td = hkDongToday();
-      var h = '<div class="pdf-page hk-dg-rep" style="height:auto;min-height:0;padding-bottom:26px"><div class="hd"><h1>قرض «' + E(ledgerSectionTitle(sec)) + '»</h1><div class="sub">' + toPersianDigits(String(td.d)) + ' ' + MONTHS[td.m - 1] + ' ' + toPersianDigits(String(td.y)) + '<br>حساب‌کتاب</div></div>';
+      var h = '<div class="pdf-page hk-dg-rep" style="height:auto;min-height:0;padding-bottom:26px"><div class="hd"><h1>قرض «' + E(ledgerSectionTitle(sec)) + '»</h1><div class="sub">' + toPersianDigits(String(td.d)) + ' ' + MONTHS[td.m - 1] + ' ' + toPersianDigits(String(td.y)) + '<br>Qero</div></div>';
       h += '<div class="pb sec"><div class="st led">' + E(hkLedSecLine(sec)) + '</div><table><thead><tr><th style="width:8%">ردیف</th><th style="width:22%">تاریخ</th><th>شرح</th><th style="width:22%">مبلغ</th></tr></thead><tbody>';
       var rows = hkLedViewRows(sec).filter(function (x) { return x.row && !x.row.deletedAt && (x.row.amount || x.row.desc); });
       rows.forEach(function (x, i) { var r = x.row; h += '<tr><td class="c">' + toPersianDigits(String(i + 1)) + '</td><td class="c">' + (hkLedDateNum(r, x.y, x.m) || '—') + '</td><td>' + E(String(r.desc || '—')) + (r.settled ? ' <small style="color:#666">· تسویه شد</small>' : '') + '</td><td class="n">' + (r.status === 'credit' ? '+' : '−') + formatNum(Number(r.amount) || 0) + '</td></tr>'; });
@@ -51106,7 +51100,7 @@ function openProjectRowPicker(secId) {
     /* tables: [{ head, cols: [{h, w}], rows: [[سلول…]] }] */
     function hkRepHtml(title, line, tables) {
       var E = escapeHtml, td = hkDongToday();
-      var h = '<div class="pdf-page hk-dg-rep" style="height:auto;min-height:0;padding-bottom:26px"><div class="hd"><h1>' + E(title) + '</h1><div class="sub">' + toPersianDigits(String(td.d)) + ' ' + MONTHS[td.m - 1] + ' ' + toPersianDigits(String(td.y)) + '<br>حساب‌کتاب</div></div>';
+      var h = '<div class="pdf-page hk-dg-rep" style="height:auto;min-height:0;padding-bottom:26px"><div class="hd"><h1>' + E(title) + '</h1><div class="sub">' + toPersianDigits(String(td.d)) + ' ' + MONTHS[td.m - 1] + ' ' + toPersianDigits(String(td.y)) + '<br>Qero</div></div>';
       if (line) h += '<div class="pb sec"><div class="st led">' + E(line) + '</div></div>';
       (tables || []).forEach(function (t) {
         h += '<div class="pb sec">' + (t.head ? '<div class="st">' + E(t.head) + '</div>' : '') + '<table><thead><tr>' + t.cols.map(function (c) { return '<th' + (c.w ? ' style="width:' + c.w + '"' : '') + '>' + E(c.h) + '</th>'; }).join('') + '</tr></thead><tbody>';
@@ -52527,7 +52521,7 @@ function openProjectRowPicker(secId) {
       g.expenses.forEach(function (e) { paid[e.payer] = (paid[e.payer] || 0) + (Number(e.amount) || 0); Object.keys(e.shares || {}).forEach(function (id) { share[id] = (share[id] || 0) + (Number(e.shares[id]) || 0); }); });
       var td = hkDongToday(), total = hkDongTotal(g), openAmt = plan.reduce(function (t, x) { return t + (x.paid ? 0 : x.amount); }, 0);
       var h = '<div class="pdf-page hk-dg-rep" style="height:auto;min-height:0;padding-bottom:26px">';
-      h += '<div class="hd"><h1>دُنگ «' + esc(g.name) + '»</h1><div class="sub">' + toPersianDigits(String(td.d)) + ' ' + MONTHS[td.m - 1] + ' ' + toPersianDigits(String(td.y)) + '<br>حساب‌کتاب</div></div>';
+      h += '<div class="hd"><h1>دُنگ «' + esc(g.name) + '»</h1><div class="sub">' + toPersianDigits(String(td.d)) + ' ' + MONTHS[td.m - 1] + ' ' + toPersianDigits(String(td.y)) + '<br>Qero</div></div>';
       h += '<div class="pb"><div class="kpis"><div class="kpi"><div class="l">خرج کل</div><div class="v">' + amt(total) + '</div></div><div class="kpi"><div class="l">اعضا</div><div class="v" style="direction:rtl">' + toPersianDigits(String(g.members.length)) + ' نفر</div></div><div class="kpi"><div class="l">تسویه‌نشده</div><div class="v">' + amt(openAmt) + '</div></div></div></div>';
       h += '<div class="pb sec"><div class="st exp">خرج‌ها</div><table><thead><tr><th style="width:6%">#</th><th>شرح</th><th style="width:20%">پرداخت‌کننده</th><th style="width:14%">بین</th><th style="width:20%">مبلغ</th></tr></thead><tbody>';
       g.expenses.forEach(function (e, i) {
@@ -52679,7 +52673,7 @@ function openProjectRowPicker(secId) {
       try { if (ov.classList.contains('hk-page') && typeof window.hkPageDecorate === 'function') window.hkPageDecorate(ov); } catch (ePd) {}
     }
     function hkDongRenderList(bx, D) {
-      var h = '<div class="hk-dg-t">دُنگ</div><div class="hk-dg-intro">خرج‌های مشترک (سفر، مهمانی، خانهٔ دانشجویی و …) را بین دوستان تقسیم کنید. جداست و روی حساب‌کتاب شما اثری ندارد.</div><div class="hk-dg-list">';
+      var h = '<div class="hk-dg-t">دُنگ</div><div class="hk-dg-intro">خرج‌های مشترک (سفر، مهمانی، خانهٔ دانشجویی و …) را بین دوستان تقسیم کنید. جداست و روی حساب‌های شما اثری ندارد.</div><div class="hk-dg-list">';
       if (!D.groups.length) h += '<div class="hk-dg-empty">هنوز گروهی نساخته‌اید.</div>';
       D.groups.forEach(function (g) {
         var tr = hkDongPlan(g), open = tr.reduce(function (t, x) { return t + (x.paid ? 0 : x.amount); }, 0);
@@ -53415,7 +53409,7 @@ function openProjectRowPicker(secId) {
       /* ۱.۴.۴: نسخهٔ نصب‌شده از خود اندروید (نه ثابت قدیمی APP_VERSION) */
       var vi = (typeof _appInfo !== 'undefined' && _appInfo) ? (_appInfo.name + (_appInfo.code ? ' (' + _appInfo.code + ')' : '')) : '';
       var pl = window.__hkPermLogTxt ? '\n--- مجوزها (از اندروید) ---\n' + window.__hkPermLogTxt + '\n--- پایان مجوزها ---' : '';
-      return 'گزارش اشکال حساب‌کتاب ' + vi + pl + '\n' + _hkDiagBuf.join('\n');
+      return 'گزارش اشکال Qero ' + vi + pl + '\n' + _hkDiagBuf.join('\n');
     }
     try { setTimeout(function () { if (typeof getInstalledVersion === 'function') getInstalledVersion(); }, 2500); } catch (eV) {}
     /* ۱.۴.۶۲: ردّ مجوزها از اندروید (همیشه ثبت می‌شود) */

@@ -105,7 +105,7 @@ public class HkQuickReplyReceiver extends BroadcastReceiver {
         line=ss;
       } else line="این تراکنش قبلاً ثبت یا رد شده";
       NotificationCompat.Builder b=new NotificationCompat.Builder(c,BankSmsReceiver.CHANNEL).setSmallIcon(android.R.drawable.ic_dialog_info)
-        .setContentTitle(found?(desc.isEmpty()?"بدون شرح":"بابت: "+desc):"حساب‌کتاب")
+        .setContentTitle(found?(desc.isEmpty()?"بدون شرح":"بابت: "+desc):"Qero")
         .setContentText(line)
         .setOnlyAlertOnce(true).setAutoCancel(true).setPriority(NotificationCompat.PRIORITY_LOW);
       /* ۱.۳.۴۵: چیدمان اختصاصی: «بابت: …» هم‌اندازهٔ نام نرم‌افزار، زیرش «ثبت شد» درشت و بولد با تیک نرم‌افزار */

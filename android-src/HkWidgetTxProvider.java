@@ -173,8 +173,8 @@ final class HkWidgetTxDraw {
     Paint chp=new Paint(Paint.ANTI_ALIAS_FLAG); chp.setColor(t.getColor());
     cv.drawPath(ch, chp);
     Paint an=paint(BOLD, 17f*k, text(light), Paint.Align.RIGHT);
-    fitSize(an, "حساب‌کتاب", W*0.3f);
-    cv.drawText("حساب‌کتاب", c[0]-14*k, base(0, th, 17f*k), an);
+    fitSize(an, "Qero", W*0.3f);
+    cv.drawText("Qero", c[0]-14*k, base(0, th, 17f*k), an);
     String[] td=HkWidgetDraw.todayFa();
     if(td!=null){
       Paint dp=paint(REG, 14.5f*k, muted(light), Paint.Align.LEFT);
