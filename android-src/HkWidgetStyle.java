@@ -70,7 +70,7 @@ public class HkWidgetStyle extends Activity {
     int p=(int)(18*dp);
     root.setPadding(p, sysDim("status_bar_height")+(int)(18*dp), p, sysDim("navigation_bar_height")+(int)(8*dp));
 
-    TextView t=text("حساب‌کتاب", 26, true, fg());
+    TextView t=text("Qero", 26, true, fg());
     t.setGravity(Gravity.START); t.setPadding((int)(6*dp), 0, 0, (int)(16*dp));
     root.addView(t, mw());
 

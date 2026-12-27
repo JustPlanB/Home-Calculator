@@ -14,7 +14,7 @@ cp "$APK_SRC" "$RUNNER_TEMP/hesab-ketab.apk"
 node scripts/make-update-feed.js "$RUNNER_TEMP/version.json"
 node -e "const n=(require('./version.json').notes||[]);require('fs').writeFileSync(process.env.RUNNER_TEMP+'/notes.md',(n.length?n.map(x=>'- '+x).join('\n'):'بهبودها و رفع اشکال')+'\n')"
 gh release create "$TAG" "$RUNNER_TEMP/hesab-ketab.apk" "$RUNNER_TEMP/version.json" \
-  --repo "$REPO" --title "حساب‌کتاب ${VN} (بیلد ${HK_VERSION_CODE})" --notes-file "$RUNNER_TEMP/notes.md" --latest
+  --repo "$REPO" --title "Qero ${VN} (بیلد ${HK_VERSION_CODE})" --notes-file "$RUNNER_TEMP/notes.md" --latest
 if ! gh api "repos/$REPO/branches/update-feed" >/dev/null 2>&1; then
   gh api -X POST "repos/$REPO/git/refs" -f ref=refs/heads/update-feed -f sha="$GITHUB_SHA" >/dev/null
 fi

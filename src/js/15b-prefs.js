@@ -869,7 +869,7 @@
     }
     function hkLedReportHtml(sec) {
       var E = escapeHtml, td = hkDongToday();
-      var h = '<div class="pdf-page hk-dg-rep" style="height:auto;min-height:0;padding-bottom:26px"><div class="hd"><h1>قرض «' + E(ledgerSectionTitle(sec)) + '»</h1><div class="sub">' + toPersianDigits(String(td.d)) + ' ' + MONTHS[td.m - 1] + ' ' + toPersianDigits(String(td.y)) + '<br>حساب‌کتاب</div></div>';
+      var h = '<div class="pdf-page hk-dg-rep" style="height:auto;min-height:0;padding-bottom:26px"><div class="hd"><h1>قرض «' + E(ledgerSectionTitle(sec)) + '»</h1><div class="sub">' + toPersianDigits(String(td.d)) + ' ' + MONTHS[td.m - 1] + ' ' + toPersianDigits(String(td.y)) + '<br>Qero</div></div>';
       h += '<div class="pb sec"><div class="st led">' + E(hkLedSecLine(sec)) + '</div><table><thead><tr><th style="width:8%">ردیف</th><th style="width:22%">تاریخ</th><th>شرح</th><th style="width:22%">مبلغ</th></tr></thead><tbody>';
       var rows = hkLedViewRows(sec).filter(function (x) { return x.row && !x.row.deletedAt && (x.row.amount || x.row.desc); });
       rows.forEach(function (x, i) { var r = x.row; h += '<tr><td class="c">' + toPersianDigits(String(i + 1)) + '</td><td class="c">' + (hkLedDateNum(r, x.y, x.m) || '—') + '</td><td>' + E(String(r.desc || '—')) + (r.settled ? ' <small style="color:#666">· تسویه شد</small>' : '') + '</td><td class="n">' + (r.status === 'credit' ? '+' : '−') + formatNum(Number(r.amount) || 0) + '</td></tr>'; });
@@ -896,7 +896,7 @@
     /* tables: [{ head, cols: [{h, w}], rows: [[سلول…]] }] */
     function hkRepHtml(title, line, tables) {
       var E = escapeHtml, td = hkDongToday();
-      var h = '<div class="pdf-page hk-dg-rep" style="height:auto;min-height:0;padding-bottom:26px"><div class="hd"><h1>' + E(title) + '</h1><div class="sub">' + toPersianDigits(String(td.d)) + ' ' + MONTHS[td.m - 1] + ' ' + toPersianDigits(String(td.y)) + '<br>حساب‌کتاب</div></div>';
+      var h = '<div class="pdf-page hk-dg-rep" style="height:auto;min-height:0;padding-bottom:26px"><div class="hd"><h1>' + E(title) + '</h1><div class="sub">' + toPersianDigits(String(td.d)) + ' ' + MONTHS[td.m - 1] + ' ' + toPersianDigits(String(td.y)) + '<br>Qero</div></div>';
       if (line) h += '<div class="pb sec"><div class="st led">' + E(line) + '</div></div>';
       (tables || []).forEach(function (t) {
         h += '<div class="pb sec">' + (t.head ? '<div class="st">' + E(t.head) + '</div>' : '') + '<table><thead><tr>' + t.cols.map(function (c) { return '<th' + (c.w ? ' style="width:' + c.w + '"' : '') + '>' + E(c.h) + '</th>'; }).join('') + '</tr></thead><tbody>';

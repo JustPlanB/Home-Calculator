@@ -380,7 +380,7 @@ final class HkWidgetDraw {
     Canvas cv=new Canvas(bm);
     float padX=14*k, padY=11*k, aw=W-2*padX, ah=H-2*padY;
     java.util.ArrayList<Line> L=new java.util.ArrayList<>();
-    L.add(new Line(true,false,BOLD,1.0f,0,"حساب‌کتاب",text(d)));
+    L.add(new Line(true,false,BOLD,1.0f,0,"Qero",text(d)));
     L.add(new Line(false,false,REG,0.95f,0.55f,"موجودی",muted(d)));
     L.add(new Line(false,true,BOLD,1.7f,0.12f,d.mask?"••••••":d.balance,balColor(d)));
     L.add(new Line(false,false,REG,0.95f,0.5f,"خرج امروز",muted(d)));
@@ -445,8 +445,8 @@ final class HkWidgetDraw {
     /* فضای خالیِ باقی‌مانده بین فاصله‌ها پخش می‌شود تا ردیف‌ها کل باکس را پر کنند */
     float extra=Math.max(0f, ah-u*units)/n;
     float y=padY;
-    float hs=fit(BOLD,u,"حساب‌کتاب",aw*0.55f);
-    cv.drawText("حساب‌کتاب", W-padX, y+TXT_A*u, paint(BOLD,hs,text(d),Paint.Align.RIGHT));
+    float hs=fit(BOLD,u,"Qero",aw*0.55f);
+    cv.drawText("Qero", W-padX, y+TXT_A*u, paint(BOLD,hs,text(d),Paint.Align.RIGHT));
     String m=d.month==null?"":d.month;
     cv.drawText(m, padX+24*k, y+TXT_A*u, paint(REG,fit(REG,u*0.9f,m,aw*0.42f-24*k),muted(d),Paint.Align.LEFT));
     y+=u*(TXT_A+TXT_D);

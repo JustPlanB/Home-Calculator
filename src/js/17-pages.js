@@ -427,7 +427,7 @@
     function hkDiagText() {
       /* ۱.۴.۴: نسخهٔ نصب‌شده از خود اندروید (نه ثابت قدیمی APP_VERSION) */
       var vi = (typeof _appInfo !== 'undefined' && _appInfo) ? (_appInfo.name + (_appInfo.code ? ' (' + _appInfo.code + ')' : '')) : '';
-      return 'گزارش اشکال حساب‌کتاب ' + vi + '\n' + _hkDiagBuf.join('\n');
+      return 'گزارش اشکال Qero ' + vi + '\n' + _hkDiagBuf.join('\n');
     }
     try { setTimeout(function () { if (typeof getInstalledVersion === 'function') getInstalledVersion(); }, 2500); } catch (eV) {}
     function hkDiagCopy() {

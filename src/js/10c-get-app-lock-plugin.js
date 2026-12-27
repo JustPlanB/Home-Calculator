@@ -367,7 +367,7 @@
       if (hint) hint.style.display = 'block';
       try {
         var r = await p.authenticateBiometric({
-          title: 'ورود به حساب‌کتاب',
+          title: 'ورود به Qero',
           subtitle: 'چهره یا اثرانگشت خود را تأیید کنید'
         });
         if (r && r.ok) {

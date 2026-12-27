@@ -42,7 +42,7 @@ enum HkSmsQueue {
 @available(iOS 16.0, *)
 struct HkImportBankSmsIntent: AppIntent {
     static var title: LocalizedStringResource = "ثبت پیامک بانکی"
-    static var description = IntentDescription("متن پیامک بانکی را به حساب‌کتاب می‌دهد تا با باز شدن نرم‌افزار ثبت شود. همه‌چیز روی همین گوشی می‌ماند.")
+    static var description = IntentDescription("متن پیامک بانکی را به Qero می‌دهد تا با باز شدن نرم‌افزار ثبت شود. همه‌چیز روی همین گوشی می‌ماند.")
     static var openAppWhenRun: Bool = false
 
     @Parameter(title: "متن پیامک")

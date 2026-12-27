@@ -17,5 +17,5 @@ let n = 0;
 })(src);
 const bg = path.join(res, 'values/ic_launcher_background.xml');
 fs.mkdirSync(path.dirname(bg), { recursive: true });
-fs.writeFileSync(bg, '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#FFFFFF</color>\n</resources>\n');
+fs.writeFileSync(bg, '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#1B1B1B</color>\n</resources>\n');
 console.log('[icons] ' + n + ' files copied');

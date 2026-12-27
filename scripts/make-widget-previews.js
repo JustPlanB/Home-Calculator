@@ -23,11 +23,11 @@ html,body{margin:0;background:transparent}
 .line{display:flex;align-items:center;justify-content:space-between;height:100%;padding:0 44px}
 </style></head><body>`;
 const P = {
-  hk_prev_main: [360, `<div class="w h2"><div class="top"><span class="app">حساب‌کتاب</span><span class="mo">آبان ۱۴۰۵</span></div>
+  hk_prev_main: [360, `<div class="w h2"><div class="top"><span class="app">Qero</span><span class="mo">آبان ۱۴۰۵</span></div>
     <div class="pad" style="margin-top:22px"><div class="mut">موجودی</div><div class="big g">۴۸,۷۵۰,۰۰۰</div><div class="mut" style="margin-top:8px">خرج امروز</div><div class="big r">۳۸۰,۰۰۰</div></div></div>`],
-  hk_prev_accounts: [360, `<div class="w h2"><div class="top"><span class="app">حساب‌کتاب</span><span class="mo">آبان ۱۴۰۵</span></div>
+  hk_prev_accounts: [360, `<div class="w h2"><div class="top"><span class="app">Qero</span><span class="mo">آبان ۱۴۰۵</span></div>
     <div class="pad" style="margin-top:8px"><div class="row"><span>ملت</span><b class="g">۲۱,۴۰۰,۰۰۰</b></div><div class="row"><span>ملی</span><b class="g">۱۵,۲۰۰,۰۰۰</b></div><div class="row"><span>سامان</span><b class="g">۱۲,۱۵۰,۰۰۰</b></div><div class="row"><span class="mut" style="font-size:31px">خرج امروز</span><b class="r">۳۸۰,۰۰۰</b></div></div></div>`],
-  hk_prev_tx: [360, `<div class="w h2"><div class="tbar"><span class="app">حساب‌کتاب</span><span class="r" style="font-weight:700;font-size:32px">مخارج ▾</span><span class="mo">۱۹ آبان</span></div>
+  hk_prev_tx: [360, `<div class="w h2"><div class="tbar"><span class="app">Qero</span><span class="r" style="font-weight:700;font-size:32px">مخارج ▾</span><span class="mo">۱۹ آبان</span></div>
     <div class="band"><div class="cols"><span class="c1">تاریخ</span><span class="c2">شرح</span><span class="c3">حساب</span><span class="c4">مبلغ</span></div></div>
     ${[['۱۹', 'نان', 'ملت', '۸۰,۰۰۰'], ['۱۹', 'بنزین', 'ملی', '۳۰۰,۰۰۰'], ['۱۸', 'داروخانه', 'سامان', '۲۴۵,۰۰۰']].map(x => `<div class="cols tr"><span class="c1">${x[0]}</span><span class="c2">${x[1]}</span><span class="c3">${x[2]}</span><span class="c4 r">${x[3]}</span></div>`).join('')}</div>`],
   hk_prev_line: [180, `<div class="w h1" style="border-radius:90px;border:3px solid rgba(255,255,255,.28)"><i style="position:absolute;right:0;top:0;bottom:0;width:72%;background:#CCFF00;border-radius:90px"></i><div class="line" style="position:relative;text-shadow:0 0 6px #000,0 2px 4px #000"><span style="font-weight:700;font-size:56px">۷۲٪</span><span style="font-weight:700;font-size:60px">۴۸,۷۵۰,۰۰۰</span></div></div>`]

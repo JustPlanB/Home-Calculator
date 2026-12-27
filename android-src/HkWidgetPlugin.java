@@ -17,7 +17,7 @@ public class HkWidgetPlugin extends Plugin {
       if(sp0.contains("light") && sp0.getBoolean("light",false)!=lightNow){
         for(String k: sp0.getAll().keySet()) if(k.startsWith("bg_mode_")) e.remove(k);
       }
-      e.putString("title", call.getString("title","حساب‌کتاب"));
+      e.putString("title", call.getString("title","Qero"));
       e.putString("month", call.getString("month", call.getString("title","")));
       e.putBoolean("todayNone", Boolean.TRUE.equals(call.getBoolean("todayNone",false)));
       e.putString("balance", call.getString("balance","—"));

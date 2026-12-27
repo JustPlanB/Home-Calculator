@@ -173,7 +173,7 @@
       g.expenses.forEach(function (e) { paid[e.payer] = (paid[e.payer] || 0) + (Number(e.amount) || 0); Object.keys(e.shares || {}).forEach(function (id) { share[id] = (share[id] || 0) + (Number(e.shares[id]) || 0); }); });
       var td = hkDongToday(), total = hkDongTotal(g), openAmt = plan.reduce(function (t, x) { return t + (x.paid ? 0 : x.amount); }, 0);
       var h = '<div class="pdf-page hk-dg-rep" style="height:auto;min-height:0;padding-bottom:26px">';
-      h += '<div class="hd"><h1>دُنگ «' + esc(g.name) + '»</h1><div class="sub">' + toPersianDigits(String(td.d)) + ' ' + MONTHS[td.m - 1] + ' ' + toPersianDigits(String(td.y)) + '<br>حساب‌کتاب</div></div>';
+      h += '<div class="hd"><h1>دُنگ «' + esc(g.name) + '»</h1><div class="sub">' + toPersianDigits(String(td.d)) + ' ' + MONTHS[td.m - 1] + ' ' + toPersianDigits(String(td.y)) + '<br>Qero</div></div>';
       h += '<div class="pb"><div class="kpis"><div class="kpi"><div class="l">خرج کل</div><div class="v">' + amt(total) + '</div></div><div class="kpi"><div class="l">اعضا</div><div class="v" style="direction:rtl">' + toPersianDigits(String(g.members.length)) + ' نفر</div></div><div class="kpi"><div class="l">تسویه‌نشده</div><div class="v">' + amt(openAmt) + '</div></div></div></div>';
       h += '<div class="pb sec"><div class="st exp">خرج‌ها</div><table><thead><tr><th style="width:6%">#</th><th>شرح</th><th style="width:20%">پرداخت‌کننده</th><th style="width:14%">بین</th><th style="width:20%">مبلغ</th></tr></thead><tbody>';
       g.expenses.forEach(function (e, i) {
@@ -325,7 +325,7 @@
       try { if (ov.classList.contains('hk-page') && typeof window.hkPageDecorate === 'function') window.hkPageDecorate(ov); } catch (ePd) {}
     }
     function hkDongRenderList(bx, D) {
-      var h = '<div class="hk-dg-t">دُنگ</div><div class="hk-dg-intro">خرج‌های مشترک (سفر، مهمانی، خانهٔ دانشجویی و …) را بین دوستان تقسیم کنید. جداست و روی حساب‌کتاب شما اثری ندارد.</div><div class="hk-dg-list">';
+      var h = '<div class="hk-dg-t">دُنگ</div><div class="hk-dg-intro">خرج‌های مشترک (سفر، مهمانی، خانهٔ دانشجویی و …) را بین دوستان تقسیم کنید. جداست و روی حساب‌های شما اثری ندارد.</div><div class="hk-dg-list">';
       if (!D.groups.length) h += '<div class="hk-dg-empty">هنوز گروهی نساخته‌اید.</div>';
       D.groups.forEach(function (g) {
         var tr = hkDongPlan(g), open = tr.reduce(function (t, x) { return t + (x.paid ? 0 : x.amount); }, 0);
