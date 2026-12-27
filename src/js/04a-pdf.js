@@ -135,7 +135,7 @@
       var E = escapeHtml, B = [], today = getTodayPersian(), groups = hkRecArcCollect(_hkRecArc);
       var keys = Object.keys(_hkRecArc.keys || {}).map(Number).sort(function (a, b) { return a - b; });
       var lbl = keys.length ? (keys.length === 1 ? hkRecArcKeyLabel(keys[0]) : hkRecArcKeyLabel(keys[0]) + ' تا ' + hkRecArcKeyLabel(keys[keys.length - 1])) : '';
-      B.push({ html: '<div class="pb hd"><div><h1>آرشیو درآمدهای ثابت' + (lbl ? ' — ' + E(lbl) : '') + '</h1></div><div class="sub">حساب‌کتاب<br>تاریخ تهیه: ' + toPersianDigits(today.y) + '/' + toPersianPad2(today.m) + '/' + toPersianPad2(today.d) + '</div></div>' });
+      B.push({ html: '<div class="pb hd"><div><h1>آرشیو درآمدهای ثابت' + (lbl ? ' — ' + E(lbl) : '') + '</h1></div><div class="sub">Qero<br>تاریخ تهیه: ' + toPersianDigits(today.y) + '/' + toPersianPad2(today.m) + '/' + toPersianPad2(today.d) + '</div></div>' });
       if (!groups.length) { B.push({ html: '<div class="pb sec"><div class="empty">موردی برای این انتخاب نیست</div></div>' }); return B; }
       /* ۱.۴.۳: ستون اول = ردیف هر درآمد ثابت؛ ردیف‌های هر درآمد یک بلوک هم‌رنگ با خط پررنگ بالایش، تا با درآمد بالایی/پایینی قاطی نشود */
       /* ۱.۴.۱۳: همان ستون‌های «جدول آرشیو» درآمد ثابت: بابت، تاریخ تراکنش (شمسی و میلادی)، وضعیت، شرح، مبلغ، بانک؛ هر درآمد یک بلوک هم‌رنگ */
@@ -473,7 +473,7 @@
       var UNAME = ''; try { UNAME = hkMainTitle(); } catch (eU) {}
       /* ۱.۳.۷۷: عکس کوچک کاربر کنار اسمش (فقط PDF) */
       var _av = ''; try { _av = (typeof hkAvatarGet === 'function' ? hkAvatarGet() : '') || ''; if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(_av)) _av = ''; } catch (eAv) { _av = ''; }
-      B.push({ html: '<div class="pb hd"><div class="hd-u">' + (_av ? '<img class="hd-av" alt="" src="' + _av + '">' : '') + '<h1>گزارش مالی ' + (UNAME ? E(UNAME) + ' — ' : '') + E(periodLabel) + '</h1></div><div class="sub">حساب‌کتاب<br>تاریخ تهیه: ' +
+      B.push({ html: '<div class="pb hd"><div class="hd-u">' + (_av ? '<img class="hd-av" alt="" src="' + _av + '">' : '') + '<h1>گزارش مالی ' + (UNAME ? E(UNAME) + ' — ' : '') + E(periodLabel) + '</h1></div><div class="sub">Qero<br>تاریخ تهیه: ' +
         toPersianDigits(today.y) + '/' + toPersianPad2(today.m) + '/' + toPersianPad2(today.d) + '</div></div>' +
         (kp ? '<div class="pb kpis">' + kp + '</div>' : '') });
       /* ---- خلاصهٔ کارت‌ها ---- */
@@ -785,13 +785,13 @@
       try { if (_hkExportOpts) label = hkExportRangeLabel(_hkExportOpts.range || 'month', hkExportMonths(_hkExportOpts.range || 'month')) || label; } catch (eL) {}
       return pages.map(function (inner, i) {
         return '<div class="pdf-page" data-page="' + i + '">' + inner +
-          '<div class="pdf-foot"><span>حساب‌کتاب — گزارش ' + escapeHtml(label) + '</span><span>صفحهٔ ' + toPersianDigits(i + 1) + ' از ' + toPersianDigits(n) + '</span></div></div>';
+          '<div class="pdf-foot"><span>Qero — گزارش ' + escapeHtml(label) + '</span><span>صفحهٔ ' + toPersianDigits(i + 1) + ' از ' + toPersianDigits(n) + '</span></div></div>';
       });
     }
     async function buildPdfFullDocument() {
       var pages = await buildPdfPages(), label = MONTHS[currentMonth - 1] + ' ' + toPersianDigits(currentYear);
       return '<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=' + PDF_W + '">' +
-        '<title>حساب کتاب — ' + escapeHtml(label) + '</title><style>' + pdfStyleCss() + '</style></head><body>' +
+        '<title>Qero — ' + escapeHtml(label) + '</title><style>' + pdfStyleCss() + '</style></head><body>' +
         '<scr' + 'ipt>window.__PDF_PAGE_COUNT__=' + pages.length + ';</scr' + 'ipt>' + pages.join('') + '</body></html>';
     }
     /* مسیر آفلاین (مرورگر/اگر native شکست): هر صفحه جدا رندر می‌شود تا مرز صفحات دقیقاً همان باشد */

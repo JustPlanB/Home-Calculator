@@ -564,3 +564,19 @@ html[data-theme="light"] .ib-gonow { background: #dc2626; }
 #subjectsList .project-card.is-closed .project-card-name, #subjectsList .project-card.is-closed .project-card-status { color: #64748B; }
 #subjectsList .project-card.is-closed .hk-led-tick, .proj-table .proj-td-date .hk-led-tick { width: 16px; height: 16px; margin-inline-end: 4px; }
 .proj-table tr.tk-settled td { color: #64748B !important; -webkit-text-fill-color: #64748B; }
+
+/* ۱.۴.۶۴: اسپلش Qero: پوشش تمام‌صفحهٔ سفید، بالاتر از همه (حتی صفحهٔ قفل)؛ رنگ فقط #9ee858 */
+#hkSplash { position: fixed; inset: 0; z-index: 2147483000; background: #fff; display: flex; align-items: center; justify-content: center; opacity: 1; transition: opacity .4s ease; pointer-events: all; direction: ltr; }
+#hkSplash.hk-sp-out { opacity: 0; pointer-events: none; }
+#hkSplash svg { width: min(80vw, 520px); height: auto; overflow: visible; }
+#hkSplash .hkSpG { fill: none; stroke: #9ee858; stroke-width: 14; stroke-linecap: round; stroke-linejoin: round; }
+#hkSplash .hkSpHalo { fill: none; stroke: #fff; stroke-width: 20; stroke-linecap: round; stroke-linejoin: round; }
+@keyframes hkSpFade { to { opacity: 1; } }
+#hkSpZero { transform-box: fill-box; transform-origin: center; animation: hkSpClick .4s linear 1.17s both; }
+@keyframes hkSpClick { 0% { transform: scale(1, 1); animation-timing-function: ease-out; } 28% { transform: scale(1.02, .962); animation-timing-function: ease-in-out; } 62% { transform: scale(.992, 1.01); animation-timing-function: ease-in-out; } 100% { transform: scale(1, 1); } }
+#hkSpBody { opacity: 0; animation: hkSpFade .22s ease-out .06s forwards; }
+#hkSpShackle { opacity: 0; transform-box: fill-box; transform-origin: 0% 100%; transform: rotate(-72deg); animation: hkSpFade .22s ease-out .06s forwards, hkSpClose .6s linear .8s both; }
+@keyframes hkSpClose { 0% { transform: rotate(-72deg); animation-timing-function: cubic-bezier(.55, 0, .85, .45); } 62% { transform: rotate(2deg); animation-timing-function: cubic-bezier(.3, 0, .3, 1); } 80% { transform: rotate(-.9deg); animation-timing-function: cubic-bezier(.3, 0, .3, 1); } 100% { transform: none; } }
+#hkSpOne { opacity: 0; transform: translateY(96px); animation: hkSpRise .58s linear .12s forwards; }
+@keyframes hkSpRise { 0% { opacity: 0; transform: translateY(96px); animation-timing-function: cubic-bezier(.5, 0, .85, .5); } 8% { opacity: 1; } 38% { opacity: 1; transform: translateY(-10px); animation-timing-function: cubic-bezier(.35, 0, .3, 1); } 58% { transform: translateY(6px); animation-timing-function: cubic-bezier(.35, 0, .3, 1); } 77% { transform: translateY(-3px); animation-timing-function: cubic-bezier(.35, 0, .3, 1); } 90% { transform: translateY(1.2px); animation-timing-function: cubic-bezier(.35, 0, .3, 1); } 100% { opacity: 1; transform: none; } }
+#hkSplash.hk-sp-static #hkSpZero, #hkSplash.hk-sp-static #hkSpBody, #hkSplash.hk-sp-static #hkSpShackle, #hkSplash.hk-sp-static #hkSpOne { animation: none; opacity: 1; transform: none; }

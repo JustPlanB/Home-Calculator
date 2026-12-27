@@ -392,7 +392,7 @@ fs.writeFileSync(path.join(resDir,'layout','hk_widget.xml'),
     android:layout_height="match_parent"
     android:background="@drawable/hk_widget_bg">
     <ImageView android:id="@+id/hk_w_img" android:layout_width="match_parent" android:layout_height="match_parent"
-        android:scaleType="fitCenter" android:contentDescription="حساب‌کتاب"/>
+        android:scaleType="fitCenter" android:contentDescription="Qero"/>
     <!-- ۱.۴.۵: جای لمس بزرگ‌تر برای چشم؛ روی تاریخ کنار آن هم همان کار -->
     <FrameLayout android:id="@+id/hk_w_eye2" android:layout_width="130dp" android:layout_height="44dp"
         android:layout_gravity="top|left" android:contentDescription="پنهان کردن مبالغ"/>
