@@ -48,7 +48,7 @@ const allErrors = [];
     return o;
   });
   ok(a.tAnim === 'none' && /152, 152, 159|142, 142, 147/.test(a.tColor) && a.tSize <= 17, 'نوشتهٔ «در حال خواندن پیامک‌ها» ثابت، طوسی و کوچک‌تر (' + a.tColor + '، ' + a.tSize + 'px)');
-  ok(a.dots === 3 && a.dotW <= 8 && a.dotAnims === 'hkLoadD1,hkLoadD2,hkLoadD3' && a.dotFill === 'rgb(8, 181, 245)' && a.dotDur === '0.6s', 'سه دایرهٔ کوچک آبی، تند (۰٫۶ ثانیه) و پشت سر هم (۱.۳.۹۱: چرخان مثل ویدیو)');
+  ok(a.dots === 3 && a.dotW <= 8 && a.dotAnims === 'hkLoadOrb,hkLoadOrb,hkLoadOrb' && a.dotFill === 'rgb(8, 181, 245)', 'سه دایرهٔ کوچک آبی که سه‌بعدی می‌چرخند (۱.۴.۶۴) (۱.۳.۹۱: چرخان مثل ویدیو)');
   ok(a.inColor === 'rgb(204, 255, 0)' && a.outColor === 'rgb(255, 107, 74)', 'تب واریزی سبز، برداشت نارنجی');
   ok(a.sameTabs && a.indMoved && a.indTrans !== '0s', 'جابه‌جایی بین تب‌ها با افکت لغزشی (همان تب‌ها، خط زیر حرکت می‌کند)');
 

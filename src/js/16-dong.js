@@ -118,7 +118,7 @@
       L.push('');
       if (tr.length) { L.push('برای تسویه:'); tr.forEach(function (t) { L.push(hkDongName(g, t.from) + ' ← به ' + hkDongName(g, t.to) + ': ' + hkDongAmt(t.amount) + ' تومان' + (t.paid ? ' (پرداخت شد)' : '')); }); }
       else L.push('همه تسویه‌اند.');
-      L.push('', 'حساب‌کتاب');
+      L.push('', 'Qero');
       return L.join('\n');
     }
     /* ۱.۳.۸۸+: اشتراک‌گذاری: متن، عکس یا PDF؛ بعد پنجرهٔ اشتراک خود گوشی */

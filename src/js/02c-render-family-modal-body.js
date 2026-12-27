@@ -428,7 +428,7 @@
 
     function shareFamilyCode() {
       if (!familyCode) { openFamilyModal(); return; }
-      const text = 'کد خانواده حساب‌کتاب: ' + familyCode;
+      const text = 'کد خانواده Qero: ' + familyCode;
       if (navigator.share) {
         navigator.share({ title: 'کد خانواده', text: text }).catch(() => copyFamilyCode());
       } else {
