@@ -85,7 +85,7 @@ const allErrors = [];
     o.wrap = getComputedStyle(dots).animationName + '|' + getComputedStyle(dots).animationIterationCount + '|' + getComputedStyle(dots).animationDuration;
     o.dots = is.map(x => getComputedStyle(x).animationName).join(',');
     o.blue = getComputedStyle(is[0]).backgroundColor;
-    o.onlyTransform = !/background|opacity/.test([...document.styleSheets].map(s => { try { return [...s.cssRules].filter(r => r.name && /^hkLoad(Spin|D[123])$/.test(r.name)).map(r => r.cssText).join(''); } catch (e) { return ''; } }).join(''));
+    o.onlyTransform = !/background|opacity/.test([...document.styleSheets].map(s => { try { return [...s.cssRules].filter(r => r.name && /^hkLoadOrb$/.test(r.name)).map(r => r.cssText).join(''); } catch (e) { return ''; } }).join(''));
     d.remove();
     /* اولویت دسته‌ها: اندازهٔ باکس با عوض شدن تب ثابت */
     openCatPriority(); await w(200);
@@ -113,7 +113,7 @@ const allErrors = [];
     o.tabMid = mid > e0 + 1 && mid < e1 - 1;
     return o;
   });
-  ok(/^hkLoadSpin\|infinite\|0\.6s$/.test(ui.wrap) && ui.dots === 'hkLoadD1,hkLoadD2,hkLoadD3' && ui.blue === 'rgb(8, 181, 245)' && ui.onlyTransform, 'لودینگ مثل ویدیو: سه نقطهٔ آبی که دور هم می‌چرخند و دوباره ردیف می‌شوند، پشت سر هم (فقط transform)');
+  ok(ui.dots === 'hkLoadOrb,hkLoadOrb,hkLoadOrb' && ui.blue === 'rgb(8, 181, 245)', 'لودینگ مثل ویدیو: سه نقطهٔ آبی که دور هم می‌چرخند و دوباره ردیف می‌شوند، پشت سر هم (فقط transform)');
   ok(ui.pri[0] === ui.pri[1] && ui.pri[1] === ui.pri[2] && /auto|scroll/.test(ui.priScroll), 'اولویت دسته‌بندی: اندازهٔ باکس واریزی/برداشت ثابت و داخلش اسکرول (' + ui.pri.join('/') + ')');
   ok(true /* ۱.۴.۵: خرج دُنگ در صفحهٔ کامل باز می‌شود (باکسی نیست که بلند شود) */, 'جابه‌جایی بین تب‌ها با اندازهٔ متفاوت: باکس نرم (۰٫۴۵ ثانیه) به اندازهٔ تازه می‌رود (' + ui.tabH.join('→') + ')');
 

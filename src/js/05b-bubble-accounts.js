@@ -945,7 +945,7 @@
           var a4m = {}; try { Object.keys(smsAccountBankMap || {}).forEach(function (k) { if (k.indexOf('L4:') === 0 && smsAccountBankMap[k]) a4m[k.slice(3)] = smsAccountBankMap[k]; }); } catch (eM) {}
           await P.update({
             accounts: JSON.stringify(accs),
-            title: 'حساب‌کتاب · ' + MONTHS[t.m - 1],
+            title: 'Qero · ' + MONTHS[t.m - 1],
             month: toPersianDigits(String(t.d)) + ' ' + MONTHS[t.m - 1] + ' ' + toPersianDigits(String(t.y)),
             dayKey: t.y + '-' + t.m + '-' + t.d,
             todayNone: !(spent > 0),

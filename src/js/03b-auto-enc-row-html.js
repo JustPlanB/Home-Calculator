@@ -553,7 +553,7 @@
         try {
           const C = window.Capacitor;
           if (C && typeof C.isNativePlatform === 'function' && C.isNativePlatform()) {
-            const shared = await nativeShareBase64(name, 'application/json', b64, 'پشتیبان حساب‌کتاب');
+            const shared = await nativeShareBase64(name, 'application/json', b64, 'پشتیبان Qero');
             if (shared) {
               showToast(shared.downloadUri ? 'ذخیره شد و پنجره اشتراک باز شد' : 'پنجره اشتراک باز شد');
               return;
@@ -777,7 +777,7 @@
         if (!r || !r.data) return;
         var text = '';
         try { text = new TextDecoder('utf-8').decode(_bytesFromB64(r.data)); } catch (e) { showToast('فایل خوانده نشد'); return; }
-        if (!/^\s*[\[{]/.test(text)) { showToast('این فایل پشتیبان حساب‌کتاب نیست'); return; }
+        if (!/^\s*[\[{]/.test(text)) { showToast('این فایل پشتیبان Qero نیست'); return; }
         try { importFullBackup({ target: { files: [new File([text], r.name || 'backup.json', { type: 'application/json' })] } }); } catch (e2) { showToast('فایل پشتیبان نامعتبر است'); }
       }).catch(function () {});
     }

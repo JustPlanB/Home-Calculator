@@ -23,13 +23,13 @@
       ov.style.cssText = 'z-index:660;display:flex;align-items:center;justify-content:center;';
       ov.innerHTML = '<div class="modal-box hk-prefs hk-pf hk-ios-guide" style="max-height:86vh;overflow-y:auto;padding:16px;">' +
         '<div class="hk-prefs-t" style="margin-bottom:6px;">ثبت خودکار پیامک بانکی در آیفون</div>' +
-        '<p>آیفون به هیچ برنامه‌ای اجازهٔ خواندن پیامک‌ها را نمی‌دهد. به‌جایش یک بار در برنامهٔ «میان‌برها» (Shortcuts) یک اتوماسیون می‌سازید تا هر پیامک بانکی، متنش را به حساب‌کتاب بدهد. پیامک‌ها فقط روی همین گوشی می‌مانند و با باز شدن حساب‌کتاب ثبت می‌شوند.</p>' +
+        '<p>آیفون به هیچ برنامه‌ای اجازهٔ خواندن پیامک‌ها را نمی‌دهد. به‌جایش یک بار در برنامهٔ «میان‌برها» (Shortcuts) یک اتوماسیون می‌سازید تا هر پیامک بانکی، متنش را به Qero بدهد. پیامک‌ها فقط روی همین گوشی می‌مانند و با باز شدن Qero ثبت می‌شوند.</p>' +
         '<ol><li>برنامهٔ «میان‌برها» را باز کنید و به زبانهٔ «اتوماسیون» بروید.</li>' +
         '<li>«اتوماسیون جدید» ← «پیام» (Message).</li>' +
         '<li>«پیام حاوی» را بزنید و یک کلمه مثل «بانک» یا «مانده» بنویسید (اگر شمارهٔ بانک در مخاطبان است، می‌توانید «فرستنده» را هم انتخاب کنید).</li>' +
         '<li>«اجرای فوری» (Run Immediately) را انتخاب کنید و «اطلاع هنگام اجرا» را خاموش کنید.</li>' +
-        '<li>اکشن «ثبت پیامک بانکی» از حساب‌کتاب را اضافه کنید و در «متن پیامک»، «ورودی میان‌بر» ← «محتوا» را بگذارید.</li>' +
-        '<li>ذخیره کنید. از این به بعد پیامک‌های بانکی، با باز کردن حساب‌کتاب برای تأیید ثبت می‌آیند.</li></ol>' +
+        '<li>اکشن «ثبت پیامک بانکی» از Qero را اضافه کنید و در «متن پیامک»، «ورودی میان‌بر» ← «محتوا» را بگذارید.</li>' +
+        '<li>ذخیره کنید. از این به بعد پیامک‌های بانکی، با باز کردن Qero برای تأیید ثبت می‌آیند.</li></ol>' +
         '<p>رمزهای یک‌بارمصرف و پیام‌های تبلیغاتی ثبت نمی‌شوند و هر پیامک فقط یک بار ثبت می‌شود. برای قطع کامل، همان اتوماسیون را در «میان‌برها» پاک کنید.</p>' +
         '<div class="hk-rax-acts" style="padding:10px 0 0;"><button type="button" class="modal-btn hk-ig-clear">پاک کردن صف</button><button type="button" class="modal-btn hk-ig-close">بستن</button></div></div>';
       var close = function () { ov.remove(); };
@@ -68,7 +68,7 @@
         }
       } catch (e2) {}
     })();
-    /* آیفون: ذخیرهٔ فایل خروجی — یک نسخه همیشه در Files ← On My iPhone ← حساب کتاب، و دکمهٔ اشتراک (پنجرهٔ اشتراک خود iOS، که لمس کاربر لازم دارد) */
+    /* آیفون: ذخیرهٔ فایل خروجی — یک نسخه همیشه در Files ← On My iPhone ← Qero، و دکمهٔ اشتراک (پنجرهٔ اشتراک خود iOS، که لمس کاربر لازم دارد) */
     async function hkIosSaveBlob(blob, name, mime) {
       var saved = false;
       try {
@@ -87,7 +87,7 @@
         '<div class="hk-prefs-t" style="margin-bottom:8px;">فایل آماده است</div>' +
         '<div style="line-height:1.8;font-size:var(--hk-fs-body);color:var(--muted,#98989f);margin-bottom:12px;"></div>' +
         '<div class="hk-rax-acts" style="padding:0;"><button type="button" class="modal-btn hk-is-share">اشتراک / ذخیره</button><button type="button" class="modal-btn hk-is-close">بستن</button></div></div>';
-      ov.querySelector('div > div:nth-child(2)').textContent = (saved ? 'یک نسخه در برنامهٔ Files ← On My iPhone ← حساب کتاب ذخیره شد. ' : '') + 'برای فرستادن یا ذخیره در جای دیگر، «اشتراک / ذخیره» را بزنید. (' + name + ')';
+      ov.querySelector('div > div:nth-child(2)').textContent = (saved ? 'یک نسخه در برنامهٔ Files ← On My iPhone ← Qero ذخیره شد. ' : '') + 'برای فرستادن یا ذخیره در جای دیگر، «اشتراک / ذخیره» را بزنید. (' + name + ')';
       var close = function () { ov.remove(); };
       ov._hkCancel = close;
       ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
@@ -97,7 +97,7 @@
           var file = new File([blob], name, { type: mime || blob.type || 'application/octet-stream' });
           if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) { await navigator.share({ files: [file], title: name }); close(); return; }
         } catch (eS) { if (eS && eS.name === 'AbortError') return; }
-        showToast(saved ? 'فایل در Files ← حساب کتاب است' : 'اشتراک ممکن نشد');
+        showToast(saved ? 'فایل در Files ← Qero است' : 'اشتراک ممکن نشد');
       };
       document.body.appendChild(ov);
       return true;
@@ -793,7 +793,7 @@
       };
       var inCard = function (sel) { return function () { var c = activeCard(); return c ? c.querySelector(sel) : null; }; };
       return [
-        { title: 'به حساب‌کتاب خوش آمدید 👋', text: 'در چند قدم کوتاه بخش‌های اصلی نرم‌افزار را با هم می‌بینیم. هر وقت خواستید با «رد کردن» تور را ببندید.' },
+        { title: 'به Qero خوش آمدید 👋', text: 'در چند قدم کوتاه بخش‌های اصلی نرم‌افزار را با هم می‌بینیم. هر وقت خواستید با «رد کردن» تور را ببندید.' },
         { el: function () { return [document.getElementById('monthSelectWrap'), document.getElementById('yearSelectWrap')]; }, title: 'ماه و سال', text: 'هر ماه دفتر جداگانه دارد. با انتخاب ماه و سال، درآمدها و مخارج همان ماه نمایش داده می‌شود.' },
         { el: q('#menuBtn'), title: 'منوی اصلی', text: 'همهٔ بخش‌ها، تنظیمات، حالت شب/روز، امنیت، پشتیبان‌گیری و راهنما از این‌جا در دسترس است.' },
         { el: activeCard, title: 'کارت شما', text: 'خلاصهٔ درآمد و خرج ماه. با نگه داشتن انگشت روی کارت، «حذف ماه» و «حذف کلی» می‌آیند (حذف‌ها به سطل زباله می‌روند و برمی‌گردند).' },
