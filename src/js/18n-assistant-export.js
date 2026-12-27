@@ -114,7 +114,7 @@
       var appVer = ''; try { appVer = (typeof _appInfo !== 'undefined' && _appInfo && _appInfo.name) ? (_appInfo.name + (_appInfo.code ? ' (ساخت ' + _appInfo.code + ')' : '')) : 'ثبت نشده (خارج از نرم‌افزار اندروید)'; } catch (e) { appVer = 'ثبت نشده'; }
       var mode = ''; try { mode = hkAsstEngine(); } catch (e2) { mode = '؟'; }
       var model = ''; try { model = (HK_ASST_ENGINE && HK_ASST_ENGINE.ok) ? 'مدل محلی بارگذاری‌شده' : 'فقط قاعده‌ای (بدون مدل محلی)'; } catch (e3) { model = '؟'; }
-      out.push('# گزارش گفتگوی دستیار حساب‌کتاب');
+      out.push('# گزارش گفتگوی دستیار Qero');
       out.push('نسخهٔ نرم‌افزار: ' + appVer + ' | موتور دستیار: ' + mode + ' (spec v' + (typeof HK_ASST_SPEC_VERSION !== 'undefined' ? HK_ASST_SPEC_VERSION : '؟') + '، match v' + (typeof HK_ASST_MATCH_VERSION !== 'undefined' ? HK_ASST_MATCH_VERSION : '؟') + '، answer v' + (typeof HK_ASST_ANSWER_VERSION !== 'undefined' ? HK_ASST_ANSWER_VERSION : '؟') + '، export v' + HK_ASST_EXPORT_VERSION + ') | ' + model);
       out.push('زمان تهیهٔ گزارش: ' + hkAsstExpDate(Date.now()));
       var ymNow = ''; try { ymNow = currentYear + '/' + currentMonth; } catch (e4) {}

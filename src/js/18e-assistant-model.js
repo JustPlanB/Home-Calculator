@@ -47,10 +47,10 @@
       return Object.keys(HK_ASST_TOOLS).filter(function (n) { return HK_ASST_TOOLS[n].readOnly && n.indexOf('insights.') !== 0; });
     }
     function hkAsstLocalPrompt(question) {
-      return 'تو دستیار حساب‌کتاب هستی. سؤال کاربر را به یک فرمان JSON تبدیل کن. فقط JSON بنویس.\n' +
+      return 'تو دستیار Qero هستی. سؤال کاربر را به یک فرمان JSON تبدیل کن. فقط JSON بنویس.\n' +
         'ابزارها: ' + hkAsstLocalReadOnlyTools().map(function (n) { return n + (HK_ASST_TOOL_HINT[n] ? ' (' + HK_ASST_TOOL_HINT[n] + ')' : ''); }).join('، ') + '.\n' +
         'کلیدها: tab = expense یا income، month = ۱ تا ۱۲، year = سال شمسی، text = کلمهٔ جست‌وجو، cats = دسته‌ها، amountMin و amountMax = مبلغ به تومان.\n' +
-        'اگر سؤال دربارهٔ حساب‌کتاب نیست یا نفهمیدی: {"ask":"پاسخ یا پرسش کوتاه"}\n' +
+        'اگر سؤال دربارهٔ حساب‌وکتاب نیست یا نفهمیدی: {"ask":"پاسخ یا پرسش کوتاه"}\n' +
         'سؤال: جمع هزینه‌های آبان چقدر شد؟\n{"tool":"transactions.aggregate","args":{"tab":"expense","month":8}}\n' +
         'سؤال: تراکنش‌های بیمه شخص ثالث را پیدا کن\n{"tool":"transactions.search","args":{"text":"بیمه شخص ثالث"}}\n' +
         'سؤال: سلام خوبی؟\n{"ask":"سلام! درباره تراکنش‌ها و مبلغ‌ها بپرس."}\n' +

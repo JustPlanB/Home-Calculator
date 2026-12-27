@@ -74,7 +74,7 @@ function ok(c, m) { if (c) { passed++; console.log('  ✓ ' + m); } else { faile
   const st = fs.readFileSync(require('path').join(__dirname, '../../android-src/HkWidgetStyle.java'), 'utf8');
   const pa = fs.readFileSync(require('path').join(__dirname, '../../scripts/patch-android.js'), 'utf8');
   ok(/LINE_H=154f\/180f/.test(dr) && /float hb=H\*LINE_H/.test(dr), 'ارتفاع کپسول تک‌خطی = ۱۵۴/۱۸۰ (هم‌اندازهٔ ویجت موزیک)');
-  ok(/Theme\.Wallpaper\.NoTitleBar/.test(pa) && /"حساب‌کتاب", 26/.test(st) && !/"تنظیمات ویجت"/.test(st), 'صفحهٔ تنظیمات ویجت تمام‌صفحه با اسم نرم‌افزار');
+  ok(/Theme\.Wallpaper\.NoTitleBar/.test(pa) && /"Qero", 26/.test(st) && !/"تنظیمات ویجت"/.test(st), 'صفحهٔ تنظیمات ویجت تمام‌صفحه با اسم نرم‌افزار');
   ok(/class HoleView/.test(st) && /getWidth\(\)\*0\.70f/.test(st) && /HkWidgetTxDraw\.row\(/.test(st), 'پنجرهٔ پیش‌نمایش شفاف با خود ویجت (هر نوع)، حاشیهٔ ۱۵٪');
   ok(errs.length === 0, 'خطای اسکریپت ندارد ' + errs.join('|').slice(0, 120));
   console.log('batch-1414: ' + passed + ' passed, ' + failed + ' failed');

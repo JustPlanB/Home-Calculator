@@ -28,7 +28,7 @@ function ok(c, m) { if (c) { passed++; console.log('  ✓ ' + m); } else { faile
   await page.click('.hk-asst-head .hk-asst-copyall'); await page.waitForTimeout(500);
   const T = await page.evaluate(async () => { try { return await navigator.clipboard.readText(); } catch (e) { return hkAsstExportText(); } });
   const log = await page.evaluate(() => _hkAsstLog.filter((m) => m.kind !== 'wait').length);
-  ok(/# گزارش گفتگوی دستیار حساب‌کتاب/.test(T) && /نسخهٔ نرم‌افزار:/.test(T) && /spec v1/.test(T), 'سربرگ گزارش: نسخه‌ها');
+  ok(/# گزارش گفتگوی دستیار Qero/.test(T) && /نسخهٔ نرم‌افزار:/.test(T) && /spec v1/.test(T), 'سربرگ گزارش: نسخه‌ها');
   ok((T.match(/^## \d+\) (کاربر|دستیار)/gm) || []).length === log && log >= 16, 'همهٔ ' + log + ' پیام کاربر و دستیار به ترتیب (بدون کوتاه‌سازی)');
   ok(/«رستورن» را «رستوران»/.test(T) || /typo_notes|رستوران/.test(T), 'غلط تایپی و بازنویسی در متن/گزارش');
   ok((T.match(/گزارش فنی:/g) || []).length >= 8, 'برای هر پاسخ دستیار «گزارش فنی» هست: ' + (T.match(/گزارش فنی:/g) || []).length);
