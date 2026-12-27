@@ -9552,7 +9552,7 @@ html[data-theme="light"] {
     .st-tip div { display: flex; align-items: center; gap: 5px; font-variant-numeric: tabular-nums; }
     .st-keys { display: flex; flex-wrap: wrap; gap: 6px 14px; color: var(--muted); font-size: var(--hk-fs-label); font-weight: 700; margin-bottom: 6px; }
     .st-keys span { display: inline-flex; align-items: center; gap: 5px; }
-    .st-dot { display: inline-block; width: 9px; height: 9px; border-radius: 3px; flex-shrink: 0; }
+    .st-dot { display: inline-block; width: 9px; height: 9px; border-radius: 3.5px; flex-shrink: 0; }
     .st-dot.inc { background: var(--st-inc); } .st-dot.exp { background: var(--st-exp); }
     .st-dot.paid { background: var(--st-inc); } .st-dot.unpaid { background: var(--st-unpaid); }
     .st-donut { display: flex; justify-content: center; margin-bottom: 8px; }
@@ -12304,7 +12304,7 @@ button, input, select, textarea { font-family: inherit; }
     .hk-mg-box .menu-theme-row > span:first-child, .hk-mg-box .menu-version-label { display: flex; align-items: center; gap: 11px; }
     .hk-mg-box .menu-version-row { padding: 9px 12px; }
     .hk-mg-box .menu-item.danger { color: inherit; }
-    .hk-mi { --c: #08b5f5; width: 28px; height: 28px; border-radius: 8px; flex: 0 0 28px; display: inline-flex; align-items: center; justify-content: center; color: var(--c);
+    .hk-mi { --c: #08b5f5; width: 28px; height: 28px; border-radius: 9px; flex: 0 0 28px; display: inline-flex; align-items: center; justify-content: center; color: var(--c);
       background: color-mix(in srgb, var(--c) 16%, transparent); font-style: normal; }
     .hk-mi svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     html[data-theme="light"] .hk-mi { filter: saturate(1.15) brightness(0.86); }
@@ -13162,8 +13162,9 @@ html[data-theme="light"] .ib-gonow { background: #dc2626; }
     html.hk-typing *, html.hk-typing *::before, html.hk-typing *::after { animation-play-state: paused !important; }
 
 /* ۱.۴.۶۲: دکمه‌های کوچک‌تر از ۴۰ پیکسل: ناحیهٔ لمس تا ۴۰ پیکسل بزرگ می‌شود، ظاهر عوض نمی‌شود (همان روش .hk-info-btn) */
-#menuSearchMic, .hk-bank-plus, .st-nav-b { position: relative; }
+#menuSearchMic, .hk-bank-plus, .st-nav-b, .stats-sheet .st-seg > button { position: relative; }
 #menuSearchMic::after, .hk-bank-plus::after, .st-nav-b::after { content: ''; position: absolute; inset: -7px; }
+.stats-sheet .st-seg > button::after { content: ''; position: absolute; inset: -4px 0; }
 
 /* ۱.۴.۶۲: تنخواه‌های مختومه (پایین فهرست) و ردیف تسویه‌شدهٔ تنخواه */
 .project-closed-title { margin: 14px 4px 6px; font-size: var(--hk-fs-label); font-weight: 700; color: var(--muted, var(--hk-muted)); }
@@ -33562,8 +33563,6 @@ container.innerHTML = '';
             canDelete: true,
             onDelete: () => { deleteRow(); },
             onEdit: () => { if (preApp) { lockedMsg(tdDesc); return; } hkOpenRowEdit({ row: row, tab: tab, title: title, sec: sec, num: hkRowNum(sec, idx), onSaved: sortAndRebuild, onAtt: markAtt }); },
-            onSettle: (() => { try { var fcS = (typeof rowFinancialContext === 'function') ? rowFinancialContext(row) : (row && row.financialContext); return fcS && (fcS.accountType === 'project' || fcS.classification === 'third_party') && fcS.subjectId && fcS.subjectId !== 'personal' ? (() => { hkToggleTkSettled(row, fcS.subjectId); }) : null; } catch (eS0) { return null; } })(),
-            settled: !!row.tkSettled,
             onNormal: row.reconGap ? () => { row.reconGap = false; row.updatedAt = Date.now(); tr.classList.remove('recon-gap'); try { persistCurrent(); } catch (eP) {} try { scheduleSave(); } catch (eS) {} } : null
           });
         });
