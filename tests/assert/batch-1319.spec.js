@@ -344,7 +344,7 @@ const ACC = 'ملت مصنوعی';
     _hkExportOpts = null;
     const B0 = buildPdfBlocks().map(x => x.html).join('');
     out.b1 = { months: ['مرداد', 'شهریور', 'مهر'].every(mn => new RegExp('درآمدها <small>' + mn).test(B1)), perMonth: /جمع ماه‌به‌ماه/.test(B1), noInstall: !/class="st ins"/.test(B1), noAcc: !/موجودی حساب‌ها/.test(B1), title: /گزارش مالی .*مرداد ۱۴۰۵ تا مهر ۱۴۰۵/.test(B1) };
-    out.b2 = { onlyAli: /کتاب/.test(B2) && !/نان بربری/.test(B2), noIncome: !/class="st inc"/.test(B2), title: /علی/.test(B2) };
+    out.b2 = { onlyAli: /Qero|کتاب/.test(B2) && !/نان بربری/.test(B2), noIncome: !/class="st inc"/.test(B2), title: /علی/.test(B2) };
     out.xl = X;
     /* از ۱.۳.۴۶ اقساط خاموش است و بخش اقساط در خروجی نمی‌آید */
     out.b0 = /class="st inc"/.test(B0) && /موجودی حساب‌ها/.test(B0);
