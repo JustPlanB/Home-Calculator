@@ -106,7 +106,6 @@
           recurringIncomes = data.recurringIncomes;
           try { saveRecurring(); } catch (e) { bkRestoreFail('recurringIncomes', e); }
         }
-        _restoreRecArchive();
       } else {
         // merge
         archive = mergeArchives(archive, data.archive || {});
@@ -115,7 +114,6 @@
           recurringIncomes = mergeRecurringList(recurringIncomes, data.recurringIncomes);
           try { saveRecurring(); } catch (e) { bkRestoreFail('recurringIncomes', e); }
         }
-        _restoreRecArchive();
       }
       // cardMeta: هم روی periodData هم mirror در localStorage و داخل archive ماه جاری
       if (data.cardMeta && typeof data.cardMeta === 'object') {
@@ -310,6 +308,8 @@
           periodData = emptyPeriodData();
         }
       }
+      /* ۱.۴.۶۸: واریزهای آرشیو درآمد ثابت بعد از بارگذاری ماه جاری از دادهٔ بازیابی‌شده: پیش‌تر پیش از آن اجرا می‌شد و ماه جاریِ قدیمی (خالی) روی همان ماه در فایل می‌نشست؛ در نصب تازه همهٔ ردیف‌های ماه جاری از دست می‌رفت */
+      _restoreRecArchive();
       try { migrateAllBankNamesInData(); } catch (eMB) {}
       /* دادهٔ محلیِ از قبل یتیم هم پاک‌سازی شود (همان مهاجرت بوت) */
       try { cleanupOrphanedAccountOpenings({ noSave: true }); } catch (eCl) {}
