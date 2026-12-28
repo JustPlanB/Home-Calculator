@@ -190,7 +190,7 @@
       'مرداد', 'شهریور', 'مهر', 'آبان',
       'آذر', 'دی', 'بهمن', 'اسفند'
     ];
-    const STORAGE_KEY = 'hesabKetabArchive_v5';
+    const STORAGE_KEY = 'qeroArchive_v5';
     /* —— Supabase (حساب مشترک) — این مقادیر را فقط در کد قرار دهید؛ در UI نمایش داده نمی‌شوند —— */
     /* Supabase — فقط اتصال و Anonymous Auth در این مرحله */
     const SUPABASE_URL = '';

@@ -1,7 +1,7 @@
 // ۱.۳.۸۵: تشخیص بانک با امتیازدهی؛ عکس دلخواه دستهٔ ساخت کاربر؛ آیکون جیب به جیب در ستون ردیف؛ اولویت دسته‌ها با یک کلید «خودکار». فقط دادهٔ مصنوعی.
 const { chromium } = require('playwright');
 const INDEX = require('../lib/index-url');
-const P = 'hesabKetabArchive_v5';
+const P = 'qeroArchive_v5';
 const BASE_LS = { [P + '_tourDone']: '1', [P + '_bankSetupDone']: '1', [P + '_cardSwipeHintDone']: '1', [P + '_recCleanupAsked']: '1',
   /* یادگرفتهٔ اشتباه نسخهٔ قبل (تبدیل ۳ باید پاکش کند) */
   [P + '_senderBank']: JSON.stringify({ bankmellat: 'بانک دی' }), [P + '_dataVer']: '2' };

@@ -1,4 +1,4 @@
-package ir.hesabketab.app;
+package ir.qero.app;
 
 import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
@@ -148,7 +148,7 @@ final class HkWidgetTxDraw {
   /* ۱.۴.۲: نوار عنوان و سرستون‌ها هم با شفافیت انتخاب‌شده برای پس‌زمینهٔ ویجت */
   static Bitmap header(Context ctx, int W, float k, boolean inc, boolean all, boolean light, int alpha){
     fonts(ctx);
-    /* ۱.۳.۹۸: نوار بالا بلندتر (۴۸) و همهٔ نوشته‌هایش درشت‌تر؛ «حساب‌کتاب» هم‌اندازهٔ ویجت حساب‌ها (۱۷) */
+    /* ۱.۳.۹۸: نوار بالا بلندتر (۴۸) و همهٔ نوشته‌هایش درشت‌تر؛ «Qero» هم‌اندازهٔ ویجت حساب‌ها (۱۷) */
     float th=48*k, hh=30*k, ti=10*k; int H=Math.round(ti+th+hh+1*k);
     Bitmap bm=Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888); Canvas cv=new Canvas(bm);
     float[] c=cols(W, k);
@@ -160,7 +160,7 @@ final class HkWidgetTxDraw {
     /* ۱.۴.۱۹: فقط ردیف عنوان ستون‌ها همان زمینهٔ آبی تیره (headBg) را دارد، هم‌عرض جدول؛ بقیهٔ سرستون روی باکس اصلی */
     Paint band=new Paint(Paint.ANTI_ALIAS_FLAG); band.setColor(HkWidgetDraw.withAlpha(headBg(light), alpha));
     cv.drawRect(0, th, W, th+hh, band); /* ۱.۴.۲۱: ردیف عنوان ستون‌ها از چپ و راست تا لبهٔ باکس (به جدول چسبیده) */
-    /* ۱.۳.۸۸: مثل بقیهٔ ویجت‌ها: «حساب‌کتاب» سمت راست، تاریخ امروز سمت چپ (کنار آیکون چشم)، نوع ردیف‌ها وسط */
+    /* ۱.۳.۸۸: مثل بقیهٔ ویجت‌ها: «Qero» سمت راست، تاریخ امروز سمت چپ (کنار آیکون چشم)، نوع ردیف‌ها وسط */
     String ttl=all ? "همه" : (inc ? "درآمدها" : "مخارج");
     Paint t=paint(BOLD, 17f*k, all ? ALL_C : amt(inc, light), Paint.Align.CENTER);
     fitSize(t, ttl, W*0.26f);

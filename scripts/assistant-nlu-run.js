@@ -13,7 +13,7 @@ const OUTF = process.argv[4] || '';
 if (!fs.existsSync(NLU)) { console.log('experiments/nlu موجود نیست؛ رد شد.'); process.exit(0); }
 const allSamples = [].concat(...SETS.map((s) => fs.readFileSync(path.join(NLU, 'data', s, s + '.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l))));
 const FXIDS = [...new Set(allSamples.map((s) => s.fixture_id || 'fx-A'))];
-const P = 'hesabKetabArchive_v5', LS = { [P + '_tourDone']: '1', [P + '_bankSetupDone']: '1', [P + '_cardSwipeHintDone']: '1', [P + '_recCleanupAsked']: '1' };
+const P = 'qeroArchive_v5', LS = { [P + '_tourDone']: '1', [P + '_bankSetupDone']: '1', [P + '_cardSwipeHintDone']: '1', [P + '_recCleanupAsked']: '1' };
 async function runFx(fxId, samples) {
   const fx = JSON.parse(fs.readFileSync(path.join(NLU, 'fixtures', fxId + '.json'), 'utf8'));
   const b = await chromium.launch(); const c = await b.newContext({ timezoneId: 'Asia/Tehran', locale: 'fa-IR' });

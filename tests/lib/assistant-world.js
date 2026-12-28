@@ -4,7 +4,7 @@ const { chromium } = require('playwright');
 const path = require('path');
 const ROOT = path.join(__dirname, '..', '..');
 const INDEX = 'file://' + (process.env.HK_INDEX ? path.resolve(process.env.HK_INDEX) : path.join(ROOT, 'index.html'));
-const P = 'hesabKetabArchive_v5';
+const P = 'qeroArchive_v5';
 const BASE_LS = { [P + '_tourDone']: '1', [P + '_bankSetupDone']: '1', [P + '_cardSwipeHintDone']: '1', [P + '_recCleanupAsked']: '1' };
 /* [offsetMonthsFromCurrent, tab, desc, amount, status, account, project] — offset ۰ = ماه جاری؛ ‑۱ = ماه قبل؛ 'm:7' = «مهر» (همان سالی که «مهر» در گفتار می‌دهد)، 'm:7p' = مهر سال قبل از آن */
 const ROWS = [

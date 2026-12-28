@@ -3,7 +3,7 @@ const fs = require('fs');
 (async () => {
   const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: 412, height: 915 } });
-  await ctx.addInitScript(() => { localStorage.setItem('hesabKetabArchive_v5_bankSetupDone', '1'); localStorage.setItem('hesabKetabArchive_v5_cardSwipeHintDone','1');localStorage.setItem('hesabKetabArchive_v5_tourDone','1'); });
+  await ctx.addInitScript(() => { localStorage.setItem('qeroArchive_v5_bankSetupDone', '1'); localStorage.setItem('qeroArchive_v5_cardSwipeHintDone','1');localStorage.setItem('qeroArchive_v5_tourDone','1'); });
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   await p.goto(require('../lib/index-url')); await p.waitForTimeout(2500);
   const info = await p.evaluate(async () => {

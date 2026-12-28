@@ -1,4 +1,4 @@
-package ir.hesabketab.app;
+package ir.qero.app;
 
 import android.app.AlarmManager;
 import android.app.PendingIntent;
@@ -18,7 +18,7 @@ import org.json.JSONObject;
 public class HkRemindersPlugin extends Plugin {
   static final String PREFS="hk_reminders";
   static final String KEY="items";
-  static final String ACTION="ir.hesabketab.app.USER_REMINDER";
+  static final String ACTION="ir.qero.app.USER_REMINDER";
 
   @com.getcapacitor.PluginMethod public void schedule(PluginCall call){
     try{

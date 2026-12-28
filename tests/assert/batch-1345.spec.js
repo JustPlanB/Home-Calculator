@@ -13,7 +13,7 @@ function ok(cond, msg) { if (cond) { passed++; console.log('  ✓ ' + msg); } el
   const b = await chromium.launch();
   const errors = [];
   const ctx = await b.newContext({ viewport: { width: 380, height: 760 }, hasTouch: true, timezoneId: 'Asia/Tehran' });
-  await ctx.addInitScript(() => { ['tourDone', 'bankSetupDone', 'cardSwipeHintDone', 'recCleanupAsked', 'instRepair1335', 'timeFill1335', 'timeFill1340', 'timeFix1342', 'instRevert1337'].forEach(k => localStorage.setItem('hesabKetabArchive_v5_' + k, '1')); });
+  await ctx.addInitScript(() => { ['tourDone', 'bankSetupDone', 'cardSwipeHintDone', 'recCleanupAsked', 'instRepair1335', 'timeFill1335', 'timeFill1340', 'timeFix1342', 'instRevert1337'].forEach(k => localStorage.setItem('qeroArchive_v5_' + k, '1')); });
   const p = await ctx.newPage(); p.on('pageerror', e => errors.push(e.message));
   await p.clock.setFixedTime(new Date('2026-10-20T09:10:00Z'));
   await p.goto(INDEX); await p.waitForTimeout(1500);
@@ -166,7 +166,7 @@ function ok(cond, msg) { if (cond) { passed++; console.log('  ✓ ' + msg); } el
     const conf = document.getElementById('confirmModal').classList.contains('open');
     document.getElementById('confirmYes').click(); await w(400);
     const gone = !periodData.expense.sections[0].rows.some(x => x.desc === 'نان سنگک تازه');
-    const trash = JSON.stringify(typeof getTrashList === 'function' ? getTrashList() : (window.trashItems || localStorage.getItem('hesabKetabArchive_v5_trash') || '')).includes('نان سنگک تازه');
+    const trash = JSON.stringify(typeof getTrashList === 'function' ? getTrashList() : (window.trashItems || localStorage.getItem('qeroArchive_v5_trash') || '')).includes('نان سنگک تازه');
     try { closePersonDetail(); } catch (e) {}
     await w(300);
     return { here, there, conf, gone, trash };

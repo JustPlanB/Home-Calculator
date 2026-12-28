@@ -2,7 +2,7 @@ const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: 412, height: 860 }, deviceScaleFactor: 1 });
-  await ctx.addInitScript(() => { localStorage.setItem('hesabKetabArchive_v5_bankSetupDone', '1'); localStorage.setItem('hesabKetabArchive_v5_cardSwipeHintDone','1');localStorage.setItem('hesabKetabArchive_v5_tourDone','1'); });
+  await ctx.addInitScript(() => { localStorage.setItem('qeroArchive_v5_bankSetupDone', '1'); localStorage.setItem('qeroArchive_v5_cardSwipeHintDone','1');localStorage.setItem('qeroArchive_v5_tourDone','1'); });
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto(require('../lib/index-url')); await p.waitForTimeout(2500);
   await p.evaluate(() => { ['دو','سه'].forEach(n => ensurePersonSections(n)); const t = allPersonTitles()[0]; const inc = findSectionByTitle('income', t); inc.rows=[Object.assign(emptyRow('income'),{id:'a',day:'1',desc:'حقوق',amount:5000000,status:'paid'})]; const e=findSectionByTitle('expense',t); e.rows=[Object.assign(emptyRow('expense'),{id:'b',day:'2',desc:'پیتزا',amount:500000,status:'paid'}),Object.assign(emptyRow('expense'),{id:'c',day:'3',desc:'بنزین',amount:300000,status:'paid'})]; renderHomeCards(); });

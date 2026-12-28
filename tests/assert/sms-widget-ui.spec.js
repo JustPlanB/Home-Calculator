@@ -12,11 +12,11 @@ function ok(cond, msg) { if (cond) { passed++; console.log('  ✓ ' + msg); } el
   const open = async (theme) => {
     const ctx = await b.newContext({ viewport: { width: 412, height: 915 } });
     await ctx.addInitScript(th => {
-      localStorage.setItem('hesabKetabArchive_v5_tourDone', '1'); localStorage.setItem('hesabKetabArchive_v5_bankSetupDone', '1');
-      localStorage.setItem('hesabKetabArchive_v5_cardSwipeHintDone', '1'); localStorage.setItem('hesabKetabArchive_v5_autoBackup', JSON.stringify({ enabled: false }));
+      localStorage.setItem('qeroArchive_v5_tourDone', '1'); localStorage.setItem('qeroArchive_v5_bankSetupDone', '1');
+      localStorage.setItem('qeroArchive_v5_cardSwipeHintDone', '1'); localStorage.setItem('qeroArchive_v5_autoBackup', JSON.stringify({ enabled: false }));
       window.__widget = null;
       window.Capacitor = { isNativePlatform: () => true, Plugins: { HkWidget: { update: async (o) => { window.__widget = o; return {}; } } } };
-      if (th) localStorage.setItem('hesabKetabArchive_v5_theme', th);
+      if (th) localStorage.setItem('qeroArchive_v5_theme', th);
     }, theme);
     const p = await ctx.newPage(); p.on('pageerror', e => errors.push(e.message));
     await p.goto(INDEX); await p.waitForTimeout(1800);
@@ -83,8 +83,8 @@ function ok(cond, msg) { if (cond) { passed++; console.log('  ✓ ' + msg); } el
   {
     const ctx = await b.newContext({ viewport: { width: 412, height: 915 } });
     await ctx.addInitScript(() => {
-      localStorage.setItem('hesabKetabArchive_v5_tourDone', '1'); localStorage.setItem('hesabKetabArchive_v5_bankSetupDone', '1');
-      localStorage.setItem('hesabKetabArchive_v5_autoBackup', JSON.stringify({ enabled: false }));
+      localStorage.setItem('qeroArchive_v5_tourDone', '1'); localStorage.setItem('qeroArchive_v5_bankSetupDone', '1');
+      localStorage.setItem('qeroArchive_v5_autoBackup', JSON.stringify({ enabled: false }));
       window.__remote = 600;   /* هنوز نسخهٔ تازه‌ای نیست */
       const of = window.fetch; window.fetch = function (u) { if (String(u).includes('version.json')) return Promise.resolve(new Response(JSON.stringify({ versionCode: window.__remote, versionName: '1.3.11', notes: ['نکتهٔ مصنوعی'], critical: false, apk: 'https://example.com/a.apk' }), { status: 200 })); return of.apply(this, arguments); };
       window.Capacitor = { isNativePlatform: () => true, Plugins: { App: { getInfo: async () => ({ version: '1.3.10', build: '629' }) } } };
@@ -93,7 +93,7 @@ function ok(cond, msg) { if (cond) { passed++; console.log('  ✓ ' + msg); } el
     await p.goto(INDEX); await p.waitForTimeout(7500);
     const r = await p.evaluate(async () => {
       const out = { launchNoUpdate: !!document.getElementById('updPrompt') };
-      const resume = async () => { localStorage.removeItem('hesabKetabArchive_v5_updCheck'); await checkAppUpdate(true); await new Promise(x => setTimeout(x, 300)); };
+      const resume = async () => { localStorage.removeItem('qeroArchive_v5_updCheck'); await checkAppUpdate(true); await new Promise(x => setTimeout(x, 300)); };
       window.__remote = 640;                              /* نسخهٔ تازه در حالی که اپ در پس‌زمینه بود منتشر شد */
       await resume(); out.resumeShows = !!document.getElementById('updPrompt'); out.badge = document.getElementById('menuBtn').classList.contains('has-update');
       const later = document.getElementById('updPromptLater'); if (later) later.click(); await new Promise(x => setTimeout(x, 200));

@@ -5,7 +5,7 @@
 const { chromium } = require('playwright');
 const INDEX = require('../lib/index-url');
 
-const P = 'hesabKetabArchive_v5';
+const P = 'qeroArchive_v5';
 const K_TODO = P + '_todos', K_TRASH = P + '_trash', K_SMS = P + '_smsBankMap';
 const BASE_LS = { [P + '_tourDone']: '1', [P + '_bankSetupDone']: '1', [P + '_cardSwipeHintDone']: '1' };
 
@@ -138,7 +138,7 @@ const otherCounts = page => page.evaluate(() => {
   console.log('• بکاپ‌های قدیمی بدون این فیلدها: دادهٔ محلی این سه کلید دست‌نخورده می‌ماند');
   const OLD = {
     'فقط آرشیو': { archive: { '1401-2': { income: { sections: [{ id: 's1', title: 'نام کاربر', rows: [{ day: '2', desc: 'OLD_A', amount: 1, status: 'paid' }] }], nextId: 2 }, expense: { sections: [], nextId: 1 } } } },
-    'نسخهٔ ۱': { version: 1, app: 'hesab-ketab', archive: { '1402-5': { income: { sections: [{ id: 's1', title: 'نام کاربر', rows: [{ day: '7', desc: 'OLD_V1', amount: 1, status: 'paid' }] }], nextId: 2 }, expense: { sections: [], nextId: 1 } } }, plans: [], recurringIncomes: [] }
+    'نسخهٔ ۱': { version: 1, app: 'qero', archive: { '1402-5': { income: { sections: [{ id: 's1', title: 'نام کاربر', rows: [{ day: '7', desc: 'OLD_V1', amount: 1, status: 'paid' }] }], nextId: 2 }, expense: { sections: [], nextId: 1 } } }, plans: [], recurringIncomes: [] }
   };
   for (const name of Object.keys(OLD)) {
     for (const mode of ['replace', 'merge']) {
@@ -158,7 +158,7 @@ const otherCounts = page => page.evaluate(() => {
   };
   for (const name of Object.keys(BAD)) {
     const X = await fresh(b, seedLs(F));
-    await X.page.evaluate(d => applyBackupData(Object.assign({ version: 1, app: 'hesab-ketab' }, d), 'replace'), BAD[name]);
+    await X.page.evaluate(d => applyBackupData(Object.assign({ version: 1, app: 'qero' }, d), 'replace'), BAD[name]);
     await X.page.waitForTimeout(200);
     ok(same(await read3(X.page), [F.todos, F.trash, F.sms]) && X.errors.length === 0, name + ': نادیده گرفته شد و دادهٔ محلی دست‌نخورده ماند');
     await X.ctx.close();
@@ -232,7 +232,7 @@ const otherCounts = page => page.evaluate(() => {
     let threw = false, ret; try { ret = applyBackupData(p, 'replace'); } catch (e) { threw = true; }
     Storage.prototype.setItem = set;
     const after = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); after[k] = localStorage.getItem(k); }
-    return new Promise(res => setTimeout(() => { window.showToastLong = orig; res({ threw, ret, toast, unchanged: Object.keys(before).length === Object.keys(after).length && Object.keys(before).every(k => before[k] === after[k]), sms: localStorage.getItem('hesabKetabArchive_v5_smsBankMap') }); }, 1200));
+    return new Promise(res => setTimeout(() => { window.showToastLong = orig; res({ threw, ret, toast, unchanged: Object.keys(before).length === Object.keys(after).length && Object.keys(before).every(k => before[k] === after[k]), sms: localStorage.getItem('qeroArchive_v5_smsBankMap') }); }, 1200));
   }, payload);
   /* فاز ۲: بازیابی نیمه‌کاره ممنوع است — شکست یک کلید = بازگشت کامل به وضعیت قبل، بدون پیام موفقیت */
   ok(!rf.threw && rf.ret === false && /هیچ تغییری/.test(rf.toast) && rf.unchanged && rf.sms === null, 'خطای نوشتن کارها: بازیابی کامل برگشت داده شد و به کاربر گفته شد');

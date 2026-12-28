@@ -1,7 +1,7 @@
 const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 412, height: 915 } });
-  await ctx.addInitScript(() => { localStorage.setItem('hesabKetabArchive_v5_tourDone','1'); localStorage.setItem('hesabKetabArchive_v5_cardSwipeHintDone','1'); localStorage.setItem('hesabKetabArchive_v5_bankSetupDone','1'); });
+  await ctx.addInitScript(() => { localStorage.setItem('qeroArchive_v5_tourDone','1'); localStorage.setItem('qeroArchive_v5_cardSwipeHintDone','1'); localStorage.setItem('qeroArchive_v5_bankSetupDone','1'); });
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto(require('../lib/index-url')); await p.waitForTimeout(1500);
   const add = async (bk, lb, v) => { await p.evaluate(([bk, lb]) => { openBankAccountsModal(); openBankNameEditor(null, -1, null, bk, lb); }, [bk, lb]); await p.waitForTimeout(300); await p.type('#bankAddBalInput', v); await p.click('#bankAddOk'); await p.waitForTimeout(300); };

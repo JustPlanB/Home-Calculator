@@ -19,7 +19,7 @@
 
 ## ۱. اجرا روی شبیه‌ساز (بدون ساختن)
 
-1. در گیت‌هاب، بخش Actions ← «Build iOS (simulator, unsigned)» ← آخرین اجرای سبز ← فایل `hesab-ketab-ios-simulator` را دانلود و باز کنید (`App.app`).
+1. در گیت‌هاب، بخش Actions ← «Build iOS (simulator, unsigned)» ← آخرین اجرای سبز ← فایل `qero-ios-simulator` را دانلود و باز کنید (`App.app`).
 2. Xcode را از App Store مک نصب کنید و یک بار باز کنید (اجزای اضافه را نصب می‌کند).
 3. Xcode ← منوی Xcode ← Open Developer Tool ← **Simulator**.
 4. فایل `App.app` را روی پنجرهٔ شبیه‌ساز بکشید و رها کنید؛ آیکون «حساب کتاب» روی صفحه می‌آید.
@@ -47,7 +47,7 @@ npx cap open ios
 3. در تنخواه: ستون چپ «App» ← زبانهٔ **Signing & Capabilities**:
    - «Automatically manage signing» روشن.
    - Team: همان «(Personal Team)».
-   - اگر خطای شناسهٔ تکراری داد، **Bundle Identifier** را به چیز یکتا عوض کنید، مثلاً `ir.hesabketab.app.sepehr`.
+   - اگر خطای شناسهٔ تکراری داد، **Bundle Identifier** را به چیز یکتا عوض کنید، مثلاً `ir.qero.app.sepehr`.
 4. بالای پنجره آیفون خودتان را انتخاب کنید و ▶ را بزنید.
 5. روی آیفون:
    - Settings ← Privacy & Security ← **Developer Mode** را روشن کنید (گوشی ری‌استارت می‌شود).

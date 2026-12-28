@@ -288,7 +288,7 @@
           '<span>' + p.label + '</span></label>';
       });
       /* مسیر پوشه در سطر جدا (متن فارسی با آدرس لاتین بلند وسط جمله، سطر اول را نصفه می‌کرد) */
-      var autoInfo = autoBkPlugin() ? 'هر روز یک نسخهٔ کامل از همهٔ اطلاعات ذخیره می‌شود و ۷ روز اخیر و ۴ هفتهٔ قبل نگه داشته می‌شود. قبل از حذف ماه، حذف کلی، بازیابی و نصب نسخهٔ جدید هم خودکار پشتیبان گرفته می‌شود.\nاین نسخه‌ها در حافظهٔ داخلی نرم‌افزار ذخیره می‌شوند و در فایل‌منیجر دیده نمی‌شوند؛ در Downloads/HesabKetab فقط یک فایل «آخرین پشتیبان» می‌ماند (برای وقتی نرم‌افزار حذف یا گوشی عوض شود). با زدن روی آن فایل، Qero بازیابی را پیشنهاد می‌دهد.' : 'پشتیبان خودکار فقط در نرم‌افزار اندروید (نسخهٔ ۱۰ به بالا) فعال است.';
+      var autoInfo = autoBkPlugin() ? 'هر روز یک نسخهٔ کامل از همهٔ اطلاعات ذخیره می‌شود و ۷ روز اخیر و ۴ هفتهٔ قبل نگه داشته می‌شود. قبل از حذف ماه، حذف کلی، بازیابی و نصب نسخهٔ جدید هم خودکار پشتیبان گرفته می‌شود.\nاین نسخه‌ها در حافظهٔ داخلی نرم‌افزار ذخیره می‌شوند و در فایل‌منیجر دیده نمی‌شوند؛ در Downloads/Qero فقط یک فایل «آخرین پشتیبان» می‌ماند (برای وقتی نرم‌افزار حذف یا گوشی عوض شود). با زدن روی آن فایل، Qero بازیابی را پیشنهاد می‌دهد.' : 'پشتیبان خودکار فقط در نرم‌افزار اندروید (نسخهٔ ۱۰ به بالا) فعال است.';
       var pwdInfo = 'اگر رمز نگذارید، فایل بدون رمز ذخیره می‌شود. با رمز، فایل رمزنگاری می‌شود و بدون رمز قابل خواندن نیست. رمز را فراموش نکنید؛ قابل بازیابی نیست.';
       /* زمان آخرین پشتیبان خودکار داخل باکس اطلاعات (همهٔ سطرهای کلیددار یک اندازه و هم‌تراز) */
       if (autoBkPlugin()) autoInfo += '\n' + autoBkLastText();
@@ -389,7 +389,7 @@
       var salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), iter = 210000;
       var key = await _bkKey(password, salt, iter);
       var ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, new TextEncoder().encode(text)));
-      return { app: 'hesab-ketab', enc: 'AES-256-GCM', kdf: 'PBKDF2-SHA256', iter: iter, salt: _b64FromBytes(salt), iv: _b64FromBytes(iv), data: _b64FromBytes(ct) };
+      return { app: 'qero', enc: 'AES-256-GCM', kdf: 'PBKDF2-SHA256', iter: iter, salt: _b64FromBytes(salt), iv: _b64FromBytes(iv), data: _b64FromBytes(ct) };
     }
     async function hkDecryptBackup(obj, password) {
       var key = await _bkKey(password, _bytesFromB64(obj.salt), Math.max(1000, Math.min(5000000, obj.iter | 0)));
@@ -506,7 +506,7 @@
     async function hkEncSeal(text, keyRec) {
       var key = await _hkDekKey(_bytesFromB64(keyRec.dek)), iv = crypto.getRandomValues(new Uint8Array(12));
       var ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv, additionalData: _hkDataAad(keyRec.dekId), tagLength: 128 }, key, new TextEncoder().encode(text)));
-      return { app: 'hesab-ketab', format: HK_ENC_FORMAT, v: HK_ENC_V, cipher: HK_ENC_CIPHER, dekId: keyRec.dekId,
+      return { app: 'qero', format: HK_ENC_FORMAT, v: HK_ENC_V, cipher: HK_ENC_CIPHER, dekId: keyRec.dekId,
         createdAt: new Date().toISOString(), wraps: JSON.parse(JSON.stringify(keyRec.wraps)), iv: _b64FromBytes(iv), data: _b64FromBytes(ct) };
     }
     async function hkEncOpen(env, dekBytes) {

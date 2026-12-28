@@ -5,7 +5,7 @@
 const { chromium } = require('playwright');
 const INDEX = require('../lib/index-url');
 const androidSource = require('../lib/android-src');
-const P = 'hesabKetabArchive_v5';
+const P = 'qeroArchive_v5';
 const BASE_LS = { [P + '_tourDone']: '1', [P + '_bankSetupDone']: '1', [P + '_cardSwipeHintDone']: '1', [P + '_recCleanupAsked']: '1' };
 let failed = 0, passed = 0;
 function ok(cond, msg) { if (cond) { passed++; console.log('  ✓ ' + msg); } else { failed++; console.log('  ✗ ' + msg); } }
@@ -17,7 +17,7 @@ const allErrors = [];
   ok(/R\.font\.hk_vazir_bold/.test(pa.slice(pa.indexOf('class HkWidgetStyle'))) && /BLUE=0xFF08B5F5/.test(pa), 'تنظیمات ویجت با فونت وزیر و آبی نرم‌افزار');
   ok(/static int bgRes\(Context c, boolean light, int alpha\)/.test(pa) && /HkWidgetDraw\.bgRes\(ctx, d\.light, d\.alpha\)/.test(pa) && (pa.match(/HkWidgetDraw\.load\(ctx, id\)/g) || []).length >= 4, 'هر سه ویجت پس‌زمینه و تم را از تنظیمات همان ویجت می‌گیرند');
   ok(/hk_widget_bg_d'\+st\+'\.xml'/.test(pa) && /hk_widget_bg_l'\+st\+'\.xml'/.test(pa), 'پس‌زمینه‌های شفاف ۱۰ پله (تیره و روشن) ساخته می‌شوند');
-  ok((pa.match(/android:configure="ir\.hesabketab\.app\.HkWidgetStyle"/g) || []).length === 3 /* ۱.۴.۳: + ویجت یک‌خطی موجودی */ && /reconfigurable\|configuration_optional/.test(pa) && /android:name="\.HkWidgetStyle"/.test(pa), 'ویجت موجودی و حساب‌ها: «تنظیمات» از نگه داشتن ویجت (نه هنگام افزودن)');
+  ok((pa.match(/android:configure="ir\.qero\.app\.HkWidgetStyle"/g) || []).length === 3 /* ۱.۴.۳: + ویجت یک‌خطی موجودی */ && /reconfigurable\|configuration_optional/.test(pa) && /android:name="\.HkWidgetStyle"/.test(pa), 'ویجت موجودی و حساب‌ها: «تنظیمات» از نگه داشتن ویجت (نه هنگام افزودن)');
   ok(/if\(!repick && exists\)/.test(pa) && /new Intent\(this, HkWidgetStyle\.class\)/.test(pa), 'ویجت تراکنش‌ها: هنگام افزودن نوع ردیف‌ها، بعد از آن «تنظیمات» = ظاهر');
   ok(!/withAlpha\(titleBg\(light\), alpha\)/.test(pa) && /withAlpha\(headBg\(light\), alpha\)/.test(pa), 'ردیف عنوان ستون‌های ویجت تراکنش‌ها زمینهٔ آبی تیره (با همان شفافیت)؛ نوار عنوان زمینهٔ جدا ندارد (۱.۴.۱۹)');
 

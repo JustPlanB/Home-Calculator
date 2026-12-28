@@ -2,7 +2,7 @@ const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 412, height: 860 } });
   await ctx.addInitScript(() => {
-    localStorage.setItem('hesabKetabArchive_v5_tourDone','1'); localStorage.setItem('hesabKetabArchive_v5_bankSetupDone','1');
+    localStorage.setItem('qeroArchive_v5_tourDone','1'); localStorage.setItem('qeroArchive_v5_bankSetupDone','1');
     window.__fetches = 0;
     const of = window.fetch; window.fetch = function (u) { if (String(u).includes('version.json')) { window.__fetches++; return Promise.resolve(new Response(JSON.stringify({ versionCode: window.__remote || 611, versionName: '1.2.5' }), { status: 200 })); } return of.apply(this, arguments); };
     window.Capacitor = { isNativePlatform: () => true, Plugins: { App: { getInfo: async () => ({ version: '1.2.4', build: '611' }) } } };

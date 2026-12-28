@@ -13,8 +13,8 @@ const ACC = 'ملت مصنوعی';
   const errors = [];
   const ctx = await b.newContext({ viewport: { width: 412, height: 915 } });
   await ctx.addInitScript(() => {
-    ['tourDone', 'bankSetupDone', 'cardSwipeHintDone', 'recCleanupAsked', 'instRevert1337'].forEach(k => localStorage.setItem('hesabKetabArchive_v5_' + k, '1'));
-    localStorage.setItem('hesabKetabArchive_v5_autoBackup', JSON.stringify({ enabled: false }));
+    ['tourDone', 'bankSetupDone', 'cardSwipeHintDone', 'recCleanupAsked', 'instRevert1337'].forEach(k => localStorage.setItem('qeroArchive_v5_' + k, '1'));
+    localStorage.setItem('qeroArchive_v5_autoBackup', JSON.stringify({ enabled: false }));
   });
   const p = await ctx.newPage(); p.on('pageerror', e => errors.push(e.message));
   await p.clock.setFixedTime(new Date('2026-10-13T09:00:00Z'));

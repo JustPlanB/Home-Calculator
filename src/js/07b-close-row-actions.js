@@ -1087,7 +1087,7 @@
         const bar = document.getElementById('detailPageBar');
         if (bar) bar.style.display = 'none';
       } catch (e) {}
-      try { history.pushState({hesabDetail:true, title:title, kind:kind}, '', location.href); } catch (e) {}
+      try { history.pushState({qeroDetail:true, title:title, kind:kind}, '', location.href); } catch (e) {}
     }
 
     function showDetailBar(title, kind) {

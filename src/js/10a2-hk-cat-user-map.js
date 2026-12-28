@@ -654,7 +654,7 @@
             new Notification(title, {
               body: body,
               dir: 'rtl',
-              tag: 'hesab-bank-sms',
+              tag: 'qero-bank-sms',
               renotify: true
             });
           } catch (eN) {

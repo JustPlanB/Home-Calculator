@@ -13,7 +13,7 @@ async function page(b, inbox, opts) {
   opts = opts || {};
   const ctx = await b.newContext({ viewport: { width: 412, height: 915 }, hasTouch: true });
   await ctx.addInitScript((keep) => {
-    ['tourDone', 'bankSetupDone', 'cardSwipeHintDone', 'recCleanupAsked', 'instRepair1335'].concat(keep ? [] : ['instRevert1337']).forEach(k => localStorage.setItem('hesabKetabArchive_v5_' + k, '1'));
+    ['tourDone', 'bankSetupDone', 'cardSwipeHintDone', 'recCleanupAsked', 'instRepair1335'].concat(keep ? [] : ['instRevert1337']).forEach(k => localStorage.setItem('qeroArchive_v5_' + k, '1'));
   }, !!opts.keepRepair);
   if (opts.init) await ctx.addInitScript(opts.init);
   await ctx.addInitScript({ content: `window.__inbox = ${JSON.stringify(inbox || [])}.sort((a, b) => b.date - a.date);
@@ -160,7 +160,7 @@ async function page(b, inbox, opts) {
 
   /* ---------- بروزرسانی همان لحظهٔ ورود ---------- */
   console.log('• پنجرهٔ بروزرسانی همان لحظهٔ ورود');
-  const p3 = await page(b, [], { init: () => { localStorage.setItem('hesabKetabArchive_v5_updRemote_m', JSON.stringify({ versionCode: 700, versionName: '1.3.40', notes: ['آزمایشی'] })); },
+  const p3 = await page(b, [], { init: () => { localStorage.setItem('qeroArchive_v5_updRemote_m', JSON.stringify({ versionCode: 700, versionName: '1.3.40', notes: ['آزمایشی'] })); },
     extra: 'window.fetch = () => new Promise(() => {});' /* اینترنت کند: پنجره نباید منتظرش بماند */ });
   p3.on('pageerror', e => errors.push(e.message));
   await p3.goto(INDEX);

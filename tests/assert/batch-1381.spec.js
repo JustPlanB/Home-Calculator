@@ -1,7 +1,7 @@
 // ۱.۳.۸۱: ویرایش اسم کاربر با باز شدن کیبورد بسته نمی‌شود؛ اعوجاج پشت حباب‌ها قوی‌تر + لایهٔ پشتیبان؛ رنگ خط زیر تب‌های خروجی آرشیو هم عوض می‌شود. فقط دادهٔ مصنوعی.
 const { chromium } = require('playwright');
 const INDEX = require('../lib/index-url');
-const P = 'hesabKetabArchive_v5';
+const P = 'qeroArchive_v5';
 const BASE_LS = { [P + '_tourDone']: '1', [P + '_bankSetupDone']: '1', [P + '_cardSwipeHintDone']: '1', [P + '_recCleanupAsked']: '1' };
 let failed = 0, passed = 0;
 function ok(cond, msg) { if (cond) { passed++; console.log('  ✓ ' + msg); } else { failed++; console.log('  ✗ ' + msg); } }

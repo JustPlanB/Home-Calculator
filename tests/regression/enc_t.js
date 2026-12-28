@@ -4,7 +4,7 @@ const { chromium } = require('playwright');
   const p = await (await b.newContext()).newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto(require('../lib/index-url')); await p.waitForTimeout(1500);
   const r = await p.evaluate(async () => {
-    const src = JSON.stringify({ app: 'hesab-ketab', archive: { '1405-7': { x: 'سلام' } } });
+    const src = JSON.stringify({ app: 'qero', archive: { '1405-7': { x: 'سلام' } } });
     const enc = await hkEncryptBackup(src, 'رمز1234');
     const ok = await hkDecryptBackup(enc, 'رمز1234');
     let bad = 'no-error'; try { await hkDecryptBackup(enc, 'wrong'); } catch (e) { bad = 'rejected'; }

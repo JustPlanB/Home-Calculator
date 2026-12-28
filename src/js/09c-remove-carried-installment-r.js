@@ -633,7 +633,7 @@ function confirmSmsEntry() {
       try { saveArchive(); } catch (eA) {}
       try {
         if (typeof localStorage !== 'undefined') {
-          localStorage.setItem('hesab_force_flush', String(Date.now()));
+          localStorage.setItem('qero_force_flush', String(Date.now()));
         }
       } catch (eL) {}
       scheduleSave();

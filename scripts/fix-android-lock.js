@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 
 const root = path.resolve(__dirname, '..');
-const pkg = 'ir.hesabketab.app';
+const pkg = 'ir.qero.app';
 const base = path.join(root, 'android');
 const javaDir = path.join(base, 'app/src/main/java', ...pkg.split('.'));
 const mainJava = path.join(javaDir, 'MainActivity.java');

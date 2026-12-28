@@ -4,7 +4,7 @@ const tag = process.argv[2] || 'J0';
   const b = await chromium.launch();
   for (const theme of ['dark', 'light']) {
     const p = await b.newPage({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 2 });
-    await p.addInitScript((t) => { localStorage.setItem('hesabKetabArchive_v5_bankSetupDone', '1'); localStorage.setItem('hesabKetabArchive_v5_tourDone','1'); localStorage.setItem('hesabTheme', t); }, theme);
+    await p.addInitScript((t) => { localStorage.setItem('qeroArchive_v5_bankSetupDone', '1'); localStorage.setItem('qeroArchive_v5_tourDone','1'); localStorage.setItem('qeroTheme', t); }, theme);
     await p.goto(require('../lib/index-url')); await p.waitForTimeout(1500);
     await p.evaluate(() => { const L = loadFinancialSubjects(); L.push({ id: 'sx', name: 'ساختمان آسمان', highlightColor: PROJECT_HIGHLIGHT_PALETTE[0].id }); saveFinancialSubjects(); openSubjectsModal(); });
     await p.waitForTimeout(500);
