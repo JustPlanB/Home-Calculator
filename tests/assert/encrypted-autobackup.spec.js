@@ -22,7 +22,7 @@ function installMock(seedFiles) {
   window.__files = files; window.__pending = pending; window.__log = [];
   window.__nf = { fail: null, delFail: false, listCalls: 0, listFailFrom: 0, listHideName: null };
   Object.keys(seedFiles || {}).forEach(k => { files[k] = Object.assign({ id: ++seq }, seedFiles[k]); });
-  const safe = n => /^hesab-(auto|safety)-[0-9A-Za-z._-]{1,80}\.json$/.test(n);
+  const safe = n => /^(?:hesab|qero)-(auto|safety)-[0-9A-Za-z._-]{1,80}\.json$/.test(n);
   window.Capacitor = { isNativePlatform: () => true, Plugins: { NativeFileExport: {
     saveAutoBackup: async (o) => {
       window.__log.push('save:' + o.filename);
@@ -151,8 +151,8 @@ async function uiImport(page, text, secret) {
   console.log('• ۰) کاربر بدون فعال‌سازی: رفتار قبلی بدون تغییر');
   const Z = await fresh(b);
   await seedData(Z.page);
-  const z = await Z.page.evaluate(async () => { const r = await writeAutoBackup('daily'); const names = Object.keys(__files); const n = names.find(x => /^hesab-auto-/.test(x)); return { r, names, plain: n ? JSON.parse(atob(__files[n].data)) : null, st: hkAutoEncState() }; });
-  ok(z.r === true && z.names.length === 1 && /^hesab-auto-\d{4}-\d{2}-\d{2}-\d{6}-\d{3}[0-9a-z]{0,2}\.json$/.test(z.names[0]) && z.st === null, 'پشتیبان خودکار بی‌رمز با نام یکتای زمان‌دار (بدون -enc)؛ قالب همان قبلی');
+  const z = await Z.page.evaluate(async () => { const r = await writeAutoBackup('daily'); const names = Object.keys(__files); const n = names.find(x => /^(?:hesab|qero)-auto-/.test(x)); return { r, names, plain: n ? JSON.parse(atob(__files[n].data)) : null, st: hkAutoEncState() }; });
+  ok(z.r === true && z.names.length === 1 && /^(?:hesab|qero)-auto-\d{4}-\d{2}-\d{2}-\d{6}-\d{3}[0-9a-z]{0,2}\.json$/.test(z.names[0]) && z.st === null, 'پشتیبان خودکار بی‌رمز با نام یکتای زمان‌دار (بدون -enc)؛ قالب همان قبلی');
   ok(z.plain && z.plain.app === 'hesab-ketab' && !z.plain.format && z.plain.archive, 'محتوا همان JSON بی‌رمز قبلی است');
   await Z.ctx.close();
 
@@ -307,7 +307,7 @@ async function uiImport(page, text, secret) {
   const known = await A.page.evaluate(async () => {
     /* یک پشتیبان رمزدار سالم «امروز» که باید در همهٔ شکست‌ها بماند */
     const ok = await writeAutoBackup('daily');
-    const names = Object.keys(__files).filter(n => /^hesab-auto-.*-enc\.json$/.test(n)).sort((a, b) => __files[b].modified - __files[a].modified);
+    const names = Object.keys(__files).filter(n => /^(?:hesab|qero)-auto-.*-enc\.json$/.test(n)).sort((a, b) => __files[b].modified - __files[a].modified);
     const n = names[0];
     return { ok, name: n, id: __files[n].id, data: __files[n].data, all: JSON.stringify(Object.keys(__files).sort()) };
   });
@@ -346,7 +346,7 @@ async function uiImport(page, text, secret) {
     __nf.delFail = true;
     const ret = await writeAutoBackup('daily');
     __nf.delFail = false;
-    const enc = Object.keys(__files).filter(n => /^hesab-auto-.*-enc\.json$/.test(n)).sort((a, b) => __files[b].modified - __files[a].modified);
+    const enc = Object.keys(__files).filter(n => /^(?:hesab|qero)-auto-.*-enc\.json$/.test(n)).sort((a, b) => __files[b].modified - __files[a].modified);
     const newest = enc[0], st = hkAutoEncState();
     let opens = false; try { const env = JSON.parse(atob(__files[newest].data)); const o = JSON.parse(await hkEncOpen(env, _bytesFromB64(st.dek))); opens = o.app === 'hesab-ketab'; } catch (e) {}
     await new Promise(r => setTimeout(r, 1100));
@@ -378,8 +378,8 @@ async function uiImport(page, text, secret) {
     const plainBefore = Object.keys(__files).filter(n => !/-enc\.json$/.test(n)).sort();
     const ret = await writeAutoBackup('daily');
     const names = Object.keys(__files), enc = names.filter(n => /-enc\.json$/.test(n));
-    const encDaily = enc.filter(n => /^hesab-auto-/.test(n)), encSafety = enc.filter(n => /^hesab-safety-/.test(n));
-    const days = {}; encDaily.forEach(n => { const d = /^hesab-auto-(\d{4}-\d{2}-\d{2})/.exec(n)[1]; days[d] = (days[d] || 0) + 1; });
+    const encDaily = enc.filter(n => /^(?:hesab|qero)-auto-/.test(n)), encSafety = enc.filter(n => /^(?:hesab|qero)-safety-/.test(n));
+    const days = {}; encDaily.forEach(n => { const d = /^(?:hesab|qero)-auto-(\d{4}-\d{2}-\d{2})/.exec(n)[1]; days[d] = (days[d] || 0) + 1; });
     const plainAfter = names.filter(n => !/-enc\.json$/.test(n)).sort();
     return { ret, encDaily: encDaily.length, perDayMax: Math.max.apply(null, Object.values(days)), encSafety: encSafety.length, newKept: names.indexOf(autoBkState().lastName) >= 0, plainUntouched: JSON.stringify(plainBefore) === JSON.stringify(plainAfter), plainCount: plainAfter.length };
   });
@@ -393,7 +393,7 @@ async function uiImport(page, text, secret) {
     const ret = await writeAutoBackup('daily');
     const names = Object.keys(__files);
     const encAfter = names.filter(n => /-enc\.json$/.test(n)).sort();
-    const plain = names.filter(n => /^hesab-auto-/.test(n) && !/-enc\.json$/.test(n));
+    const plain = names.filter(n => /^(?:hesab|qero)-auto-/.test(n) && !/-enc\.json$/.test(n));
     /* روشن‌کردن دوباره با کلید تازه */
     await new Promise(r => setTimeout(r, 1100));
     await hkAutoEncActivate('Another-Synthetic-9', hkGenRecoveryCode());
@@ -441,7 +441,7 @@ async function uiImport(page, text, secret) {
     setTimeout(() => {
       const msg = document.getElementById('confirmMsg').textContent;
       document.querySelector('#confirmModal .modal-btn.yes').click();
-      setTimeout(() => { const names = Object.keys(__files); res({ msg, plain: names.filter(n => !/-enc\.json$/.test(n) && /^hesab-/.test(n)).length, enc: names.filter(n => /-enc\.json$/.test(n)).length, other: !!__files['notes.json'] }); }, 800);
+      setTimeout(() => { const names = Object.keys(__files); res({ msg, plain: names.filter(n => !/-enc\.json$/.test(n) && /^(?:hesab|qero)-/.test(n)).length, enc: names.filter(n => /-enc\.json$/.test(n)).length, other: !!__files['notes.json'] }); }, 800);
     }, 1500);
   }));
   ok(/۱۵ پشتیبان خودکار قدیمیِ بدون رمز/.test(cl.msg), 'پیش از حذف، تعداد دقیق (۱۵) و پیام تأیید نشان داده شد');

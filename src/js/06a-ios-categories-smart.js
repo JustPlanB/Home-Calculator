@@ -1,4 +1,4 @@
-    /* ===== نسخهٔ iOS: پیامک‌هایی که اکشن «ثبت پیامک بانکی» برنامهٔ میان‌برها در صف گذاشته، یا لینک hesabketab://sms?text=…
+    /* ===== نسخهٔ iOS: پیامک‌هایی که اکشن «ثبت پیامک بانکی» برنامهٔ میان‌برها در صف گذاشته، یا لینک qero://sms?text= (یا قدیمی hesabketab://)…
        با همان مسیر اندروید (enqueueBankSms: رد رمز یک‌بارمصرف، جلوگیری از تکرار، باکس تأیید) ثبت می‌شوند. چیزی از گوشی بیرون نمی‌رود. ===== */
     function hkIsIos() { try { return !!(window.Capacitor && Capacitor.getPlatform && Capacitor.getPlatform() === 'ios'); } catch (e) { return false; } }
     function hkIosSmsIngest(text, src) {
@@ -61,7 +61,7 @@
           App.addListener('appUrlOpen', function (ev) {
             try {
               var u = new URL(ev && ev.url || '');
-              if (u.protocol !== 'hesabketab:' || (u.host || u.pathname.replace(/^\/+/, '')) !== 'sms') return;
+              if ((u.protocol !== 'hesabketab:' && u.protocol !== 'qero:') || (u.host || u.pathname.replace(/^\/+/, '')) !== 'sms') return;
               hkIosSmsIngest(u.searchParams.get('text'), 'link');
             } catch (e) {}
           });

@@ -332,10 +332,10 @@
       return av;
     }
     function hkExportFileBase() {
-      if (_hkRecArc) return 'hesab-recurring-archive';
+      if (_hkRecArc) return 'qero-recurring-archive';
       var o = _hkExportOpts || {}, r = o.range || 'month';
-      var base = 'hesab-' + currentYear + '-' + String(currentMonth).padStart(2, '0');
-      if (r === '3m') base += '-3m'; else if (r === 'year') base = 'hesab-' + currentYear; else if (r === 'all') base = 'hesab-all';
+      var base = 'qero-' + currentYear + '-' + String(currentMonth).padStart(2, '0');
+      if (r === '3m') base += '-3m'; else if (r === 'year') base = 'qero-' + currentYear; else if (r === 'all') base = 'qero-all';
       return base;
     }
     /* ۱.۴.۱۴: دکمهٔ شیرِ هر باکس (تنخواه، پس‌انداز، درآمد ثابت، قرض، دُنگ) = همان خروجی PDF منوی گزارش‌ها، برای همان مورد و کل بازه

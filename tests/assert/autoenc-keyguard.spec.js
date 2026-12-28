@@ -150,7 +150,7 @@ async function verifyIn(page, type, value) {
   {
     const X = await fresh(b); const k = await withKey(X.page);
     /* پشتیبان کلید قبلی را به یک روز قبل‌تر می‌بریم: پشتیبانِ همان روزِ کلید تازه طبق سیاست موجود جای فایلِ همان روز را می‌گیرد (رفتار هرس تغییر نکرده) */
-    k.name = await X.page.evaluate(n => { const m = n.replace(/hesab-auto-\d{4}-\d{2}-\d{2}/, 'hesab-auto-1404-01-01'); __files[m] = __files[n]; delete __files[n]; return m; }, k.name);
+    k.name = await X.page.evaluate(n => { const m = n.replace(/(?:hesab|qero)-auto-\d{4}-\d{2}-\d{2}/, 'hesab-auto-1404-01-01'); __files[m] = __files[n]; delete __files[n]; return m; }, k.name);
     const fs0 = await X.page.evaluate(() => __fs());
     const r = await X.page.evaluate(async ([rc, PW_NEW, oldName]) => {
       hkAutoEncSetup(() => {});
@@ -208,7 +208,7 @@ async function verifyIn(page, type, value) {
   console.log('• ۶) کلید سالم با wrap خراب: ترمیم بدون تعویض DEK و dekId');
   {
     const X = await fresh(b); const k = await withKey(X.page);
-    k.name = await X.page.evaluate(n => { const m = n.replace(/hesab-auto-\d{4}-\d{2}-\d{2}/, 'hesab-auto-1404-01-01'); __files[m] = __files[n]; delete __files[n]; return m; }, k.name);
+    k.name = await X.page.evaluate(n => { const m = n.replace(/(?:hesab|qero)-auto-\d{4}-\d{2}-\d{2}/, 'hesab-auto-1404-01-01'); __files[m] = __files[n]; delete __files[n]; return m; }, k.name);
     const r = await X.page.evaluate(async ([PW_NEW, oldName]) => {
       const rec = JSON.parse(localStorage.getItem('hesabKetabArchive_v5_autoBkEnc'));
       rec.wraps = rec.wraps.filter(w => w.type !== 'recovery');        /* یک wrap گم شده */

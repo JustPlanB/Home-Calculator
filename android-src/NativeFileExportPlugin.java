@@ -65,12 +65,13 @@ public class NativeFileExportPlugin extends Plugin {
     String ext="";
     int dot=filename.lastIndexOf('.');
     if(dot>0){ base=filename.substring(0,dot); ext=filename.substring(dot); }
-    boolean isHesabBackup = base.startsWith("hesab-backup-");
-    String restAfterPrefix = isHesabBackup ? base.substring("hesab-backup-".length()) : null;
+    String bkPre = base.startsWith("qero-backup-") ? "qero-backup-" : (base.startsWith("hesab-backup-") ? "hesab-backup-" : null);
+    boolean isHesabBackup = bkPre!=null;
+    String restAfterPrefix = isHesabBackup ? base.substring(bkPre.length()) : null;
     for(int n=0;n<10000;n++){
       String candidate;
       if(n==0) candidate = filename;
-      else if(isHesabBackup) candidate = "hesab-backup-" + n + "-" + restAfterPrefix + ext;
+      else if(isHesabBackup) candidate = bkPre + n + "-" + restAfterPrefix + ext;
       else candidate = base + "-" + n + ext;
       android.database.Cursor c=null;
       try{
@@ -145,10 +146,13 @@ public class NativeFileExportPlugin extends Plugin {
     }catch(Exception e){ call.reject("save_download_failed",e); }
   }
 
-  /* ===== پشتیبان خودکار: پوشهٔ Downloads/HesabKetab (اندروید ۱۰ به بالا؛ بعد از حذف نرم‌افزار هم می‌ماند) ===== */
-  private static final String AUTO_DIR="HesabKetab";
+  /* ===== پشتیبان خودکار: پوشهٔ Downloads/Qero (اندروید ۱۰ به بالا؛ بعد از حذف نرم‌افزار هم می‌ماند) =====
+     ۱.۴.۶۷: پوشهٔ قبلی Downloads/HesabKetab فقط برای خواندن/فهرست/پاک‌کردنِ پشتیبان‌های قدیمی دیده می‌شود؛ نوشتن فقط در Qero. */
+  private static final String AUTO_DIR="Qero";
+  private static final String LEGACY_DIR="HesabKetab";
   private String autoRel(){ return Environment.DIRECTORY_DOWNLOADS+"/"+AUTO_DIR+"/"; }
-  private boolean autoSafeName(String n){ return n!=null && n.matches("hesab-(auto|safety|latest)-[0-9A-Za-z._-]{1,80}[.]json"); }
+  private String legacyRel(){ return Environment.DIRECTORY_DOWNLOADS+"/"+LEGACY_DIR+"/"; }
+  private boolean autoSafeName(String n){ return n!=null && n.matches("(hesab|qero)-(auto|safety|latest)-[0-9A-Za-z._-]{1,80}[.]json"); }
   /* حافظهٔ داخلی خود نرم‌افزار (در فایل‌منیجر دیده نمی‌شود): پشتیبان‌های روزانه و ایمنی؛ در Downloads فقط «آخرین پشتیبان» */
   private boolean isInternal(PluginCall c){ return "internal".equals(c.getString("store","")); }
   private File internalDir(){ File d=new File(getContext().getFilesDir(),"backups"); if(!d.exists()) d.mkdirs(); return d; }
@@ -226,7 +230,7 @@ public class NativeFileExportPlugin extends Plugin {
       com.getcapacitor.JSArray arr=new com.getcapacitor.JSArray();
       c=getContext().getContentResolver().query(MediaStore.Downloads.EXTERNAL_CONTENT_URI,
         new String[]{MediaStore.Downloads.DISPLAY_NAME, MediaStore.Downloads.SIZE, MediaStore.Downloads.DATE_MODIFIED},
-        MediaStore.Downloads.RELATIVE_PATH+"=? AND "+MediaStore.Downloads.IS_PENDING+"=0", new String[]{autoRel()}, null);
+        "("+MediaStore.Downloads.RELATIVE_PATH+"=? OR "+MediaStore.Downloads.RELATIVE_PATH+"=?) AND "+MediaStore.Downloads.IS_PENDING+"=0", new String[]{autoRel(), legacyRel()}, null);
       while(c!=null && c.moveToNext()){
         String n=c.getString(0);
         if(!autoSafeName(n)) continue;
@@ -246,12 +250,12 @@ public class NativeFileExportPlugin extends Plugin {
       return bo.toByteArray();
     }
   }
-  /** شناسهٔ یک پشتیبان خودکار تمام‌شده (نه pending) با همین نام در پوشهٔ HesabKetab، یا null */
+  /** شناسهٔ یک پشتیبان خودکار تمام‌شده (نه pending) با همین نام در پوشهٔ Qero (یا پوشهٔ قدیمی)، یا null */
   private Long findCompletedAuto(ContentResolver cr, String name){
     android.database.Cursor c=null;
     try{
       c=cr.query(MediaStore.Downloads.EXTERNAL_CONTENT_URI, new String[]{MediaStore.Downloads._ID},
-        MediaStore.Downloads.DISPLAY_NAME+"=? AND "+MediaStore.Downloads.RELATIVE_PATH+"=? AND "+MediaStore.Downloads.IS_PENDING+"=0", new String[]{name, autoRel()}, null);
+        MediaStore.Downloads.DISPLAY_NAME+"=? AND ("+MediaStore.Downloads.RELATIVE_PATH+"=? OR "+MediaStore.Downloads.RELATIVE_PATH+"=?) AND "+MediaStore.Downloads.IS_PENDING+"=0", new String[]{name, autoRel(), legacyRel()}, null);
       if(c!=null && c.moveToFirst()) return Long.valueOf(c.getLong(0));
     }catch(Exception ignored){}
     finally{ if(c!=null) c.close(); }
@@ -266,7 +270,7 @@ public class NativeFileExportPlugin extends Plugin {
     finally{ if(c!=null) c.close(); }
     return null;
   }
-  /** خواندن یک پشتیبان خودکار تمام‌شده (فقط پوشهٔ HesabKetab و فقط نام‌های مجاز) — برای تأیید پیش از پاک‌سازی */
+  /** خواندن یک پشتیبان خودکار تمام‌شده (فقط پوشهٔ Qero/قدیمی و فقط نام‌های مجاز) — برای تأیید پیش از پاک‌سازی */
   @com.getcapacitor.PluginMethod public void readAutoBackup(PluginCall call){
     if(isInternal(call)){
       try{
@@ -286,7 +290,7 @@ public class NativeFileExportPlugin extends Plugin {
       if(!autoSafeName(name)){ call.reject("bad_name"); return; }
       ContentResolver cr=getContext().getContentResolver();
       c=cr.query(MediaStore.Downloads.EXTERNAL_CONTENT_URI, new String[]{MediaStore.Downloads._ID},
-        MediaStore.Downloads.DISPLAY_NAME+"=? AND "+MediaStore.Downloads.RELATIVE_PATH+"=? AND "+MediaStore.Downloads.IS_PENDING+"=0", new String[]{name, autoRel()}, null);
+        MediaStore.Downloads.DISPLAY_NAME+"=? AND ("+MediaStore.Downloads.RELATIVE_PATH+"=? OR "+MediaStore.Downloads.RELATIVE_PATH+"=?) AND "+MediaStore.Downloads.IS_PENDING+"=0", new String[]{name, autoRel(), legacyRel()}, null);
       if(c==null || !c.moveToFirst()){ call.reject("not_found"); return; }
       Uri u=android.content.ContentUris.withAppendedId(MediaStore.Downloads.EXTERNAL_CONTENT_URI, c.getLong(0));
       byte[] bytes=readAllBytes(cr,u);
@@ -309,7 +313,7 @@ public class NativeFileExportPlugin extends Plugin {
       String name=call.getString("name","");
       if(!autoSafeName(name)){ call.reject("bad_name"); return; }
       int n=getContext().getContentResolver().delete(MediaStore.Downloads.EXTERNAL_CONTENT_URI,
-        MediaStore.Downloads.DISPLAY_NAME+"=? AND "+MediaStore.Downloads.RELATIVE_PATH+"=?", new String[]{name, autoRel()});
+        MediaStore.Downloads.DISPLAY_NAME+"=? AND ("+MediaStore.Downloads.RELATIVE_PATH+"=? OR "+MediaStore.Downloads.RELATIVE_PATH+"=?)", new String[]{name, autoRel(), legacyRel()});
       call.resolve(new JSObject().put("deleted",n));
     }catch(Exception e){ call.reject("delete_failed",e); }
   }

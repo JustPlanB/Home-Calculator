@@ -21,7 +21,7 @@ function installMock(seedFiles) {
   window.__files = files; window.__log = []; window.__saved = {};
   window.__nf = { newModified: undefined, listCalls: 0, listFailFrom: 0, listHook: null, delFail: false, delFailNames: [], listExtra: [] };
   Object.keys(seedFiles || {}).forEach(k => { files[k] = Object.assign({ id: ++seq }, seedFiles[k]); });
-  const safe = n => /^hesab-(auto|safety)-[0-9A-Za-z._-]{1,80}\.json$/.test(n);
+  const safe = n => /^(?:hesab|qero)-(auto|safety)-[0-9A-Za-z._-]{1,80}\.json$/.test(n);
   window.Capacitor = { isNativePlatform: () => true, Plugins: { NativeFileExport: {
     saveAutoBackup: async (o) => {
       window.__log.push('save:' + o.filename);
@@ -127,7 +127,7 @@ const OLD = B64(JSON.stringify({ app: 'hesab-ketab', version: 1, archive: {}, no
       const w = await writeAutoBackup('safety', 'restore');
       const nn = __newName(), dels = __dels();
       return { w, nn, newKept: !!__files[nn] && __files[nn].data === __saved[nn] && __files[nn].modified === 0, refSame: __same(legacy, refSnap), badSame: __same(badTime, badSnap),
-        dels: dels.slice().sort(), expectDel: s.slice(0, 3).sort(), left: Object.keys(__files).filter(n => /^hesab-safety-/.test(n) && n !== badTime).length };
+        dels: dels.slice().sort(), expectDel: s.slice(0, 3).sort(), left: Object.keys(__files).filter(n => /^(?:hesab|qero)-safety-/.test(n) && n !== badTime).length };
     }, [REF, OLD]);
     ok(r2.w === true && r2.newKept && r2.dels.indexOf(r2.nn) < 0, 'ایمنی تازه (modified=0) با همان شناسه و محتوا ماند');
     ok(r2.refSame, 'ایمنی مرجع با نام قدیمی (بدون میلی‌ثانیه، modified=1) چون از نظر زمان نام جدیدتر است ماند');

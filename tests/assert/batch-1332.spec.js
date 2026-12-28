@@ -34,7 +34,7 @@ async function page(b, inbox, extra) {
   const patch = require('../lib/android-src')();
   ok(/MODIFY_AUDIO_SETTINGS/.test(patch) && /registerPlugin\(HkMediaPlugin\.class\)/.test(patch) && /ACTION_IMAGE_CAPTURE/.test(patch) && /cache-path name="capture" path="capture\/"/.test(patch), 'دوربین مستقیم (HkMedia + مسیر capture) و مجوز ضبط صدا داخل صفحه (MODIFY_AUDIO_SETTINGS)');
   ok(/hk-open-backup/.test(patch) && /android\.intent\.action\.VIEW/.test(patch) && /captureOpened/.test(patch) && /takeOpenedFile/.test(patch), 'باز کردن فایل پشتیبان با زدن رویش (VIEW/SEND) و تحویل به نرم‌افزار');
-  ok(/isInternal\(call\)/.test(patch) && /getFilesDir\(\),"backups"/.test(patch) && /hesab-\(auto\|safety\|latest\)/.test(patch), 'پشتیبان خودکار در حافظهٔ داخلی؛ «آخرین پشتیبان» در Downloads');
+  ok(/isInternal\(call\)/.test(patch) && /getFilesDir\(\),"backups"/.test(patch) && /\(hesab\|qero\)-\(auto\|safety\|latest\)/.test(patch), 'پشتیبان خودکار در حافظهٔ داخلی؛ «آخرین پشتیبان» در Downloads');
 
   /* ---------- قسط‌های از قبل پرداخت‌شده ---------- */
   /* از ۱.۳.۴۶ اقساط خاموش است (batch-1346) */
@@ -268,7 +268,7 @@ async function page(b, inbox, extra) {
       st.downloads['hesab-manual-note.json'] = { data: 'x', modified: 1 };
       window.Capacitor.Plugins.NativeFileExport = {
         saveAutoBackup: async o => { const s = S(o); if (s[o.filename]) throw new Error('name_exists'); s[o.filename] = { data: o.data, modified: Math.floor(Date.now() / 1000) }; return { ok: true, verified: true, filename: o.filename }; },
-        listAutoBackups: async o => ({ files: Object.keys(S(o)).filter(n => /^hesab-(auto|safety|latest)-/.test(n)).map(n => ({ name: n, size: 1, modified: S(o)[n].modified })) }),
+        listAutoBackups: async o => ({ files: Object.keys(S(o)).filter(n => /^(?:hesab|qero)-(auto|safety|latest)-/.test(n)).map(n => ({ name: n, size: 1, modified: S(o)[n].modified })) }),
         deleteAutoBackup: async o => { delete S(o)[o.name]; return { deleted: 1 }; },
         readAutoBackup: async o => ({ data: (S(o)[o.name] || {}).data, size: 1 }),
         takeOpenedFile: async () => { const r = opened || {}; opened = null; return r; }
@@ -284,8 +284,8 @@ async function page(b, inbox, extra) {
     const out = { ok: ok1, internal: Object.keys(__st.internal), downloads: Object.keys(__st.downloads).sort() };
     await w(1100);
     await writeAutoBackup('daily');
-    out.downloads2 = Object.keys(__st.downloads).filter(n => /^hesab-latest-/.test(n));
-    out.internal2 = Object.keys(__st.internal).filter(n => /^hesab-auto-/.test(n)).length;
+    out.downloads2 = Object.keys(__st.downloads).filter(n => /^(?:hesab|qero)-latest-/.test(n));
+    out.internal2 = Object.keys(__st.internal).filter(n => /^(?:hesab|qero)-auto-/.test(n)).length;
     /* فایلی که با «باز کردن با…» آمد → همان پنجرهٔ بازیابی */
     const payload = buildBackupPayload(null);
     __setOpened({ name: 'hesab-latest-1405-07-21.json', data: btoa(unescape(encodeURIComponent(JSON.stringify(payload)))) });
@@ -293,9 +293,9 @@ async function page(b, inbox, extra) {
     out.restore = !!document.getElementById('backupRestoreOverlay');
     return out;
   });
-  ok(bk.ok && bk.internal.length === 1 && /^hesab-auto-/.test(bk.internal[0]), 'پشتیبان روزانه در حافظهٔ داخلی نرم‌افزار (در فایل‌منیجر دیده نمی‌شود)');
-  ok(bk.downloads.filter(n => /^hesab-latest-/.test(n)).length === 1 && !bk.downloads.some(n => /^hesab-(auto|safety)-/.test(n)) && bk.downloads.indexOf('hesab-manual-note.json') >= 0, 'در Downloads/HesabKetab فقط یک «آخرین پشتیبان»؛ روزانه/ایمنی‌های قدیمی برداشته شدند، فایل‌های دیگر دست نخوردند');
-  ok(bk.downloads2.length === 1 && bk.downloads2[0] !== bk.downloads.find(n => /^hesab-latest-/.test(n)) && bk.internal2 >= 1 && bk.internal2 <= 2 /* ساعت ثابتِ آزمون: نام‌ها فقط در دو نویسهٔ تصادفی فرق دارند */, 'پشتیبان بعدی جای «آخرین» قبلی را می‌گیرد (همیشه یک فایل)؛ در حافظهٔ داخلی از هر روز جدیدترین نسخه');
+  ok(bk.ok && bk.internal.length === 1 && /^(?:hesab|qero)-auto-/.test(bk.internal[0]), 'پشتیبان روزانه در حافظهٔ داخلی نرم‌افزار (در فایل‌منیجر دیده نمی‌شود)');
+  ok(bk.downloads.filter(n => /^(?:hesab|qero)-latest-/.test(n)).length === 1 && !bk.downloads.some(n => /^(?:hesab|qero)-(auto|safety)-/.test(n)) && bk.downloads.indexOf('hesab-manual-note.json') >= 0, 'در Downloads/HesabKetab فقط یک «آخرین پشتیبان»؛ روزانه/ایمنی‌های قدیمی برداشته شدند، فایل‌های دیگر دست نخوردند');
+  ok(bk.downloads2.length === 1 && bk.downloads2[0] !== bk.downloads.find(n => /^(?:hesab|qero)-latest-/.test(n)) && bk.internal2 >= 1 && bk.internal2 <= 2 /* ساعت ثابتِ آزمون: نام‌ها فقط در دو نویسهٔ تصادفی فرق دارند */, 'پشتیبان بعدی جای «آخرین» قبلی را می‌گیرد (همیشه یک فایل)؛ در حافظهٔ داخلی از هر روز جدیدترین نسخه');
   ok(bk.restore, 'زدن روی فایل پشتیبان (باز کردن با Qero) = همان پنجرهٔ بازیابی');
 
   ok(errors.length === 0, 'بدون خطای JS' + (errors.length ? ': ' + errors.join(' | ') : ''));

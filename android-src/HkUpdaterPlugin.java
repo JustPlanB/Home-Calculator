@@ -34,15 +34,15 @@ public class HkUpdaterPlugin extends Plugin {
       try{
         File dir=new File(getContext().getCacheDir(),"updates");
         if(!dir.exists()) dir.mkdirs();
-        File out=new File(dir,"hesab-ketab.apk");
-        File tmp=new File(dir,"hesab-ketab.apk.part");
+        File out=new File(dir,"qero.apk");
+        File tmp=new File(dir,"qero.apk.part");
         String cur=url;
         for(int hop=0; hop<6; hop++){
           c=(HttpURLConnection)new URL(cur).openConnection();
           c.setInstanceFollowRedirects(false);
           c.setConnectTimeout(15000);
           c.setReadTimeout(30000);
-          c.setRequestProperty("User-Agent","HesabKetab-Updater");
+          c.setRequestProperty("User-Agent","Qero-Updater");
           int code=c.getResponseCode();
           if(code>=300 && code<400){
             String loc=c.getHeaderField("Location");
@@ -82,7 +82,7 @@ public class HkUpdaterPlugin extends Plugin {
   /** اگر اجازهٔ «نصب برنامه‌های ناشناس» برای این نرم‌افزار داده نشده باشد، صفحهٔ تنظیمات همان اجازه باز می‌شود */
   @com.getcapacitor.PluginMethod public void install(final PluginCall call){
     try{
-      File f=new File(getContext().getCacheDir(),"updates/hesab-ketab.apk");
+      File f=new File(getContext().getCacheDir(),"updates/qero.apk");
       if(!f.exists()){ call.reject("no_file"); return; }
       if(Build.VERSION.SDK_INT>=26 && !getContext().getPackageManager().canRequestPackageInstalls()){
         Intent s=new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:"+getContext().getPackageName()));
