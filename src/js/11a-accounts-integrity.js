@@ -162,7 +162,7 @@
             Object.keys(v).forEach(function (ym) {
               if (!/^\d{4}-\d{1,2}$/.test(ym) || !Array.isArray(v[ym])) { delete v[ym]; rep.invalidRecords++; return; }
               v[ym] = v[ym].filter(function (l) {
-                if (!l || typeof l !== 'object' || !l.id || !Array.isArray(l.items)) { rep.invalidRecords++; return false; }
+                if (!l || typeof l !== 'object' || !l.id || !(Array.isArray(l.items) || Array.isArray(l.ink))) { rep.invalidRecords++; return false; } /* ۱.۴.۶۹: یادداشت دست‌نویس (ink) هم فهرست معتبر است */
                 return true;
               });
               if (!v[ym].length) delete v[ym];
