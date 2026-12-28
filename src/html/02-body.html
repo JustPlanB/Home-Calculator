@@ -27,9 +27,13 @@
       var reduce = false; try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
       function done() { rmBg(); el.classList.add('hk-sp-out'); setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 420); }
       if (reduce) { el.classList.add('hk-sp-static'); setTimeout(done, 600); return; }
-      /* ساعت اسپلش بعد از پایان بارگذاری و اجرای کدهای سنگین شروع می‌شود، تا ورود «۱» از پایین جا نیفتد */
-      function start() { setTimeout(function () { requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.add('hk-sp-go'); setTimeout(done, 1900); }); }); }, 120); }
-      if (document.readyState === 'complete') start(); else window.addEventListener('load', start);
+      /* ۱.۴.۷۰: ساعت اسپلش همان لحظهٔ ساخته شدن شروع می‌شود (نه بعد از پایان بارگذاری، که حدود یک ثانیه صفحهٔ خالی می‌ماند)؛ انیمیشن‌ها فقط transform و opacity‌اند و از ریسمان اصلی مستقل می‌دوند. پایان: بعد از ۱٫۹ ثانیه و پس از پایان بارگذاری (اسپلش پیش از آماده شدن نرم‌افزار نمی‌رود) */
+      function start() { requestAnimationFrame(function () { requestAnimationFrame(function () {
+        el.classList.add('hk-sp-go');
+        var t0 = Date.now();
+        (function wait() { if (Date.now() - t0 >= 1900 && document.readyState === 'complete') done(); else setTimeout(wait, 60); })();
+      }); }); }
+      start();
     })();
     </script>
   </div>

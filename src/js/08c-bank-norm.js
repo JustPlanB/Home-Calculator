@@ -774,15 +774,15 @@
         var L = hkBlockedLoad();
         /* ۱.۴.۶۲: بخش «حساب‌ها»: همهٔ حساب‌های باقی‌مانده با دکمهٔ «مسدود کن» */
         var accs = (selectedBankAccounts || []).filter(function (a) { var lb = accountLabel(a); return lb && !hkAccHidden(lb); });
-        var accH = accs.length ? '<div class="hk-bulk-hint hk-block-sec">حساب‌ها</div><div class="hk-block-list">' + accs.map(function (a, i) {
+        var accH = accs.length ? '<div class="hk-block-h act"><span class="hk-bar"></span><div><b>حساب‌های فعال</b><small>در مانده، ویجت و آمار حساب می‌شوند</small></div></div><div class="hk-block-list">' + accs.map(function (a, i) {
           var d = hkAcc4OfAccount(a);
-          return '<div class="hk-block-r hk-block-a"><i class="hk-mi" style="--c:#08b5f5"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M3 10.5h18"/></svg></i><div class="nm"><b>' + escapeHtml(accountLabel(a)) + '</b><div class="hk-acc-hint">' + escapeHtml(a.bank || '') + (d ? ' <span dir="ltr">' + escapeHtml(toPersianDigits(d)) + '</span>' : '') + '</div></div><button type="button" class="hk-block-do" data-i="' + i + '">مسدود کن</button></div>';
+          return '<div class="hk-block-r hk-block-a"><i class="hk-mi" style="--c:#08b5f5"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M3 10.5h18"/></svg></i><div class="nm"><b>' + escapeHtml(accountLabel(a)) + '</b><div class="hk-acc-hint">' + escapeHtml(a.bank || '') + (d ? ' <span dir="ltr">' + escapeHtml(toPersianDigits(d)) + '</span>' : '') + '</div></div><button type="button" class="hk-block-do hk-sw on" role="switch" aria-checked="true" data-i="' + i + '"><i></i><span class="hk-sr">مسدود کن</span></button></div>';
         }).join('') + '</div>' : '';
         ov.innerHTML = '<div class="hk-bulk-box hk-block-box"><div class="hk-bulk-title">حساب‌های مسدود شده</div>' +
           '<div class="hk-bulk-hint">با مسدود کردن یک حساب، تراکنش‌های قبلی‌اش از مانده، ویجت و آمار پنهان می‌شود (ردیف‌ها می‌مانند) و پیامک‌های بعدی‌اش ثبت نمی‌شود. با «برداشتن» همه‌چیز مثل قبل برمی‌گردد.</div>' + accH +
-          (L.length ? '<div class="hk-bulk-hint hk-block-sec">مسدودشده‌ها</div>' : '') +
+          (L.length ? '<div class="hk-block-h off"><span class="hk-bar"></span><div><b>حساب‌های مسدود</b><small>از مانده، ویجت و آمار پنهان‌اند</small></div></div>' : '') +
           (L.length ? '<div class="hk-block-list">' + L.map(function (x, i) {
-            return '<div class="hk-block-r" data-i="' + i + '" role="button"><i class="hk-mi" style="--c:#aeaeb2"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M6.4 6.4l11.2 11.2"/></svg></i><div class="nm"><b>' + escapeHtml(x.bank || 'حساب') + '</b><div class="hk-acc-hint"><span dir="ltr">' + escapeHtml(hkBlockLabel(x)) + '</span></div></div><button type="button" class="hk-block-un" data-i="' + i + '">برداشتن</button></div>';
+            return '<div class="hk-block-r" data-i="' + i + '" role="button"><i class="hk-mi" style="--c:var(--hk-expense,#ff6b4a)"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M3 10.5h18"/></svg></i><div class="nm"><b>' + escapeHtml(x.bank || 'حساب') + '</b><div class="hk-acc-hint"><span dir="ltr">' + escapeHtml(hkBlockLabel(x)) + '</span></div></div><button type="button" class="hk-block-un hk-sw" role="switch" aria-checked="false" data-i="' + i + '"><i></i><span class="hk-sr">برداشتن</span></button></div>';
           }).join('') + '</div>' : '<div class="hk-block-empty">حسابی مسدود نشده</div>') +
           '<div class="hk-bulk-btns"><button type="button" class="hk-bulk-close">بستن</button></div></div>';
         ov.querySelector('.hk-bulk-close').onclick = close;
