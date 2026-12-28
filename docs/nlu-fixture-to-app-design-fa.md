@@ -12,7 +12,7 @@
 | بخش | `hkAsstRows` (`18c:23+`) | `{id, title, rows[]}`؛ `section` در دستیار = `sec.title` |
 | ردیف | `emptyRow` (`01a-core.js:262`) | `{id, day, desc, amount, status('paid'/'unpaid'), account, createdBy…, deletedAt}` + اختیاری: `p2p` (انتقال)، `cats`+`catKey`، `fromPlanId`، `financialContext` |
 | فیلتر ردیف | `hkAsstRows` (`18c`) | ردیف با `deletedAt` یا کاملاً خالی (بی‌شرح، بی‌مبلغ، بی‌روز) حذف؛ `d=parseInt(day)||0`؛ `transfer=!!p2p`؛ `context` = `project` اگر `rowFinancialContext(r).accountType==='project'` |
-| تنخواه | `09a:434` (`rowFinancialContext`) + `loadFinancialSubjects` (`09a:127`، کلید `hesabKetabFinancialSubjects`) | `subjectId/subjectName` از `financialContext`؛ فهرست تنخواه‌ها از `_financialSubjects`/localStorage |
+| تنخواه | `09a:434` (`rowFinancialContext`) + `loadFinancialSubjects` (`09a:127`، کلید `qeroFinancialSubjects`) | `subjectId/subjectName` از `financialContext`؛ فهرست تنخواه‌ها از `_financialSubjects`/localStorage |
 
 ## ۲. نگاشت پیشنهادی fixture ← اپ (طرح؛ ساخته نشده)
 | فیلد fixture | فیلد اپ | وضعیت |

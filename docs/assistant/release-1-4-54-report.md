@@ -31,7 +31,7 @@
 
 ## ۴. نسخه و versionCode
 - `package.json`: `1.4.54`. **versionName** فید به‌روزرسانی از `package.json` می‌آید.
-- **versionCode** رسمی همان شمارهٔ اجرای workflow «Build Hesab Ketab APK» روی main است (`HK_VERSION_CODE = github.run_number`)؛ آخرین انتشار run ۷۷۱ بود (برچسب `v1.4.52-b771`)، پس شمارهٔ بعدی بزرگ‌تر و یکتاست. فیلد `versionCode` در `version.json` مخزن فقط اطلاعاتی است (`772` گذاشتم، مثل رویهٔ قبلی)؛ فید همان شمارهٔ run را می‌نویسد. برچسب Release: `v1.4.54-b<شمارهٔ run>` (سازوکار `scripts/publish-release.sh`)؛ تکراری نمی‌شود چون run_number یکتاست.
+- **versionCode** رسمی همان شمارهٔ اجرای workflow «Build Qero APK» روی main است (`HK_VERSION_CODE = github.run_number`)؛ آخرین انتشار run ۷۷۱ بود (برچسب `v1.4.52-b771`)، پس شمارهٔ بعدی بزرگ‌تر و یکتاست. فیلد `versionCode` در `version.json` مخزن فقط اطلاعاتی است (`772` گذاشتم، مثل رویهٔ قبلی)؛ فید همان شمارهٔ run را می‌نویسد. برچسب Release: `v1.4.54-b<شمارهٔ run>` (سازوکار `scripts/publish-release.sh`)؛ تکراری نمی‌شود چون run_number یکتاست.
 - یادداشت‌های فارسی (بر پایهٔ قاعدهٔ `no-app-word`: حداکثر ۴ مورد و بی واژهٔ «اپ»):
   1. دستیار: بهبود موتور فارسی و فهم گفتگوهای چندمرحله‌ای…، تشخیص دقیق‌تر درخواست‌ها و جلوگیری از اجرای ابزار اشتباه؛ موتور تازه آزمایشی و پیش‌فرض خاموش است و فقط می‌خواند
   2. دستیار قبلی بدون تغییر ماند؛ همه‌چیز آفلاین و با همان مدل محلی فعلی است
@@ -89,16 +89,16 @@
 | CI قبل از ادغام (head `ed36428`) | Tests (pull_request) run `46273151389` و Tests (push) run `46273132192`: **هر دو موفق، ۱۱ از ۱۱ job** (کد برنامه همان `b265743` است که run `46271325214` هم سبز بود) |
 | ادغام | روش «merge commit» (بی squash، بی reset، بی force-push)؛ `expectedHeadSha` = `ed364284098d73b8020c9a31e8eeef1bbc26a6c7` |
 | **SHA نهایی main** | `d8c106f1168ee11ffcdcb01e987a6dc218dd48c8` |
-| workflow انتشار رسمی | «Build Hesab Ketab APK» (`build-apk.yml`) run **۷۷۲** (id `46274477919`): https://github.com/JustPlanB/Home-Calculator/actions/runs/46274477919 |
+| workflow انتشار رسمی | «Build Qero APK» (`build-apk.yml`) run **۷۷۲** (id `46274477919`): https://github.com/JustPlanB/Home-Calculator/actions/runs/46274477919 |
 | job `build` | موفق: کلید امضا از Secret رمزگشایی شد؛ `assembleRelease bundleRelease` موفق؛ بررسی «index.html داخل APK = فایل ساخته‌شده» و «APK debuggable نیست» موفق |
 | job `publish` | موفق (۱۴:۴۷ UTC) |
 | GitHub Release | **`v1.4.54-b772`** «حساب‌کتاب 1.4.54 (بیلد 772)»، غیر pre-release، غیر draft، `latest`: https://github.com/JustPlanB/Home-Calculator/releases/tag/v1.4.54-b772 |
-| APK | `hesab-ketab.apk` (۸٬۳۷۴٬۳۰۸ بایت، امضاشده؛ sha256 `1334f1d12b0f134e4350d38f9524936cfef1fd80f9c9774e426caf11c71867b7`): https://github.com/JustPlanB/Home-Calculator/releases/download/v1.4.54-b772/hesab-ketab.apk — پیوند ثابت: https://github.com/JustPlanB/Home-Calculator/releases/latest/download/hesab-ketab.apk |
+| APK | `qero.apk` (۸٬۳۷۴٬۳۰۸ بایت، امضاشده؛ sha256 `1334f1d12b0f134e4350d38f9524936cfef1fd80f9c9774e426caf11c71867b7`): https://github.com/JustPlanB/Home-Calculator/releases/download/v1.4.54-b772/qero.apk — پیوند ثابت: https://github.com/JustPlanB/Home-Calculator/releases/latest/download/qero.apk |
 | فایل فید روی Release | `version.json` (۱٬۲۶۹ بایت) |
 | **update feed** | شاخهٔ `update-feed`، `version.json`: `versionCode 772`، `versionName 1.4.54`، ۴ یادداشت فارسی، `critical: false`، `minVersionCode 0`، `apk` = پیوند ثابت latest، `publishedAt 2026-11-29T14:47:34Z` ← نرم‌افزارهای نصب‌شدهٔ ۱.۴.۵۲ (versionCode ۷۷۱) این به‌روزرسانی را می‌بینند |
 | versionCode رسمی | **۷۷۲** (شمارهٔ run؛ یکتا و بزرگ‌تر از ۷۷۱ قبلی)؛ برچسب `v1.4.54-b772` تکراری نبود |
-- **Android:** کامپایل بی‌امضای CI (`build-check`) در هر run سبز بود؛ build امضاشدهٔ رسمی هم موفق. **[ناقص]** APK را خودم روی دستگاه نصب نکردم و با `apksigner` جدا بررسی امضا نکردم؛ صحت امضا فقط بر اساس موفقیت مراحل workflow رسمی است (نام بستهٔ برنامه `ir.hesabketab.app` در تنظیمات).
-- **AAB:** workflow آن را می‌سازد ولی فقط به‌صورت artifact همان run (`hesab-ketab-release`) نگه می‌دارد، نه ضمیمهٔ Release (طراحی موجود مخزن)؛ بارگذاری در بازار/مایکت خودکار نیست.
+- **Android:** کامپایل بی‌امضای CI (`build-check`) در هر run سبز بود؛ build امضاشدهٔ رسمی هم موفق. **[ناقص]** APK را خودم روی دستگاه نصب نکردم و با `apksigner` جدا بررسی امضا نکردم؛ صحت امضا فقط بر اساس موفقیت مراحل workflow رسمی است (نام بستهٔ برنامه `ir.qero.app` در تنظیمات).
+- **AAB:** workflow آن را می‌سازد ولی فقط به‌صورت artifact همان run (`qero-release`) نگه می‌دارد، نه ضمیمهٔ Release (طراحی موجود مخزن)؛ بارگذاری در بازار/مایکت خودکار نیست.
 - **iOS:** workflow «Build iOS (simulator, unsigned)» روی commit نسخه (`d555339`) run `46270161285` **موفق**؛ این فقط ساخت شبیه‌ساز بی‌امضاست (انتشار iOS وجود ندارد).
 - **نسخهٔ این گزارش:** این بخش پس از انتشار افزوده شد و فقط در شاخهٔ کاری (`claude/accounting-app-ui-9k2fc2`) commit است؛ برای جلوگیری از یک انتشار تکراری با همان نسخه، آن را دوباره به `main` نبردم (هر push به main یک Release تازه می‌سازد).
 

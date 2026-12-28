@@ -19,8 +19,8 @@
 ## کارهایی که صاحب اپ باید انجام دهد
 1. **ساخت کی‌استور (فقط یک بار، و حتماً از آن نسخهٔ امن نگه دارید):**
    ```
-   keytool -genkeypair -v -keystore hesab-release.jks -alias hesab -keyalg RSA -keysize 2048 -validity 10000
-   base64 -w0 hesab-release.jks
+   keytool -genkeypair -v -keystore qero-release.jks -alias qero -keyalg RSA -keysize 2048 -validity 10000
+   base64 -w0 qero-release.jks
    ```
    این چهار Secret را در GitHub (Settings → Secrets and variables → Actions) تعریف کنید:
    `HK_KEYSTORE_BASE64`، `HK_KEYSTORE_PASSWORD`، `HK_KEY_ALIAS`، `HK_KEY_PASSWORD`.
