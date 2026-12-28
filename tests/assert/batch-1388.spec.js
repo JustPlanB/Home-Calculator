@@ -3,7 +3,7 @@
 const { chromium } = require('playwright');
 const INDEX = require('../lib/index-url');
 const androidSource = require('../lib/android-src');
-const P = 'hesabKetabArchive_v5';
+const P = 'qeroArchive_v5';
 const BASE_LS = { 'hk_perm_disc_v1': '1', [P + '_tourDone']: '1', [P + '_bankSetupDone']: '1', [P + '_cardSwipeHintDone']: '1', [P + '_recCleanupAsked']: '1' };
 let failed = 0, passed = 0;
 function ok(cond, msg) { if (cond) { passed++; console.log('  ✓ ' + msg); } else { failed++; console.log('  ✗ ' + msg); } }
@@ -48,7 +48,7 @@ const allErrors = [];
     return o;
   });
   ok(a.tAnim === 'none' && /152, 152, 159|142, 142, 147/.test(a.tColor) && a.tSize <= 17, 'نوشتهٔ «در حال خواندن پیامک‌ها» ثابت، طوسی و کوچک‌تر (' + a.tColor + '، ' + a.tSize + 'px)');
-  ok(a.dots === 3 && a.dotW <= 8 && a.dotAnims === 'hkLoadOrb,hkLoadOrb,hkLoadOrb' && a.dotFill === 'rgb(8, 181, 245)', 'سه دایرهٔ کوچک آبی که سه‌بعدی می‌چرخند (۱.۴.۶۴) (۱.۳.۹۱: چرخان مثل ویدیو)');
+  ok(a.dots === 3 && a.dotW <= 8 && a.dotAnims === 'hkLoadOrbA,hkLoadOrbB,hkLoadOrbC' && a.dotFill === 'rgb(8, 181, 245)', 'سه دایرهٔ کوچک آبی که سه‌بعدی می‌چرخند (۱.۴.۶۴) (۱.۳.۹۱: چرخان مثل ویدیو)');
   ok(a.inColor === 'rgb(204, 255, 0)' && a.outColor === 'rgb(255, 107, 74)', 'تب واریزی سبز، برداشت نارنجی');
   ok(a.sameTabs && a.indMoved && a.indTrans !== '0s', 'جابه‌جایی بین تب‌ها با افکت لغزشی (همان تب‌ها، خط زیر حرکت می‌کند)');
 

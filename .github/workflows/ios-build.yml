@@ -54,13 +54,13 @@ jobs:
       - name: Package App.app
         run: |
           cd build/dd/Build/Products/Debug-iphonesimulator
-          ditto -c -k --keepParent App.app "$GITHUB_WORKSPACE/hesab-ketab-ios-simulator.zip"
+          ditto -c -k --keepParent App.app "$GITHUB_WORKSPACE/qero-ios-simulator.zip"
 
       - name: Upload simulator build
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: hesab-ketab-ios-simulator
-          path: hesab-ketab-ios-simulator.zip
+          name: qero-ios-simulator
+          path: qero-ios-simulator.zip
           retention-days: 14
 
       - name: Publish to iOS test prerelease (same download servers as the APK)
@@ -74,4 +74,4 @@ jobs:
               --title "iOS simulator test build (not for Android)" \
               --notes "فایل آزمایشی شبیه‌ساز آیفون (بدون امضا). ربطی به نسخه‌های اندروید ندارد. راهنما: docs/ios/README-fa.md"
           fi
-          gh release upload "$TAG" hesab-ketab-ios-simulator.zip --clobber
+          gh release upload "$TAG" qero-ios-simulator.zip --clobber

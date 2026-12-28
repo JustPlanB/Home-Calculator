@@ -400,11 +400,11 @@
       t = (t || '').trim();
       if (t && t === _activeHomeCardTitle) return;
       _activeHomeCardTitle = t;
-      try { if (_activeHomeCardTitle) sessionStorage.setItem('hesab_activeHomeCard', _activeHomeCardTitle); } catch (e) {}
+      try { if (_activeHomeCardTitle) sessionStorage.setItem('qero_activeHomeCard', _activeHomeCardTitle); } catch (e) {}
     }
     function getActiveHomeCardTitle() {
       if (_activeHomeCardTitle) return _activeHomeCardTitle;
-      try { _activeHomeCardTitle = sessionStorage.getItem('hesab_activeHomeCard') || ''; } catch (e) {}
+      try { _activeHomeCardTitle = sessionStorage.getItem('qero_activeHomeCard') || ''; } catch (e) {}
       return _activeHomeCardTitle || '';
     }
     function scrollHomeCardsToTitle(title, smooth) {

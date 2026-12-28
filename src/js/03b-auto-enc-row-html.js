@@ -61,7 +61,7 @@
         '• پشتیبان‌های تازه با رمز یا کد جدید باز می‌شوند.\n' +
         '• پشتیبان‌های قبلی روی گوشی دیگر یا بعد از نصب دوباره فقط با رمز یا کد بازیابی قبلی باز می‌شوند؛ این فایل‌ها دوباره رمزنگاری نمی‌شوند.\n' +
         '• اگر رمز و کد تازه را هم گم کنید، پشتیبان‌های تازه روی گوشی دیگر باز نمی‌شوند.' :
-        'با روشن کردن این گزینه، پشتیبان‌های خودکار (حافظهٔ داخلی و «آخرین پشتیبان» در Download/HesabKetab) رمزدار ذخیره می‌شوند و بدون رمز پشتیبان یا کد بازیابی خوانده نمی‌شوند.\n' +
+        'با روشن کردن این گزینه، پشتیبان‌های خودکار (حافظهٔ داخلی و «آخرین پشتیبان» در Download/Qero) رمزدار ذخیره می‌شوند و بدون رمز پشتیبان یا کد بازیابی خوانده نمی‌شوند.\n' +
         '• رمز پشتیبان: رمزی که خودتان انتخاب می‌کنید؛ با آن پشتیبان‌های رمزدار باز می‌شوند.\n' +
         '• کد بازیابی: کدی ۲۵ نویسه‌ای که در مرحلهٔ بعد فقط یک بار نشان داده می‌شود. اگر رمز را فراموش کنید، پشتیبان با این کد هم باز می‌شود؛ آن را روی کاغذ یا جایی بیرون از همین گوشی نگه دارید.\n' +
         '• برای بازیابی روی گوشی دیگر یا بعد از نصب دوباره، «رمز پشتیبان» یا «کد بازیابی» لازم است؛ هر فایل با هر کدام از این دو باز می‌شود. هیچ‌کدام در گوشی ذخیره نمی‌شوند.\n' +
@@ -118,7 +118,7 @@
       var d1 = await hkEncUnwrapDek(rec, 'password', password), d2 = await hkEncUnwrapDek(rec, 'recovery', code);
       var raw = _b64FromBytes(d1);
       if (raw !== rec.dek || _b64FromBytes(d2) !== rec.dek) return false;
-      var probe = JSON.stringify({ app: 'hesab-ketab', probe: true });
+      var probe = JSON.stringify({ app: 'qero', probe: true });
       var env = await hkEncSeal(probe, rec);
       if (await hkEncOpen(env, d2) !== probe) return false;
       return _hkStoreKeyRec(rec);
@@ -146,7 +146,7 @@
         createdAt: Number(K.rec.createdAt) || Date.now(), repairedAt: Date.now() };
       var d1 = await hkEncUnwrapDek(rec, 'password', password), d2 = await hkEncUnwrapDek(rec, 'recovery', code);
       if (!_hkBytesEq(d1, K.dek) || !_hkBytesEq(d2, K.dek)) return false;
-      var probe = JSON.stringify({ app: 'hesab-ketab', probe: true });
+      var probe = JSON.stringify({ app: 'qero', probe: true });
       if (await hkEncOpen(await hkEncSeal(probe, rec), d1) !== probe) return false;
       if (hkAutoEncRaw().raw !== K.raw) return false;   /* رکورد در این فاصله عوض شده؛ کاری نکن */
       return _hkStoreKeyRec(rec);
@@ -167,7 +167,7 @@
     }
     function _hkB64ToText(b64) { return new TextDecoder('utf-8', { fatal: true }).decode(_bytesFromB64(b64)); }
     /** پاک‌کردن پشتیبان‌های خودکار بی‌رمز قدیمی — فقط با تأیید صریح کاربر و فقط پس از تأیید مستقل جدیدترین فایل رمزدار.
-        فقط فایل‌های پوشهٔ HesabKetab که محتوایشان واقعاً پشتیبان بی‌رمز است؛ فایل‌های دستی و رمزدار هرگز. */
+        فقط فایل‌های پوشهٔ Qero که محتوایشان واقعاً پشتیبان بی‌رمز است؛ فایل‌های دستی و رمزدار هرگز. */
     async function hkAutoEncCleanup(onDone) {
       var done = function () { try { if (onDone) onDone(); } catch (e) {} };
       var P = autoBkPlugin(), st = hkAutoEncState();
@@ -180,7 +180,7 @@
       try {
         if (encFiles.length) {
           var env = hkSafeJsonParse(_hkB64ToText((await P.readAutoBackup({ name: encFiles[0].name, store: encFiles[0].store })).data));
-          if (!hkEncEnvelopeError(env) && env.dekId === st.dekId) { var obj = hkSafeJsonParse(await hkEncOpen(env, _bytesFromB64(st.dek))); verified = !!(obj && obj.app === 'hesab-ketab'); }
+          if (!hkEncEnvelopeError(env) && env.dekId === st.dekId) { var obj = hkSafeJsonParse(await hkEncOpen(env, _bytesFromB64(st.dek))); verified = !!(obj && obj.app === 'qero'); }
         }
       } catch (eV) { verified = false; }
       if (!verified) { showToastLong('هنوز پشتیبان رمزدارِ تأییدشده‌ای در پوشه نیست؛ چیزی پاک نشد.'); return done(); }
@@ -189,7 +189,7 @@
         var f = files[i]; if (/-enc\.json$/.test(String(f.name))) continue;
         try {
           var o = hkSafeJsonParse(_hkB64ToText((await P.readAutoBackup({ name: f.name, store: f.store })).data));
-          if (o && typeof o === 'object' && o.app === 'hesab-ketab' && !o.format && !o.cipher && !o.enc) plain.push(f);
+          if (o && typeof o === 'object' && o.app === 'qero' && !o.format && !o.cipher && !o.enc) plain.push(f);
         } catch (eR) {}
       }
       if (!plain.length) { showToast('پشتیبان خودکار بی‌رمز قدیمی پیدا نشد'); return done(); }
@@ -253,7 +253,7 @@
       function want(k) { return !sel || !!sel[k]; }
       const payload = {
         version: 1,
-        app: 'hesab-ketab',
+        app: 'qero',
         exportedAt: new Date().toISOString(),
         currentYear: currentYear,
         currentMonth: currentMonth,
@@ -541,7 +541,7 @@
           setTimeout(function () { try { showToastLong('بخشی از اطلاعات خوانده نشد و در پشتیبان نیست (' + payload.backupWarnings.join('، ') + ').'); } catch (eW) {} }, 2600);
         }
         let textOut = JSON.stringify(payload);
-        const name = 'hesab-backup-' + currentYear + '-' + String(currentMonth).padStart(2, '0') + '.json';
+        const name = 'qero-backup-' + currentYear + '-' + String(currentMonth).padStart(2, '0') + '.json';
         if (_pendingBackupPassword) {
           const pw = _pendingBackupPassword; _pendingBackupPassword = '';
           try { textOut = JSON.stringify(await hkEncryptBackup(textOut, pw)); }
@@ -591,7 +591,7 @@
 
     /* ===== پشتیبان خودکار (اندروید ۱۰ به بالا) =====
        روزانه: یک نسخهٔ کامل در حافظهٔ داخلی نرم‌افزار (نسخهٔ امروز با هر بار رفتن نرم‌افزار به پس‌زمینه تازه می‌شود)؛ ۷ روز اخیر + ۴ هفتهٔ قبل.
-       در Downloads/HesabKetab فقط یک فایل «آخرین پشتیبان» (hesab-latest-…) که هر بار جایگزین قبلی می‌شود.
+       در Downloads/Qero فقط یک فایل «آخرین پشتیبان» (qero-latest-…) که هر بار جایگزین قبلی می‌شود.
        ایمنی: قبل از حذف ماه، حذف کلی، بازیابی و نصب نسخهٔ جدید؛ ۵ نسخهٔ آخر نگه داشته می‌شود. */
     var AUTO_BK_KEY = STORAGE_KEY + '_autoBackup';
     function autoBkState() {
@@ -642,7 +642,7 @@
              ذخیره و تأیید فایل تازه، با هرس برداشته می‌شود */
           /* میلی‌ثانیه + دو نویسهٔ تصادفی: دو پشتیبان در یک ثانیه (مثلاً ایمنی بلافاصله پس از روزانه) هم نام یکسان نمی‌گیرند */
           var uniq = st.time + '-' + String(Date.now() % 1000).padStart(3, '0') + Math.random().toString(36).slice(2, 4);
-          var name = kind === 'daily' ? 'hesab-auto-' + st.day + '-' + uniq + '.json' : 'hesab-safety-' + st.day + '-' + uniq + (tag ? '-' + tag : '') + '.json';
+          var name = kind === 'daily' ? 'qero-auto-' + st.day + '-' + uniq + '.json' : 'qero-safety-' + st.day + '-' + uniq + (tag ? '-' + tag : '') + '.json';
           var text = JSON.stringify(payload);
           /* رمزنگاری روشن: فقط فایل رمزدار نوشته می‌شود؛ هرگز جایگزین بی‌رمز بی‌صدا نوشته نمی‌شود */
           var enc = hkAutoEncState(), encrypted = false;
@@ -696,13 +696,13 @@
       })[code] || 'پشتیبان خودکار ناموفق بود. آخرین پشتیبان سالم دست نخورد.';
     }
     /** ترتیب زمانی از روی نام فایل (قابل‌اعتمادتر از DATE_MODIFIED که ممکن است صفر یا کهنه باشد).
-        روزانه: hesab-auto-YYYY-MM-DD[-HHMMSS[-mmmXX]][-enc].json — نام قدیمی بدون ساعت = ابتدای همان روز.
-        ایمنی:  hesab-safety-YYYY-MM-DD-HHMMSS[-mmmXX][-tag][-enc].json
+        روزانه: qero-auto-YYYY-MM-DD[-HHMMSS[-mmmXX]][-enc].json — نام قدیمی بدون ساعت = ابتدای همان روز.
+        ایمنی:  qero-safety-YYYY-MM-DD-HHMMSS[-mmmXX][-tag][-enc].json
         خروجی: {day, key} یا null اگر نام الگوی معتبر نداشته باشد (چنین فایلی هرگز حذف نمی‌شود). */
     function _bkNameTime(n) {
       n = String(n || '');
-      var m = /^hesab-auto-(\d{4}-\d{2}-\d{2})(?:-(\d{6})(?:-(\d{3})([0-9a-z]{0,2}))?)?(?:-enc)?\.json$/.exec(n);
-      if (!m) m = /^hesab-safety-(\d{4}-\d{2}-\d{2})-(\d{6})(?:-(\d{3})([0-9a-z]{2}))?(?:-[0-9A-Za-z._-]*)?\.json$/.exec(n);
+      var m = /^qero-auto-(\d{4}-\d{2}-\d{2})(?:-(\d{6})(?:-(\d{3})([0-9a-z]{0,2}))?)?(?:-enc)?\.json$/.exec(n);
+      if (!m) m = /^qero-safety-(\d{4}-\d{2}-\d{2})-(\d{6})(?:-(\d{3})([0-9a-z]{2}))?(?:-[0-9A-Za-z._-]*)?\.json$/.exec(n);
       if (!m) return null;
       return { day: m[1], key: m[1] + (m[2] || '000000') + (m[3] || '000') + (m[4] || '') };
     }
@@ -719,7 +719,7 @@
       files = files.filter(function (f) { return f && typeof f.name === 'string' && isEnc(f.name) === !!encrypted; });
       if (justWritten && !files.some(function (f) { return f.name === justWritten; })) return;   /* وضعیت نامطمئن: هیچ حذفی */
       var timed = [];
-      files.forEach(function (f) { var t = _bkNameTime(f.name); if (t) timed.push({ f: f, day: t.day, key: t.key, daily: /^hesab-auto-/.test(f.name) }); });
+      files.forEach(function (f) { var t = _bkNameTime(f.name); if (t) timed.push({ f: f, day: t.day, key: t.key, daily: /^qero-auto-/.test(f.name) }); });
       var newest = function (a, b) {
         if (a.key !== b.key) return a.key < b.key ? 1 : -1;
         return (Number(b.f.modified) || 0) - (Number(a.f.modified) || 0) || String(b.f.name).localeCompare(String(a.f.name));
@@ -742,27 +742,27 @@
         if (!keep[cand[i].f.name]) { try { await P.deleteAutoBackup({ name: cand[i].f.name, store: 'internal' }); } catch (e) {} }
       }
     }
-    /* همهٔ پشتیبان‌های خودکار: حافظهٔ داخلی + Downloads/HesabKetab (نسخه‌های قبلی و «آخرین پشتیبان»)؛ هر فایل store خودش را دارد */
+    /* همهٔ پشتیبان‌های خودکار: حافظهٔ داخلی + Downloads/Qero (نسخه‌های قبلی و «آخرین پشتیبان»)؛ هر فایل store خودش را دارد */
     async function autoBkAllFiles(P, withLatest) {
       var out = [];
       try { (((await P.listAutoBackups({ store: 'internal' })) || {}).files || []).forEach(function (f) { if (f) { f.store = 'internal'; out.push(f); } }); } catch (e) {}
-      try { (((await P.listAutoBackups()) || {}).files || []).forEach(function (f) { if (f && (withLatest || !/^hesab-latest-/.test(f.name))) { f.store = 'downloads'; out.push(f); } }); } catch (e2) {}
+      try { (((await P.listAutoBackups()) || {}).files || []).forEach(function (f) { if (f && (withLatest || !/^qero-latest-/.test(f.name))) { f.store = 'downloads'; out.push(f); } }); } catch (e2) {}
       return out;
     }
-    /** «آخرین پشتیبان» در Downloads/HesabKetab: فایل تازه ذخیره و تأیید می‌شود، بعد فایل‌های قبلی همین پوشه
+    /** «آخرین پشتیبان» در Downloads/Qero: فایل تازه ذخیره و تأیید می‌شود، بعد فایل‌های قبلی همین پوشه
         (آخرین‌های قبلی و پشتیبان‌های روزانه/ایمنیِ نسخه‌های قبلی) برداشته می‌شوند؛ پس در فایل‌منیجر همیشه یک فایل دیده می‌شود.
         پاک‌کردن فقط وقتی که حافظهٔ داخلی دست‌کم یک پشتیبان روزانهٔ سالم دارد. */
     async function hkWriteLatestDownloads(P, text, encrypted, st, uniq) {
-      var name = 'hesab-latest-' + st.day + '-' + uniq + (encrypted ? '-enc' : '') + '.json';
+      var name = 'qero-latest-' + st.day + '-' + uniq + (encrypted ? '-enc' : '') + '.json';
       var res = await P.saveAutoBackup({ filename: name, data: utf8ToBase64(text) });
       if (!res || res.ok !== true || res.verified !== true) return false;
       var dl = (((await P.listAutoBackups()) || {}).files || []);
       if (!dl.some(function (f) { return f && f.name === name; })) return false;
-      var internalOk = (((await P.listAutoBackups({ store: 'internal' })) || {}).files || []).some(function (f) { return f && /^hesab-auto-/.test(f.name); });
+      var internalOk = (((await P.listAutoBackups({ store: 'internal' })) || {}).files || []).some(function (f) { return f && /^qero-auto-/.test(f.name); });
       for (var i = 0; i < dl.length; i++) {
         var n = dl[i] && dl[i].name;
         if (!n || n === name) continue;
-        if (/^hesab-latest-/.test(n) || (internalOk && /^hesab-(auto|safety)-/.test(n))) { try { await P.deleteAutoBackup({ name: n }); } catch (eD) {} }
+        if (/^qero-latest-/.test(n) || (internalOk && /^qero-(auto|safety)-/.test(n))) { try { await P.deleteAutoBackup({ name: n }); } catch (eD) {} }
       }
       var s = autoBkState(); s.latestName = name; autoBkSave(s);
       return true;

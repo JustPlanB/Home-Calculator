@@ -1,7 +1,7 @@
 // ۱.۴.۱۳ — آیکون دُنگ، جمع جستجو با روز، مداد تنخواه‌ها، خروجی درآمد ثابت (جدول آرشیو) و قرض (ردیف منفی)
 const { chromium } = require('playwright');
 const INDEX = require('../lib/index-url');
-const P = 'hesabKetabArchive_v5';
+const P = 'qeroArchive_v5';
 const BASE_LS = { 'hk_perm_disc_v1': '1', [P + '_tourDone']: '1', [P + '_bankSetupDone']: '1', [P + '_cardSwipeHintDone']: '1', [P + '_recCleanupAsked']: '1' };
 let failed = 0, passed = 0;
 function ok(c, m) { if (c) { passed++; console.log('  ✓ ' + m); } else { failed++; console.log('  ✗ ' + m); } }

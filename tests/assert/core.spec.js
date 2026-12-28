@@ -3,9 +3,9 @@ const { chromium } = require('playwright');
 const INDEX = require('../lib/index-url');
 
 const BASE_LS = {
-  hesabKetabArchive_v5_tourDone: '1',
-  hesabKetabArchive_v5_bankSetupDone: '1',
-  hesabKetabArchive_v5_cardSwipeHintDone: '1'
+  qeroArchive_v5_tourDone: '1',
+  qeroArchive_v5_bankSetupDone: '1',
+  qeroArchive_v5_cardSwipeHintDone: '1'
 };
 
 let failed = 0, passed = 0;
@@ -32,7 +32,7 @@ async function open(browser, opts) {
 const tests = {
   async 'بارگذاری در هر دو تم بدون خطا و بدون تصاویر حذف‌شده'(b) {
     for (const theme of ['dark', 'light']) {
-      const { ctx, page, errors } = await open(b, { ls: { hesabTheme: theme } });
+      const { ctx, page, errors } = await open(b, { ls: { qeroTheme: theme } });
       const r = await page.evaluate(() => ({
         theme: document.documentElement.getAttribute('data-theme'),
         cards: document.querySelectorAll('#homeCards .person-card').length,
@@ -53,8 +53,8 @@ const tests = {
 
   async 'شاخص قدیمی پس‌زمینهٔ کارت در داده دست‌نخورده می‌ماند'(b) {
     const meta = JSON.stringify({ 'نام کاربر': { bg: 3 } });
-    const { ctx, page, errors } = await open(b, { ls: { hesabKetabArchive_v5_cardMeta: meta } });
-    const r = await page.evaluate(() => ({ stored: localStorage.getItem('hesabKetabArchive_v5_cardMeta'), cards: document.querySelectorAll('#homeCards .person-card').length }));
+    const { ctx, page, errors } = await open(b, { ls: { qeroArchive_v5_cardMeta: meta } });
+    const r = await page.evaluate(() => ({ stored: localStorage.getItem('qeroArchive_v5_cardMeta'), cards: document.querySelectorAll('#homeCards .person-card').length }));
     ok(r.stored === meta, 'cardMeta ذخیره‌شده تغییر نکرد');
     ok(r.cards >= 1 && errors.length === 0, 'کارت بدون خطا ساخته شد');
     await ctx.close();

@@ -14,7 +14,7 @@ const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwA
   const b = await chromium.launch();
   const errors = [];
   const ctx = await b.newContext({ viewport: { width: 380, height: 760 }, hasTouch: true });
-  await ctx.addInitScript(() => { ['tourDone', 'bankSetupDone', 'cardSwipeHintDone', 'recCleanupAsked', 'instRepair1335', 'timeFill1335', 'instRevert1337'].forEach(k => localStorage.setItem('hesabKetabArchive_v5_' + k, '1')); });
+  await ctx.addInitScript(() => { ['tourDone', 'bankSetupDone', 'cardSwipeHintDone', 'recCleanupAsked', 'instRepair1335', 'timeFill1335', 'instRevert1337'].forEach(k => localStorage.setItem('qeroArchive_v5_' + k, '1')); });
   await ctx.addInitScript({ content: `window.__vo = {};
     window.Capacitor = { isNativePlatform: () => true, Plugins: { HkSpeech: {
       isAvailable: () => Promise.resolve({ available: true }),

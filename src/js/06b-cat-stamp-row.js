@@ -722,6 +722,8 @@
         try {
           (loadFinancialSubjects() || []).forEach(function (sub) {
             if (!sub || !sub.id || sub.id === 'personal') return;
+            /* ۱.۴.۶۷: تنخواهٔ مختومه در اسلایدهای باکس هوشمند نمی‌آید */
+            if (sub.closed) return;
             /* جمع از اول تا همین ماهِ باز (نه ماه‌های بعد)؛ پیش از شروع تنخواه چیزی نشان داده نمی‌شود */
             var rec = 0, exp = 0, curN = currentYear * 100 + currentMonth;
             try {

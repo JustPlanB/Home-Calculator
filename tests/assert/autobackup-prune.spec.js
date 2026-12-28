@@ -4,7 +4,7 @@
 const { chromium } = require('playwright');
 const INDEX = require('../lib/index-url');
 
-const P = 'hesabKetabArchive_v5';
+const P = 'qeroArchive_v5';
 const BASE_LS = { 'hk_perm_disc_v1': '1', [P + '_tourDone']: '1', [P + '_bankSetupDone']: '1', [P + '_cardSwipeHintDone']: '1', [P + '_autoBackup']: JSON.stringify({ enabled: false }) };
 const PW = 'Synthetic-Prune-Pass-77';      /* رمز مصنوعی */
 const MARK = 'SYN_PRUNE_MARKER_ROW';        /* نشانهٔ دادهٔ مالی مصنوعی */
@@ -21,7 +21,7 @@ function installMock(seedFiles) {
   window.__files = files; window.__log = []; window.__saved = {};
   window.__nf = { newModified: undefined, listCalls: 0, listFailFrom: 0, listHook: null, delFail: false, delFailNames: [], listExtra: [] };
   Object.keys(seedFiles || {}).forEach(k => { files[k] = Object.assign({ id: ++seq }, seedFiles[k]); });
-  const safe = n => /^hesab-(auto|safety)-[0-9A-Za-z._-]{1,80}\.json$/.test(n);
+  const safe = n => /^qero-(auto|safety)-[0-9A-Za-z._-]{1,80}\.json$/.test(n);
   window.Capacitor = { isNativePlatform: () => true, Plugins: { NativeFileExport: {
     saveAutoBackup: async (o) => {
       window.__log.push('save:' + o.filename);
@@ -81,8 +81,8 @@ async function fresh(b, seedFiles) {
   return { ctx, page, errors };
 }
 const B64 = s => Buffer.from(s, 'utf8').toString('base64');
-const REF = B64(JSON.stringify({ app: 'hesab-ketab', version: 1, archive: {}, note: 'synthetic-reference' }));
-const OLD = B64(JSON.stringify({ app: 'hesab-ketab', version: 1, archive: {}, note: 'synthetic-old' }));
+const REF = B64(JSON.stringify({ app: 'qero', version: 1, archive: {}, note: 'synthetic-reference' }));
+const OLD = B64(JSON.stringify({ app: 'qero', version: 1, archive: {}, note: 'synthetic-old' }));
 
 (async () => {
   const b = await chromium.launch();
@@ -94,7 +94,7 @@ const OLD = B64(JSON.stringify({ app: 'hesab-ketab', version: 1, archive: {}, no
     const r2 = await X.page.evaluate(async REF => {
       Object.keys(__files).forEach(k => delete __files[k]); __log.length = 0;
       const today = _bkStamp().day, y1 = __dayMinus(1);
-      const sameDay = 'hesab-auto-' + today + '-000001-000aa.json', ref = 'hesab-auto-' + y1 + '-235959-999zz.json';
+      const sameDay = 'qero-auto-' + today + '-000001-000aa.json', ref = 'qero-auto-' + y1 + '-235959-999zz.json';
       __files[sameDay] = { id: 1, data: 'U0FNRURBWQ==', modified: 4000000000 };
       __files[ref] = { id: 2, data: REF, modified: 4000000000 };
       const refSnap = __snap(ref);
@@ -117,17 +117,17 @@ const OLD = B64(JSON.stringify({ app: 'hesab-ketab', version: 1, archive: {}, no
     const r2 = await X.page.evaluate(async ([REF, OLD]) => {
       const y1 = __dayMinus(1), y2 = __dayMinus(2);
       const s = [];
-      for (let i = 0; i < 6; i++) { const n = 'hesab-safety-' + y2 + '-1' + i + '0000-000a' + i + '-restore.json'; s.push(n); __files[n] = { id: 10 + i, data: REF, modified: i === 2 ? 0 : 4000000000 - i }; }
-      const legacy = 'hesab-safety-' + y1 + '-120000-import.json';
+      for (let i = 0; i < 6; i++) { const n = 'qero-safety-' + y2 + '-1' + i + '0000-000a' + i + '-restore.json'; s.push(n); __files[n] = { id: 10 + i, data: REF, modified: i === 2 ? 0 : 4000000000 - i }; }
+      const legacy = 'qero-safety-' + y1 + '-120000-import.json';
       __files[legacy] = { id: 30, data: REF, modified: 1 };
-      const badTime = 'hesab-safety-' + y1 + '-restore.json';
+      const badTime = 'qero-safety-' + y1 + '-restore.json';
       __files[badTime] = { id: 31, data: OLD, modified: 0 };
       const refSnap = __snap(legacy), badSnap = __snap(badTime);
       __nf.newModified = 0;
       const w = await writeAutoBackup('safety', 'restore');
       const nn = __newName(), dels = __dels();
       return { w, nn, newKept: !!__files[nn] && __files[nn].data === __saved[nn] && __files[nn].modified === 0, refSame: __same(legacy, refSnap), badSame: __same(badTime, badSnap),
-        dels: dels.slice().sort(), expectDel: s.slice(0, 3).sort(), left: Object.keys(__files).filter(n => /^hesab-safety-/.test(n) && n !== badTime).length };
+        dels: dels.slice().sort(), expectDel: s.slice(0, 3).sort(), left: Object.keys(__files).filter(n => /^qero-safety-/.test(n) && n !== badTime).length };
     }, [REF, OLD]);
     ok(r2.w === true && r2.newKept && r2.dels.indexOf(r2.nn) < 0, 'ایمنی تازه (modified=0) با همان شناسه و محتوا ماند');
     ok(r2.refSame, 'ایمنی مرجع با نام قدیمی (بدون میلی‌ثانیه، modified=1) چون از نظر زمان نام جدیدتر است ماند');
@@ -145,9 +145,9 @@ const OLD = B64(JSON.stringify({ app: 'hesab-ketab', version: 1, archive: {}, no
         Object.keys(__files).forEach(k => delete __files[k]); __log.length = 0; __nf.listCalls = 0;
         __nf.listHook = null; __nf.listFailFrom = 0; __nf.delFail = false; __nf.delFailNames = []; __nf.newModified = 0;
         const today = _bkStamp().day;
-        const olds = [1, 2].map(i => 'hesab-auto-' + today + '-00000' + i + '-000aa.json');
+        const olds = [1, 2].map(i => 'qero-auto-' + today + '-00000' + i + '-000aa.json');
         olds.forEach((n, i) => { __files[n] = { id: 50 + i, data: OLD, modified: 4000000000 }; });
-        const ref = 'hesab-auto-' + __dayMinus(1) + '-120000-000bb.json'; __files[ref] = { id: 60, data: REF, modified: 4000000000 };
+        const ref = 'qero-auto-' + __dayMinus(1) + '-120000-000bb.json'; __files[ref] = { id: 60, data: REF, modified: 4000000000 };
         return { olds, ref, refSnap: __snap(ref), oldSnaps: olds.map(__snap) };
       };
       const check = (c, w) => { const nn = __newName(); return { w, newKept: !!__files[nn] && __files[nn].data === __saved[nn], refSame: __same(c.ref, c.refSnap), oldsSame: c.olds.map((n, i) => __same(n, c.oldSnaps[i])), dels: __dels(), nn }; };
@@ -182,7 +182,7 @@ const OLD = B64(JSON.stringify({ app: 'hesab-ketab', version: 1, archive: {}, no
       const snaps = names => names.map(__snap);
       const sameAll = (names, s) => names.every((n, i) => __same(n, s[i]));
       /* الف) modified فایل تازه قدیمی‌تر از فایل قبلیِ همان روز و از مرجع */
-      let nw = 'hesab-auto-1405-06-20-120000-000aa.json', prev = 'hesab-auto-1405-06-20-090000-000bb.json', ref = 'hesab-auto-1405-06-19-120000-000cc.json';
+      let nw = 'qero-auto-1405-06-20-120000-000aa.json', prev = 'qero-auto-1405-06-20-090000-000bb.json', ref = 'qero-auto-1405-06-19-120000-000cc.json';
       reset({ [nw]: { data: 'TkVX', modified: 100 }, [prev]: { data: OLD, modified: 900 }, [ref]: { data: REF, modified: 950 } });
       let s = snaps([nw, ref]); await pruneAutoBackups(NF, false, nw);
       out.older = { keep: sameAll([nw, ref], s), dels: __dels() , prev };
@@ -191,14 +191,14 @@ const OLD = B64(JSON.stringify({ app: 'hesab-ketab', version: 1, archive: {}, no
       s = snaps([nw, ref]); await pruneAutoBackups(NF, false, nw);
       out.equal = { keep: sameAll([nw, ref], s), dels: __dels(), prev };
       /* ج) تساوی کلید نام (نام قدیمی بدون ساعت = ابتدای روز) با فایل تازهٔ ۰۰۰۰۰۰: هر دو نگه داشته می‌شوند (محافظه‌کارانه) */
-      const tieNew = 'hesab-auto-1405-06-20-000000-000.json', tieLegacy = 'hesab-auto-1405-06-20.json';
+      const tieNew = 'qero-auto-1405-06-20-000000-000.json', tieLegacy = 'qero-auto-1405-06-20.json';
       reset({ [tieNew]: { data: 'TkVX', modified: 1 }, [tieLegacy]: { data: OLD, modified: 999 }, [ref]: { data: REF, modified: 1 } });
       s = snaps([tieNew, tieLegacy, ref]); await pruneAutoBackups(NF, false, tieNew);
       out.tie = { keep: sameAll([tieNew, tieLegacy, ref], s), dels: __dels() };
       /* د) نام‌های قدیمی (بدون ساعت) در برابر زمان‌دار: ۹ روز قدیمی + فایل تازه؛ قدیمیِ همان روز جای تازه را نمی‌گیرد */
       const map = {}; const legacy = [];
-      for (let d = 1; d <= 20; d++) { const n = 'hesab-auto-1405-06-' + String(d).padStart(2, '0') + '.json'; legacy.push(n); map[n] = { data: OLD, modified: 3000000000 }; }
-      const nw2 = 'hesab-auto-1405-06-20-235900-123xy.json'; map[nw2] = { data: 'TkVX', modified: 0 };
+      for (let d = 1; d <= 20; d++) { const n = 'qero-auto-1405-06-' + String(d).padStart(2, '0') + '.json'; legacy.push(n); map[n] = { data: OLD, modified: 3000000000 }; }
+      const nw2 = 'qero-auto-1405-06-20-235900-123xy.json'; map[nw2] = { data: 'TkVX', modified: 0 };
       reset(map); s = snaps([nw2, legacy[18]]); await pruneAutoBackups(NF, false, nw2);
       const dels = __dels();
       /* روزها: ۲۰ (تازه) تا ۱۴ = ۷ روز؛ هفته‌ها از روی تاریخ نام برای ۱۳..۱ (حداکثر ۴ هفته) */
@@ -209,21 +209,21 @@ const OLD = B64(JSON.stringify({ app: 'hesab-ketab', version: 1, archive: {}, no
       out.legacy = { keep: sameAll([nw2, legacy[18]], s), dels: dels.slice().sort(), expectDel, legacySameDayDeleted: dels.indexOf(legacy[19]) >= 0, newDeleted: dels.indexOf(nw2) >= 0, kept: Object.keys(__files).length, expectKept: expectKeep.size };
       /* ه) استخرها: هرس رمزدار به بی‌رمزها دست نمی‌زند و برعکس */
       const pm = {}, encOld = [], plainOld = [];
-      for (let d = 1; d <= 15; d++) { const dd = String(d).padStart(2, '0'); const p = 'hesab-auto-1405-05-' + dd + '-120000-000aa.json', e = 'hesab-auto-1405-05-' + dd + '-120000-000aa-enc.json'; plainOld.push(p); encOld.push(e); pm[p] = { data: OLD, modified: 5 }; pm[e] = { data: OLD, modified: 5 }; }
-      const newEnc = 'hesab-auto-1405-06-20-120000-000zz-enc.json'; pm[newEnc] = { data: 'RU5D', modified: 0 };
+      for (let d = 1; d <= 15; d++) { const dd = String(d).padStart(2, '0'); const p = 'qero-auto-1405-05-' + dd + '-120000-000aa.json', e = 'qero-auto-1405-05-' + dd + '-120000-000aa-enc.json'; plainOld.push(p); encOld.push(e); pm[p] = { data: OLD, modified: 5 }; pm[e] = { data: OLD, modified: 5 }; }
+      const newEnc = 'qero-auto-1405-06-20-120000-000zz-enc.json'; pm[newEnc] = { data: 'RU5D', modified: 0 };
       reset(pm); s = snaps(plainOld.concat([newEnc])); await pruneAutoBackups(NF, true, newEnc);
       const d1 = __dels();
       out.poolEnc = { plainUntouched: sameAll(plainOld.concat([newEnc]), s), onlyEnc: d1.length > 0 && d1.every(n => /-enc\.json$/.test(n)) };
-      const newPlain = 'hesab-auto-1405-06-20-120000-000zz.json'; pm[newPlain] = { data: 'UExO', modified: 0 }; delete pm[newEnc];
+      const newPlain = 'qero-auto-1405-06-20-120000-000zz.json'; pm[newPlain] = { data: 'UExO', modified: 0 }; delete pm[newEnc];
       reset(pm); s = snaps(encOld.concat([newPlain])); await pruneAutoBackups(NF, false, newPlain);
       const d2 = __dels();
       out.poolPlain = { encUntouched: sameAll(encOld.concat([newPlain]), s), onlyPlain: d2.length > 0 && d2.every(n => !/-enc\.json$/.test(n)) };
       /* و) نام‌های نامعتبر و فایل‌های دستی، حتی اگر فهرست آن‌ها را برگرداند */
-      const bad = ['hesab-auto-backup-final.json', 'hesab-auto-1405-6-1.json', 'hesab-auto-1405-06-01-1200.json', 'hesab-safety-old.json', 'hesab-auto-1405-06-01 (1).json'];
-      const manual = ['hesab-ketab-backup-1405-06-01.json', 'my-backup.json', '../hesab-auto-1405-06-01.json'];
+      const bad = ['qero-auto-backup-final.json', 'qero-auto-1405-6-1.json', 'qero-auto-1405-06-01-1200.json', 'qero-safety-old.json', 'qero-auto-1405-06-01 (1).json'];
+      const manual = ['qero-backup-1405-06-01.json', 'my-backup.json', '../qero-auto-1405-06-01.json'];
       const bm = {}; bad.forEach(n => { bm[n] = { data: OLD, modified: 1 }; }); manual.forEach(n => { bm[n] = { data: OLD, modified: 1 }; });
-      const nw3 = 'hesab-auto-1405-06-20-120000-000qq.json'; bm[nw3] = { data: 'TkVX', modified: 0 };
-      reset(bm); __nf.listExtra = manual.concat(['hesab-auto-1405-06-01 (1).json']);
+      const nw3 = 'qero-auto-1405-06-20-120000-000qq.json'; bm[nw3] = { data: 'TkVX', modified: 0 };
+      reset(bm); __nf.listExtra = manual.concat(['qero-auto-1405-06-01 (1).json']);
       s = snaps(bad.concat(manual, [nw3])); await pruneAutoBackups(NF, false, nw3);
       out.invalid = { allSame: sameAll(bad.concat(manual, [nw3]), s), dels: __dels() };
       return out;
@@ -247,7 +247,7 @@ const OLD = B64(JSON.stringify({ app: 'hesab-ketab', version: 1, archive: {}, no
       const act = await hkAutoEncActivate(PW, code);
       Object.keys(__files).forEach(k => delete __files[k]); __log.length = 0;
       const today = _bkStamp().day;
-      const prevEnc = 'hesab-auto-' + today + '-000001-000aa-enc.json', refEnc = 'hesab-auto-' + __dayMinus(1) + '-120000-000bb-enc.json', plain = 'hesab-auto-' + today + '-000001-000aa.json';
+      const prevEnc = 'qero-auto-' + today + '-000001-000aa-enc.json', refEnc = 'qero-auto-' + __dayMinus(1) + '-120000-000bb-enc.json', plain = 'qero-auto-' + today + '-000001-000aa.json';
       __files[prevEnc] = { id: 1, data: OLD, modified: 4000000000 }; __files[refEnc] = { id: 2, data: REF, modified: 4000000000 }; __files[plain] = { id: 3, data: OLD, modified: 1 };
       const sRef = __snap(refEnc), sPlain = __snap(plain);
       __nf.newModified = 0;
@@ -282,10 +282,10 @@ const OLD = B64(JSON.stringify({ app: 'hesab-ketab', version: 1, archive: {}, no
     const pre = await X.page.evaluate(async PW => {
       document.querySelectorAll('.backup-pick-overlay').forEach(o => o.remove());
       const ok1 = await hkAutoEncActivate(PW, hkGenRecoveryCode());
-      const rec = JSON.parse(localStorage.getItem('hesabKetabArchive_v5_autoBkEnc'));
+      const rec = JSON.parse(localStorage.getItem('qeroArchive_v5_autoBkEnc'));
       rec.wraps = rec.wraps.filter(w => w.type !== 'recovery');       /* ناسالم ولی موجود */
-      localStorage.setItem('hesabKetabArchive_v5_autoBkEnc', JSON.stringify(rec));
-      __files['hesab-auto-1405-06-01-120000-000aa-enc.json'] = { id: 77, data: 'T0xERU5D', modified: 1 };
+      localStorage.setItem('qeroArchive_v5_autoBkEnc', JSON.stringify(rec));
+      __files['qero-auto-1405-06-01-120000-000aa-enc.json'] = { id: 77, data: 'T0xERU5D', modified: 1 };
       return { ok1, broken: !!(hkAutoEncState() || {}).broken };
     }, PW);
     const lsBefore = await X.page.evaluate(() => { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); o[k] = localStorage.getItem(k); } return JSON.stringify(Object.keys(o).sort().map(k => [k, o[k]])); });
@@ -293,7 +293,7 @@ const OLD = B64(JSON.stringify({ app: 'hesab-ketab', version: 1, archive: {}, no
     ok(pre.ok1 && pre.broken && re.label === 'تنظیم دوباره…' && re.prior && !re.form && hasAll(re.priorTxt) && /کلید قبلیِ ذخیره‌شده روی همین گوشی هم جایگزین می‌شود/.test(re.priorTxt) && /هیچ فایل پشتیبانی پاک نمی‌شود/.test(re.priorTxt), '«تنظیم دوباره»: پیش از فرم رمز، پنجرهٔ هشدار کامل نمایش داده شد');
     const cancelled = await X.page.evaluate(() => new Promise(res => { document.getElementById('bkEncPriorCancel').click(); setTimeout(() => {
       const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); o[k] = localStorage.getItem(k); }
-      res({ gone: !document.getElementById('bkEncSetup'), ls: JSON.stringify(Object.keys(o).sort().map(k => [k, o[k]])), file: !!__files['hesab-auto-1405-06-01-120000-000aa-enc.json'], dels: __log.filter(x => x.indexOf('del:') === 0).length });
+      res({ gone: !document.getElementById('bkEncSetup'), ls: JSON.stringify(Object.keys(o).sort().map(k => [k, o[k]])), file: !!__files['qero-auto-1405-06-01-120000-000aa-enc.json'], dels: __log.filter(x => x.indexOf('del:') === 0).length });
     }, 300); }));
     ok(cancelled.gone && cancelled.ls === lsBefore && cancelled.file && cancelled.dels === 0, 'انصراف در پنجرهٔ هشدار: هیچ تغییری در حافظه (کلید قبلی دست‌نخورده) و هیچ فایلی پاک نشد');
     await X.page.evaluate(() => document.querySelectorAll('.backup-pick-overlay').forEach(o => o.remove()));
@@ -307,7 +307,7 @@ const OLD = B64(JSON.stringify({ app: 'hesab-ketab', version: 1, archive: {}, no
       res(JSON.stringify(Object.keys(o).sort().map(k => [k, o[k]]))); }, 300); }));
     ok(cancel2 === lsBefore, 'انصراف در فرم رمز پس از هشدار: کلید قبلی و وضعیت بدون تغییر');
     /* پس از خاموش‌کردن (کلید محلی برداشته شده) هم هشدار نشان داده می‌شود، چون قبلاً روشن بوده */
-    const off = await X.page.evaluate(() => { document.querySelectorAll('.backup-pick-overlay').forEach(o => o.remove()); localStorage.removeItem('hesabKetabArchive_v5_autoBkEnc'); const s = autoBkState(); s.encEnabled = false; autoBkSave(s); return { st: hkAutoEncState(), ever: autoBkState().encEverEnabled }; });
+    const off = await X.page.evaluate(() => { document.querySelectorAll('.backup-pick-overlay').forEach(o => o.remove()); localStorage.removeItem('qeroArchive_v5_autoBkEnc'); const s = autoBkState(); s.encEnabled = false; autoBkSave(s); return { st: hkAutoEncState(), ever: autoBkState().encEverEnabled }; });
     const afterOff = await openSetup();
     ok(off.st === null && off.ever === true && afterOff.label === '' && afterOff.prior && hasAll(afterOff.priorTxt), 'پس از خاموش‌کردن، فعال‌سازی دوباره هم پنجرهٔ هشدار کلید قبلی را نشان داد');
     await X.ctx.close();

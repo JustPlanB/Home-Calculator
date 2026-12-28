@@ -238,10 +238,6 @@
         try { hkMirrorNoteBoot(localUpdatedAt); } catch (eMb) {}
         let raw = localStorage.getItem(familyStorageKey(familyCode));
         if (!raw) { raw = localStorage.getItem(STORAGE_KEY); if (raw && raw.indexOf('"archive"') < 0) raw = null; /* ۱.۳.۶۳: کلید اصلی کوچک‌شده داده ندارد */ }
-        if (!raw) raw = localStorage.getItem('hesabKetabArchive_v4');
-        if (!raw) raw = localStorage.getItem('hesabKetabArchive_v3');
-        if (!raw) raw = localStorage.getItem('hesabKetabArchive_v2');
-        if (!raw) raw = localStorage.getItem('hesabKetabArchive_v1');
         if (raw) {
           const obj = JSON.parse(raw);
           applyBundle(obj);

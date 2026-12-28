@@ -1,6 +1,6 @@
     /* ========== حالت حرفه‌ای / موضوعات مالی / financialContext ========== */
-    var PRO_MODE_KEY = 'hesabKetabProfessionalMode';
-    var SUBJECTS_KEY = 'hesabKetabFinancialSubjects';
+    var PRO_MODE_KEY = 'qeroProfessionalMode';
+    var SUBJECTS_KEY = 'qeroFinancialSubjects';
     var _financialSubjects = null;
 
     function isProfessionalMode() {

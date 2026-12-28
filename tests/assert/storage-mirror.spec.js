@@ -3,7 +3,7 @@
 const { chromium } = require('playwright');
 const INDEX = require('../lib/index-url');
 
-const P = 'hesabKetabArchive_v5';
+const P = 'qeroArchive_v5';
 const FAM = P + '_fam_local';
 const BASE_LS = { 'hk_perm_disc_v1': '1', [P + '_tourDone']: '1', [P + '_bankSetupDone']: '1', [P + '_cardSwipeHintDone']: '1', [P + '_recCleanupAsked']: '1' };
 const MK = '1404-1'; // ماه گذشته (ماه جاری از periodData ساخته می‌شود)

@@ -5,7 +5,7 @@
 const { chromium } = require('playwright');
 const INDEX = require('../lib/index-url');
 
-const P = 'hesabKetabArchive_v5';
+const P = 'qeroArchive_v5';
 const BASE_LS = { 'hk_perm_disc_v1': '1', [P + '_tourDone']: '1', [P + '_bankSetupDone']: '1', [P + '_cardSwipeHintDone']: '1' };
 const ACC = 'حساب نمونه', CARD2 = 'کارت دوم نمونه';
 
@@ -50,9 +50,9 @@ function seed(arg) {
   });
   saveArchive();
   saveTodoList(t, 'l_cur', [{ t: 'کار ماه جاری', done: false }]);
-  const m = JSON.parse(localStorage.getItem('hesabKetabArchive_v5_todos'));
+  const m = JSON.parse(localStorage.getItem('qeroArchive_v5_todos'));
   m[t]['1400-1'] = [{ id: 'l_old', items: [{ t: 'کار ماه قدیم', done: true }] }];
-  localStorage.setItem('hesabKetabArchive_v5_todos', JSON.stringify(m));
+  localStorage.setItem('qeroArchive_v5_todos', JSON.stringify(m));
   pushToTrash('row', 'ردیف حذف‌شدهٔ نمونه', { desc: 'x' });
   pushToTrash('row', 'ردیف حذف‌شدهٔ دوم', { desc: 'y' });
   return { t, cur };
@@ -67,8 +67,8 @@ function state(ACC) {
   return {
     months: Object.keys(archive).sort(), rows, openings, ledger,
     accounts: selectedAccountLabels().slice().sort(), balance: sumGlobalAccountBalances(),
-    todos: JSON.parse(localStorage.getItem('hesabKetabArchive_v5_todos') || 'null'),
-    trash: JSON.parse(localStorage.getItem('hesabKetabArchive_v5_trash') || 'null')
+    todos: JSON.parse(localStorage.getItem('qeroArchive_v5_todos') || 'null'),
+    trash: JSON.parse(localStorage.getItem('qeroArchive_v5_trash') || 'null')
   };
 }
 const snapLs = page => page.evaluate(() => { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); o[k] = localStorage.getItem(k); } return o; });
@@ -198,7 +198,7 @@ async function uiRestore(page, data, action) {
       if (pre) { selectedBankAccounts.push({ id: 'ba_other', bank: 'بانک ملی', label: 'حساب دیگر', openingBalance: 1000 }); normalizeSelectedBanks(); saveBankAccountsSelection(); }
       const mid = [];
       let seen = false;
-      steps.forEach(([k, m]) => { applyBackupData(f[k], m); if (k !== 'banks') seen = true; if (!seen) return; const store = JSON.parse(localStorage.getItem('hesabKetabArchive_v5_orphanOpenings') || '{}'); let inArch = false; Object.keys(archive).forEach(mk => { if ((archive[mk].accountOpeningInstant || {})[ACC] === 700000) inArch = true; }); let inStore = false; Object.keys(store).forEach(mk => { if ((store[mk] || {})[ACC] === 700000) inStore = true; }); mid.push(inArch || inStore); });
+      steps.forEach(([k, m]) => { applyBackupData(f[k], m); if (k !== 'banks') seen = true; if (!seen) return; const store = JSON.parse(localStorage.getItem('qeroArchive_v5_orphanOpenings') || '{}'); let inArch = false; Object.keys(archive).forEach(mk => { if ((archive[mk].accountOpeningInstant || {})[ACC] === 700000) inArch = true; }); let inStore = false; Object.keys(store).forEach(mk => { if ((store[mk] || {})[ACC] === 700000) inStore = true; }); mid.push(inArch || inStore); });
       return { mid, opening: (periodData.accountOpeningInstant || {})[ACC], balance: sumGlobalAccountBalances(), other: pre ? 1000 : 0 };
     }, [Object.assign({ legacy }, files), steps, pre, ACC]);
     ok(r.mid.every(Boolean), name + ': مقدار 700000 در هیچ مرحله‌ای گم نشد (در آرشیو یا انبار قابل بازیابی)');

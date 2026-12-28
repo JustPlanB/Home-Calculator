@@ -9,7 +9,7 @@
 - کد HTML از قبل `window.onBankSmsReceived(smsText)` را برای اتصال گیرنده SMS نیتیو آماده کرده است؛ افزونه SMS نیتیو را در مرحله بعد می‌توان اضافه کرد.
 
 ## ساخت APK فقط با موبایل
-نیازی به Android Studio نیست. پروژه را در GitHub قرار دهید و از مسیر **Actions → Build Hesab Ketab APK → Run workflow** اجرا کنید. پس از پایان، از بخش **Artifacts** فایل `hesab-ketab-debug-apk` را دریافت و روی گوشی نصب کنید.
+نیازی به Android Studio نیست. پروژه را در GitHub قرار دهید و از مسیر **Actions → Build Hesab Ketab APK → Run workflow** اجرا کنید. پس از پایان، از بخش **Artifacts** فایل `qero-debug-apk` را دریافت و روی گوشی نصب کنید.
 
 ## توجه
 این خروجی Debug برای نصب و تست است. برای انتشار در Google Play یا نصب به‌عنوان Release باید APK امضاشده با keystore ساخته شود.

@@ -2,7 +2,7 @@ const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: 412, height: 915 } });
-  await ctx.addInitScript(() => { localStorage.setItem('hesabKetabArchive_v5_bankSetupDone', '1'); localStorage.setItem('hesabKetabArchive_v5_tourDone','1'); localStorage.setItem('hesabKetabArchive_v5_cardSwipeHintDone','1'); });
+  await ctx.addInitScript(() => { localStorage.setItem('qeroArchive_v5_bankSetupDone', '1'); localStorage.setItem('qeroArchive_v5_tourDone','1'); localStorage.setItem('qeroArchive_v5_cardSwipeHintDone','1'); });
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto(require('../lib/index-url')); await p.waitForTimeout(2000);
   await p.evaluate(() => {
@@ -25,7 +25,7 @@ const { chromium } = require('playwright');
       await new Promise(r => setTimeout(r, 30));
     }
     await new Promise(r => setTimeout(r, 800));
-    const saved = JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k => k.startsWith('hesabKetabArchive_v5') && localStorage.getItem(k).indexOf('قرضاااا') >= 0) || 'x') || 'null');
+    const saved = JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k => k.startsWith('qeroArchive_v5') && localStorage.getItem(k).indexOf('قرضاااا') >= 0) || 'x') || 'null');
     return { avg: (times.reduce((a, b) => a + b, 0) / times.length).toFixed(1), max: Math.max(...times).toFixed(1), savedFound: !!saved, row: ensureLedger().sections[0].rows[0].desc };
   });
   console.log(JSON.stringify(r), errs); await b.close();

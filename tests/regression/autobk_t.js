@@ -3,11 +3,11 @@ const { chromium } = require('playwright');
   const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: 412, height: 860 } });
   await ctx.addInitScript(() => {
-    localStorage.setItem('hesabKetabArchive_v5_bankSetupDone', '1'); localStorage.setItem('hesabKetabArchive_v5_tourDone','1'); localStorage.setItem('hesabKetabArchive_v5_cardSwipeHintDone','1');
+    localStorage.setItem('qeroArchive_v5_bankSetupDone', '1'); localStorage.setItem('qeroArchive_v5_tourDone','1'); localStorage.setItem('qeroArchive_v5_cardSwipeHintDone','1');
     const files = {}; window.__files = files; window.__log = [];
     // 12 old daily + 7 safety
-    for (let i = 1; i <= 12; i++) { const d = String(i).padStart(2,'0'); files['hesab-auto-1405-06-' + d + '.json'] = { data: 'x', modified: 1750000000 + i * 86400 * 3 }; }
-    for (let i = 1; i <= 7; i++) files['hesab-safety-1405-06-0' + i + '-120000-reset-all.json'] = { data: 'x', modified: 1750000000 + i };
+    for (let i = 1; i <= 12; i++) { const d = String(i).padStart(2,'0'); files['qero-auto-1405-06-' + d + '.json'] = { data: 'x', modified: 1750000000 + i * 86400 * 3 }; }
+    for (let i = 1; i <= 7; i++) files['qero-safety-1405-06-0' + i + '-120000-reset-all.json'] = { data: 'x', modified: 1750000000 + i };
     window.Capacitor = { isNativePlatform: () => true, Plugins: { NativeFileExport: {
       saveAutoBackup: async (o) => { window.__log.push('save:' + o.filename); files[o.filename] = { data: o.data, modified: Math.floor(Date.now()/1000) }; return { ok: true, verified: true }; },
       listAutoBackups: async () => ({ files: Object.keys(files).map(n => ({ name: n, size: 1, modified: files[n].modified })) }),
@@ -39,7 +39,7 @@ const { chromium } = require('playwright');
     document.getElementById('confirmYes').click();
     const before = JSON.stringify(periodData).includes('نان');
     await new Promise(r => setTimeout(r, 800));
-    const name = window.__log.find(x => x.startsWith('save:hesab-safety'));
+    const name = window.__log.find(x => x.startsWith('save:qero-safety'));
     const f = name && window.__files[name.slice(5)];
     const backed = f ? decodeURIComponent(escape(atob(f.data))).includes('نان') : false;
     return { saveLogged: !!name, tagOk: !!(name && name.endsWith('-reset-month.json')), backupHadData: backed, dataStillThereRightAfterClick: before, clearedAfter: !JSON.stringify(periodData).includes('نان') };

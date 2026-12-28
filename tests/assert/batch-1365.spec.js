@@ -4,7 +4,7 @@
 const { chromium } = require('playwright');
 const INDEX = require('../lib/index-url');
 
-const P = 'hesabKetabArchive_v5';
+const P = 'qeroArchive_v5';
 let failed = 0, passed = 0;
 function ok(cond, msg) { if (cond) { passed++; console.log('  ✓ ' + msg); } else { failed++; console.log('  ✗ ' + msg); } }
 const allErrors = [];
@@ -45,7 +45,7 @@ const allErrors = [];
     const seg = !!document.querySelector('#hkSetupOv .hk-setup-seg');
     document.querySelector('#hkSetupOv .hk-bulk-ok').click(); await w(500);
     const det = hkSetupDetect(window.__inbox).map(fo => ({ bank: fo.bank, acc4: fo.acc4, bal: fo.bal }));
-    return { hint, seg, setup: !!document.getElementById('hkSetupOv'), bulk: !!document.getElementById('smsBulkOv'), notRead: !!document.querySelector('#smsBulkOv #hkBulkList .hk-bulk-hint'), done: localStorage.getItem('hesabKetabArchive_v5_bankSetupDone'), det };
+    return { hint, seg, setup: !!document.getElementById('hkSetupOv'), bulk: !!document.getElementById('smsBulkOv'), notRead: !!document.querySelector('#smsBulkOv #hkBulkList .hk-bulk-hint'), done: localStorage.getItem('qeroArchive_v5_bankSetupDone'), det };
   });
   ok(/تا «پیدا کن» را نزنید چیزی ساخته نمی‌شود/.test(s2.hint) && !s2.seg, 'متن «…«پیدا کن» را نزنید…»؛ تب «از امروز» نیست');
   ok(!s2.setup && s2.bulk && s2.notRead && s2.done === '1', '«پیدا کن» ← همان ثبت گروهی (بازه را خود کاربر انتخاب می‌کند)؛ راه‌اندازی دیگر تکرار نمی‌شود');
@@ -54,7 +54,7 @@ const allErrors = [];
 
   /* بدون اجازه/پلاگین: مسیر دستی، و «بعداً» */
   const ctxM = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
-  await ctxM.addInitScript(() => { try { localStorage.setItem('hk_perm_disc_v1', '1'); } catch (e) {} ['tourDone', 'cardSwipeHintDone', 'recCleanupAsked'].forEach(k => localStorage.setItem('hesabKetabArchive_v5_' + k, '1')); });
+  await ctxM.addInitScript(() => { try { localStorage.setItem('hk_perm_disc_v1', '1'); } catch (e) {} ['tourDone', 'cardSwipeHintDone', 'recCleanupAsked'].forEach(k => localStorage.setItem('qeroArchive_v5_' + k, '1')); });
   const pm = await ctxM.newPage(); pm.on('pageerror', e => allErrors.push(e.message));
   await pm.goto(INDEX); await pm.waitForTimeout(1800);
   const m1 = await pm.evaluate(async () => {
@@ -79,7 +79,7 @@ const allErrors = [];
 
   console.log('• ردیف اختلاف، باکس حساب جدید، نشانگر، دکمهٔ «+»');
   const ctx2 = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, timezoneId: 'Asia/Tehran' });
-  await ctx2.addInitScript(() => { ['tourDone', 'bankSetupDone', 'cardSwipeHintDone', 'recCleanupAsked'].forEach(k => localStorage.setItem('hesabKetabArchive_v5_' + k, '1')); });
+  await ctx2.addInitScript(() => { ['tourDone', 'bankSetupDone', 'cardSwipeHintDone', 'recCleanupAsked'].forEach(k => localStorage.setItem('qeroArchive_v5_' + k, '1')); });
   const q = await ctx2.newPage(); q.on('pageerror', e => allErrors.push(e.message));
   await q.clock.setFixedTime(new Date('2026-10-29T09:10:00Z'));
   await q.goto(INDEX); await q.waitForTimeout(1800);

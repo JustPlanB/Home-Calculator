@@ -4,7 +4,7 @@
 const { chromium } = require('playwright');
 const INDEX = require('../lib/index-url');
 
-const P = 'hesabKetabArchive_v5';
+const P = 'qeroArchive_v5';
 const BASE_LS = { 'hk_perm_disc_v1': '1', [P + '_tourDone']: '1', [P + '_bankSetupDone']: '1', [P + '_cardSwipeHintDone']: '1' };
 const ACC = 'حساب نمونه';
 
@@ -64,14 +64,14 @@ function accState(ACC) {
   persistCurrent();
   const countRows = arch => { let n = 0; Object.keys(arch || {}).forEach(k => ['income', 'expense'].forEach(tab => (((arch[k] || {})[tab] || {}).sections || []).forEach(s => (s.rows || []).forEach(r => { if (r && r.account === ACC) n++; })))); return n; };
   const openings = arch => { const o = {}; Object.keys(arch || {}).forEach(k => { const v = ((arch[k] || {}).accountOpeningInstant || {})[ACC]; if (v != null) o[k] = v; }); return o; };
-  const stored = JSON.parse(localStorage.getItem('hesabKetabArchive_v5_fam_' + (familyCode || 'local')) || '{}');
-  const storedAcc = JSON.parse(localStorage.getItem('hesabKetabArchive_v5_bankAccounts') || '[]');
-  const storedTrash = JSON.parse(localStorage.getItem('hesabKetabArchive_v5_trash') || '[]');
+  const stored = JSON.parse(localStorage.getItem('qeroArchive_v5_fam_' + (familyCode || 'local')) || '{}');
+  const storedAcc = JSON.parse(localStorage.getItem('qeroArchive_v5_bankAccounts') || '[]');
+  const storedTrash = JSON.parse(localStorage.getItem('qeroArchive_v5_trash') || '[]');
   const bankTrash = storedTrash.filter(t => t && t.type === 'bank_account');
   return {
     memAcc: selectedAccountLabels().indexOf(ACC) >= 0, memRows: countRows(archive), memOpen: openings(archive), memSms: smsAccountBankMap[ACC] === ACC,
     stAcc: storedAcc.some(a => a && a.label === ACC), stRows: countRows(stored.archive), stOpen: openings(stored.archive),
-    stSms: (JSON.parse(localStorage.getItem('hesabKetabArchive_v5_smsAccountBankMap') || '{}'))[ACC] === ACC,
+    stSms: (JSON.parse(localStorage.getItem('qeroArchive_v5_smsAccountBankMap') || '{}'))[ACC] === ACC,
     memTrash: (trashItems || []).filter(t => t && t.type === 'bank_account').length,
     stTrash: bankTrash.length, trashPack: bankTrash[0] ? { openings: bankTrash[0].data.openings, rows: (bankTrash[0].data.rows || []).length, acc: bankTrash[0].data.account && bankTrash[0].data.account.label } : null
   };
@@ -96,7 +96,7 @@ async function uiDeleteAccount(page, ACC) {
   const S = await fresh(b);
   await S.page.evaluate(seed, ACC);
   const s1 = await S.page.evaluate(() => {
-    const famKey = 'hesabKetabArchive_v5_fam_' + (familyCode || 'local');
+    const famKey = 'qeroArchive_v5_fam_' + (familyCode || 'local');
     const before = __lsSnap(); window.__toasts = []; window.__warns = []; if (typeof _hkPersist !== 'undefined') _hkPersist.lastToastAt = 0;
     __failOn(famKey, null, 'quota');
     periodData.income.sections[0].rows.unshift(Object.assign(emptyRow('income'), { day: '9', desc: 'MEM_ONLY_SECRET', amount: 123456789, status: 'paid' }));
@@ -105,7 +105,7 @@ async function uiDeleteAccount(page, ACC) {
     __failOff();
     const after = __lsSnap();
     /* ۱.۳.۶۳: تنها کلید تازهٔ مجاز، علامت «نسخهٔ دوم (IndexedDB) جلوتر است» برای بازگشت در بالا آمدن بعدی */
-    const flagKey = 'hesabKetabArchive_v5_mirrorAhead', flagSet = after[flagKey] === '1'; delete after[flagKey];
+    const flagKey = 'qeroArchive_v5_mirrorAhead', flagSet = after[flagKey] === '1'; delete after[flagKey];
     return { r, toasts: window.__toasts.slice(), warns: window.__warns.slice(), unchanged: __lsSame(before, after), flagSet,
       inMemory: JSON.stringify(archive).indexOf('MEM_ONLY_SECRET') >= 0 };
   });
@@ -117,7 +117,7 @@ async function uiDeleteAccount(page, ACC) {
   ok(s1.warns.length >= 1 && s1.warns.every(w => w.indexOf('MEM_ONLY_SECRET') < 0 && w.indexOf('123456789') < 0), 'در کنسول فقط نام کلید و نوع خطا؛ هیچ دادهٔ مالی');
   const s2 = await S.page.evaluate(() => {
     window.__toasts = []; if (typeof _hkPersist !== 'undefined') _hkPersist.lastToastAt = 0;
-    __failOn('hesabKetabArchive_v5_recurring', null, 'error');
+    __failOn('qeroArchive_v5_recurring', null, 'error');
     const a = saveRecurring(), t = saveTrash(), c = saveBankAccountsSelection();
     __failOff();
     return { a, t, c, toasts: window.__toasts.slice() };
@@ -126,7 +126,7 @@ async function uiDeleteAccount(page, ACC) {
   ok(s2.toasts.length === 1 && /ذخیرهٔ اطلاعات ناموفق بود/.test(s2.toasts[0]), 'خطای عمومی: پیام عمومی (نه پیام پر بودن حافظه)');
   const s3 = await S.page.evaluate(() => new Promise(res => {
     window.__toasts = []; if (typeof _hkPersist !== 'undefined') _hkPersist.lastToastAt = 0;
-    __failOn(k => k.indexOf('hesabKetabArchive_v5') === 0 && k.indexOf('_fam_') > 0, null, 'quota');
+    __failOn(k => k.indexOf('qeroArchive_v5') === 0 && k.indexOf('_fam_') > 0, null, 'quota');
     scheduleSave();
     setTimeout(() => { __failOff(); res(window.__toasts.slice()); }, 900);
   }));
@@ -140,7 +140,7 @@ async function uiDeleteAccount(page, ACC) {
   const D1 = await fresh(b);
   await D1.page.evaluate(seed, ACC);
   const d1Before = await D1.page.evaluate(accState, ACC);
-  await D1.page.evaluate(() => { window.__toasts = []; if (typeof _hkPersist !== 'undefined') _hkPersist.lastToastAt = 0; __failOn('hesabKetabArchive_v5_trash', null, 'quota'); });
+  await D1.page.evaluate(() => { window.__toasts = []; if (typeof _hkPersist !== 'undefined') _hkPersist.lastToastAt = 0; __failOn('qeroArchive_v5_trash', null, 'quota'); });
   await uiDeleteAccount(D1.page, ACC);
   const d1 = await D1.page.evaluate(ACC => { __failOff(); return { st: accState(ACC), toasts: window.__toasts.slice() }; }, ACC);
   ok(d1Before.memAcc && d1Before.memRows === 2 && Object.keys(d1Before.memOpen).length === 2, 'دادهٔ آزمایشی آماده است (حساب، ۲ ردیف، ۲ موجودی اول ماه)');
@@ -155,7 +155,7 @@ async function uiDeleteAccount(page, ACC) {
   const D2 = await fresh(b);
   await D2.page.evaluate(seed, ACC);
   const d2Before = await D2.page.evaluate(accState, ACC);
-  await D2.page.evaluate(() => { window.__toasts = []; if (typeof _hkPersist !== 'undefined') _hkPersist.lastToastAt = 0; __failOn('hesabKetabArchive_v5_fam_' + (familyCode || 'local'), 1, 'quota'); });
+  await D2.page.evaluate(() => { window.__toasts = []; if (typeof _hkPersist !== 'undefined') _hkPersist.lastToastAt = 0; __failOn('qeroArchive_v5_fam_' + (familyCode || 'local'), 1, 'quota'); });
   await uiDeleteAccount(D2.page, ACC);
   const d2 = await D2.page.evaluate(ACC => { __failOff(); return { st: accState(ACC), toasts: window.__toasts.slice() }; }, ACC);
   ok(d2.st.memAcc && d2.st.stAcc && d2.st.memRows === 2 && d2.st.stRows === 2, 'شکست آرشیو: حساب و ردیف‌ها در حافظه و دستگاه برگشتند');
@@ -167,7 +167,7 @@ async function uiDeleteAccount(page, ACC) {
   // (ج) ذخیرهٔ آرشیو مدام شکست بخورد → حساب روی صفحه می‌ماند و نسخهٔ قابل بازگردانی در سطل زباله هست
   const D3 = await fresh(b);
   await D3.page.evaluate(seed, ACC);
-  await D3.page.evaluate(() => { window.__toasts = []; if (typeof _hkPersist !== 'undefined') _hkPersist.lastToastAt = 0; __failOn('hesabKetabArchive_v5_fam_' + (familyCode || 'local'), null, 'quota'); });
+  await D3.page.evaluate(() => { window.__toasts = []; if (typeof _hkPersist !== 'undefined') _hkPersist.lastToastAt = 0; __failOn('qeroArchive_v5_fam_' + (familyCode || 'local'), null, 'quota'); });
   await uiDeleteAccount(D3.page, ACC);
   const d3 = await D3.page.evaluate(ACC => { __failOff(); return { st: accState(ACC), toasts: window.__toasts.slice() }; }, ACC);
   ok(d3.st.memAcc && d3.st.memRows === 2, 'شکست دائمی آرشیو: حساب و ردیف‌ها در حافظه برگشتند');
@@ -199,12 +199,12 @@ async function uiDeleteAccount(page, ACC) {
   ok(file && file.backupScope && file.backupScope.complete, 'فایل آزمایشی کامل است');
 
   const points = [
-    ['کلید غیرآرشیوی زودتر (حساب‌ها)', 'replace', k => k === 'hesabKetabArchive_v5_bankAccounts', 1],
-    ['کلید غیرآرشیوی (درآمد ثابت)', 'replace', k => k === 'hesabKetabArchive_v5_recurring', 1],
-    ['کلید آرشیو خانواده', 'replace', k => k.indexOf('hesabKetabArchive_v5_fam_') === 0, 1],
-    ['کلید اصلی آرشیو (آخرین نوشتن)', 'replace', k => k === 'hesabKetabArchive_v5', 1],
-    ['کارهای من', 'replace', k => k === 'hesabKetabArchive_v5_todos', 1],
-    ['حالت افزودن، سطل زباله', 'merge', k => k === 'hesabKetabArchive_v5_trash', 1]
+    ['کلید غیرآرشیوی زودتر (حساب‌ها)', 'replace', k => k === 'qeroArchive_v5_bankAccounts', 1],
+    ['کلید غیرآرشیوی (درآمد ثابت)', 'replace', k => k === 'qeroArchive_v5_recurring', 1],
+    ['کلید آرشیو خانواده', 'replace', k => k.indexOf('qeroArchive_v5_fam_') === 0, 1],
+    ['کلید اصلی آرشیو (آخرین نوشتن)', 'replace', k => k === 'qeroArchive_v5', 1],
+    ['کارهای من', 'replace', k => k === 'qeroArchive_v5_todos', 1],
+    ['حالت افزودن، سطل زباله', 'merge', k => k === 'qeroArchive_v5_trash', 1]
   ];
   for (const [name, mode, match, times] of points) {
     const R = await fresh(b);
@@ -232,7 +232,7 @@ async function uiDeleteAccount(page, ACC) {
   const rp = await RP.page.evaluate(f => {
     window.__toasts = []; if (typeof _hkPersist !== 'undefined') _hkPersist.lastToastAt = 0;
     let nAcc = 0;
-    __failOn(k => { if (k === 'hesabKetabArchive_v5_bankAccounts') return ++nAcc > 1; return k.indexOf('hesabKetabArchive_v5_fam_') === 0; }, null, 'quota');
+    __failOn(k => { if (k === 'qeroArchive_v5_bankAccounts') return ++nAcc > 1; return k.indexOf('qeroArchive_v5_fam_') === 0; }, null, 'quota');
     const ret = applyBackupData(f, 'replace');
     __failOff();
     return { ret, toasts: window.__toasts.slice() };
@@ -245,7 +245,7 @@ async function uiDeleteAccount(page, ACC) {
   const rs = await RS.page.evaluate(f => new Promise(res => {
     window.__toasts = [];
     openBackupRestoreChoice(f); document.getElementById('backupReplaceBtn').click();
-    setTimeout(() => res({ toasts: window.__toasts.slice(), acc: selectedAccountLabels().slice(), todos: localStorage.getItem('hesabKetabArchive_v5_todos') }), 1500);
+    setTimeout(() => res({ toasts: window.__toasts.slice(), acc: selectedAccountLabels().slice(), todos: localStorage.getItem('qeroArchive_v5_todos') }), 1500);
   }), file);
   ok(rs.toasts.some(t => /بازیابی با جایگزینی انجام شد/.test(t)) && rs.acc.indexOf('حساب فایل') >= 0 && /کار فایل/.test(rs.todos || ''), 'مسیر عادی: بازیابی کامل انجام شد و پیام موفقیت آمد');
   await RS.ctx.close();

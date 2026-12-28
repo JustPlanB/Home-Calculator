@@ -190,7 +190,7 @@
       'مرداد', 'شهریور', 'مهر', 'آبان',
       'آذر', 'دی', 'بهمن', 'اسفند'
     ];
-    const STORAGE_KEY = 'hesabKetabArchive_v5';
+    const STORAGE_KEY = 'qeroArchive_v5';
     const SHARE_MAX_MEMBERS = 0; /* 0 = بدون سقف */
     const OWNERSHIP_LOCK_MSG = 'اطلاعات، متعلق به کاربر دیگریست و قابل تغییر نمی‌باشد';
     const PLAN_LOCK_MSG = 'برای ویرایش از بخش اقساط اقدام کنید';

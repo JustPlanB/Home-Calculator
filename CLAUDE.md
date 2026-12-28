@@ -39,7 +39,7 @@
 - (۱.۳.۹۴) رنگ دسته‌های ساخت کاربر از ۸ رنگ ثابت `HK_USER_CAT_COLORS` (بیشترین تفاوت، بی قرمز) است و تکراری بودنش مجاز است.
 
 ## کد بومی اندروید
-- کلاس‌های جاوا در `android-src/*.java` هستند (فایل جاوای واقعی، بستهٔ `ir.hesabketab.app`)؛ `scripts/patch-android.js` فقط آن‌ها را در تنخواهٔ اندروید کپی می‌کند و بقیهٔ تنظیمات (manifest، layoutها، drawableها) را می‌سازد.
+- کلاس‌های جاوا در `android-src/*.java` هستند (فایل جاوای واقعی، بستهٔ `ir.qero.app`)؛ `scripts/patch-android.js` فقط آن‌ها را در تنخواهٔ اندروید کپی می‌کند و بقیهٔ تنظیمات (manifest، layoutها، drawableها) را می‌سازد.
 - تست‌هایی که متن کد بومی را بررسی می‌کنند از `tests/lib/android-src.js` می‌خوانند.
 - پیش از انتشار تغییری در ویجت/اعلان/پیامک/یادآور: `docs/android-device-checklist-fa.md`.
 

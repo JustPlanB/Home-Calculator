@@ -2,8 +2,8 @@ const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: 412, height: 915 } });
-  await ctx.addInitScript(() => { localStorage.setItem('hesabKetabArchive_v5_bankSetupDone', '1'); localStorage.setItem('hesabKetabArchive_v5_cardSwipeHintDone','1');localStorage.setItem('hesabKetabArchive_v5_tourDone','1');
-    localStorage.setItem('hesabKetabArchive_v5_todos', JSON.stringify({ 'نام کاربر': [{ t: 'قدیمی', done: false }] })); });
+  await ctx.addInitScript(() => { localStorage.setItem('qeroArchive_v5_bankSetupDone', '1'); localStorage.setItem('qeroArchive_v5_cardSwipeHintDone','1');localStorage.setItem('qeroArchive_v5_tourDone','1');
+    localStorage.setItem('qeroArchive_v5_todos', JSON.stringify({ 'نام کاربر': [{ t: 'قدیمی', done: false }] })); });
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto(require('../lib/index-url')); await p.waitForTimeout(2500);
   const keys = () => p.evaluate(() => document.querySelector('.sp-panel')._spPages.map(x => x.key));
@@ -27,7 +27,7 @@ const { chromium } = require('playwright');
   await tapPage('^' + firstNew + '$');
   out.editRows = await p.evaluate(() => [...document.querySelectorAll('.todo-text')].map(x => x.textContent));
   await p.fill('.todo-input', 'کار الف ۲'); await p.click('.todo-save'); await p.waitForTimeout(500);
-  out.afterEdit = await p.evaluate(() => JSON.parse(localStorage.getItem('hesabKetabArchive_v5_todos')));
+  out.afterEdit = await p.evaluate(() => JSON.parse(localStorage.getItem('qeroArchive_v5_todos')));
   // next month → no lists
   await p.evaluate(() => { const hm = document.getElementById('monthSelect'); let nm = currentMonth + 1, ny = currentYear; if (nm > 12) { nm = 1; ny++; } hm.value = String(nm); document.getElementById('yearSelect').value = String(ny); onPeriodChange(); });
   await p.waitForTimeout(600);

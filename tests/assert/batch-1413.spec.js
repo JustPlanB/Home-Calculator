@@ -1,7 +1,7 @@
 // ۱.۴.۱۴ — دکمهٔ شیرِ باکس‌ها = همان خروجی PDF منوی گزارش‌ها (برای همان مورد، کل بازه)؛ جدول رابطهٔ قرض وسط صفحه
 const { chromium } = require('playwright');
 const INDEX = require('../lib/index-url');
-const P = 'hesabKetabArchive_v5';
+const P = 'qeroArchive_v5';
 const BASE_LS = { 'hk_perm_disc_v1': '1', [P + '_tourDone']: '1', [P + '_bankSetupDone']: '1', [P + '_cardSwipeHintDone']: '1', [P + '_recCleanupAsked']: '1' };
 let failed = 0, passed = 0;
 function ok(c, m) { if (c) { passed++; console.log('  ✓ ' + m); } else { failed++; console.log('  ✗ ' + m); } }

@@ -1,4 +1,4 @@
-package ir.hesabketab.app;
+package ir.qero.app;
 
 import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
@@ -23,7 +23,7 @@ public class HkWidgetProvider extends AppWidgetProvider {
   }
   @Override public void onDeleted(Context ctx, int[] ids){ HkWidgetDraw.forget(ctx, ids); }
   /* نیمه‌شب: تاریخ و «خرج امروز» همهٔ ویجت‌ها بدون باز شدن نرم‌افزار به‌روز شوند */
-  static final String ACTION_EYE="ir.hesabketab.app.WIDGET_EYE";
+  static final String ACTION_EYE="ir.qero.app.WIDGET_EYE";
   @Override public void onReceive(Context ctx, Intent intent){
     if(intent!=null && HkWidgetDraw.ACTION_MIDNIGHT.equals(intent.getAction())){ refreshAll(ctx); return; }
     /* ۱.۳.۶۹: دکمهٔ چشم: مبالغ همهٔ ویجت‌ها همان لحظه پنهان/نمایان */

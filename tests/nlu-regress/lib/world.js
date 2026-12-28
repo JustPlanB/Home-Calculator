@@ -5,7 +5,7 @@ const path = require('path');
 const { chromium } = require('playwright');
 const FX = require('./fixture.js');
 const ROOT = path.join(__dirname, '..', '..', '..');
-const P = 'hesabKetabArchive_v5';
+const P = 'qeroArchive_v5';
 const LS = { [P + '_tourDone']: '1', [P + '_bankSetupDone']: '1', [P + '_cardSwipeHintDone']: '1', [P + '_recCleanupAsked']: '1', [P + '_ledMig1356']: '1', [P + '_catCustom']: JSON.stringify(FX.CUSTOM_CATS) };
 
 async function open(indexPath) {

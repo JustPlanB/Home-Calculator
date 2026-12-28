@@ -1,4 +1,4 @@
-package ir.hesabketab.app;
+package ir.qero.app;
 
 import android.appwidget.AppWidgetManager;
 import android.content.Context;
@@ -21,7 +21,7 @@ final class HkWidgetDraw {
   static final class Data { String month, balance, today, accounts; boolean neg, locked, light, none, hidden, mask; int alpha=100; int pct=-1; }
 
   static final String[] MONTHS_FA={"فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند"};
-  static final String ACTION_MIDNIGHT="ir.hesabketab.app.WIDGET_MIDNIGHT";
+  static final String ACTION_MIDNIGHT="ir.qero.app.WIDGET_MIDNIGHT";
   static String faDigits(int n){
     String s=String.valueOf(n); StringBuilder b=new StringBuilder();
     for(int i=0;i<s.length();i++){ char ch=s.charAt(i); b.append(ch>='0'&&ch<='9' ? (char)(0x06F0+(ch-'0')) : ch); }
@@ -61,7 +61,7 @@ final class HkWidgetDraw {
     return (v<0?"-":"")+b.toString();
   }
   static long smsAmount(String t){
-    String[] kws={"مبلغ","واریز","برداشت","خرید","انتقال","پرداخت","بستانکار","بدهکار","دریافت","برگشت"};
+    String[] kws={"مبلغ","واریز","برداشت","خرید","انتقال","پرداخت","بستانکار","بدهکار","دریافت","برگشت","حواله"}; /* ۱.۴.۶۷: «حواله پل:200,000,000+» (بانک ملی) */
     for(String kw:kws){
       int i=t.indexOf(kw);
       while(i>=0){
@@ -82,7 +82,7 @@ final class HkWidgetDraw {
   static int smsSign(String t){
     int n=t.length();
     /* علامت چسبیده به مبلغِ برچسب‌دار: «انتقال:2,000,000+» یا «برداشت:-500,000» */
-    String[] labels={"واریز","برداشت","انتقال","مبلغ","خرید","پرداخت"};
+    String[] labels={"واریز","برداشت","انتقال","مبلغ","خرید","پرداخت","حواله"};
     for(String lb:labels){
       int i=t.indexOf(lb);
       while(i>=0){

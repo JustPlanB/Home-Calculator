@@ -1,4 +1,4 @@
-package ir.hesabketab.app;
+package ir.qero.app;
 
 import android.content.BroadcastReceiver;
 import android.content.Context;

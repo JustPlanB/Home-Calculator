@@ -1,4 +1,4 @@
-package ir.hesabketab.app;
+package ir.qero.app;
 
 import android.content.ContentResolver;
 import android.content.ContentValues;
@@ -65,12 +65,13 @@ public class NativeFileExportPlugin extends Plugin {
     String ext="";
     int dot=filename.lastIndexOf('.');
     if(dot>0){ base=filename.substring(0,dot); ext=filename.substring(dot); }
-    boolean isHesabBackup = base.startsWith("hesab-backup-");
-    String restAfterPrefix = isHesabBackup ? base.substring("hesab-backup-".length()) : null;
+    final String bkPre="qero-backup-";
+    boolean isQeroBackup = base.startsWith(bkPre);
+    String restAfterPrefix = isQeroBackup ? base.substring(bkPre.length()) : null;
     for(int n=0;n<10000;n++){
       String candidate;
       if(n==0) candidate = filename;
-      else if(isHesabBackup) candidate = "hesab-backup-" + n + "-" + restAfterPrefix + ext;
+      else if(isQeroBackup) candidate = bkPre + n + "-" + restAfterPrefix + ext;
       else candidate = base + "-" + n + ext;
       android.database.Cursor c=null;
       try{
@@ -145,10 +146,11 @@ public class NativeFileExportPlugin extends Plugin {
     }catch(Exception e){ call.reject("save_download_failed",e); }
   }
 
-  /* ===== پشتیبان خودکار: پوشهٔ Downloads/HesabKetab (اندروید ۱۰ به بالا؛ بعد از حذف نرم‌افزار هم می‌ماند) ===== */
-  private static final String AUTO_DIR="HesabKetab";
+  /* ===== پشتیبان خودکار: پوشهٔ Downloads/Qero (اندروید ۱۰ به بالا؛ بعد از حذف نرم‌افزار هم می‌ماند) =====
+     (بعد از تغییر نام، پشتیبان‌های نرم‌افزار قبلی با شناسهٔ دیگر از این پوشه دیده نمی‌شوند؛ با «بازیابی از فایل» انتخاب می‌شوند) */
+  private static final String AUTO_DIR="Qero";
   private String autoRel(){ return Environment.DIRECTORY_DOWNLOADS+"/"+AUTO_DIR+"/"; }
-  private boolean autoSafeName(String n){ return n!=null && n.matches("hesab-(auto|safety|latest)-[0-9A-Za-z._-]{1,80}[.]json"); }
+  private boolean autoSafeName(String n){ return n!=null && n.matches("qero-(auto|safety|latest)-[0-9A-Za-z._-]{1,80}[.]json"); }
   /* حافظهٔ داخلی خود نرم‌افزار (در فایل‌منیجر دیده نمی‌شود): پشتیبان‌های روزانه و ایمنی؛ در Downloads فقط «آخرین پشتیبان» */
   private boolean isInternal(PluginCall c){ return "internal".equals(c.getString("store","")); }
   private File internalDir(){ File d=new File(getContext().getFilesDir(),"backups"); if(!d.exists()) d.mkdirs(); return d; }
@@ -246,7 +248,7 @@ public class NativeFileExportPlugin extends Plugin {
       return bo.toByteArray();
     }
   }
-  /** شناسهٔ یک پشتیبان خودکار تمام‌شده (نه pending) با همین نام در پوشهٔ HesabKetab، یا null */
+  /** شناسهٔ یک پشتیبان خودکار تمام‌شده (نه pending) با همین نام در پوشهٔ Qero (یا پوشهٔ قدیمی)، یا null */
   private Long findCompletedAuto(ContentResolver cr, String name){
     android.database.Cursor c=null;
     try{
@@ -266,7 +268,7 @@ public class NativeFileExportPlugin extends Plugin {
     finally{ if(c!=null) c.close(); }
     return null;
   }
-  /** خواندن یک پشتیبان خودکار تمام‌شده (فقط پوشهٔ HesabKetab و فقط نام‌های مجاز) — برای تأیید پیش از پاک‌سازی */
+  /** خواندن یک پشتیبان خودکار تمام‌شده (فقط پوشهٔ Qero/قدیمی و فقط نام‌های مجاز) — برای تأیید پیش از پاک‌سازی */
   @com.getcapacitor.PluginMethod public void readAutoBackup(PluginCall call){
     if(isInternal(call)){
       try{
@@ -390,7 +392,7 @@ public class NativeFileExportPlugin extends Plugin {
 
   @com.getcapacitor.PluginMethod public void exportHtmlToPdf(final PluginCall call){
     final String html=call.getString("html","");
-    final String filename=call.getString("filename","hesab.pdf");
+    final String filename=call.getString("filename","qero.pdf");
     if(html==null||html.isEmpty()){ call.reject("empty_html"); return; }
 
     getActivity().runOnUiThread(new Runnable(){
@@ -496,7 +498,7 @@ public class NativeFileExportPlugin extends Plugin {
             new Handler(Looper.getMainLooper()).postDelayed(holder[0], 1400L);
           }
         });
-        web.loadDataWithBaseURL("https://hesabketab.local/",html,"text/html","UTF-8",null);
+        web.loadDataWithBaseURL("https://qero.local/",html,"text/html","UTF-8",null);
       }
     });
   }

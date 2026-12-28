@@ -1,7 +1,7 @@
 const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 412, height: 860 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
-  await ctx.addInitScript(() => { localStorage.setItem('hesabKetabArchive_v5_tourDone','1'); localStorage.setItem('hesabKetabArchive_v5_bankSetupDone','1'); localStorage.setItem('hesabKetabArchive_v5_cardSwipeHintDone','1');
+  await ctx.addInitScript(() => { localStorage.setItem('qeroArchive_v5_tourDone','1'); localStorage.setItem('qeroArchive_v5_bankSetupDone','1'); localStorage.setItem('qeroArchive_v5_cardSwipeHintDone','1');
     window.Capacitor = { isNativePlatform: () => true, Plugins: { NativeFileExport: { saveAutoBackup: async () => ({}), listAutoBackups: async () => ({ files: [] }), deleteAutoBackup: async () => ({}) } } }; });
   const p = await ctx.newPage(); await p.goto(require('../lib/index-url')); await p.waitForTimeout(2500);
   await p.evaluate(() => askBackupParts()); await p.waitForTimeout(400);

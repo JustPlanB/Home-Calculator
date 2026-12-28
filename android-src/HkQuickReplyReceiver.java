@@ -1,4 +1,4 @@
-package ir.hesabketab.app;
+package ir.qero.app;
 
 import android.app.NotificationManager;
 import android.app.PendingIntent;
@@ -104,7 +104,7 @@ public class HkQuickReplyReceiver extends BroadcastReceiver {
         ss.setSpan(new StyleSpan(Typeface.BOLD),0,ss.length(),Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         line=ss;
       } else line="این تراکنش قبلاً ثبت یا رد شده";
-      NotificationCompat.Builder b=new NotificationCompat.Builder(c,BankSmsReceiver.CHANNEL).setSmallIcon(android.R.drawable.ic_dialog_info)
+      NotificationCompat.Builder b=new NotificationCompat.Builder(c,BankSmsReceiver.CHANNEL).setSmallIcon(R.drawable.ic_stat_qero)
         .setContentTitle(found?(desc.isEmpty()?"بدون شرح":"بابت: "+desc):"Qero")
         .setContentText(line)
         .setOnlyAlertOnce(true).setAutoCancel(true).setPriority(NotificationCompat.PRIORITY_LOW);

@@ -8,7 +8,7 @@
 const { chromium } = require('playwright');
 const INDEX = require('../lib/index-url');
 
-const P = 'hesabKetabArchive_v5';
+const P = 'qeroArchive_v5';
 const KNOWN_GAPS = [];
 const BASE_LS = { 'hk_perm_disc_v1': '1', [P + '_tourDone']: '1', [P + '_bankSetupDone']: '1', [P + '_cardSwipeHintDone']: '1' };
 
@@ -42,7 +42,7 @@ function populate(P) {
   recurringIncomes.push({ id: 'rc_rt', name: mark(P + '_recurring'), amount: 3000000, day: '1', sectionTitle: t, updatedAt: Date.now() }); saveRecurring();
   selectedBankAccounts.push({ id: 'ba_rt', bank: 'بانک ملت', label: mark(P + '_bankAccounts'), openingBalance: 1000 }); normalizeSelectedBanks(); saveBankAccountsSelection();
   const sv = loadSavings(); sv.items.push({ id: 'sv_rt', asset: 'other', label: mark(P + '_savings'), qty: 2, cost: 100 }); saveSavings();
-  const subj = loadFinancialSubjects(); subj.push({ id: 'pj_rt', name: mark('hesabKetabFinancialSubjects'), highlightColor: 'purple' }); saveFinancialSubjects();
+  const subj = loadFinancialSubjects(); subj.push({ id: 'pj_rt', name: mark('qeroFinancialSubjects'), highlightColor: 'purple' }); saveFinancialSubjects();
   userReminders.push({ id: 'ur_rt', title: mark(P + '_userReminders'), y: 1405, m: 12, d: 1 }); saveUserReminders();
   smsAccountBankMap['L4:' + mark(P + '_smsAccountBankMap')] = 'ملت'; saveSmsAccountBankMap();
   try { HKCategorizer.addCustom(mark(P + '_catCustom')); } catch (e) { M._catErr = String(e); }
@@ -113,7 +113,7 @@ function snapshot() {
   console.log('• سازگاری با قالب‌های قدیمی بکاپ');
   const OLD = {
     'فقط آرشیو (قدیمی‌ترین قالب)': () => ({ archive: { '1401-2': { income: { sections: [{ id: 's1', title: 'نام کاربر', rows: [{ day: '2', desc: 'OLD_ARCHIVE_ONLY', amount: 120000, status: 'paid' }] }], nextId: 2 }, expense: { sections: [], nextId: 1 } } } }),
-    'نسخهٔ ۱ بدون فیلدهای جدید': () => ({ version: 1, app: 'hesab-ketab', archive: { '1402-5': { income: { sections: [{ id: 's1', title: 'نام کاربر', rows: [{ day: '7', desc: 'OLD_V1', amount: 330000, status: 'paid' }] }], nextId: 2 }, expense: { sections: [], nextId: 1 } } }, plans: [], recurringIncomes: [] })
+    'نسخهٔ ۱ بدون فیلدهای جدید': () => ({ version: 1, app: 'qero', archive: { '1402-5': { income: { sections: [{ id: 's1', title: 'نام کاربر', rows: [{ day: '7', desc: 'OLD_V1', amount: 330000, status: 'paid' }] }], nextId: 2 }, expense: { sections: [], nextId: 1 } } }, plans: [], recurringIncomes: [] })
   };
   for (const name of Object.keys(OLD)) {
     const C = await fresh(b);
@@ -125,7 +125,7 @@ function snapshot() {
   // بکاپ رمزدار قالب فعلی (AES-GCM) — با رمز درست، و رمز اشتباه رد شود
   const E = await fresh(b);
   const enc = await E.page.evaluate(async () => {
-    const d = { version: 1, app: 'hesab-ketab', archive: { '1403-3': { income: { sections: [{ id: 's1', title: 'نام کاربر', rows: [{ day: '1', desc: 'OLD_ENC', amount: 50000, status: 'paid' }] }], nextId: 2 }, expense: { sections: [], nextId: 1 } } } };
+    const d = { version: 1, app: 'qero', archive: { '1403-3': { income: { sections: [{ id: 's1', title: 'نام کاربر', rows: [{ day: '1', desc: 'OLD_ENC', amount: 50000, status: 'paid' }] }], nextId: 2 }, expense: { sections: [], nextId: 1 } } } };
     const e = await hkEncryptBackup(JSON.stringify(d), 'synthetic-pass');
     const plain = await hkDecryptBackup(e, 'synthetic-pass');
     applyBackupData(hkSafeJsonParse(plain), 'replace');

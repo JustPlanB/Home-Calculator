@@ -17,7 +17,7 @@ jobs:
       signed: ${{ steps.keystore.outputs.signed }}
     env:
       HK_STORE: "1"
-      HK_APP_ID: ir.hesabketab.market
+      HK_APP_ID: ir.qero.market
       HK_APP_NAME: Qero
       HK_VERSION_CODE: ${{ github.run_number }}
       HK_KEYSTORE_BASE64: ${{ secrets.HK_BAZAAR_KEYSTORE_BASE64 }}
@@ -92,8 +92,8 @@ jobs:
           set -e
           APK=$(find "$RUNNER_TEMP/rel" -name app-release.apk | head -1)
           AAB=$(find "$RUNNER_TEMP/rel" -name app-release.aab | head -1)
-          cp "$APK" "$RUNNER_TEMP/hesab-ketab-bazaar.apk"; cp "$AAB" "$RUNNER_TEMP/hesab-ketab-bazaar.aab"
+          cp "$APK" "$RUNNER_TEMP/qero-bazaar.apk"; cp "$AAB" "$RUNNER_TEMP/qero-bazaar.aab"
           TAG="bazaar-test-b${RUN}"
-          gh release create "$TAG" "$RUNNER_TEMP/hesab-ketab-bazaar.apk" "$RUNNER_TEMP/hesab-ketab-bazaar.aab" \
+          gh release create "$TAG" "$RUNNER_TEMP/qero-bazaar.apk" "$RUNNER_TEMP/qero-bazaar.aab" \
             --repo "$REPO" --target "$GITHUB_SHA" --prerelease --title "نسخهٔ آزمایشی بازار (بیلد ${RUN})" \
-            --notes "نسخهٔ آزمایشی بازار؛ شناسهٔ بسته ir.hesabketab.market، بروزرسانی فقط لینک بازار. برای آزمایش روی گوشی."
+            --notes "نسخهٔ آزمایشی بازار؛ شناسهٔ بسته ir.qero.market، بروزرسانی فقط لینک بازار. برای آزمایش روی گوشی."
