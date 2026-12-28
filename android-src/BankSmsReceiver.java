@@ -247,6 +247,31 @@ public class BankSmsReceiver extends BroadcastReceiver {
   }
 
   /* ۱.۳.۹۶: دکمه‌های دستهٔ اعلان در یک تابع تا بعد از نوشتن شرح هم (اعلان «دسته را بزنید») همان دکمه‌ها بیایند */
+  /** ۱.۴.۷۱: مبلغ تراکنش با رنگ نوع آن (واریز سبز، برداشت نارنجی؛ در تم روشن گوشی رنگ تیره‌ترِ همان‌ها تا روی زمینهٔ سفید خوانا باشد).
+      سامسونگ رنگ عنوان اعلان را نشان نمی‌دهد، ولی رنگ متن چیدمان اختصاصی را نشان می‌دهد. */
+  static void applyAmount(Context c,RemoteViews rv,String text){
+    try{
+      int sgA=txSign(text); long amA=HkWidgetDraw.smsAmount(normFa(text));
+      if(sgA!=0 && amA>0){
+        boolean night=(c.getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK)==android.content.res.Configuration.UI_MODE_NIGHT_YES;
+        int colA=sgA>0?(night?0xFFCCFF00:0xFF17834A):(night?0xFFFF6B4A:0xFFE8590C);
+        rv.setTextViewText(R.id.hk_tx_amt,HkWidgetDraw.fmtFa(amA));
+        rv.setTextColor(R.id.hk_tx_amt,colA);
+        rv.setViewVisibility(R.id.hk_tx_amt,android.view.View.VISIBLE);
+      }
+    }catch(Throwable ignored){}
+  }
+  /** اعلان تراکنش بی‌دکمهٔ دسته: چیدمان اختصاصی فقط با مبلغ رنگی و متن پیامک (ردیف دسته‌ها پنهان) */
+  static void addAmountView(Context c,NotificationCompat.Builder b,String text){
+    try{
+      if(txSign(text)==0 || HkWidgetDraw.smsAmount(normFa(text))<=0) return;
+      RemoteViews rv=new RemoteViews(c.getPackageName(),R.layout.hk_tx);
+      rv.setTextViewText(R.id.hk_tx_text,text);
+      rv.setViewVisibility(R.id.hk_tx_chips,android.view.View.GONE);
+      applyAmount(c,rv,text);
+      b.setStyle(new NotificationCompat.DecoratedCustomViewStyle()).setCustomBigContentView(rv);
+    }catch(Throwable ignored){}
+  }
   static void addCatButtons(Context c,NotificationCompat.Builder b,int nid,String text,boolean inc,boolean clean){
     try{
       SharedPreferences sp=c.getSharedPreferences(PREFS,Context.MODE_PRIVATE);
@@ -254,18 +279,7 @@ public class BankSmsReceiver extends BroadcastReceiver {
       if(cats.length()>0){
         RemoteViews rv=new RemoteViews(c.getPackageName(),R.layout.hk_tx);
         rv.setTextViewText(R.id.hk_tx_text,text);
-        /* ۱.۴.۷۱: مبلغ تراکنش با رنگ نوع آن (واریز سبز، برداشت نارنجی؛ در تم روشن گوشی رنگ تیره‌ترِ همان‌ها تا روی زمینهٔ سفید خوانا باشد)؛
-           سامسونگ رنگ عنوان اعلان را نشان نمی‌دهد، ولی رنگ متن چیدمان اختصاصی را نشان می‌دهد */
-        try{
-          int sgA=txSign(text); long amA=HkWidgetDraw.smsAmount(normFa(text));
-          if(sgA!=0 && amA>0){
-            boolean night=(c.getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK)==android.content.res.Configuration.UI_MODE_NIGHT_YES;
-            int colA=sgA>0?(night?0xFFCCFF00:0xFF17834A):(night?0xFFFF6B4A:0xFFE8590C);
-            rv.setTextViewText(R.id.hk_tx_amt,HkWidgetDraw.fmtFa(amA));
-            rv.setTextColor(R.id.hk_tx_amt,colA);
-            rv.setViewVisibility(R.id.hk_tx_amt,android.view.View.VISIBLE);
-          }
-        }catch(Throwable ignored){}
+        applyAmount(c,rv,text);
         int[] ids={R.id.hk_c0,R.id.hk_c1,R.id.hk_c2,R.id.hk_c3};
         /* ۱.۳.۵۳: دکمهٔ پنجم «بیشتر…» → باکس ثبت در نرم‌افزار با فهرست کامل دسته‌ها */
         try{
@@ -365,6 +379,7 @@ public class BankSmsReceiver extends BroadcastReceiver {
         b.setContentTitle(st).setColor(col);
       }catch(Throwable ignored){}
     }
+    if(!personal) addAmountView(c,b,text);
     /* ۱.۳.۴۳: «ثبت سریع» از خود اعلان (پاسخ مستقیم): با زدنش فیلد «بابت چی بود؟» پایین می‌آید و با ارسال ثبت می‌شود */
     try{
       /* ۱.۳.۵۰: ثبت سریع از راه HkCatActivity: نرم‌افزار بالا می‌آید و ثبت می‌کند؛ اگر مغایرت/حساب ناموجود بود همان‌جا می‌ماند تا کاربر تکمیل کند */

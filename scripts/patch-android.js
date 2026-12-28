@@ -316,6 +316,7 @@ fs.writeFileSync(path.join(resDir,'layout','hk_tx.xml'),
         android:maxLines="6"
         android:ellipsize="end"/>
     <LinearLayout
+        android:id="@+id/hk_tx_chips"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"

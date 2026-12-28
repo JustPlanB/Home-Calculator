@@ -18,5 +18,6 @@ let pass = 0, fail = 0; const ok = (c, m) => { if (c) { pass++; console.log('  �
   ok(/class HkWidgetPreview/.test(src) && /setWidgetPreview/.test(src) && /SDK_INT<35/.test(src) && /HkWidgetPreview\.push\(ctx\)/.test(src), 'پیش‌نمایش زندهٔ ویجت‌ها (اندروید ۱۵+) با داده‌های واقعی؛ پایین‌تر همان عکس');
   ok(/static RemoteViews build\(Context ctx, AppWidgetManager mgr, int id\)/.test(src), 'ساخت ویجت جدا از نشاندن آن');
   ok(/HkWidgetPreview\.java'\),hkWidgetPreview\)/.test(src), 'کلاس پیش‌نمایش در پروژهٔ اندروید نوشته می‌شود');
+  ok(/static void addAmountView\(/.test(src) && /if\(!personal\) addAmountView\(c,b,text\)/.test(src) && /hk_tx_chips/.test(src), 'اعلان تراکنش بی‌دکمهٔ دسته هم مبلغ رنگی دارد');
   console.log(pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);
 })();
