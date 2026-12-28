@@ -200,6 +200,10 @@ public class BankSmsReceiver extends BroadcastReceiver {
     if(!hasBal0 && (t.contains("یادآوری") || t.contains("سررسید") || t.contains("اطلاعیه") || t.contains("مهلت")
         || t.contains("http") || t.contains("www.") || t.contains("لغو") || t.contains("جشنواره") || t.contains("قرعه")
         || t.contains("تخفیف") || t.contains("جایزه") || t.contains("نصب") || t.contains("ثبت نام"))) return false;
+    /* ۱.۴.۷۱: اخطار/صورتحساب بدون خط مانده (مثل «مبلغ صورتحساب … ریال می‌باشد؛ در صورت عدم پرداخت …» از اپراتور) تراکنش نیست؛
+       «صورتحساب» هم نشانهٔ بانک (حساب) حساب نمی‌شود */
+    if(!hasBal0 && (t.contains("صورتحساب") || t.contains("صورت حساب") || t.contains("عدم پرداخت") || t.contains("مراجع قضایی")
+        || t.contains("سلب امتیاز") || t.contains("مشتری گرامی") || t.contains("قابل پرداخت") || t.contains("جریمه"))) return false;
     // فقط پیامک‌های واقعی بانکی
     boolean strongTx = t.contains("واریز") || t.contains("برداشت") || t.contains("کسر از") || t.contains("کسر مبلغ")
         || t.contains("انتقال وجه") || t.contains("انتقال به") || t.contains("خرید از") || t.contains("پرداخت وجه")
@@ -250,6 +254,18 @@ public class BankSmsReceiver extends BroadcastReceiver {
       if(cats.length()>0){
         RemoteViews rv=new RemoteViews(c.getPackageName(),R.layout.hk_tx);
         rv.setTextViewText(R.id.hk_tx_text,text);
+        /* ۱.۴.۷۱: مبلغ تراکنش با رنگ نوع آن (واریز سبز، برداشت نارنجی؛ در تم روشن گوشی رنگ تیره‌ترِ همان‌ها تا روی زمینهٔ سفید خوانا باشد)؛
+           سامسونگ رنگ عنوان اعلان را نشان نمی‌دهد، ولی رنگ متن چیدمان اختصاصی را نشان می‌دهد */
+        try{
+          int sgA=txSign(text); long amA=HkWidgetDraw.smsAmount(normFa(text));
+          if(sgA!=0 && amA>0){
+            boolean night=(c.getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK)==android.content.res.Configuration.UI_MODE_NIGHT_YES;
+            int colA=sgA>0?(night?0xFFCCFF00:0xFF17834A):(night?0xFFFF6B4A:0xFFE8590C);
+            rv.setTextViewText(R.id.hk_tx_amt,HkWidgetDraw.fmtFa(amA));
+            rv.setTextColor(R.id.hk_tx_amt,colA);
+            rv.setViewVisibility(R.id.hk_tx_amt,android.view.View.VISIBLE);
+          }
+        }catch(Throwable ignored){}
         int[] ids={R.id.hk_c0,R.id.hk_c1,R.id.hk_c2,R.id.hk_c3};
         /* ۱.۳.۵۳: دکمهٔ پنجم «بیشتر…» → باکس ثبت در نرم‌افزار با فهرست کامل دسته‌ها */
         try{

@@ -56,6 +56,7 @@ const hkWidgetTxService=readJava('HkWidgetTxService.java');
 const hkWidgetTxConfig=readJava('HkWidgetTxConfig.java');
 
 const hkWidgetStyle=readJava('HkWidgetStyle.java');
+const hkWidgetPreview=readJava('HkWidgetPreview.java');
 
 const hkWidgetLine=readJava('HkWidgetLineProvider.java');
 
@@ -87,6 +88,7 @@ fs.writeFileSync(path.join(javaDir,'HkWidgetTxProvider.java'),hkWidgetTx);
 fs.writeFileSync(path.join(javaDir,'HkWidgetTxService.java'),hkWidgetTxService);
 fs.writeFileSync(path.join(javaDir,'HkWidgetTxConfig.java'),hkWidgetTxConfig);
 fs.writeFileSync(path.join(javaDir,'HkWidgetStyle.java'),hkWidgetStyle);
+fs.writeFileSync(path.join(javaDir,'HkWidgetPreview.java'),hkWidgetPreview);
 fs.writeFileSync(path.join(javaDir,'HkWidgetLineProvider.java'),hkWidgetLine);
 fs.writeFileSync(path.join(javaDir,'HkMediaPlugin.java'),hkMedia);
 
@@ -294,6 +296,16 @@ fs.writeFileSync(path.join(resDir,'layout','hk_tx.xml'),
     android:layout_height="wrap_content"
     android:orientation="vertical"
     android:layoutDirection="rtl">
+    <TextView
+        android:id="@+id/hk_tx_amt"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textAppearance="@style/TextAppearance.Compat.Notification.Title"
+        android:textStyle="bold"
+        android:textSize="16sp"
+        android:gravity="start"
+        android:textDirection="rtl"
+        android:visibility="gone"/>
     <TextView
         android:id="@+id/hk_tx_text"
         android:layout_width="match_parent"

@@ -19,8 +19,8 @@ public class HkWidgetLineProvider extends AppWidgetProvider {
       for(int id: ids) render(ctx, mgr, id);
     }catch(Exception ignored){}
   }
-  static void render(Context ctx, AppWidgetManager mgr, int id){
-    try{
+  /** ۱.۴.۷۱: ساخت خود ویجت جدا از نشاندن آن، تا پیش‌نمایش زندهٔ فهرست ویجت‌ها هم همین را بگیرد */
+  static RemoteViews build(Context ctx, AppWidgetManager mgr, int id) throws Exception {
       HkWidgetDraw.Data d=HkWidgetDraw.load(ctx, id);
       float[] sz=HkWidgetDraw.size(ctx, mgr, id, 250, 56);
       RemoteViews v=new RemoteViews(ctx.getPackageName(), R.layout.hk_widget);
@@ -30,7 +30,9 @@ public class HkWidgetLineProvider extends AppWidgetProvider {
       v.setOnClickPendingIntent(R.id.hk_w_root, HkWidgetProvider.openApp(ctx, false));
       v.setViewVisibility(R.id.hk_w_eye2, android.view.View.GONE);
       v.setViewVisibility(R.id.hk_w_eye, android.view.View.GONE); /* یک خط جای دکمهٔ چشم ندارد؛ چشم بقیهٔ ویجت‌ها این را هم پنهان می‌کند */
-      mgr.updateAppWidget(id, v);
-    }catch(Exception ignored){}
+      return v;
+  }
+  static void render(Context ctx, AppWidgetManager mgr, int id){
+    try{ mgr.updateAppWidget(id, build(ctx, mgr, id)); }catch(Exception ignored){}
   }
 }
