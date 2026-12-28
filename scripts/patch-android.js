@@ -602,4 +602,19 @@ fs.writeFileSync(path.join(xmlDir,'hk_widget_accounts_info.xml'),
     android:initialLayout="@layout/hk_widget"/>
 `);
 
+/* ۱.۴.۶۸: اسپلش سیستمی اندروید (آیکون نرم‌افزار وسط صفحه، پیش از اسپلش خودمان) نامرئی شود:
+   پس‌زمینهٔ هم‌رنگ اسپلش نرم‌افزار (#1B1B1B) و آیکون شفاف؛ اسپلش انیمیشنی خودمان تنها چیزی است که دیده می‌شود */
+(function(){
+  const resDir=path.join(base,'app/src/main/res');
+  fs.mkdirSync(path.join(resDir,'drawable'),{recursive:true});
+  fs.writeFileSync(path.join(resDir,'drawable/hk_splash_blank.xml'),'<?xml version="1.0" encoding="utf-8"?>\n<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">\n    <solid android:color="#00000000"/>\n    <size android:width="1dp" android:height="1dp"/>\n</shape>\n');
+  const st=path.join(resDir,'values/styles.xml');
+  if(!fs.existsSync(st)) return;
+  let x=fs.readFileSync(st,'utf8');
+  if(x.includes('windowSplashScreenAnimatedIcon')) return;
+  x=x.replace(/<item name="android:background">@drawable\/splash<\/item>/g,'<item name="android:background">#1B1B1B</item>');
+  x=x.replace(/(<style name="AppTheme\.NoActionBarLaunch"[^>]*>)/,'$1\n        <item name="windowSplashScreenBackground">#1B1B1B</item>\n        <item name="windowSplashScreenAnimatedIcon">@drawable/hk_splash_blank</item>');
+  fs.writeFileSync(st,x);
+})();
+
 console.log('Android SMS + Downloads/PDF + FileProvider Share bridge patched');

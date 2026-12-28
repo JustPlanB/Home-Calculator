@@ -1,0 +1,31 @@
+/* ۱.۴.۶۸: بازیابی پشتیبان کامل در نصب تازه: ردیف‌های ماه جاری نباید با ماه جاریِ خالی جایگزین شوند (وقتی آرشیو درآمد ثابت هم در فایل هست) */
+const { chromium } = require('playwright'); const path = require('path');
+const INDEX = process.env.HK_INDEX || path.resolve(__dirname, '../../index.html');
+let pass = 0, fail = 0; const ok = (c, m) => { if (c) { pass++; console.log('  ✓ ' + m); } else { fail++; console.log('  ✗ ' + m); } };
+(async () => {
+  const b = await chromium.launch();
+  const c = await b.newContext({ viewport: { width: 390, height: 844 } });
+  const p = await c.newPage(); await p.goto('file://' + INDEX);
+  await p.waitForTimeout(800);
+  const R = await p.evaluate(() => {
+    const key = periodKey(currentYear, currentMonth);
+    const mk = (id, desc, amount) => ({ id, day: '3', desc, amount, status: 'paid', account: '', createdBy: '', createdByName: '', createdAt: 1, updatedAt: 1, deletedAt: null });
+    const pd = emptyPeriodData();
+    pd.expense = { sections: [{ id: 's1', title: 'سپهر', color: '#ff2d55', collapsed: false, rows: [mk('r_a1', 'خرید ۱', 1000), mk('r_a2', 'خرید ۲', 2000), mk('r_a3', 'خرید ۳', 3000)] }], nextId: 2 };
+    pd.income = { sections: [{ id: 's1', title: 'سپهر', color: '#39ff14', collapsed: false, rows: [mk('r_b1', 'حقوق', 50000)] }], nextId: 2 };
+    const arch = {}; arch[key] = pd;
+    const data = { version: 1, app: 'qero', exportedAt: new Date().toISOString(), currentYear: currentYear, currentMonth: currentMonth, archive: arch, selectedUserCards: ['سپهر'], personCardOrder: ['سپهر'], recurringArchive: [{ key: key, secTitle: 'سپهر', row: Object.assign(mk('r_rec1', 'اجاره', 9000), { fromRecurringId: 'rc1' }) }], backupScope: { v: 1, complete: true, allMonths: true, allCards: true, months: [key], cards: null, parts: ['archive'] } };
+    const res = applyBackupData(data, 'replace');
+    const out = archive[key];
+    const cnt = t => out[t].sections.reduce((n, s) => n + s.rows.filter(r => r.desc).length, 0);
+    return { res: res !== false, exp: cnt('expense'), inc: cnt('income'), inMem: periodData.expense.sections.reduce((n, s) => n + s.rows.filter(r => r.desc).length, 0) };
+  });
+  ok(R.res, 'بازیابی انجام شد');
+  ok(R.exp === 3, 'ردیف‌های مخارج ماه جاری سر جایشان ماندند (' + R.exp + ')');
+  ok(R.inc === 2, 'درآمد ماه جاری + واریز آرشیو درآمد ثابت (' + R.inc + ')');
+  ok(R.inMem === 3, 'دادهٔ در حافظه هم همان است');
+  const pa = require('fs').readFileSync(path.resolve(__dirname, '../../scripts/patch-android.js'), 'utf8');
+  ok(/windowSplashScreenAnimatedIcon/.test(pa) && /windowSplashScreenBackground">#1B1B1B/.test(pa), 'اسپلش سیستمی اندروید: پس‌زمینهٔ #1B1B1B و آیکون شفاف (لوگوی نرم‌افزار پیش از اسپلش دیده نمی‌شود)');
+  await b.close();
+  console.log(pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);
+})();
