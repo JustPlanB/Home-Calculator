@@ -1,4 +1,4 @@
-package ir.hesabketab.app;
+package ir.qero.app;
 
 import android.appwidget.AppWidgetManager;
 import android.content.Context;

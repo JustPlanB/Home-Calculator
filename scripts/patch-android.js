@@ -1,6 +1,6 @@
 const fs=require('fs'), path=require('path');
 const root=path.resolve(__dirname,'..');
-const pkg='ir.hesabketab.app';
+const pkg='ir.qero.app';
 const base=path.join(root,'android');
 const javaDir=path.join(base,'app/src/main/java',...pkg.split('.'));
 fs.mkdirSync(javaDir,{recursive:true});
@@ -485,7 +485,7 @@ fs.writeFileSync(path.join(xmlDir,'hk_widget_info.xml'),
     android:updatePeriodMillis="0"
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen"
-    android:configure="ir.hesabketab.app.HkWidgetStyle"
+    android:configure="ir.qero.app.HkWidgetStyle"
     android:widgetFeatures="reconfigurable|configuration_optional"
     android:previewImage="@drawable/hk_prev_main"
     android:description="@string/hk_wdesc_main"
@@ -561,7 +561,7 @@ fs.writeFileSync(path.join(xmlDir,'hk_widget_tx_info.xml'),
     android:updatePeriodMillis="0"
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen"
-    android:configure="ir.hesabketab.app.HkWidgetTxConfig"
+    android:configure="ir.qero.app.HkWidgetTxConfig"
     android:widgetFeatures="reconfigurable"
     android:previewImage="@drawable/hk_prev_tx"
     android:description="@string/hk_wdesc_tx"
@@ -579,7 +579,7 @@ fs.writeFileSync(path.join(xmlDir,'hk_widget_line_info.xml'),
     android:updatePeriodMillis="0"
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen"
-    android:configure="ir.hesabketab.app.HkWidgetStyle"
+    android:configure="ir.qero.app.HkWidgetStyle"
     android:widgetFeatures="reconfigurable|configuration_optional"
     android:previewImage="@drawable/hk_prev_line"
     android:description="@string/hk_wdesc_line"
@@ -595,7 +595,7 @@ fs.writeFileSync(path.join(xmlDir,'hk_widget_accounts_info.xml'),
     android:updatePeriodMillis="0"
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen"
-    android:configure="ir.hesabketab.app.HkWidgetStyle"
+    android:configure="ir.qero.app.HkWidgetStyle"
     android:widgetFeatures="reconfigurable|configuration_optional"
     android:previewImage="@drawable/hk_prev_accounts"
     android:description="@string/hk_wdesc_accounts"

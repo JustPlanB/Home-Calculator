@@ -2,7 +2,7 @@
 // اسلاید پس‌انداز، دُنگ: آیکون ویرایش/حذف گروه، «خرج جدید»، نارنجی تسویه‌نشده، منوی اشتراک مثل «پیوست». فقط دادهٔ مصنوعی.
 const { chromium } = require('playwright');
 const INDEX = require('../lib/index-url');
-const P = 'hesabKetabArchive_v5';
+const P = 'qeroArchive_v5';
 let failed = 0, passed = 0;
 function ok(cond, msg) { if (cond) { passed++; console.log('  ✓ ' + msg); } else { failed++; console.log('  ✗ ' + msg); } }
 const allErrors = [];

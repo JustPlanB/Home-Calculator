@@ -2,7 +2,7 @@ const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 412, height: 915 } });
   await ctx.addInitScript(() => {
-    localStorage.setItem('hesabKetabArchive_v5_tourDone','1'); localStorage.setItem('hesabKetabArchive_v5_bankSetupDone','1');
+    localStorage.setItem('qeroArchive_v5_tourDone','1'); localStorage.setItem('qeroArchive_v5_bankSetupDone','1');
     window.__q = []; window.__handled = []; window.__cancelled = [];
     for (let i = 1; i <= 5; i++) window.__q.push({ text: 'بانک ملت\nبرداشت ' + (i * 100) + ',000\nمانده ' + (90 - i) + ',000,000\n05/07/12-16:2' + i, sender: '+98700', nid: 1000 + i });
     window.Capacitor = { isNativePlatform: () => true, Plugins: { BankSms: {

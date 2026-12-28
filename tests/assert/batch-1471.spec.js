@@ -1,4 +1,4 @@
-// ۱.۴.۶۷ — اسم تازه Qero در پوشهٔ پشتیبان، نام فایل‌ها و فایل نصب؛ پشتیبان‌های قدیمی (HesabKetab / hesab-*) همچنان خوانده می‌شوند
+// ۱.۴.۶۷ — اسم Qero همه‌جا: پوشهٔ پشتیبان، نام فایل‌ها، فایل نصب، شناسهٔ بسته و کلیدهای ذخیره‌سازی؛ اسم قدیمی دیگر در کد نیست
 const fs = require('fs');
 const path = require('path');
 const ROOT = path.join(__dirname, '..', '..');
@@ -8,13 +8,23 @@ const java = fs.readFileSync(path.join(ROOT, 'android-src', 'NativeFileExportPlu
 const upd = fs.readFileSync(path.join(ROOT, 'android-src', 'HkUpdaterPlugin.java'), 'utf8');
 const js = fs.readFileSync(path.join(ROOT, 'src/js/03b-auto-enc-row-html.js'), 'utf8');
 const pdf = fs.readFileSync(path.join(ROOT, 'src/js/04a-pdf.js'), 'utf8');
-ok(/AUTO_DIR="Qero"/.test(java) && /LEGACY_DIR="HesabKetab"/.test(java), 'پوشهٔ پشتیبان خودکار Qero است و پوشهٔ قدیمی فقط برای خواندن نگه داشته شده');
-ok(/RELATIVE_PATH,autoRel\(\)/.test(java) && !/RELATIVE_PATH,legacyRel\(\)/.test(java), 'نوشتن فقط در پوشهٔ تازه');
-ok((java.match(/legacyRel\(\)/g) || []).length >= 5, 'فهرست، خواندن، پیدا کردن و حذف پوشهٔ قدیمی را هم می‌بینند');
-ok(/\(hesab\|qero\)-\(auto\|safety\|latest\)/.test(java), 'نام فایل پشتیبان تازه (qero-) و قدیمی (hesab-) هر دو مجازند');
+ok(/AUTO_DIR="Qero"/.test(java) && !/LEGACY_DIR|legacyRel|HesabKetab/.test(java), 'پوشهٔ پشتیبان خودکار Qero است و پوشهٔ قدیمی نیست');
+ok(/qero-\(auto\|safety\|latest\)/.test(java), 'نام فایل پشتیبان فقط qero-');
 ok(/'qero-auto-'/.test(js) && /'qero-safety-'/.test(js) && /'qero-latest-'/.test(js) && /'qero-backup-'/.test(js), 'پشتیبان‌های تازه با نام qero- ساخته می‌شوند');
-ok(/\(\?:hesab\|qero\)-auto-/.test(js) && /\(\?:hesab\|qero\)-latest-/.test(js), 'خواندن و هرس هر دو پیشوند را می‌شناسند');
-ok(/'qero-' \+ currentYear/.test(pdf) && !/'hesab-' \+ currentYear/.test(pdf), 'نام خروجی PDF و اکسل Qero است');
-ok(/"qero\.apk"/.test(upd) && !/hesab-ketab\.apk/.test(upd), 'فایل نصب دانلودشده qero.apk است');
+ok(!/hesab/.test(js), 'خواندن و هرس فقط پیشوند qero-');
+ok(/'qero-' \+ currentYear/.test(pdf) && !/'qero-' + currentYear/.test(pdf), 'نام خروجی PDF و اکسل Qero است');
+ok(/"qero\.apk"/.test(upd) && !/hesab/.test(upd), 'فایل نصب دانلودشده qero.apk است');
 ok(!/HesabKetab/.test(js.replace(/\/\*[\s\S]*?\*\//g, '')), 'در متن‌های نمایشی پشتیبان اسم قدیمی نیست');
+const wd = fs.readFileSync(path.join(ROOT, 'android-src', 'HkWidgetDraw.java'), 'utf8');
+ok(/String\[\] kws=\{[^}]*"حواله"/.test(wd) && /String\[\] labels=\{[^}]*"حواله"/.test(wd), 'ویجت پیامک «حواله پل:…+» (بانک ملی) را به‌عنوان واریز می‌شناسد');
+const root = fs.readdirSync(path.join(ROOT, 'android-src')).map(f => fs.readFileSync(path.join(ROOT, 'android-src', f), 'utf8')).join('\n');
+ok(!/ir\.hesabketab/.test(root) && /^package ir\.qero\.app;/m.test(root), 'شناسهٔ بستهٔ بومی ir.qero.app است');
+const cap = fs.readFileSync(path.join(ROOT, 'capacitor.config.json'), 'utf8');
+ok(/"appId": "ir\.qero\.app"/.test(cap), 'appId کاپاسیتور ir.qero.app است');
+const core = fs.readFileSync(path.join(ROOT, 'src/js/01a-core.js'), 'utf8');
+ok(/STORAGE_KEY = 'qeroArchive_v5'/.test(core), 'کلید ذخیره‌سازی اصلی qeroArchive_v5 است');
+const sms = fs.readFileSync(path.join(ROOT, 'android-src', 'BankSmsReceiver.java'), 'utf8');
+ok(/setSmallIcon\(R\.drawable\.ic_stat_qero\)/.test(sms) && !/ic_dialog_info/.test(root), 'آیکون کوچک اعلان لوگوی Qero است (نه آیکون عمومی سیستم)');
+ok(['mdpi', 'hdpi', 'xhdpi', 'xxhdpi', 'xxxhdpi'].every(d => fs.existsSync(path.join(ROOT, 'resources/android/drawable-' + d + '/ic_stat_qero.png'))), 'آیکون تک‌رنگ اعلان در پنج اندازه هست');
+ok(/0xFFFF6B4A/.test(sms) && /setColor\(col\)/.test(sms), 'رنگ اعلان: واریز سبز، برداشت نارنجی');
 console.log(passed + ' passed, ' + failed + ' failed'); process.exit(failed ? 1 : 0);

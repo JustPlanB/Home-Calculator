@@ -5,7 +5,7 @@
 const { chromium } = require('playwright');
 const INDEX = require('../lib/index-url');
 
-const P = 'hesabKetabArchive_v5';
+const P = 'qeroArchive_v5';
 const BASE_LS = { [P + '_tourDone']: '1', [P + '_bankSetupDone']: '1', [P + '_cardSwipeHintDone']: '1', [P + '_recCleanupAsked']: '1' };
 let failed = 0, passed = 0;
 function ok(cond, msg) { if (cond) { passed++; console.log('  ✓ ' + msg); } else { failed++; console.log('  ✗ ' + msg); } }
@@ -14,7 +14,7 @@ const allErrors = [];
 async function fresh(b, opts) {
   opts = opts || {};
   const ctx = await b.newContext({ viewport: { width: opts.w || 390, height: opts.h || 844 }, timezoneId: 'Asia/Tehran' });
-  await ctx.addInitScript(o => { if (!sessionStorage.getItem('__seeded')) { for (const k in o) localStorage.setItem(k, o[k]); sessionStorage.setItem('__seeded', '1'); } }, Object.assign({}, BASE_LS, opts.theme ? { hesabTheme: opts.theme } : {}));
+  await ctx.addInitScript(o => { if (!sessionStorage.getItem('__seeded')) { for (const k in o) localStorage.setItem(k, o[k]); sessionStorage.setItem('__seeded', '1'); } }, Object.assign({}, BASE_LS, opts.theme ? { qeroTheme: opts.theme } : {}));
   const page = await ctx.newPage();
   page.on('pageerror', e => allErrors.push(e.message));
   await page.clock.setFixedTime(new Date(opts.now || '2026-11-02T09:10:00Z'));
@@ -147,7 +147,7 @@ async function fresh(b, opts) {
   ok(ex.xlsDate, 'اکسل درآمد/مخارج: ستون تاریخ (شمسی · میلادی) و ساعت');
   ok(ex.ledCarried && ex.ledStatus, 'خروجی قرض: ردیف تسویه‌نشدهٔ ماه قبل هم هست، تسویه‌شدهٔ قدیمی نه؛ با وضعیت و مانده درست');
   ok(ex.xlsLed, 'اکسل قرض: همهٔ ستون‌ها و مانده هر رابطه');
-  ok(ex.rec && ex.recX && ex.base === 'hesab-recurring-archive', 'خروجی آرشیو درآمد ثابت فقط همان درآمد و ماه انتخاب‌شده');
+  ok(ex.rec && ex.recX && ex.base === 'qero-recurring-archive', 'خروجی آرشیو درآمد ثابت فقط همان درآمد و ماه انتخاب‌شده');
   await F.ctx.close();
 
   console.log('• پنجرهٔ خروجی آرشیو و فهرست درآمدهای ثابت');

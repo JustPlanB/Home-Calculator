@@ -4,7 +4,7 @@
 const { chromium } = require('playwright');
 const INDEX = require('../lib/index-url');
 
-const P = 'hesabKetabArchive_v5';
+const P = 'qeroArchive_v5';
 const KEY = P + '_autoBkEnc';
 const BASE_LS = { [P + '_tourDone']: '1', [P + '_bankSetupDone']: '1', [P + '_cardSwipeHintDone']: '1', [P + '_autoBackup']: JSON.stringify({ enabled: false }) };
 const PW = 'Synthetic-Guard-Pass-31';      /* رمز مصنوعی */
@@ -93,11 +93,11 @@ async function verifyIn(page, type, value) {
   console.log('• ۱) خاموش‌کردن با رمز قبلی درست / کد بازیابی قبلی درست');
   for (const [type, label] of [['password', 'رمز'], ['recovery', 'کد بازیابی']]) {
     const X = await fresh(b); const k = await withKey(X.page);
-    const before = await X.page.evaluate(() => ({ fs: __fs(), raw: localStorage.getItem('hesabKetabArchive_v5_autoBkEnc') }));
+    const before = await X.page.evaluate(() => ({ fs: __fs(), raw: localStorage.getItem('qeroArchive_v5_autoBkEnc') }));
     const shown = await toDisableGuard(X.page);
     const txt = await X.page.evaluate(() => __txt('bkEncGTxt'));
     const v = await verifyIn(X.page, type, type === 'password' ? PW : k.rc.toLowerCase().replace(/(.{5})/g, '$1 '));
-    const after = await X.page.evaluate(() => ({ raw: localStorage.getItem('hesabKetabArchive_v5_autoBkEnc'), st: hkAutoEncState(), enc: autoBkState().encEnabled, fs: __fs(), done: window.__doneCalls }));
+    const after = await X.page.evaluate(() => ({ raw: localStorage.getItem('qeroArchive_v5_autoBkEnc'), st: hkAutoEncState(), enc: autoBkState().encEnabled, fs: __fs(), done: window.__doneCalls }));
     ok(k.a && k.w && before.raw && shown && /رمز پشتیبان یا کد بازیابیِ همین کلید/.test(txt), label + ': پیش از پاک‌کردن کلید، پنجرهٔ آزمون نمایش داده شد');
     ok(!v.open && after.raw === null && after.st === null && after.enc === false && after.done === 1, label + ' قبلی درست بود: کلید پاک و رمزنگاری خاموش شد');
     ok(after.fs === before.fs, label + ': هیچ فایل پشتیبانی تغییر نکرد یا پاک نشد');
@@ -141,7 +141,7 @@ async function verifyIn(page, type, value) {
     const c = await X.page.evaluate(async () => { __el('bkEncGCancel2').click(); await new Promise(r => setTimeout(r, 200)); return __ls(); });
     ok(c === ls0, 'انصراف در پنجرهٔ هشدار: هیچ تغییری');
     await toDisableGuard(X.page);
-    const g = await X.page.evaluate(async () => { __el('bkEncGLost').click(); await new Promise(r => setTimeout(r, 100)); const a = __el('bkEncGAck'); a.checked = true; a.dispatchEvent(new Event('change')); __el('bkEncGLostGo').click(); await new Promise(r => setTimeout(r, 300)); return { raw: localStorage.getItem('hesabKetabArchive_v5_autoBkEnc'), enc: autoBkState().encEnabled, fs: __fs() }; });
+    const g = await X.page.evaluate(async () => { __el('bkEncGLost').click(); await new Promise(r => setTimeout(r, 100)); const a = __el('bkEncGAck'); a.checked = true; a.dispatchEvent(new Event('change')); __el('bkEncGLostGo').click(); await new Promise(r => setTimeout(r, 300)); return { raw: localStorage.getItem('qeroArchive_v5_autoBkEnc'), enc: autoBkState().encEnabled, fs: __fs() }; });
     ok(g.raw === null && g.enc === false && g.fs === fs0, 'پس از تیک صریح و ادامه: کلید پاک شد، فایل‌ها دست نخوردند');
     await X.ctx.close();
   }
@@ -150,7 +150,7 @@ async function verifyIn(page, type, value) {
   {
     const X = await fresh(b); const k = await withKey(X.page);
     /* پشتیبان کلید قبلی را به یک روز قبل‌تر می‌بریم: پشتیبانِ همان روزِ کلید تازه طبق سیاست موجود جای فایلِ همان روز را می‌گیرد (رفتار هرس تغییر نکرده) */
-    k.name = await X.page.evaluate(n => { const m = n.replace(/(?:hesab|qero)-auto-\d{4}-\d{2}-\d{2}/, 'hesab-auto-1404-01-01'); __files[m] = __files[n]; delete __files[n]; return m; }, k.name);
+    k.name = await X.page.evaluate(n => { const m = n.replace(/qero-auto-\d{4}-\d{2}-\d{2}/, 'qero-auto-1404-01-01'); __files[m] = __files[n]; delete __files[n]; return m; }, k.name);
     const fs0 = await X.page.evaluate(() => __fs());
     const r = await X.page.evaluate(async ([rc, PW_NEW, oldName]) => {
       hkAutoEncSetup(() => {});
@@ -165,7 +165,7 @@ async function verifyIn(page, type, value) {
       const code = __el('bkEncCode').value; __el('bkEncRc2').value = code; __el('bkEncOn').click();
       await __wait(() => !__el('bkEncSetup'));
       const st = hkAutoEncState(), env = __env(oldName);
-      const oldByRc = JSON.parse(await hkEncOpen(env, await hkEncUnwrapDek(env, 'recovery', rc))).app === 'hesab-ketab';
+      const oldByRc = /^qero$/.test(JSON.parse(await hkEncOpen(env, await hkEncUnwrapDek(env, 'recovery', rc))).app);
       let newOnOld = false; try { await hkEncUnwrapDek(env, 'password', PW_NEW); newOnOld = true; } catch (e) {}
       return { noRepair, formBefore, code, healthy: !!(st && !st.broken), newDek: st && st.dekId, oldByRc, newOnOld };
     }, [k.rc, PW_NEW, k.name]);
@@ -181,10 +181,10 @@ async function verifyIn(page, type, value) {
   {
     const X = await fresh(b); const k = await withKey(X.page);
     const r = await X.page.evaluate(async ([PW, name]) => {
-      const rec = JSON.parse(localStorage.getItem('hesabKetabArchive_v5_autoBkEnc'));
+      const rec = JSON.parse(localStorage.getItem('qeroArchive_v5_autoBkEnc'));
       const w = rec.wraps.find(x => x.type === 'password');
       const d = atob(w.data); w.data = btoa(String.fromCharCode(d.charCodeAt(0) ^ 1) + d.slice(1));   /* قالب سالم، محتوا خراب */
-      localStorage.setItem('hesabKetabArchive_v5_autoBkEnc', JSON.stringify(rec));
+      localStorage.setItem('qeroArchive_v5_autoBkEnc', JSON.stringify(rec));
       const shapeHealthy = !!(hkAutoEncState() && !hkAutoEncState().broken);
       const K = hkAutoEncRaw();
       const viaFile = await hkAutoEncVerifyOld(K, 'password', PW);           /* wrap سالمِ داخل فایل پشتیبان */
@@ -193,8 +193,8 @@ async function verifyIn(page, type, value) {
       __files[name] = saved;
       /* فایل پشتیبانی که با کلید دیگری (dekId متفاوت) ساخته شده، آزمون را موفق نمی‌کند */
       const other = await hkAutoEncCreateKey('Other-Synthetic-Key-5', hkGenRecoveryCode());
-      const otherEnv = await hkEncSeal('{"app":"hesab-ketab"}', other);
-      delete __files[name]; __files['hesab-auto-1405-06-30-120000-000aa-enc.json'] = { id: 9, data: btoa(JSON.stringify(otherEnv)), modified: 0 };
+      const otherEnv = await hkEncSeal('{"app":"qero"}', other);
+      delete __files[name]; __files['qero-auto-1405-06-30-120000-000aa-enc.json'] = { id: 9, data: btoa(JSON.stringify(otherEnv)), modified: 0 };
       const otherKey = await hkAutoEncVerifyOld(K, 'password', 'Other-Synthetic-Key-5');
       return { shapeHealthy, viaFile, noFile, otherKey };
     }, [PW, k.name]);
@@ -208,11 +208,11 @@ async function verifyIn(page, type, value) {
   console.log('• ۶) کلید سالم با wrap خراب: ترمیم بدون تعویض DEK و dekId');
   {
     const X = await fresh(b); const k = await withKey(X.page);
-    k.name = await X.page.evaluate(n => { const m = n.replace(/(?:hesab|qero)-auto-\d{4}-\d{2}-\d{2}/, 'hesab-auto-1404-01-01'); __files[m] = __files[n]; delete __files[n]; return m; }, k.name);
+    k.name = await X.page.evaluate(n => { const m = n.replace(/qero-auto-\d{4}-\d{2}-\d{2}/, 'qero-auto-1404-01-01'); __files[m] = __files[n]; delete __files[n]; return m; }, k.name);
     const r = await X.page.evaluate(async ([PW_NEW, oldName]) => {
-      const rec = JSON.parse(localStorage.getItem('hesabKetabArchive_v5_autoBkEnc'));
+      const rec = JSON.parse(localStorage.getItem('qeroArchive_v5_autoBkEnc'));
       rec.wraps = rec.wraps.filter(w => w.type !== 'recovery');        /* یک wrap گم شده */
-      localStorage.setItem('hesabKetabArchive_v5_autoBkEnc', JSON.stringify(rec));
+      localStorage.setItem('qeroArchive_v5_autoBkEnc', JSON.stringify(rec));
       const dek0 = rec.dek, id0 = rec.dekId;
       const st0 = hkAutoEncState();
       const noPlain = await writeAutoBackup('daily');                    /* حالت ناسالم: نه رمزدار، نه بی‌رمز */
@@ -230,13 +230,13 @@ async function verifyIn(page, type, value) {
       await __wait(() => __el('bkEncCode'));
       const code = __el('bkEncCode').value; __el('bkEncRc2').value = code; __el('bkEncOn').click();
       await __wait(() => !__el('bkEncSetup'));
-      const after = JSON.parse(localStorage.getItem('hesabKetabArchive_v5_autoBkEnc'));
+      const after = JSON.parse(localStorage.getItem('qeroArchive_v5_autoBkEnc'));
       const st = hkAutoEncState();
       const oldEnv = __env(oldName);
-      const oldLocal = JSON.parse(await hkEncOpen(oldEnv, _bytesFromB64(st.dek))).app === 'hesab-ketab' && oldEnv.dekId === st.dekId;
+      const oldLocal = /^qero$/.test(JSON.parse(await hkEncOpen(oldEnv, _bytesFromB64(st.dek))).app) && oldEnv.dekId === st.dekId;
       const w = await writeAutoBackup('daily'); const nn = autoBkState().lastName, nEnv = __env(nn);
-      const newByPw = JSON.parse(await hkEncOpen(nEnv, await hkEncUnwrapDek(nEnv, 'password', PW_NEW))).app === 'hesab-ketab';
-      const newByRc = JSON.parse(await hkEncOpen(nEnv, await hkEncUnwrapDek(nEnv, 'recovery', code))).app === 'hesab-ketab';
+      const newByPw = /^qero$/.test(JSON.parse(await hkEncOpen(nEnv, await hkEncUnwrapDek(nEnv, 'password', PW_NEW))).app);
+      const newByRc = /^qero$/.test(JSON.parse(await hkEncOpen(nEnv, await hkEncUnwrapDek(nEnv, 'recovery', code))).app);
       return { broken: !!(st0 && st0.broken), noPlain, plainSaved, label, hasRepair, rtxt, code, sameDek: after.dek === dek0 && after.dekId === id0, healthy: !!(st && !st.broken), oldLocal, w, newEnc: /-enc\.json$/.test(nn), newByPw, newByRc };
     }, [PW_NEW, k.name]);
     secrets.push(r.code, r.code.replace(/-/g, ''));
@@ -255,7 +255,7 @@ async function verifyIn(page, type, value) {
     const r = await X.page.evaluate(async () => {
       const out = {};
       const bad = '{"v":1,"dekId":"AAAAAAAAAAAA","dek":"c2hvcnQ=","wraps":[]}';
-      localStorage.setItem('hesabKetabArchive_v5_autoBkEnc', bad);
+      localStorage.setItem('qeroArchive_v5_autoBkEnc', bad);
       const s = autoBkState(); s.encEnabled = true; autoBkSave(s);
       const ls0 = __ls();
       /* خاموش‌کردن */
@@ -273,16 +273,16 @@ async function verifyIn(page, type, value) {
       /* ادامهٔ صریح در خاموش‌کردن */
       hkAutoEncDisable(() => {}); await __wait(() => __el('confirmModal').classList.contains('open')); __el('confirmYes').click();
       await __wait(() => __el('bkEncGBrokenGo')); __el('bkEncGBrokenGo').click(); await new Promise(r => setTimeout(r, 150));
-      out.goneAfterExplicit = localStorage.getItem('hesabKetabArchive_v5_autoBkEnc') === null;
+      out.goneAfterExplicit = localStorage.getItem('qeroArchive_v5_autoBkEnc') === null;
       /* JSON خراب */
-      localStorage.setItem('hesabKetabArchive_v5_autoBkEnc', '{not json');
+      localStorage.setItem('qeroArchive_v5_autoBkEnc', '{not json');
       const ls1 = __ls();
       hkAutoEncSetup(() => {}); await __wait(() => __el('bkEncPriorGo')); __el('bkEncPriorGo').click();
       await __wait(() => __el('bkEncGBrokenGo'));
       out.junkPanel = !!__el('bkEncGBrokenGo'); __el('bkEncGCancel').click(); await new Promise(r => setTimeout(r, 150));
       out.junkSame = __ls() === ls1;
       /* نسخهٔ جدیدتر */
-      localStorage.setItem('hesabKetabArchive_v5_autoBkEnc', '{"v":2,"dekId":"BBBBBBBBBBBB","dek":"x"}');
+      localStorage.setItem('qeroArchive_v5_autoBkEnc', '{"v":2,"dekId":"BBBBBBBBBBBB","dek":"x"}');
       const ls2 = __ls(); __toasts.length = 0;
       hkAutoEncDisable(() => {}); await __wait(() => __el('confirmModal').classList.contains('open')); __el('confirmYes').click();
       await new Promise(r => setTimeout(r, 300));
@@ -302,7 +302,7 @@ async function verifyIn(page, type, value) {
   {
     const X = await fresh(b); const k = await withKey(X.page);
     const r = await X.page.evaluate(async ([PW, PW_NEW, rc]) => {
-      const out = {}, K = 'hesabKetabArchive_v5_autoBkEnc';
+      const out = {}, K = 'qeroArchive_v5_autoBkEnc';
       const raw0 = localStorage.getItem(K), fs0 = __fs();
       const orig = Storage.prototype.setItem, origRm = Storage.prototype.removeItem;
       /* الف) نوشتن کلید جدید شکست می‌خورد */

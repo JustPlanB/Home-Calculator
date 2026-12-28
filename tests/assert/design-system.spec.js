@@ -3,7 +3,7 @@
 const { chromium } = require('playwright');
 const INDEX = require('../lib/index-url');
 
-const P = 'hesabKetabArchive_v5';
+const P = 'qeroArchive_v5';
 let failed = 0, passed = 0;
 function ok(cond, msg) { if (cond) { passed++; console.log('  ✓ ' + msg); } else { failed++; console.log('  ✗ ' + msg); } }
 const allErrors = [];
@@ -11,7 +11,7 @@ const BLUE = 'rgb(8, 181, 245)';
 
 async function fresh(b, theme) {
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
-  await ctx.addInitScript(t => { if (sessionStorage.getItem('__s')) return; sessionStorage.setItem('__s', '1'); ['_tourDone', '_bankSetupDone', '_cardSwipeHintDone', '_recCleanupAsked'].forEach(k => localStorage.setItem('hesabKetabArchive_v5' + k, '1')); localStorage.setItem('hesabTheme', t); }, theme);
+  await ctx.addInitScript(t => { if (sessionStorage.getItem('__s')) return; sessionStorage.setItem('__s', '1'); ['_tourDone', '_bankSetupDone', '_cardSwipeHintDone', '_recCleanupAsked'].forEach(k => localStorage.setItem('qeroArchive_v5' + k, '1')); localStorage.setItem('qeroTheme', t); }, theme);
   const page = await ctx.newPage(); page.on('pageerror', e => allErrors.push(e.message));
   await page.goto(INDEX); await page.waitForTimeout(1500);
   return { ctx, page };

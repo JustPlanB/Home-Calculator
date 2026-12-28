@@ -11,7 +11,7 @@ const WHICH = process.argv[3] || 'dev'; const OUTF = process.argv[4] || '';
 const load = (n) => fs.readFileSync(path.join(DIR, n + '.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
 const sets = WHICH === 'all' ? ['train', 'dev', 'hard'] : [WHICH];
 const samples = [].concat(...sets.map(load)).filter((s) => s.lang === 'fa');
-const P = 'hesabKetabArchive_v5', LS = { [P + '_tourDone']: '1', [P + '_bankSetupDone']: '1', [P + '_cardSwipeHintDone']: '1', [P + '_recCleanupAsked']: '1' };
+const P = 'qeroArchive_v5', LS = { [P + '_tourDone']: '1', [P + '_bankSetupDone']: '1', [P + '_cardSwipeHintDone']: '1', [P + '_recCleanupAsked']: '1' };
 (async () => {
   const b = await chromium.launch(); const c = await b.newContext({ timezoneId: 'Asia/Tehran' });
   await c.addInitScript((o) => { for (const k in o) localStorage.setItem(k, o[k]); }, LS);

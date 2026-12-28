@@ -4,7 +4,7 @@ const { chromium } = require('playwright');
   for (const theme of ['dark','light']) {
   const p = await b.newPage({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 2 });
   const errs = []; p.on('pageerror', e => errs.push(e.message));
-  await p.addInitScript((t) => { localStorage.setItem('hesabKetabArchive_v5_bankSetupDone', '1'); localStorage.setItem('hesabKetabArchive_v5_tourDone','1'); localStorage.setItem('hesabTheme', t); }, theme);
+  await p.addInitScript((t) => { localStorage.setItem('qeroArchive_v5_bankSetupDone', '1'); localStorage.setItem('qeroArchive_v5_tourDone','1'); localStorage.setItem('qeroTheme', t); }, theme);
   await p.goto(require('../lib/index-url')); await p.waitForTimeout(1500);
   const feed = require('./feed.json');
   await p.evaluate((feed) => {

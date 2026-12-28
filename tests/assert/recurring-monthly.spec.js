@@ -20,10 +20,10 @@ const ACC = 'ملت مصنوعی';
   const open = async (seed) => {
     const ctx = await b.newContext({ viewport: { width: 412, height: 915 } });
     await ctx.addInitScript((sd) => {
-      localStorage.setItem('hesabKetabArchive_v5_tourDone', '1'); localStorage.setItem('hesabKetabArchive_v5_bankSetupDone', '1');
-      localStorage.setItem('hesabKetabArchive_v5_cardSwipeHintDone', '1'); localStorage.setItem('hesabKetabArchive_v5_autoBackup', JSON.stringify({ enabled: false }));
+      localStorage.setItem('qeroArchive_v5_tourDone', '1'); localStorage.setItem('qeroArchive_v5_bankSetupDone', '1');
+      localStorage.setItem('qeroArchive_v5_cardSwipeHintDone', '1'); localStorage.setItem('qeroArchive_v5_autoBackup', JSON.stringify({ enabled: false }));
       /* زمان در این آزمون عقب و جلو می‌رود؛ پیشنهاد یک‌بارهٔ پاک‌سازی فقط در آزمون «تعریف قدیمی» سنجیده می‌شود */
-      if (!sd) localStorage.setItem('hesabKetabArchive_v5_recCleanupAsked', '1');
+      if (!sd) localStorage.setItem('qeroArchive_v5_recCleanupAsked', '1');
       if (sd && !sessionStorage.getItem('__seeded')) { sessionStorage.setItem('__seeded', '1'); Object.keys(sd).forEach(k => localStorage.setItem(k, sd[k])); }
     }, seed || null);
     const p = await ctx.newPage(); p.on('pageerror', e => errors.push(e.message));
@@ -206,7 +206,7 @@ const ACC = 'ملت مصنوعی';
       if ((r.desc === 'اجاره' || r.desc === 'واریز بانکی') && Number(r.amount) > 0) left.push(k + ':' + r.status);
     })));
     left.stillLinked = stillLinked;
-    return { q1, q2, gone: !recurringIncomes.includes(it), left, stillLinked: left.stillLinked, trash: (typeof trashItems !== 'undefined' ? trashItems : JSON.parse(localStorage.getItem('hesabKetabArchive_v5_trash') || '[]')).some(t => t.type === 'recurring' && (t.title === 'اجاره' || (t.data && t.data.name === 'اجاره'))) };
+    return { q1, q2, gone: !recurringIncomes.includes(it), left, stillLinked: left.stillLinked, trash: (typeof trashItems !== 'undefined' ? trashItems : JSON.parse(localStorage.getItem('qeroArchive_v5_trash') || '[]')).some(t => t.type === 'recurring' && (t.title === 'اجاره' || (t.data && t.data.name === 'اجاره'))) };
   });
   ok(del.gone && /^درآمد ثابت «اجاره» حذف شود؟$/.test(del.q1) && del.q2 === 'حذف با ردیف‌ها|حذف بدون ردیف‌ها', 'پنجرهٔ تأیید حذف: ' + del.q1 + ' (' + del.q2 + ')');
   ok(del.left.includes('140506:paid') && del.left.includes('140507:paid'), '«حذف بدون ردیف‌ها»: ردیف‌ها (شهریور و واریز ۱۲ مهر) ماندند (' + del.left.join('، ') + ')');
@@ -339,7 +339,7 @@ const ACC = 'ملت مصنوعی';
     const row = (k, st) => ({ day: '5', desc: 'قدیمی', amount: 3000000, status: st, account: ACC, fromRecurringId: 'rec_old' });
     const pd = (rows) => ({ expense: { sections: [], nextId: 1 }, income: { sections: [{ id: 's1', title: 'اجاره', rows }], nextId: 2 }, ledger: { sections: [], nextId: 1 }, cardMeta: {} });
     const arc = { '1405-5': pd([row(5, 'paid')]), '1405-6': pd([row(6, 'unpaid')]), '1405-7': pd([row(7, 'unpaid')]), '1405-8': pd([row(8, 'unpaid')]), '1405-9': pd([row(9, 'unpaid')]) };
-    const L = await open({ hesabKetabArchive_v5_recurring: JSON.stringify(recs), hesabKetabArchive_v5: JSON.stringify(arc), hesabKetabArchive_v5_meta: JSON.stringify({ currentYear: 1405, currentMonth: 7 }) });
+    const L = await open({ qeroArchive_v5_recurring: JSON.stringify(recs), qeroArchive_v5: JSON.stringify(arc), qeroArchive_v5_meta: JSON.stringify({ currentYear: 1405, currentMonth: 7 }) });
     const lp = L.p;
     const st = await lp.evaluate(() => { const it = recurringIncomes[0]; return { fromKey: it.fromKey, rows: recRowsOf(it).length, stale: recStaleUnpaidRows().length }; });
     if (st.rows === 0) { console.log('  (آرشیو مصنوعی با کلید دیگری ذخیره می‌شود؛ آزمون مهاجرت با دادهٔ درون صفحه)'); }

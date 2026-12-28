@@ -4,7 +4,7 @@ const { chromium } = require('playwright');
   for (const crit of [false, true]) {
     const ctx = await b.newContext({ viewport: { width: 412, height: 860 } });
     await ctx.addInitScript((crit) => {
-      localStorage.setItem('hesabKetabArchive_v5_tourDone','1'); localStorage.setItem('hesabKetabArchive_v5_bankSetupDone','1');
+      localStorage.setItem('qeroArchive_v5_tourDone','1'); localStorage.setItem('qeroArchive_v5_bankSetupDone','1');
       const of = window.fetch; window.fetch = function (u) { if (String(u).includes('version.json')) return Promise.resolve(new Response(JSON.stringify({ versionCode: 700, versionName: '1.4.0', notes: ['اصلاح مهم'], critical: crit, apk: 'https://example.com/a.apk' }), { status: 200 })); return of.apply(this, arguments); };
       window.Capacitor = { isNativePlatform: () => true, Plugins: { App: { getInfo: async () => ({ version: '1.3.2', build: '619' }) } } };
     }, crit);

@@ -2,7 +2,7 @@ const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch();
   const toasts = [];
-  const mk = async () => { const ctx = await b.newContext({ viewport: { width: 412, height: 860 } }); await ctx.addInitScript(() => { localStorage.setItem('hesabKetabArchive_v5_bankSetupDone', '1'); localStorage.setItem('hesabKetabArchive_v5_cardSwipeHintDone','1');localStorage.setItem('hesabKetabArchive_v5_tourDone','1'); }); const p = await ctx.newPage(); p.on('pageerror', e => console.log('PAGEERR', e.message)); await p.exposeFunction('__t', t => toasts.push(t)); await p.goto(require('../lib/index-url')); await p.waitForTimeout(2500); await p.evaluate(() => { const o = showToast; showToast = function (m) { window.__t(String(m)); return o.apply(this, arguments); }; }); return { p, ctx }; };
+  const mk = async () => { const ctx = await b.newContext({ viewport: { width: 412, height: 860 } }); await ctx.addInitScript(() => { localStorage.setItem('qeroArchive_v5_bankSetupDone', '1'); localStorage.setItem('qeroArchive_v5_cardSwipeHintDone','1');localStorage.setItem('qeroArchive_v5_tourDone','1'); }); const p = await ctx.newPage(); p.on('pageerror', e => console.log('PAGEERR', e.message)); await p.exposeFunction('__t', t => toasts.push(t)); await p.goto(require('../lib/index-url')); await p.waitForTimeout(2500); await p.evaluate(() => { const o = showToast; showToast = function (m) { window.__t(String(m)); return o.apply(this, arguments); }; }); return { p, ctx }; };
   const res = {};
   // ===== Test 1: device A – create card 150M, deps, advance, rename, delete
   const A = await mk();
@@ -68,7 +68,7 @@ const { chromium } = require('playwright');
   const C = await mk();
   res.t4 = await C.p.evaluate(() => { selectedBankAccounts.push({ id: 'ba_c', bank: 'بانک ملی', label: 'ملی', openingBalance: 5000000 }); normalizeSelectedBanks(); saveBankAccountsSelection(); periodData.accountOpeningInstant = { 'ملی': 5000000, 'حذف‌شده': 150000000 }; persistCurrent(); saveArchive(); return sumGlobalAccountBalances(); });
   await C.p.reload(); await C.p.waitForTimeout(2500);
-  res.t4b = await C.p.evaluate(() => ({ total: sumGlobalAccountBalances(), map: periodData.accountOpeningInstant, recovery: localStorage.getItem('hesabKetabArchive_v5_orphanOpenings') }));
+  res.t4b = await C.p.evaluate(() => ({ total: sumGlobalAccountBalances(), map: periodData.accountOpeningInstant, recovery: localStorage.getItem('qeroArchive_v5_orphanOpenings') }));
   console.log(JSON.stringify(res, null, 1));
   await b.close();
 })();

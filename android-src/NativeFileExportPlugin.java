@@ -1,4 +1,4 @@
-package ir.hesabketab.app;
+package ir.qero.app;
 
 import android.content.ContentResolver;
 import android.content.ContentValues;
@@ -65,13 +65,13 @@ public class NativeFileExportPlugin extends Plugin {
     String ext="";
     int dot=filename.lastIndexOf('.');
     if(dot>0){ base=filename.substring(0,dot); ext=filename.substring(dot); }
-    String bkPre = base.startsWith("qero-backup-") ? "qero-backup-" : (base.startsWith("hesab-backup-") ? "hesab-backup-" : null);
-    boolean isHesabBackup = bkPre!=null;
-    String restAfterPrefix = isHesabBackup ? base.substring(bkPre.length()) : null;
+    final String bkPre="qero-backup-";
+    boolean isQeroBackup = base.startsWith(bkPre);
+    String restAfterPrefix = isQeroBackup ? base.substring(bkPre.length()) : null;
     for(int n=0;n<10000;n++){
       String candidate;
       if(n==0) candidate = filename;
-      else if(isHesabBackup) candidate = bkPre + n + "-" + restAfterPrefix + ext;
+      else if(isQeroBackup) candidate = bkPre + n + "-" + restAfterPrefix + ext;
       else candidate = base + "-" + n + ext;
       android.database.Cursor c=null;
       try{
@@ -147,12 +147,10 @@ public class NativeFileExportPlugin extends Plugin {
   }
 
   /* ===== پشتیبان خودکار: پوشهٔ Downloads/Qero (اندروید ۱۰ به بالا؛ بعد از حذف نرم‌افزار هم می‌ماند) =====
-     ۱.۴.۶۷: پوشهٔ قبلی Downloads/HesabKetab فقط برای خواندن/فهرست/پاک‌کردنِ پشتیبان‌های قدیمی دیده می‌شود؛ نوشتن فقط در Qero. */
+     (بعد از تغییر نام، پشتیبان‌های نرم‌افزار قبلی با شناسهٔ دیگر از این پوشه دیده نمی‌شوند؛ با «بازیابی از فایل» انتخاب می‌شوند) */
   private static final String AUTO_DIR="Qero";
-  private static final String LEGACY_DIR="HesabKetab";
   private String autoRel(){ return Environment.DIRECTORY_DOWNLOADS+"/"+AUTO_DIR+"/"; }
-  private String legacyRel(){ return Environment.DIRECTORY_DOWNLOADS+"/"+LEGACY_DIR+"/"; }
-  private boolean autoSafeName(String n){ return n!=null && n.matches("(hesab|qero)-(auto|safety|latest)-[0-9A-Za-z._-]{1,80}[.]json"); }
+  private boolean autoSafeName(String n){ return n!=null && n.matches("qero-(auto|safety|latest)-[0-9A-Za-z._-]{1,80}[.]json"); }
   /* حافظهٔ داخلی خود نرم‌افزار (در فایل‌منیجر دیده نمی‌شود): پشتیبان‌های روزانه و ایمنی؛ در Downloads فقط «آخرین پشتیبان» */
   private boolean isInternal(PluginCall c){ return "internal".equals(c.getString("store","")); }
   private File internalDir(){ File d=new File(getContext().getFilesDir(),"backups"); if(!d.exists()) d.mkdirs(); return d; }
@@ -230,7 +228,7 @@ public class NativeFileExportPlugin extends Plugin {
       com.getcapacitor.JSArray arr=new com.getcapacitor.JSArray();
       c=getContext().getContentResolver().query(MediaStore.Downloads.EXTERNAL_CONTENT_URI,
         new String[]{MediaStore.Downloads.DISPLAY_NAME, MediaStore.Downloads.SIZE, MediaStore.Downloads.DATE_MODIFIED},
-        "("+MediaStore.Downloads.RELATIVE_PATH+"=? OR "+MediaStore.Downloads.RELATIVE_PATH+"=?) AND "+MediaStore.Downloads.IS_PENDING+"=0", new String[]{autoRel(), legacyRel()}, null);
+        MediaStore.Downloads.RELATIVE_PATH+"=? AND "+MediaStore.Downloads.IS_PENDING+"=0", new String[]{autoRel()}, null);
       while(c!=null && c.moveToNext()){
         String n=c.getString(0);
         if(!autoSafeName(n)) continue;
@@ -255,7 +253,7 @@ public class NativeFileExportPlugin extends Plugin {
     android.database.Cursor c=null;
     try{
       c=cr.query(MediaStore.Downloads.EXTERNAL_CONTENT_URI, new String[]{MediaStore.Downloads._ID},
-        MediaStore.Downloads.DISPLAY_NAME+"=? AND ("+MediaStore.Downloads.RELATIVE_PATH+"=? OR "+MediaStore.Downloads.RELATIVE_PATH+"=?) AND "+MediaStore.Downloads.IS_PENDING+"=0", new String[]{name, autoRel(), legacyRel()}, null);
+        MediaStore.Downloads.DISPLAY_NAME+"=? AND "+MediaStore.Downloads.RELATIVE_PATH+"=? AND "+MediaStore.Downloads.IS_PENDING+"=0", new String[]{name, autoRel()}, null);
       if(c!=null && c.moveToFirst()) return Long.valueOf(c.getLong(0));
     }catch(Exception ignored){}
     finally{ if(c!=null) c.close(); }
@@ -290,7 +288,7 @@ public class NativeFileExportPlugin extends Plugin {
       if(!autoSafeName(name)){ call.reject("bad_name"); return; }
       ContentResolver cr=getContext().getContentResolver();
       c=cr.query(MediaStore.Downloads.EXTERNAL_CONTENT_URI, new String[]{MediaStore.Downloads._ID},
-        MediaStore.Downloads.DISPLAY_NAME+"=? AND ("+MediaStore.Downloads.RELATIVE_PATH+"=? OR "+MediaStore.Downloads.RELATIVE_PATH+"=?) AND "+MediaStore.Downloads.IS_PENDING+"=0", new String[]{name, autoRel(), legacyRel()}, null);
+        MediaStore.Downloads.DISPLAY_NAME+"=? AND "+MediaStore.Downloads.RELATIVE_PATH+"=? AND "+MediaStore.Downloads.IS_PENDING+"=0", new String[]{name, autoRel()}, null);
       if(c==null || !c.moveToFirst()){ call.reject("not_found"); return; }
       Uri u=android.content.ContentUris.withAppendedId(MediaStore.Downloads.EXTERNAL_CONTENT_URI, c.getLong(0));
       byte[] bytes=readAllBytes(cr,u);
@@ -313,7 +311,7 @@ public class NativeFileExportPlugin extends Plugin {
       String name=call.getString("name","");
       if(!autoSafeName(name)){ call.reject("bad_name"); return; }
       int n=getContext().getContentResolver().delete(MediaStore.Downloads.EXTERNAL_CONTENT_URI,
-        MediaStore.Downloads.DISPLAY_NAME+"=? AND ("+MediaStore.Downloads.RELATIVE_PATH+"=? OR "+MediaStore.Downloads.RELATIVE_PATH+"=?)", new String[]{name, autoRel(), legacyRel()});
+        MediaStore.Downloads.DISPLAY_NAME+"=? AND "+MediaStore.Downloads.RELATIVE_PATH+"=?", new String[]{name, autoRel()});
       call.resolve(new JSObject().put("deleted",n));
     }catch(Exception e){ call.reject("delete_failed",e); }
   }
@@ -394,7 +392,7 @@ public class NativeFileExportPlugin extends Plugin {
 
   @com.getcapacitor.PluginMethod public void exportHtmlToPdf(final PluginCall call){
     final String html=call.getString("html","");
-    final String filename=call.getString("filename","hesab.pdf");
+    final String filename=call.getString("filename","qero.pdf");
     if(html==null||html.isEmpty()){ call.reject("empty_html"); return; }
 
     getActivity().runOnUiThread(new Runnable(){
@@ -500,7 +498,7 @@ public class NativeFileExportPlugin extends Plugin {
             new Handler(Looper.getMainLooper()).postDelayed(holder[0], 1400L);
           }
         });
-        web.loadDataWithBaseURL("https://hesabketab.local/",html,"text/html","UTF-8",null);
+        web.loadDataWithBaseURL("https://qero.local/",html,"text/html","UTF-8",null);
       }
     });
   }

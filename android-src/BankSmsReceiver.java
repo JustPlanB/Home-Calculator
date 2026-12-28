@@ -1,4 +1,4 @@
-package ir.hesabketab.app;
+package ir.qero.app;
 
 import android.Manifest;
 import android.app.NotificationChannel;
@@ -27,8 +27,8 @@ public class BankSmsReceiver extends BroadcastReceiver {
   static final String QUEUE="pending_queue";
   static final String CHANNEL="bank_sms";
   static final String KEY_DESC="hk_quick_desc";
-  static final String ACTION_QUICK="ir.hesabketab.app.QUICK_REPLY";
-  static final String ACTION_CAT="ir.hesabketab.app.QUICK_CAT";
+  static final String ACTION_QUICK="ir.qero.app.QUICK_REPLY";
+  static final String ACTION_CAT="ir.qero.app.QUICK_CAT";
   /** ۱.۳.۵۱: تراکنش «بی‌مشکل» از قبل معلوم است؟ (حساب شناخته‌شده، شخصی نیست، مبلغش مثل درآمد ثابت نیست)
       بی‌مشکل → ثبت سریع و دکمه‌های دسته داخل خود اعلان (بی باز شدن نرم‌افزار)؛ وگرنه نرم‌افزار باز می‌شود تا تکمیل شود */
   static boolean isClean(Context c,String text,String sender){
@@ -253,7 +253,7 @@ public class BankSmsReceiver extends BroadcastReceiver {
         /* ۱.۳.۵۳: دکمهٔ پنجم «بیشتر…» → باکس ثبت در نرم‌افزار با فهرست کامل دسته‌ها */
         try{
           rv.setTextViewText(R.id.hk_c4,"بیشتر…");
-          Intent mi=new Intent(c,HkCatActivity.class); mi.setAction("ir.hesabketab.app.MORE_"+nid);
+          Intent mi=new Intent(c,HkCatActivity.class); mi.setAction("ir.qero.app.MORE_"+nid);
           mi.putExtra("nid",nid); mi.putExtra("cat","__more__"); mi.putExtra("label","");
           mi.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
           rv.setOnClickPendingIntent(R.id.hk_c4,PendingIntent.getActivity(c,nid*8+6,mi,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE));
@@ -268,7 +268,7 @@ public class BankSmsReceiver extends BroadcastReceiver {
             ci.putExtra("nid",nid); ci.putExtra("cat",ct.optString("k")); ci.putExtra("label",ct.optString("l"));
             cpi=PendingIntent.getBroadcast(c,nid*8+k+1,ci,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
           }else{
-            Intent ci=new Intent(c,HkCatActivity.class); ci.setAction("ir.hesabketab.app.CAT_"+nid+"_"+k);
+            Intent ci=new Intent(c,HkCatActivity.class); ci.setAction("ir.qero.app.CAT_"+nid+"_"+k);
             ci.putExtra("nid",nid); ci.putExtra("cat",ct.optString("k")); ci.putExtra("label",ct.optString("l"));
             ci.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             cpi=PendingIntent.getActivity(c,nid*8+k+1,ci,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
@@ -314,7 +314,7 @@ public class BankSmsReceiver extends BroadcastReceiver {
 
   static NotificationCompat.Builder baseBuilder(Context c,String title,String text){
     Intent i=c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
-    NotificationCompat.Builder b=new NotificationCompat.Builder(c,CHANNEL).setSmallIcon(android.R.drawable.ic_dialog_info).setContentTitle(title).setContentText(text.replace('\n',' ')).setStyle(new NotificationCompat.BigTextStyle().bigText(text)).setAutoCancel(true).setCategory(NotificationCompat.CATEGORY_MESSAGE).setPriority(NotificationCompat.PRIORITY_HIGH);
+    NotificationCompat.Builder b=new NotificationCompat.Builder(c,CHANNEL).setSmallIcon(R.drawable.ic_stat_qero).setContentTitle(title).setContentText(text.replace('\n',' ')).setStyle(new NotificationCompat.BigTextStyle().bigText(text)).setAutoCancel(true).setCategory(NotificationCompat.CATEGORY_MESSAGE).setPriority(NotificationCompat.PRIORITY_HIGH);
     if(i!=null){ i.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP|Intent.FLAG_ACTIVITY_SINGLE_TOP); b.setContentIntent(PendingIntent.getActivity(c,1001,i,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE)); }
     return b;
   }
@@ -357,7 +357,7 @@ public class BankSmsReceiver extends BroadcastReceiver {
         Intent qi=new Intent(c,HkQuickReplyReceiver.class); qi.setAction(ACTION_QUICK); qi.putExtra("nid",nid);
         qpi=PendingIntent.getBroadcast(c,nid,qi,fl);
       }else{
-        Intent qi=new Intent(c,HkCatActivity.class); qi.setAction("ir.hesabketab.app.QUICK_"+nid); qi.putExtra("nid",nid);
+        Intent qi=new Intent(c,HkCatActivity.class); qi.setAction("ir.qero.app.QUICK_"+nid); qi.putExtra("nid",nid);
         qi.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         qpi=PendingIntent.getActivity(c,nid,qi,fl);
       }
@@ -367,7 +367,7 @@ public class BankSmsReceiver extends BroadcastReceiver {
     }catch(Throwable ignored){}
     /* ۱.۳.۴۶: دکمهٔ «باکس» → باکس شناور ثبت روی همان صفحه */
     try{
-      Intent bi=new Intent(c,HkQuickActivity.class); bi.setAction("ir.hesabketab.app.BOX_"+nid); bi.putExtra("nid",nid);
+      Intent bi=new Intent(c,HkQuickActivity.class); bi.setAction("ir.qero.app.BOX_"+nid); bi.putExtra("nid",nid);
       bi.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_MULTIPLE_TASK);
       PendingIntent bpi=PendingIntent.getActivity(c,nid,bi,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
       b.addAction(new NotificationCompat.Action.Builder(android.R.drawable.ic_menu_edit,"باکس",bpi).build());

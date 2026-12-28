@@ -2,7 +2,7 @@ const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 412, height: 915 } });
   await ctx.addInitScript(() => {
-    localStorage.setItem('hesabKetabArchive_v5_tourDone','1'); localStorage.setItem('hesabKetabArchive_v5_bankSetupDone','1'); localStorage.setItem('hesabKetabArchive_v5_cardSwipeHintDone','1');
+    localStorage.setItem('qeroArchive_v5_tourDone','1'); localStorage.setItem('qeroArchive_v5_bankSetupDone','1'); localStorage.setItem('qeroArchive_v5_cardSwipeHintDone','1');
     const day = 86400000, now = Date.now(), inbox = [];
     // Mellat ***1111: start 10M (rial 100,000,000); 6 tx over 40 days; one missing tx between #3 and #4
     let bal = 10000000; const mk = (ts, bank, acc, type, amt, b2) => inbox.push({ address: '+98700', date: ts, body: 'بانک ' + bank + '\n' + (type === 'i' ? 'واریز ' : 'برداشت ') + (amt * 10).toLocaleString('en') + '\nحساب 0000***' + acc + '\nمانده ' + (b2 * 10).toLocaleString('en') });

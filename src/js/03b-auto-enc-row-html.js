@@ -118,7 +118,7 @@
       var d1 = await hkEncUnwrapDek(rec, 'password', password), d2 = await hkEncUnwrapDek(rec, 'recovery', code);
       var raw = _b64FromBytes(d1);
       if (raw !== rec.dek || _b64FromBytes(d2) !== rec.dek) return false;
-      var probe = JSON.stringify({ app: 'hesab-ketab', probe: true });
+      var probe = JSON.stringify({ app: 'qero', probe: true });
       var env = await hkEncSeal(probe, rec);
       if (await hkEncOpen(env, d2) !== probe) return false;
       return _hkStoreKeyRec(rec);
@@ -146,7 +146,7 @@
         createdAt: Number(K.rec.createdAt) || Date.now(), repairedAt: Date.now() };
       var d1 = await hkEncUnwrapDek(rec, 'password', password), d2 = await hkEncUnwrapDek(rec, 'recovery', code);
       if (!_hkBytesEq(d1, K.dek) || !_hkBytesEq(d2, K.dek)) return false;
-      var probe = JSON.stringify({ app: 'hesab-ketab', probe: true });
+      var probe = JSON.stringify({ app: 'qero', probe: true });
       if (await hkEncOpen(await hkEncSeal(probe, rec), d1) !== probe) return false;
       if (hkAutoEncRaw().raw !== K.raw) return false;   /* رکورد در این فاصله عوض شده؛ کاری نکن */
       return _hkStoreKeyRec(rec);
@@ -180,7 +180,7 @@
       try {
         if (encFiles.length) {
           var env = hkSafeJsonParse(_hkB64ToText((await P.readAutoBackup({ name: encFiles[0].name, store: encFiles[0].store })).data));
-          if (!hkEncEnvelopeError(env) && env.dekId === st.dekId) { var obj = hkSafeJsonParse(await hkEncOpen(env, _bytesFromB64(st.dek))); verified = !!(obj && obj.app === 'hesab-ketab'); }
+          if (!hkEncEnvelopeError(env) && env.dekId === st.dekId) { var obj = hkSafeJsonParse(await hkEncOpen(env, _bytesFromB64(st.dek))); verified = !!(obj && obj.app === 'qero'); }
         }
       } catch (eV) { verified = false; }
       if (!verified) { showToastLong('هنوز پشتیبان رمزدارِ تأییدشده‌ای در پوشه نیست؛ چیزی پاک نشد.'); return done(); }
@@ -189,7 +189,7 @@
         var f = files[i]; if (/-enc\.json$/.test(String(f.name))) continue;
         try {
           var o = hkSafeJsonParse(_hkB64ToText((await P.readAutoBackup({ name: f.name, store: f.store })).data));
-          if (o && typeof o === 'object' && o.app === 'hesab-ketab' && !o.format && !o.cipher && !o.enc) plain.push(f);
+          if (o && typeof o === 'object' && o.app === 'qero' && !o.format && !o.cipher && !o.enc) plain.push(f);
         } catch (eR) {}
       }
       if (!plain.length) { showToast('پشتیبان خودکار بی‌رمز قدیمی پیدا نشد'); return done(); }
@@ -253,7 +253,7 @@
       function want(k) { return !sel || !!sel[k]; }
       const payload = {
         version: 1,
-        app: 'hesab-ketab',
+        app: 'qero',
         exportedAt: new Date().toISOString(),
         currentYear: currentYear,
         currentMonth: currentMonth,
@@ -328,7 +328,7 @@
         if (want('savings')) {
           try { payload.savings = loadSavings(); } catch (eSv) {}
         }
-        /* ۱.۳.۸۷: دنگ (جدا از حساب‌کتاب) */
+        /* ۱.۳.۸۷: دنگ (جدا از Qero) */
         if (want('dong')) {
           try { var _dg = hkDongExport(); if (_dg) payload.dong = _dg; } catch (eDg) { bkWarn(payload, 'dong', eDg); }
         }
@@ -701,8 +701,8 @@
         خروجی: {day, key} یا null اگر نام الگوی معتبر نداشته باشد (چنین فایلی هرگز حذف نمی‌شود). */
     function _bkNameTime(n) {
       n = String(n || '');
-      var m = /^(?:hesab|qero)-auto-(\d{4}-\d{2}-\d{2})(?:-(\d{6})(?:-(\d{3})([0-9a-z]{0,2}))?)?(?:-enc)?\.json$/.exec(n);
-      if (!m) m = /^(?:hesab|qero)-safety-(\d{4}-\d{2}-\d{2})-(\d{6})(?:-(\d{3})([0-9a-z]{2}))?(?:-[0-9A-Za-z._-]*)?\.json$/.exec(n);
+      var m = /^qero-auto-(\d{4}-\d{2}-\d{2})(?:-(\d{6})(?:-(\d{3})([0-9a-z]{0,2}))?)?(?:-enc)?\.json$/.exec(n);
+      if (!m) m = /^qero-safety-(\d{4}-\d{2}-\d{2})-(\d{6})(?:-(\d{3})([0-9a-z]{2}))?(?:-[0-9A-Za-z._-]*)?\.json$/.exec(n);
       if (!m) return null;
       return { day: m[1], key: m[1] + (m[2] || '000000') + (m[3] || '000') + (m[4] || '') };
     }
@@ -719,7 +719,7 @@
       files = files.filter(function (f) { return f && typeof f.name === 'string' && isEnc(f.name) === !!encrypted; });
       if (justWritten && !files.some(function (f) { return f.name === justWritten; })) return;   /* وضعیت نامطمئن: هیچ حذفی */
       var timed = [];
-      files.forEach(function (f) { var t = _bkNameTime(f.name); if (t) timed.push({ f: f, day: t.day, key: t.key, daily: /^(?:hesab|qero)-auto-/.test(f.name) }); });
+      files.forEach(function (f) { var t = _bkNameTime(f.name); if (t) timed.push({ f: f, day: t.day, key: t.key, daily: /^qero-auto-/.test(f.name) }); });
       var newest = function (a, b) {
         if (a.key !== b.key) return a.key < b.key ? 1 : -1;
         return (Number(b.f.modified) || 0) - (Number(a.f.modified) || 0) || String(b.f.name).localeCompare(String(a.f.name));
@@ -746,7 +746,7 @@
     async function autoBkAllFiles(P, withLatest) {
       var out = [];
       try { (((await P.listAutoBackups({ store: 'internal' })) || {}).files || []).forEach(function (f) { if (f) { f.store = 'internal'; out.push(f); } }); } catch (e) {}
-      try { (((await P.listAutoBackups()) || {}).files || []).forEach(function (f) { if (f && (withLatest || !/^(?:hesab|qero)-latest-/.test(f.name))) { f.store = 'downloads'; out.push(f); } }); } catch (e2) {}
+      try { (((await P.listAutoBackups()) || {}).files || []).forEach(function (f) { if (f && (withLatest || !/^qero-latest-/.test(f.name))) { f.store = 'downloads'; out.push(f); } }); } catch (e2) {}
       return out;
     }
     /** «آخرین پشتیبان» در Downloads/Qero: فایل تازه ذخیره و تأیید می‌شود، بعد فایل‌های قبلی همین پوشه
@@ -758,11 +758,11 @@
       if (!res || res.ok !== true || res.verified !== true) return false;
       var dl = (((await P.listAutoBackups()) || {}).files || []);
       if (!dl.some(function (f) { return f && f.name === name; })) return false;
-      var internalOk = (((await P.listAutoBackups({ store: 'internal' })) || {}).files || []).some(function (f) { return f && /^(?:hesab|qero)-auto-/.test(f.name); });
+      var internalOk = (((await P.listAutoBackups({ store: 'internal' })) || {}).files || []).some(function (f) { return f && /^qero-auto-/.test(f.name); });
       for (var i = 0; i < dl.length; i++) {
         var n = dl[i] && dl[i].name;
         if (!n || n === name) continue;
-        if (/^(?:hesab|qero)-latest-/.test(n) || (internalOk && /^(?:hesab|qero)-(auto|safety)-/.test(n))) { try { await P.deleteAutoBackup({ name: n }); } catch (eD) {} }
+        if (/^qero-latest-/.test(n) || (internalOk && /^qero-(auto|safety)-/.test(n))) { try { await P.deleteAutoBackup({ name: n }); } catch (eD) {} }
       }
       var s = autoBkState(); s.latestName = name; autoBkSave(s);
       return true;

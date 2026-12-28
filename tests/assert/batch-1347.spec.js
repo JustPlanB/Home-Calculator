@@ -12,7 +12,7 @@ function ok(cond, msg) { if (cond) { passed++; console.log('  ✓ ' + msg); } el
   const b = await chromium.launch();
   const errors = [];
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, timezoneId: 'Asia/Tehran' });
-  await ctx.addInitScript(() => { ['tourDone', 'bankSetupDone', 'cardSwipeHintDone', 'recCleanupAsked', 'instRepair1335', 'timeFill1335', 'timeFill1340', 'timeFix1342', 'instRevert1337', 'instOff1346'].forEach(k => localStorage.setItem('hesabKetabArchive_v5_' + k, '1')); });
+  await ctx.addInitScript(() => { ['tourDone', 'bankSetupDone', 'cardSwipeHintDone', 'recCleanupAsked', 'instRepair1335', 'timeFill1335', 'timeFill1340', 'timeFix1342', 'instRevert1337', 'instOff1346'].forEach(k => localStorage.setItem('qeroArchive_v5_' + k, '1')); });
   const p = await ctx.newPage(); p.on('pageerror', e => errors.push(e.message));
   await p.clock.setFixedTime(new Date('2026-10-21T09:10:00Z'));
   await p.goto(INDEX); await p.waitForTimeout(1500);
@@ -296,7 +296,7 @@ function ok(cond, msg) { if (cond) { passed++; console.log('  ✓ ' + msg); } el
     out.dot2 = ov.querySelectorAll('.hk-rc-dots i')[1].classList.contains('on') && !ov.querySelectorAll('.hk-rc-dots i')[0].classList.contains('on');
     ov._hkCancel(); await w(300);
     out.closed = !document.getElementById('hkRecapOv');
-    out.seen = localStorage.getItem('hesabKetabArchive_v5_recapSeen');
+    out.seen = localStorage.getItem('qeroArchive_v5_recapSeen');
     return out;
   });
   ok(rc.open && rc.title === 'ماهی که گذشت در یک نگاه' && rc.month === 'شهریور ۱۴۰۵', 'از منو: «ماهی که گذشت در یک نگاه» برای شهریور ۱۴۰۵');
@@ -307,10 +307,10 @@ function ok(cond, msg) { if (cond) { passed++; console.log('  ✓ ' + msg); } el
   /* اولین ورود در ماه تازه: نمایش خودکار */
   const ctx2 = await b.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Asia/Tehran' });
   await ctx2.addInitScript(() => {
-    ['tourDone', 'bankSetupDone', 'cardSwipeHintDone', 'recCleanupAsked', 'instOff1346'].forEach(k => localStorage.setItem('hesabKetabArchive_v5_' + k, '1'));
+    ['tourDone', 'bankSetupDone', 'cardSwipeHintDone', 'recCleanupAsked', 'instOff1346'].forEach(k => localStorage.setItem('qeroArchive_v5_' + k, '1'));
     if (!sessionStorage.getItem('seeded')) {
       sessionStorage.setItem('seeded', '1');
-      localStorage.setItem('hesabKetabArchive_v5_recapSeen', '1405-6');
+      localStorage.setItem('qeroArchive_v5_recapSeen', '1405-6');
     }
   });
   const p2 = await ctx2.newPage(); p2.on('pageerror', e => errors.push(e.message));
@@ -321,7 +321,7 @@ function ok(cond, msg) { if (cond) { passed++; console.log('  ✓ ' + msg); } el
     archive['1405-6'] = { income: { sections: [{ id: 's1', title: t, rows: [Object.assign(emptyRow('income'), { day: '1', desc: 'حقوق', amount: 1000, status: 'paid' })] }] }, expense: { sections: [] } };
   });
   await p2.waitForTimeout(2200);
-  const auto = await p2.evaluate(() => ({ open: !!document.getElementById('hkRecapOv'), month: (document.querySelector('.hk-rc-month') || {}).textContent || '', seen: localStorage.getItem('hesabKetabArchive_v5_recapSeen') }));
+  const auto = await p2.evaluate(() => ({ open: !!document.getElementById('hkRecapOv'), month: (document.querySelector('.hk-rc-month') || {}).textContent || '', seen: localStorage.getItem('qeroArchive_v5_recapSeen') }));
   ok(auto.open && auto.month === 'شهریور ۱۴۰۵' && auto.seen === '1405-7', 'اولین ورود در مهر: پنجرهٔ شهریور خودش باز شد');
   await ctx2.close();
 

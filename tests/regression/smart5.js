@@ -3,7 +3,7 @@ const { chromium } = require('playwright');
   const [w, h, out] = [+process.argv[2] || 412, +process.argv[3] || 860, process.argv[4] || 'v5'];
   const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
-  await ctx.addInitScript(() => { localStorage.setItem('hesabKetabArchive_v5_bankSetupDone', '1'); localStorage.setItem('hesabKetabArchive_v5_cardSwipeHintDone','1');localStorage.setItem('hesabKetabArchive_v5_tourDone','1'); });
+  await ctx.addInitScript(() => { localStorage.setItem('qeroArchive_v5_bankSetupDone', '1'); localStorage.setItem('qeroArchive_v5_cardSwipeHintDone','1');localStorage.setItem('qeroArchive_v5_tourDone','1'); });
   const p = await ctx.newPage();
   const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type()==='error') errs.push(m.text()); });
   const toasts = [];

@@ -18,7 +18,7 @@ let pass = 0, fail = 0; const ok = (c, m) => { if (c) { pass++; console.log('  �
   ok(!R.has, 'اسپلش پس از پایان حذف می‌شود');
   ok(R.lock, 'صفحهٔ قفل سر جایش است');
   const D = await p.evaluate(() => { const h = window.hkLoadingHtml('x'); const d = document.createElement('div'); d.innerHTML = h; document.body.appendChild(d); const i = d.querySelectorAll('.hk-loading-dots i'); const r = { n: i.length, an: getComputedStyle(i[0]).animationName, d2: getComputedStyle(i[1]).animationDelay, col: getComputedStyle(i[0]).backgroundColor }; d.remove(); return r; });
-  ok(D.n === 3 && D.an === 'hkLoadOrb' && D.d2 === '-1.1333s', 'سه نقطهٔ سه‌بعدی (یک قاعده، فاز جدا)');
+  ok(D.n === 3 && D.an === 'hkLoadOrbA' && /^0s$/.test(D.d2), 'سه نقطهٔ سه‌بعدی (مسیر جدا برای هر نقطه، از فیلم مرجع)');
   ok(D.col === 'rgb(8, 181, 245)', 'نقطه‌ها آبی نرم‌افزار');
   const c2 = await b.newContext({ viewport: { width: 390, height: 844 } }); const q = await c2.newPage(); await q.goto('file://' + INDEX); await q.waitForTimeout(300);
   ok(await q.evaluate(() => !document.getElementById('hkSplash')), 'در تست خودکار اسپلش مانع نمی‌شود');

@@ -13,7 +13,7 @@ function ok(cond, msg) { if (cond) { passed++; console.log('  ✓ ' + msg); } el
   const b = await chromium.launch();
   const errors = [];
   const ctx = await b.newContext({ viewport: { width: 380, height: 760 }, hasTouch: true, timezoneId: 'Asia/Tehran' });
-  await ctx.addInitScript(() => { ['tourDone', 'bankSetupDone', 'cardSwipeHintDone', 'recCleanupAsked', 'instRepair1335', 'timeFill1335', 'timeFill1340', 'timeFix1342', 'instRevert1337', 'instOff1346'].forEach(k => localStorage.setItem('hesabKetabArchive_v5_' + k, '1')); });
+  await ctx.addInitScript(() => { ['tourDone', 'bankSetupDone', 'cardSwipeHintDone', 'recCleanupAsked', 'instRepair1335', 'timeFill1335', 'timeFill1340', 'timeFix1342', 'instRevert1337', 'instOff1346'].forEach(k => localStorage.setItem('qeroArchive_v5_' + k, '1')); });
   const p = await ctx.newPage(); p.on('pageerror', e => errors.push(e.message));
   await p.clock.setFixedTime(new Date('2026-10-21T09:10:00Z'));
   await p.goto(INDEX); await p.waitForTimeout(1500);
@@ -30,7 +30,7 @@ function ok(cond, msg) { if (cond) { passed++; console.log('  ✓ ' + msg); } el
   console.log('• تک‌کاربره');
   const sc = await p.evaluate(async () => {
     const w = ms => new Promise(r => setTimeout(r, ms));
-    localStorage.removeItem('hesabKetabArchive_v5_mainCard');
+    localStorage.removeItem('qeroArchive_v5_mainCard');
     const R = (o) => Object.assign(emptyRow('expense'), o);
     periodData.expense.sections = [
       { id: 's1', title: 'سپهر', rows: [R({ day: '3', desc: 'نان', amount: 1000, status: 'paid' })] },
@@ -49,7 +49,7 @@ function ok(cond, msg) { if (cond) { passed++; console.log('  ✓ ' + msg); } el
       inc: periodData.income.sections.length + ':' + periodData.income.sections[0].title + ':' + periodData.income.sections[0].rows.map(r => r.desc).join(','),
       arch: archive[periodKey(1405, 6)].income.sections[0].title + '|' + archive[periodKey(1405, 6)].expense.sections.length,
       rec: recurringIncomes.find(r => r.id === 'rec_t').sectionTitle,
-      main: localStorage.getItem('hesabKetabArchive_v5_mainCard')
+      main: localStorage.getItem('qeroArchive_v5_mainCard')
     };
     /* تغییر نام کارت: ماه‌های دیگر هم همان نام */
     openPersonEditSheet('سپهر', false); await w(200);

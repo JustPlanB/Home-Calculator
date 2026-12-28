@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
 const INDEX = require('../lib/index-url');
-const P = 'hesabKetabArchive_v5';
+const P = 'qeroArchive_v5';
 const BASE_LS = { [P + '_tourDone']: '1', [P + '_bankSetupDone']: '1', [P + '_cardSwipeHintDone']: '1', [P + '_recCleanupAsked']: '1' };
 let failed = 0, passed = 0;
 function ok(cond, msg) { if (cond) { passed++; console.log('  ✓ ' + msg); } else { failed++; console.log('  ✗ ' + msg); } }
@@ -14,7 +14,7 @@ const allErrors = [];
   console.log('• کد بومی در فایل‌های جاوا');
   const pa = fs.readFileSync(path.join(root, 'scripts', 'patch-android.js'), 'utf8');
   const jav = fs.readdirSync(path.join(root, 'android-src')).filter(f => f.endsWith('.java'));
-  ok(jav.length === 24 && jav.every(f => /^package ir\.hesabketab\.app;/.test(fs.readFileSync(path.join(root, 'android-src', f), 'utf8'))), '۲۴ کلاس جاوا (۱.۳.۸۶: دو کلاس ویجت پشته‌ای حذف شد؛ ۱.۴.۲: تنظیمات ویجت؛ ۱.۴.۳: ویجت یک‌خطی) در android-src با بستهٔ درست');
+  ok(jav.length === 24 && jav.every(f => /^package ir\.qero\.app;/.test(fs.readFileSync(path.join(root, 'android-src', f), 'utf8'))), '۲۴ کلاس جاوا (۱.۳.۸۶: دو کلاس ویجت پشته‌ای حذف شد؛ ۱.۴.۲: تنظیمات ویجت؛ ۱.۴.۳: ویجت یک‌خطی) در android-src با بستهٔ درست');
   ok(!/=`package \$\{pkg\}/.test(pa) && (pa.match(/readJava\('/g) || []).length === 24 && pa.split('\n').length < 800, 'patch-android.js دیگر کد جاوا را در متن ندارد (فقط کپی می‌کند)');
   const cl = fs.readFileSync(path.join(root, 'CLAUDE.md'), 'utf8');
   ok(/android-src/.test(cl) && /HK_MIGRATIONS/.test(cl) && /سلامت و بهداشت `#16a34a`/.test(cl) && /جیب به جیب `#ff453a`/.test(cl), 'دستورات تنخواه: جای کد بومی، تبدیل‌های داده، رنگ‌های تازه');

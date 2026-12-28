@@ -13,7 +13,7 @@ const melli = (body, ts) => ({ address: 'Bank Melli', date: ts, body });
 
 async function page(b, inbox, extra) {
   const ctx = await b.newContext({ viewport: { width: 412, height: 915 }, hasTouch: true });
-  await ctx.addInitScript(() => { ['tourDone', 'bankSetupDone', 'cardSwipeHintDone', 'recCleanupAsked', 'instRevert1337'].forEach(k => localStorage.setItem('hesabKetabArchive_v5_' + k, '1')); });
+  await ctx.addInitScript(() => { ['tourDone', 'bankSetupDone', 'cardSwipeHintDone', 'recCleanupAsked', 'instRevert1337'].forEach(k => localStorage.setItem('qeroArchive_v5_' + k, '1')); });
   await ctx.addInitScript({ content: `window.__inbox = ${JSON.stringify(inbox || [])}.sort((a, b) => b.date - a.date);
     window.__media = { photo: null, mic: { granted: true } }; window.__toasts = [];
     window.Capacitor = { isNativePlatform: () => true, Plugins: {
@@ -34,7 +34,7 @@ async function page(b, inbox, extra) {
   const patch = require('../lib/android-src')();
   ok(/MODIFY_AUDIO_SETTINGS/.test(patch) && /registerPlugin\(HkMediaPlugin\.class\)/.test(patch) && /ACTION_IMAGE_CAPTURE/.test(patch) && /cache-path name="capture" path="capture\/"/.test(patch), 'دوربین مستقیم (HkMedia + مسیر capture) و مجوز ضبط صدا داخل صفحه (MODIFY_AUDIO_SETTINGS)');
   ok(/hk-open-backup/.test(patch) && /android\.intent\.action\.VIEW/.test(patch) && /captureOpened/.test(patch) && /takeOpenedFile/.test(patch), 'باز کردن فایل پشتیبان با زدن رویش (VIEW/SEND) و تحویل به نرم‌افزار');
-  ok(/isInternal\(call\)/.test(patch) && /getFilesDir\(\),"backups"/.test(patch) && /\(hesab\|qero\)-\(auto\|safety\|latest\)/.test(patch), 'پشتیبان خودکار در حافظهٔ داخلی؛ «آخرین پشتیبان» در Downloads');
+  ok(/isInternal\(call\)/.test(patch) && /getFilesDir\(\),"backups"/.test(patch) && /qero-\(auto\|safety\|latest\)/.test(patch), 'پشتیبان خودکار در حافظهٔ داخلی؛ «آخرین پشتیبان» در Downloads');
 
   /* ---------- قسط‌های از قبل پرداخت‌شده ---------- */
   /* از ۱.۳.۴۶ اقساط خاموش است (batch-1346) */
@@ -263,12 +263,12 @@ async function page(b, inbox, extra) {
   const mock = `
     (function(){ const st = { internal: {}, downloads: {} }; window.__st = st; let opened = null; window.__setOpened = (o) => { opened = o; };
       const S = o => st[(o && o.store === 'internal') ? 'internal' : 'downloads'];
-      for (let i = 1; i <= 5; i++) st.downloads['hesab-auto-1405-07-0' + i + '-120000.json'] = { data: 'x', modified: 1 };
-      st.downloads['hesab-safety-1405-07-01-120000-reset.json'] = { data: 'x', modified: 1 };
+      for (let i = 1; i <= 5; i++) st.downloads['qero-auto-1405-07-0' + i + '-120000.json'] = { data: 'x', modified: 1 };
+      st.downloads['qero-safety-1405-07-01-120000-reset.json'] = { data: 'x', modified: 1 };
       st.downloads['hesab-manual-note.json'] = { data: 'x', modified: 1 };
       window.Capacitor.Plugins.NativeFileExport = {
         saveAutoBackup: async o => { const s = S(o); if (s[o.filename]) throw new Error('name_exists'); s[o.filename] = { data: o.data, modified: Math.floor(Date.now() / 1000) }; return { ok: true, verified: true, filename: o.filename }; },
-        listAutoBackups: async o => ({ files: Object.keys(S(o)).filter(n => /^(?:hesab|qero)-(auto|safety|latest)-/.test(n)).map(n => ({ name: n, size: 1, modified: S(o)[n].modified })) }),
+        listAutoBackups: async o => ({ files: Object.keys(S(o)).filter(n => /^qero-(auto|safety|latest)-/.test(n)).map(n => ({ name: n, size: 1, modified: S(o)[n].modified })) }),
         deleteAutoBackup: async o => { delete S(o)[o.name]; return { deleted: 1 }; },
         readAutoBackup: async o => ({ data: (S(o)[o.name] || {}).data, size: 1 }),
         takeOpenedFile: async () => { const r = opened || {}; opened = null; return r; }
@@ -284,18 +284,18 @@ async function page(b, inbox, extra) {
     const out = { ok: ok1, internal: Object.keys(__st.internal), downloads: Object.keys(__st.downloads).sort() };
     await w(1100);
     await writeAutoBackup('daily');
-    out.downloads2 = Object.keys(__st.downloads).filter(n => /^(?:hesab|qero)-latest-/.test(n));
-    out.internal2 = Object.keys(__st.internal).filter(n => /^(?:hesab|qero)-auto-/.test(n)).length;
+    out.downloads2 = Object.keys(__st.downloads).filter(n => /^qero-latest-/.test(n));
+    out.internal2 = Object.keys(__st.internal).filter(n => /^qero-auto-/.test(n)).length;
     /* فایلی که با «باز کردن با…» آمد → همان پنجرهٔ بازیابی */
     const payload = buildBackupPayload(null);
-    __setOpened({ name: 'hesab-latest-1405-07-21.json', data: btoa(unescape(encodeURIComponent(JSON.stringify(payload)))) });
+    __setOpened({ name: 'qero-latest-1405-07-21.json', data: btoa(unescape(encodeURIComponent(JSON.stringify(payload)))) });
     window.dispatchEvent(new Event('hkFileOpened')); await w(800);
     out.restore = !!document.getElementById('backupRestoreOverlay');
     return out;
   });
-  ok(bk.ok && bk.internal.length === 1 && /^(?:hesab|qero)-auto-/.test(bk.internal[0]), 'پشتیبان روزانه در حافظهٔ داخلی نرم‌افزار (در فایل‌منیجر دیده نمی‌شود)');
-  ok(bk.downloads.filter(n => /^(?:hesab|qero)-latest-/.test(n)).length === 1 && !bk.downloads.some(n => /^(?:hesab|qero)-(auto|safety)-/.test(n)) && bk.downloads.indexOf('hesab-manual-note.json') >= 0, 'در Downloads/HesabKetab فقط یک «آخرین پشتیبان»؛ روزانه/ایمنی‌های قدیمی برداشته شدند، فایل‌های دیگر دست نخوردند');
-  ok(bk.downloads2.length === 1 && bk.downloads2[0] !== bk.downloads.find(n => /^(?:hesab|qero)-latest-/.test(n)) && bk.internal2 >= 1 && bk.internal2 <= 2 /* ساعت ثابتِ آزمون: نام‌ها فقط در دو نویسهٔ تصادفی فرق دارند */, 'پشتیبان بعدی جای «آخرین» قبلی را می‌گیرد (همیشه یک فایل)؛ در حافظهٔ داخلی از هر روز جدیدترین نسخه');
+  ok(bk.ok && bk.internal.length === 1 && /^qero-auto-/.test(bk.internal[0]), 'پشتیبان روزانه در حافظهٔ داخلی نرم‌افزار (در فایل‌منیجر دیده نمی‌شود)');
+  ok(bk.downloads.filter(n => /^qero-latest-/.test(n)).length === 1 && !bk.downloads.some(n => /^qero-(auto|safety)-/.test(n)) && bk.downloads.indexOf('hesab-manual-note.json') >= 0, 'در Downloads/HesabKetab فقط یک «آخرین پشتیبان»؛ روزانه/ایمنی‌های قدیمی برداشته شدند، فایل‌های دیگر دست نخوردند');
+  ok(bk.downloads2.length === 1 && bk.downloads2[0] !== bk.downloads.find(n => /^qero-latest-/.test(n)) && bk.internal2 >= 1 && bk.internal2 <= 2 /* ساعت ثابتِ آزمون: نام‌ها فقط در دو نویسهٔ تصادفی فرق دارند */, 'پشتیبان بعدی جای «آخرین» قبلی را می‌گیرد (همیشه یک فایل)؛ در حافظهٔ داخلی از هر روز جدیدترین نسخه');
   ok(bk.restore, 'زدن روی فایل پشتیبان (باز کردن با Qero) = همان پنجرهٔ بازیابی');
 
   ok(errors.length === 0, 'بدون خطای JS' + (errors.length ? ': ' + errors.join(' | ') : ''));

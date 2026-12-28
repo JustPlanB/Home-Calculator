@@ -82,7 +82,7 @@
         if (theme === 'dark') sw.classList.add('on');
         else sw.classList.remove('on');
       }
-      try { localStorage.setItem('hesabTheme', theme); } catch (e) {}
+      try { localStorage.setItem('qeroTheme', theme); } catch (e) {}
       syncNativeChrome(theme);
     }
     /* رنگ نوار وضعیت/ناوبری اندروید هم‌رنگ زمینهٔ نرم‌افزار (افزونهٔ نیتیو AppChrome؛ در مرورگر بی‌اثر) */
@@ -422,7 +422,7 @@
     }
     (function initTheme() {
       let t = 'dark';
-      try { t = localStorage.getItem('hesabTheme') || 'dark'; } catch (e) {}
+      try { t = localStorage.getItem('qeroTheme') || 'dark'; } catch (e) {}
       applyTheme(t);
     })();
 
@@ -1107,8 +1107,8 @@
 
     // نسخه مرورگر/وب: یک history entry نگه می‌داریم تا Back از صفحه خارج نشود.
     try{
-      history.pushState({hesabBackGuard:true},'',location.href);
-      window.addEventListener('popstate',()=>{ try{history.pushState({hesabBackGuard:true},'',location.href);}catch(e){} onBackGuard(); });
+      history.pushState({qeroBackGuard:true},'',location.href);
+      window.addEventListener('popstate',()=>{ try{history.pushState({qeroBackGuard:true},'',location.href);}catch(e){} onBackGuard(); });
     }catch(e){}
 
     let balanceSelectedTitles = []; // empty = all

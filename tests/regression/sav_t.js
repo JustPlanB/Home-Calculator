@@ -3,7 +3,7 @@ const { chromium } = require('playwright');
   const theme = process.argv[2] || 'dark';
   const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: 412, height: 860 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
-  await ctx.addInitScript((th) => { localStorage.setItem('hesabKetabArchive_v5_bankSetupDone', '1'); localStorage.setItem('hesabKetabArchive_v5_cardSwipeHintDone','1');localStorage.setItem('hesabKetabArchive_v5_tourDone','1'); if (th==='light') localStorage.setItem('hesabKetabTheme','light'); }, theme);
+  await ctx.addInitScript((th) => { localStorage.setItem('qeroArchive_v5_bankSetupDone', '1'); localStorage.setItem('qeroArchive_v5_cardSwipeHintDone','1');localStorage.setItem('qeroArchive_v5_tourDone','1'); if (th==='light') localStorage.setItem('hesabKetabTheme','light'); }, theme);
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto(require('../lib/index-url')); await p.waitForTimeout(2500);
   if (theme === 'light') await p.evaluate(() => { if (document.documentElement.getAttribute('data-theme') !== 'light') toggleTheme(); });
@@ -44,7 +44,7 @@ const { chromium } = require('playwright');
   await p.type('#svPrice', '61500'); await p.click('#svEditor .sv-ok'); await p.waitForTimeout(200);
   r.summary = await p.evaluate(() => document.getElementById('savingsSummary').innerText.replace(/\s+/g,' '));
   r.groups = await p.evaluate(() => [...document.querySelectorAll('#savingsModal .sv-group')].map(g => g.innerText.replace(/\s+/g,' ')));
-  r.stored = await p.evaluate(() => JSON.parse(localStorage.getItem('hesabKetabArchive_v5_savings')).items.map(i=>[i.asset,i.qty,i.buy]));
+  r.stored = await p.evaluate(() => JSON.parse(localStorage.getItem('qeroArchive_v5_savings')).items.map(i=>[i.asset,i.qty,i.buy]));
   await p.screenshot({ path: `sav-list-${theme}.png` });
   // back closes editor then modal
   await p.evaluate(() => document.querySelector('#savingsModal .sv-edit').click()); await p.waitForTimeout(150);

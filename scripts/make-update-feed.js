@@ -22,7 +22,7 @@ const feed = {
      minVersionCode: هر نسخهٔ پایین‌تر از این عدد هم اجباری حساب می‌شود */
   critical: base.critical === true,
   minVersionCode: parseInt(base.minVersionCode, 10) || 0,
-  apk: `https://github.com/${repo}/releases/latest/download/hesab-ketab.apk`,
+  apk: `https://github.com/${repo}/releases/latest/download/qero.apk`,
   publishedAt: new Date().toISOString()
 };
 fs.writeFileSync(out, JSON.stringify(feed, null, 2) + '\n');

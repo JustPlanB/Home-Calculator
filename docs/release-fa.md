@@ -2,9 +2,9 @@
 
 ## روند خودکار
 هر بار که تغییری وارد شاخهٔ `main` شود و Secretهای کلید امضا تعریف شده باشند، بیلد این کارها را خودش انجام می‌دهد:
-1. APK و AAB امضاشده را می‌سازد (خروجی `hesab-ketab-release`).
-2. یک **Release** در GitHub منتشر می‌کند. فایل `hesab-ketab.apk` همیشه از این پیوند ثابت دانلود می‌شود:
-   `https://github.com/JustPlanB/Home-Calculator/releases/latest/download/hesab-ketab.apk`
+1. APK و AAB امضاشده را می‌سازد (خروجی `qero-release`).
+2. یک **Release** در GitHub منتشر می‌کند. فایل `qero.apk` همیشه از این پیوند ثابت دانلود می‌شود:
+   `https://github.com/JustPlanB/Home-Calculator/releases/latest/download/qero.apk`
 3. فایل `version.json` را با شمارهٔ همان بیلد در شاخهٔ `update-feed` به‌روز می‌کند.
 
 اپ هنگام زدن دکمهٔ «بروزرسانی»، و روزی یک بار بی‌صدا، این آدرس را می‌خواند:

@@ -41,7 +41,7 @@
   node scripts/assemble-index.js
   node scripts/src-toc.js
   ```
-- کد بومی اندروید: `android-src/*.java` (بستهٔ `ir.hesabketab.app`). `scripts/patch-android.js` آن‌ها را در تنخواهٔ اندروید کپی می‌کند و manifest، layoutها و drawableها را می‌سازد. پوشهٔ `android/` در مخزن نیست و نباید کامیت شود.
+- کد بومی اندروید: `android-src/*.java` (بستهٔ `ir.qero.app`). `scripts/patch-android.js` آن‌ها را در تنخواهٔ اندروید کپی می‌کند و manifest، layoutها و drawableها را می‌سازد. پوشهٔ `android/` در مخزن نیست و نباید کامیت شود.
 - هر تغییر در شکل دادهٔ ذخیره‌شده یک تبدیل شماره‌دار در `HK_MIGRATIONS` می‌گیرد.
 - **بخش‌های مهم:**
 
@@ -76,7 +76,7 @@
    ```
    git fetch origin main && git checkout -B <شاخه> origin/main && git push --force-with-lease
    ```
-8. حدود ۹ دقیقه بعد، workflow «Build Hesab Ketab APK» یک Release تازه (`v<نسخه>-b<بیلد>`) با `hesab-ketab.apk` می‌سازد و `version.json` شاخهٔ `update-feed` را به‌روز می‌کند. به‌روزرسانی داخل نرم‌افزار از همین می‌خواند.
+8. حدود ۹ دقیقه بعد، workflow «Build Qero APK» یک Release تازه (`v<نسخه>-b<بیلد>`) با `qero.apk` می‌سازد و `version.json` شاخهٔ `update-feed` را به‌روز می‌کند. به‌روزرسانی داخل نرم‌افزار از همین می‌خواند.
 9. گزارش به صاحب تنخواه به فارسی، با لینک فایل نصب و جدول زمان‌بندی.
 
 جزئیات بیشتر: `docs/release-fa.md`.
@@ -125,9 +125,9 @@
   ```
   git clone --mirror https://github.com/JustPlanB/Home-Calculator.git
   ```
-- **اگر فایل bundle دارید** (مثلاً `hesab-ketab-repo.bundle`)، بازگردانی آن:
+- **اگر فایل bundle دارید** (مثلاً `qero-repo.bundle`)، بازگردانی آن:
   ```
-  git clone hesab-ketab-repo.bundle Home-Calculator
+  git clone qero-repo.bundle Home-Calculator
   cd Home-Calculator
   git remote set-url origin <آدرس مخزن تازه>
   git push --all origin

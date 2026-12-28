@@ -813,10 +813,6 @@
         localStorage.removeItem(STORAGE_KEY + '_meta');
         try { localStorage.removeItem(familyStorageKey(familyCode)); } catch (e) {}
         try { hkMirrorClear(); } catch (eMc) {}
-        localStorage.removeItem('hesabKetabArchive_v4');
-        localStorage.removeItem('hesabKetabArchive_v3');
-        localStorage.removeItem('hesabKetabArchive_v2');
-        localStorage.removeItem('hesabKetabArchive_v1');
         renderAll();
         try { renderPlans(); renderRecurringBar(); renderLedgerTab(); } catch (e) {}
         showToast('همه اطلاعات به سطل زباله منتقل شد');

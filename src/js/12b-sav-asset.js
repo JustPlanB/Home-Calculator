@@ -1010,7 +1010,7 @@
       return ok;
     }
     let recurringCollapsed = false;
-    try { recurringCollapsed = localStorage.getItem('hesabRecCollapsed') === '1'; } catch (e) {}
+    try { recurringCollapsed = localStorage.getItem('qeroRecCollapsed') === '1'; } catch (e) {}
 
     let recurringSelectMode = false;
     let recurringSelected = new Set(); // indices in recurringIncomes
