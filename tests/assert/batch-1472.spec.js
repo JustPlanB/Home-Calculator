@@ -26,6 +26,10 @@ let pass = 0, fail = 0; const ok = (c, m) => { if (c) { pass++; console.log('  �
   ok(R.inMem === 3, 'دادهٔ در حافظه هم همان است');
   const pa = require('fs').readFileSync(path.resolve(__dirname, '../../scripts/patch-android.js'), 'utf8');
   ok(/windowSplashScreenAnimatedIcon/.test(pa) && /windowSplashScreenBackground">#1B1B1B/.test(pa), 'اسپلش سیستمی اندروید: پس‌زمینهٔ #1B1B1B و آیکون شفاف (لوگوی نرم‌افزار پیش از اسپلش دیده نمی‌شود)');
+  const T = await p.evaluate(() => { const d = { todos: { 'سپهر': { '1405-8': [{ id: 'a1', items: [{ t: 'x', done: false }] }, { id: 'a2', ink: [{ c: 't', w: 3, p: [[1, 2], [3, 4]] }], at: 1 }, { id: 'a3' }] } } }; const rep = sanitizeBackupData(d, 'replace'); return { n: d.todos['سپهر']['1405-8'].length, bad: rep.invalidRecords }; });
+  ok(T.n === 2 && T.bad === 1, 'یادداشت دست‌نویس هنگام بازیابی «ناسازگار» شمرده نمی‌شود، فقط فهرست بی‌محتوا (' + T.n + '،' + T.bad + ')');
+  const hd = require('fs').readFileSync(path.resolve(__dirname, '../../src/html/01-head.html'), 'utf8'), cs = require('fs').readFileSync(path.resolve(__dirname, '../../src/css/10c-pages.css'), 'utf8');
+  ok(/<style id="hkSpCss">[\s\S]*#hkSplash \{[\s\S]*<\/style>/.test(hd) && !/#hkSplash/.test(cs), 'قاعده‌های اسپلش در style کوچک ابتدای head هستند (نه آخر CSS بزرگ)');
   await b.close();
   console.log(pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);
 })();
