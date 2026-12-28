@@ -24,6 +24,8 @@ let pass = 0, fail = 0; const ok = (c, m) => { if (c) { pass++; console.log('  �
   ok(R.exp === 3, 'ردیف‌های مخارج ماه جاری سر جایشان ماندند (' + R.exp + ')');
   ok(R.inc === 2, 'درآمد ماه جاری + واریز آرشیو درآمد ثابت (' + R.inc + ')');
   ok(R.inMem === 3, 'دادهٔ در حافظه هم همان است');
+  const pa = require('fs').readFileSync(path.resolve(__dirname, '../../scripts/patch-android.js'), 'utf8');
+  ok(/windowSplashScreenAnimatedIcon/.test(pa) && /windowSplashScreenBackground">#1B1B1B/.test(pa), 'اسپلش سیستمی اندروید: پس‌زمینهٔ #1B1B1B و آیکون شفاف (لوگوی نرم‌افزار پیش از اسپلش دیده نمی‌شود)');
   await b.close();
   console.log(pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);
 })();
