@@ -161,7 +161,6 @@
           persistCurrent();
           saveArchive();
           updateFamilyUI();
-          try { renderFamilyModalBody(); } catch (e) {}
           try { renderAll(); } catch (e) {}
           showToast(removed
             ? ('خارج شدید — ' + toPersianDigits(removed) + ' مورد دیگران حذف شد')
@@ -883,12 +882,6 @@
       if (label) label.textContent = familyCode || 'محلی';
       const inp = document.getElementById('memberNameInp');
       if (inp && document.activeElement !== inp) inp.value = memberName || '';
-      // رندر بدنه مودال اگر باز است
-      const body = document.getElementById('familyModalBody');
-      if (body && document.getElementById('familyModal') &&
-          document.getElementById('familyModal').classList.contains('open')) {
-        renderFamilyModalBody();
-      }
     }
 
     function onMemberChange() {
@@ -909,19 +902,6 @@
       saveSharedAccountLocal();
       touchLocal();
       scheduleSave();
-    }
-
-    function setFamilyTab(tab) {
-      familyModalTab = tab === 'create' ? 'create' : 'join';
-      renderFamilyModalBody();
-    }
-
-    function onJoinCodeInput() {
-      const inp = document.getElementById('joinCodeInp');
-      const btn = document.getElementById('joinFamilyBtn');
-      if (!btn) return;
-      const v = (inp && inp.value || '').trim();
-      btn.disabled = v.length < 4;
     }
 
     const ICON_SVG_SHARE = '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +

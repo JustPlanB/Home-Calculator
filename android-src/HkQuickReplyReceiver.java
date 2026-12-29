@@ -26,6 +26,8 @@ import org.json.JSONObject;
 public class HkQuickReplyReceiver extends BroadcastReceiver {
   @Override public void onReceive(Context c, Intent in){
     if(in==null || in.getAction()==null) return;
+    /* ۱.۴.۷۳: «لغو» زیر اعلان «ثبت شد» (۳۰ ثانیه): تراکنش لغو می‌شود و پیامک به «پیامک‌های ثبت‌نشده» می‌رود */
+    if(BankSmsReceiver.ACTION_UNDO.equals(in.getAction())){ undo(c,in); return; }
     /* ۱.۳.۵۱: دکمهٔ دستهٔ اعلانِ بی‌مشکل: ثبت همان‌جا (شرح = اسم دسته) */
     if(in.getAction().startsWith(BankSmsReceiver.ACTION_CAT)){
       int cn=in.getIntExtra("nid",0); if(cn==0) return;
@@ -80,6 +82,33 @@ public class HkQuickReplyReceiver extends BroadcastReceiver {
     }catch(Exception ignored){}
     return null;
   }
+  /** ۱.۴.۷۳: لغو از اعلان: از صف نیتیو برمی‌دارد، در فهرست «لغوشده‌ها» می‌گذارد (نرم‌افزار ردیف را پاک و پیامک را به «پیامک‌های ثبت‌نشده» می‌برد) */
+  static void undo(Context c,Intent in){
+    int nid=in.getIntExtra("nid",0);
+    String text=in.getStringExtra("text"); if(text==null) text="";
+    String sender=in.getStringExtra("sender"); if(sender==null) sender="";
+    try{
+      SharedPreferences sp=c.getSharedPreferences(BankSmsReceiver.PREFS,Context.MODE_PRIVATE);
+      JSONArray q=new JSONArray(sp.getString(BankSmsReceiver.QUEUE,"[]")); JSONArray nq=new JSONArray();
+      for(int i=0;i<q.length();i++){ JSONObject x=q.optJSONObject(i); if(x!=null && nid!=0 && x.optInt("nid",0)==nid) continue; nq.put(q.get(i)); }
+      JSONArray cq=new JSONArray(sp.getString("hk_cancelled","[]"));
+      JSONObject o=new JSONObject(); o.put("text",text); o.put("sender",sender); o.put("at",System.currentTimeMillis()); o.put("nid",nid);
+      cq.put(o);
+      sp.edit().putString(BankSmsReceiver.QUEUE,nq.toString()).putString("hk_cancelled",cq.toString()).commit();
+    }catch(Exception ignored){}
+    try{
+      NotificationManager nm=(NotificationManager)c.getSystemService(Context.NOTIFICATION_SERVICE);
+      Intent oi=c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
+      PendingIntent pi=null;
+      if(oi!=null){ oi.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP|Intent.FLAG_ACTIVITY_SINGLE_TOP); pi=PendingIntent.getActivity(c,1002,oi,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE); }
+      NotificationCompat.Builder b=new NotificationCompat.Builder(c,BankSmsReceiver.CHANNEL).setSmallIcon(R.drawable.ic_stat_qero)
+        .setContentTitle("لغو شد").setContentText("پیامک در «پیامک‌های ثبت‌نشده» نرم‌افزار است")
+        .setOnlyAlertOnce(true).setAutoCancel(true).setPriority(NotificationCompat.PRIORITY_LOW);
+      if(pi!=null) b.setContentIntent(pi);
+      if(Build.VERSION.SDK_INT>=26) b.setTimeoutAfter(6000);
+      nm.notify(nid,b.build());
+    }catch(Throwable ignored){}
+  }
   /** ۱.۳.۴۵: همان تیک داخل نرم‌افزار (مسیر M5 13 l4 4 L19 7، خط گرد)، سبز و بی‌دایره */
   static Bitmap tick(int size){
     Bitmap bm=Bitmap.createBitmap(size,size,Bitmap.Config.ARGB_8888);
@@ -118,7 +147,20 @@ public class HkQuickReplyReceiver extends BroadcastReceiver {
         }catch(Throwable ignored){}
       }
       if(pi!=null) b.setContentIntent(pi);
-      if(Build.VERSION.SDK_INT>=26) b.setTimeoutAfter(8000);
+      long life=8000;
+      if(found){
+        try{
+          JSONObject it=findItem(c,nid);
+          String tx=it==null?"":it.optString("text","");
+          if(!tx.isEmpty()){
+            Intent ui=new Intent(c,HkQuickReplyReceiver.class); ui.setAction(BankSmsReceiver.ACTION_UNDO); ui.putExtra("nid",nid); ui.putExtra("text",tx); ui.putExtra("sender",it.optString("sender",""));
+            PendingIntent up=PendingIntent.getBroadcast(c,nid+7,ui,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
+            b.addAction(new NotificationCompat.Action.Builder(android.R.drawable.ic_menu_close_clear_cancel,"لغو",up).build());
+            life=30000;
+          }
+        }catch(Throwable ignored){}
+      }
+      if(Build.VERSION.SDK_INT>=26) b.setTimeoutAfter(life);
       nm.notify(nid,b.build());
     }catch(Throwable ignored){}
   }

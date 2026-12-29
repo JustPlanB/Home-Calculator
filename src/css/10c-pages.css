@@ -97,7 +97,7 @@
     html[data-theme="light"] body #panel-ledger .ledger-add-row.ledger-row-fab { background: var(--lt-surface) !important; box-shadow: var(--lt-neu-in) !important; }
     html body #panel-ledger .ledger-add-row.ledger-row-fab svg { stroke: #08b5f5 !important; opacity: 1 !important; }
     /* ===== ۱.۴.۰: حساب‌های مسدود ===== */
-    .hk-unread-n.hk-blk-n { background: var(--hk-danger, #ff453a) !important; color: #fff !important; font-weight: 700; }
+    .hk-unread-n.hk-blk-n { background: var(--hk-danger, #ff453a) !important; color: #fff !important; font-weight: 700; margin-inline-start: auto !important; }
     .hk-block-txh { margin: 14px 4px 6px !important; }
     .hk-block-tx { display: flex; flex-direction: column; }
     .hk-block-txr { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; align-items: center; padding: 10px 4px; border-bottom: 1px solid var(--border); cursor: pointer; font-size: var(--hk-fs-body); }
@@ -565,3 +565,23 @@ html[data-theme="light"] .ib-gonow { background: #dc2626; }
 #subjectsList .project-card.is-closed .project-card-name, #subjectsList .project-card.is-closed .project-card-status { color: #64748B; }
 #subjectsList .project-card.is-closed .hk-led-tick, .proj-table .proj-td-date .hk-led-tick { width: 16px; height: 16px; margin-inline-end: 4px; }
 .proj-table tr.tk-settled td { color: #64748B !important; -webkit-text-fill-color: #64748B; }
+
+    /* ===== ۱.۴.۷۳: نوار «لغو» بعد از ثبت پیامک و صفحهٔ «پیامک‌های ثبت‌نشده» ===== */
+    .hk-undo { position: fixed; left: 14px; right: 14px; bottom: calc(env(safe-area-inset-bottom, 0px) + 86px); z-index: 2147483001; display: flex; align-items: center; gap: 12px; padding: 11px 14px 13px; border-radius: 16px; background: #2a2a2c; color: #fff; font-size: 0.92rem; font-weight: 700; box-shadow: 0 8px 26px rgba(0,0,0,.5); overflow: hidden; opacity: 0; transform: translateY(14px); transition: opacity .22s ease, transform .22s ease; pointer-events: none; }
+    .hk-undo.on { opacity: 1; transform: none; pointer-events: auto; }
+    .hk-undo .hk-undo-t { flex: 1; min-width: 0; }
+    .hk-undo .hk-undo-b { border: 0; border-radius: 12px; padding: 7px 18px; font: inherit; font-weight: 800; background: var(--hk-primary, #08b5f5); color: #04202b; cursor: pointer; }
+    .hk-undo .hk-undo-p { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--hk-primary, #08b5f5); transform-origin: right center; animation: hkUndoP 6s linear forwards; }
+    @keyframes hkUndoP { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+    html[data-theme="light"] .hk-undo { background: #fff; color: #1c1c1e; box-shadow: 0 8px 26px rgba(0,0,0,.18); }
+    .hk-ur { flex-wrap: wrap; row-gap: 10px; align-items: flex-start; }
+    .hk-ur .hk-ur-amt { display: block; font-weight: 800; }
+    .hk-ur .hk-ur-amt.inc { color: var(--hk-income, #CCFF00); } .hk-ur .hk-ur-amt.exp { color: var(--hk-expense, #ff6b4a); }
+    .hk-ur .hk-ur-tx { margin-top: 3px; font-size: 0.74rem; color: var(--muted); line-height: 1.7; }
+    .hk-ur .hk-ur-bt { flex: 0 0 100%; display: flex; gap: 8px; }
+    .hk-ur .hk-ur-b { border: 0; border-radius: 12px; padding: 7px 20px; font: inherit; font-weight: 700; background: rgba(255,255,255,.08); color: var(--hk-text, #fff); cursor: pointer; }
+    .hk-ur .hk-ur-b.ok { background: var(--hk-primary, #08b5f5); color: #04202b; font-weight: 800; }
+    .hk-ur .hk-ur-b.bad { background: rgba(255,69,58,.16); color: var(--hk-danger, #ff453a); }
+    html[data-theme="light"] .hk-ur .hk-ur-b { background: rgba(0,0,0,.06); color: #1c1c1e; }
+    html[data-theme="light"] .hk-ur .hk-ur-b.ok { background: var(--hk-primary, #08b5f5); color: #fff; }
+    html[data-theme="light"] .hk-ur .hk-ur-b.bad { background: rgba(214,58,48,.12); color: var(--hk-danger, #d63a30); }

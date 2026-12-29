@@ -755,6 +755,8 @@ if (item.type === 'recurring') {
         try { if (Array.isArray(d.rows) && d.rows.length) renderAll(); } catch (eRa) {}
         return true;
       }
+      /* ۱.۴.۷۳: پیامک ثبت‌نشده‌ای که حذف شده بود به «پیامک‌های ثبت‌نشده» برمی‌گردد */
+      if (item.type === 'sms_unreg') { const d = item.data || {}; if (!d.raw) return false; hkUnregAdd({ raw: d.raw, sender: d.sender || '', at: d.at || Date.now() }); return true; }
       /* فهرست «کارهای من» باکس هوشمند */
       if (item.type === 'todo_list') {
         const d = item.data || {};

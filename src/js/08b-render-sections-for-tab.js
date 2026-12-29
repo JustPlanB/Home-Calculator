@@ -267,11 +267,11 @@
       openSmsConfirmModal(parsed);
       try { showSmsSenderWarning(parsed); } catch (eW) {}
     }
-    /* بازگشت / زدن بیرون باکس: بی‌شرح ثبت می‌شود (عنوان‌های پیش‌فرض)؛ شرحِ نوشته‌شده فقط با دکمهٔ «ثبت» می‌ماند */
+    /* بازگشت / زدن بیرون باکس (۱.۴.۷۳): با همان متنی که در فیلد شرح هست ثبت می‌شود (پیش‌فرض، جیب به جیب یا نوشتهٔ کاربر؛ خالی = «واریز/برداشت بانکی») و ۶ ثانیه نوار «لغو» می‌آید */
     function hkSmsDismiss() {
       if (!isSmsConfirmOpen()) return;
       var d = document.getElementById('smsConfirmDesc');
-      if (d) { d.value = ''; ['data-plan-id', 'data-plan-index', 'data-plan-batch'].forEach(function (a) { d.removeAttribute(a); }); }
+      if (d) { ['data-plan-id', 'data-plan-index', 'data-plan-batch'].forEach(function (a) { d.removeAttribute(a); }); }
       window._smsDismissing = true;
       try { confirmSmsEntry(); } catch (e) { try { showToast(String(e)); } catch (e2) {} } finally { window._smsDismissing = false; }
     }
@@ -370,6 +370,7 @@
         if (_pe) {
           if (mode === 'later') { smsLaterAdd(_pe);  }
           else smsLaterRemove(_pe.raw);
+          try { if (!mode) hkUnregRemove(_pe.raw); } catch (eUr) {}
           if (!mode) smsDoneLogAdd(_pe);
         }
       } catch (eL) {}

@@ -1,0 +1,46 @@
+/* ۱.۴.۷۳: «لغو» بعد از ثبت پیامک، منوی «پیامک‌های ثبت‌نشده»، بازگشت = ثبت با متن فیلد، پاک‌سازی کد مردهٔ خانواده */
+const { chromium } = require('playwright'); const path = require('path'); const fs = require('fs');
+const INDEX = process.env.HK_INDEX || path.resolve(__dirname, '../../index.html');
+let pass = 0, fail = 0; const ok = (c, m) => { if (c) { pass++; console.log('  ✓ ' + m); } else { fail++; console.log('  ✗ ' + m); } };
+(async () => {
+  const b = await chromium.launch();
+  const p = await (await b.newContext({ viewport: { width: 390, height: 844 } })).newPage(); await p.goto('file://' + INDEX);
+  await p.waitForTimeout(2200);
+  const R = await p.evaluate(async () => {
+    const w = (ms) => new Promise(r => setTimeout(r, ms)), o = {};
+    selectedBankAccounts = [{ id: 'a1', bank: 'بانک ملی', label: 'ملی ۲۰۰۲', srcName: 'بانک ملی · ۲۰۰۲', openingBalance: 0 }];
+    const raw = 'برداشت:1,200,000-\nمانده:5,000,000\nبانک ملی ۲۰۰۲';
+    const pr = parseBankSms(raw); pr.bank = 'ملی ۲۰۰۲'; pr.raw = raw; pendingSmsEntry = pr; openSmsConfirmModal(pr); await w(500);
+    document.getElementById('smsConfirmDesc').value = 'میوه';
+    hkSmsDismiss(); await w(900);
+    o.closed = !isSmsConfirmOpen();
+    const f = hkFindRowBySmsKey(hkSmsKey(raw)); o.desc = f && f.row.desc; o.bar = !!document.getElementById('hkUndoBar');
+    document.querySelector('#hkUndoBar .hk-undo-b').click(); await w(300);
+    o.rowGone = !hkFindRowBySmsKey(hkSmsKey(raw)); o.unreg = hkUnregLoad().length;
+    o.msg = document.querySelector('#hkUndoBar .hk-undo-t').textContent;
+    hkOpenUnregSms(); await w(400); o.rows = document.querySelectorAll('#hkUnregOv .hk-ur').length;
+    document.querySelector('#hkUnregOv .hk-ur-b[data-a=del]').click(); await w(300);
+    document.querySelector('#confirmModal .yes, #confirmModal .modal-btn.yes').click(); await w(300);
+    loadTrash(); o.trash = trashItems[0] && trashItems[0].type; o.unregAfterDel = hkUnregLoad().length;
+    restoreTrashData(trashItems[0]); o.unregAfterRestore = hkUnregLoad().length;
+    o.badge = !!document.querySelector('#menuUnregBtn');
+    const g = [...document.querySelectorAll('.hk-mg[data-g="accounts"] .menu-item')].map(x => x.id || x.textContent.trim().slice(0, 12));
+    o.order = g.join('|');
+    o.famGone = typeof createFamily === 'undefined' && typeof openFamilyModal === 'undefined' && !document.getElementById('familyModal');
+    return o;
+  });
+  ok(R.closed && R.desc === 'میوه', 'بازگشت: با متن نوشته‌شده در فیلد ثبت شد (' + R.desc + ')');
+  ok(R.bar, 'بعد از ثبت نوار «لغو» آمد');
+  ok(R.rowGone && R.unreg === 1 && /پیامک‌های ثبت‌نشده/.test(R.msg), 'لغو: ردیف پاک، پیامک رفت به ثبت‌نشده‌ها و پیام می‌گوید کجا');
+  ok(R.rows === 1, 'صفحهٔ «پیامک‌های ثبت‌نشده» ردیف را نشان می‌دهد');
+  ok(R.trash === 'sms_unreg' && R.unregAfterDel === 0 && R.unregAfterRestore === 1, 'حذف → سطل زباله و بازگردانی → برگشت به ثبت‌نشده‌ها');
+  ok(/menuSmsImport\|انتخاب حساب\s?\|menuUnregBtn\|menuBlockedBtn/.test(R.order), 'جای منو: بین «انتخاب حساب بانکی» و «حساب‌های مسدود» (' + R.order + ')');
+  ok(R.famGone, 'کد مردهٔ منوی خانواده برداشته شد');
+  await b.close();
+  const src = require('../lib/android-src.js')();
+  ok(/ACTION_UNDO/.test(src) && /static void undo\(Context c,Intent in\)/.test(src) && /hk_cancelled/.test(src), 'کد بومی: «لغو» اعلان (۳۰ ثانیه) و صف لغوشده‌ها');
+  ok(/takeCancelled/.test(src), 'پلاگین بومی: takeCancelled');
+  const css = fs.readFileSync(path.resolve(__dirname, '../../src/css/10b-hk-re-group.css'), 'utf8');
+  ok(/\.hk-block-h\.off \{[^}]*border-top: 5px/.test(css), 'خط تفکیک کلفت بین فعال و مسدود');
+  console.log(pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);
+})();
