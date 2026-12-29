@@ -270,8 +270,24 @@
       });
     }
     /* ۱.۴.۶۲: «تسویه شد» روی یک ردیف تنخواه (کامل): طلب/بدهی تنخواه همان لحظه کم/زیاد می‌شود */
+    /* ۱.۴.۷۳: بعد از «تسویه» جدول دوباره ساخته می‌شود؛ جای اسکرول همان‌جا می‌ماند (نمی‌پرد اول صفحه) */
+    function hkKeepScroll(fn) {
+      var snap = [], wy = window.scrollY || window.pageYOffset || 0;
+      try {
+        var all = [].slice.call(document.body.querySelectorAll('*'));
+        all.forEach(function (e) { if (e.scrollTop > 0 && e.scrollHeight > e.clientHeight) snap.push([e, e.scrollTop]); });
+        if (document.scrollingElement && document.scrollingElement.scrollTop > 0) snap.push([document.scrollingElement, document.scrollingElement.scrollTop]);
+      } catch (eS) {}
+      try { fn(); } finally {
+        var back = function () { snap.forEach(function (x) { try { if (x[0].isConnected) x[0].scrollTop = x[1]; } catch (e) {} }); if (wy) { try { window.scrollTo(0, wy); } catch (e2) {} } };
+        back(); requestAnimationFrame(function () { back(); requestAnimationFrame(back); });
+      }
+    }
     function hkToggleTkSettled(row, subjectId) {
       if (!row) return;
+      return hkKeepScroll(function () { hkToggleTkSettled0(row, subjectId); });
+    }
+    function hkToggleTkSettled0(row, subjectId) {
       if (row.tkSettled) delete row.tkSettled; else row.tkSettled = true;
       row.updatedAt = Date.now();
       try { persistCurrent(); saveArchive(); scheduleSave(); } catch (eP) {}

@@ -679,7 +679,6 @@
           if (ov.id === 'trashModal' && typeof closeTrashModal === 'function') { closeTrashModal(); return true; }
           if (ov.id === 'bankAccountsModal' && typeof closeBankAccountsModal === 'function') { _bankModalFromMenu=false; closeBankAccountsModal(); return true; }
           if (ov.id === 'userRemindersModal' && typeof closeUserRemindersModal === 'function') { closeUserRemindersModal(); return true; }
-          if (ov.id === 'familyModal' && typeof closeFamilyModal === 'function') { closeFamilyModal(); return true; }
           if (ov.id === 'smsImportModal' && typeof closeSmsImportModal === 'function') { closeSmsImportModal(); return true; }
           if (ov.id === 'smsConfirmModal' && typeof closeSmsConfirmModal === 'function') { hkSmsDismiss(); return true; }
           ov.classList.remove('open');
@@ -1022,7 +1021,7 @@
        پرسش‌های کوتاه و انتخاب‌گرها (تاریخ، دسته، حساب، «مطمئنید؟») همان باکس کوچک می‌مانند. */
     var HK_PAGE_OPENERS = ['openPrefsModal', 'openDongModal', 'openRecurringFromMenu', 'openSecurityModal', 'openSubjectsModal', 'openTrashModal',
       'openMonthRecap', 'openBankAccountsModal', 'askBackupParts', 'openProjectReportModal', 'openHomeMandeh', 'openSmsLaterModal', 'openUserRemindersModal', 'openSavingsModal',
-      'openHelpModal', 'openSmsImportModal', 'openSmsBulkModal', 'hkOpenBlockedAccounts', 'hkOpenSmsUnread', 'hkCatsSheet', 'hkOpenAccountTx',
+      'openHelpModal', 'openSmsImportModal', 'openSmsBulkModal', 'hkOpenBlockedAccounts', 'hkOpenUnregSms', 'hkOpenSmsUnread', 'hkCatsSheet', 'hkOpenAccountTx',
       'hkOpenSetup', 'openCategoryReviewSheet', 'openStatsSheet', 'openFeatureSheet', 'hkOpenRecArcExport', 'openCatPriority', 'hkOpenStatsCatTx', 'hkDongExpenseEditor' /* ۱.۴.۵: خرج دُنگ در صفحهٔ کامل */];
     var _hkInPageBack = false;
     function hkMarkPages(before, under) {

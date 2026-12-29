@@ -215,7 +215,7 @@
         var acc4 = cur ? hkSmsAcc4(cur.raw) : '';
         var key = function (y, m, d) { return (y || 0) * 10000 + (m || 0) * 100 + (d || 0); };
         var snapK = key(snap.y, snap.m, snap.day || 31);
-        var raws = smsPendingQueue.map(function (x) { return x && x.raw; }).concat(smsLaterLoad().map(function (x) { return x.raw; }));
+        var raws = smsPendingQueue.map(function (x) { return x && x.raw; }).concat(smsLaterLoad().map(function (x) { return x.raw; })).concat(hkUnregLoad().map(function (x) { return x.raw; }));
         var seen = {}, vals = [];
         raws.forEach(function (raw) {
           raw = String(raw || '').trim();

@@ -96,6 +96,9 @@
       try { renderLedgerTab(); } catch (eR) {}
     }
     function hkLedToggleSettled(secId, idx) {
+      return hkKeepScroll(function () { hkLedToggleSettled0(secId, idx); });
+    }
+    function hkLedToggleSettled0(secId, idx) {
       var x = hkLedResolve(secId, idx); if (!x) return;
       if (!canEditRow(x.row)) { showToast(OWNERSHIP_LOCK_MSG); return; }
       if (x.row.settled) { delete x.row.settled; delete x.row.settledN; } else { x.row.settled = true; x.row.settledN = currentYear * 100 + currentMonth; }
