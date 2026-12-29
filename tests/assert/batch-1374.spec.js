@@ -6,7 +6,7 @@ const { chromium } = require('playwright');
 const INDEX = require('../lib/index-url');
 
 const P = 'qeroArchive_v5';
-const BASE_LS = { 'hk_perm_disc_v1': '1', [P + '_tourDone']: '1', [P + '_bankSetupDone']: '1', [P + '_cardSwipeHintDone']: '1', [P + '_recCleanupAsked']: '1' };
+const BASE_LS = { [P + '_tourDone']: '1', [P + '_bankSetupDone']: '1', [P + '_cardSwipeHintDone']: '1', [P + '_recCleanupAsked']: '1' };
 let failed = 0, passed = 0;
 function ok(cond, msg) { if (cond) { passed++; console.log('  ✓ ' + msg); } else { failed++; console.log('  ✗ ' + msg); } }
 const allErrors = [];
@@ -63,7 +63,7 @@ const sms = (amt, dt, to, n, ov, pen, tr) => `بانک مسکن\nواريز قس
     const it = t => (m.groups.find(g => g.t === t) || { items: [] }).items.join('|');
     /* ۱.۴.۰: «یادآور» به بخش‌ها برگشت (به خواست کاربر) */
     ok(it('بخش‌ها') === 'درآمدهای ثابت|تنخواه‌ها|قرض|دُنگ|پس‌انداز|یادآور', th + ': بخش‌ها: ' + it('بخش‌ها'));
-    ok(/^ثبت تکی و گروهی پیامک‌ها\|انتخاب حساب بانکی\|حساب‌های مسدود شده$/.test(it('حساب‌ها و پیامک')), th + ': حساب‌ها و پیامک: ' + it('حساب‌ها و پیامک'));
+    ok(/^ثبت تکی و گروهی پیامک‌ها\|انتخاب حساب بانکی\|پیامک‌های ثبت‌نشده\|حساب‌های مسدود شده$/.test(it('حساب‌ها و پیامک')), th + ': حساب‌ها و پیامک: ' + it('حساب‌ها و پیامک'));
     ok(it('پشتیبان و داده') === 'پشتیبان‌گیری|بازیابی از پشتیبان|سطل زباله', th + ': پشتیبان و داده');
     ok(it('گزارش‌ها') === 'آمار|ماهی که گذشت|خروجی (اکسل / PDF)', th + ': گزارش‌ها');
     ok(/^امنیت و قفل برنامه\|شخصی‌سازی\|حالت شب \/ روز/.test(it('تنظیمات')), th + ': تنظیمات: امنیت، شخصی‌سازی و کلیدهای روشن/خاموش (' + it('تنظیمات') + ')');
