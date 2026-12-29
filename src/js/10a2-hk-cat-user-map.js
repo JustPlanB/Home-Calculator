@@ -445,6 +445,8 @@
       if (window._hkSmsP2PNext) { row.p2p = true; delete row.p2pNo; window._hkSmsP2PHit = true; }
       var c = window._hkSmsCur;
       if (!c) return row;
+      /* ۱.۴.۷۳: نشانهٔ پیامک روی ردیف تا «لغو» همان ردیف را پیدا کند */
+      try { if (c.raw && !row.smsKey) row.smsKey = hkSmsKey(c.raw); } catch (eKey) {}
       if (c.time && !row.time) row.time = c.time;
       if (_smsAtt.list.length) {
         var items = _smsAtt.list.slice();

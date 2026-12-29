@@ -29,6 +29,7 @@ public class BankSmsReceiver extends BroadcastReceiver {
   static final String KEY_DESC="hk_quick_desc";
   static final String ACTION_QUICK="ir.qero.app.QUICK_REPLY";
   static final String ACTION_CAT="ir.qero.app.QUICK_CAT";
+  static final String ACTION_UNDO="ir.qero.app.QUICK_UNDO";
   /** ۱.۳.۵۱: تراکنش «بی‌مشکل» از قبل معلوم است؟ (حساب شناخته‌شده، شخصی نیست، مبلغش مثل درآمد ثابت نیست)
       بی‌مشکل → ثبت سریع و دکمه‌های دسته داخل خود اعلان (بی باز شدن نرم‌افزار)؛ وگرنه نرم‌افزار باز می‌شود تا تکمیل شود */
   static boolean isClean(Context c,String text,String sender){

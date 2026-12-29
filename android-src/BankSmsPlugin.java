@@ -88,6 +88,17 @@ public class BankSmsPlugin extends Plugin {
       call.resolve(new JSObject().put("items",out).put("count",out.length()));
     }catch(Exception e){call.reject("pending_sms_error",e);}
   }
+  /** ۱.۴.۷۳: پیامک‌هایی که کاربر از اعلان «لغو» کرده؛ یک‌بار خوانده و پاک می‌شوند */
+  @com.getcapacitor.PluginMethod public void takeCancelled(PluginCall call){
+    SharedPreferences sp=getContext().getSharedPreferences(PREFS,Context.MODE_PRIVATE);
+    try{
+      JSONArray q=new JSONArray(sp.getString("hk_cancelled","[]"));
+      com.getcapacitor.JSArray out=new com.getcapacitor.JSArray();
+      for(int i=0;i<q.length();i++){ JSONObject x=q.optJSONObject(i); if(x==null) continue; JSObject r=new JSObject(); r.put("text",x.optString("text")); r.put("sender",x.optString("sender")); r.put("at",x.optLong("at")); r.put("nid",x.optInt("nid",0)); out.put(r); }
+      if(q.length()>0) sp.edit().putString("hk_cancelled","[]").commit();
+      call.resolve(new JSObject().put("items",out));
+    }catch(Exception e){call.reject("cancelled_error",e);}
+  }
   /** هماهنگی خوانده/نخوانده: وقتی پیامک داخل نرم‌افزار نمایش داده شد، نوتیف همان پیامک (و عدد روی آیکن) حذف شود */
   @com.getcapacitor.PluginMethod public void cancelNotification(PluginCall call){
     try{

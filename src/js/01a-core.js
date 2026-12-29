@@ -864,7 +864,6 @@
     let localUpdatedAt = 0;
     let syncing = false;
     let editingLock = false;
-    let familyModalTab = 'join'; // join | create
     /* فلش یکسان همهٔ منوهای باز/بسته‌شونده و کشویی (همان فلش درآمدهای ثابت) */
     var HK_CHEV_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
     let familyAdvancedOpen = false;
