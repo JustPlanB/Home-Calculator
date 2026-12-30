@@ -759,6 +759,7 @@
       try { localStorage.setItem('hk_lock_app_exit', '1'); } catch (e0) {}
       try { __lockUnlockedThisSession = false; } catch (e1) {}
       try { _flushPendingSave(); } catch (e2) {}
+      try { if (window.hkSplashArm) window.hkSplashArm(); } catch (eSp) {} /* ۱.۴.۷۴: پردهٔ اسپلش؛ با برگشتن پخش می‌شود */
       try {
         var C = window.Capacitor, App = C && C.Plugins && C.Plugins.App;
         if (App && typeof App.minimizeApp === 'function') { App.minimizeApp(); return; }
