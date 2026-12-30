@@ -262,7 +262,7 @@
       if (!parsed || !parsed.amount) { smsLaterRemove(x.raw); try { showToast('این پیامک قابل تشخیص نبود'); } catch (e2) {} return; }
       try { parsed.bank = matchSelectedBank(parsed.bank); } catch (e3) {}
       parsed.raw = String(x.raw); if (x.sender) parsed.sender = x.sender;
-      parsed._laterAt = x.at;
+      parsed._laterAt = x.at; if (x.fromUnreg) parsed._fromUnreg = true;
       pendingSmsEntry = parsed;
       openSmsConfirmModal(parsed);
       try { showSmsSenderWarning(parsed); } catch (eW) {}
@@ -270,6 +270,8 @@
     /* بازگشت / زدن بیرون باکس (۱.۴.۷۳): با همان متنی که در فیلد شرح هست ثبت می‌شود (پیش‌فرض، جیب به جیب یا نوشتهٔ کاربر؛ خالی = «واریز/برداشت بانکی») و ۶ ثانیه نوار «لغو» می‌آید */
     function hkSmsDismiss() {
       if (!isSmsConfirmOpen()) return;
+      /* ۱.۴.۷۸: باکس از «پیامک‌های ثبت‌نشده» باز شده: بازگشت یا زدن بیرون ثبتش نمی‌کند؛ پیامک همان‌جا می‌ماند و فهرست برمی‌گردد */
+      try { if (pendingSmsEntry && pendingSmsEntry._fromUnreg) { closeSmsConfirmModal('keep'); setTimeout(function () { try { hkOpenUnregSms(); } catch (eU) {} }, 60); return; } } catch (eK) {}
       var d = document.getElementById('smsConfirmDesc');
       if (d) { ['data-plan-id', 'data-plan-index', 'data-plan-batch'].forEach(function (a) { d.removeAttribute(a); }); }
       window._smsDismissing = true;

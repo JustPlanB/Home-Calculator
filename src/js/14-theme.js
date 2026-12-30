@@ -740,6 +740,8 @@
       return true;
     }
     function hkBackTopLayer() {
+      /* ۱.۴.۷۸: پنجرهٔ تأییدیه (مثل حذف) روی صفحهٔ زیرش است؛ بازگشت اول همان را ببندد نه صفحهٔ زیر */
+      try { var _cf = document.getElementById('confirmModal'); if (_cf && _cf.classList.contains('open')) { _cf.classList.remove('open'); var _cb0 = (typeof confirmNoCallback !== 'undefined') ? confirmNoCallback : null; try { confirmCallback = null; confirmNoCallback = null; } catch (eCc) {} try { _resetConfirmModalZ(); } catch (eZ) {} if (_cb0) try { _cb0(); } catch (eCb) {} return true; } } catch (eCf) {}
       var pts = [[0.5, 0.5], [0.5, 0.3], [0.5, 0.75]], el = null;
       for (var i = 0; i < pts.length && !el; i++) {
         var hit = document.elementFromPoint(innerWidth * pts[i][0], innerHeight * pts[i][1]);
