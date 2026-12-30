@@ -28,7 +28,9 @@ public class MainActivity extends BridgeActivity {
     if(Build.VERSION.SDK_INT>=31 && savedInstanceState==null){
       try{
         final android.view.View hkC=findViewById(android.R.id.content);
-        final long hkEnd=hkT0+800;
+        /* ۱.۴.۷۷: انیمیشن اسپلش از لحظهٔ ساخته شدن فرایند شروع می‌شود، نه از onCreate؛ پایان را از آغاز فرایند حساب کن تا لوگوی ثابت بعد از انیمیشن معطل نماند */
+        long hkPs=android.os.Process.getStartUptimeMillis();
+        final long hkEnd=(hkT0-hkPs<5000)? Math.max(hkT0,hkPs+800+60) : hkT0+800;
         hkC.getViewTreeObserver().addOnPreDrawListener(new android.view.ViewTreeObserver.OnPreDrawListener(){
           @Override public boolean onPreDraw(){
             long left=hkEnd-android.os.SystemClock.uptimeMillis();
