@@ -761,9 +761,12 @@
       });
       if (ch) hkBlockedSave(L);
     }
+    function hkBlockedGiveBack(list) {
+      (list || []).forEach(function (cur) { if (cur && Array.isArray(cur.msgs) && typeof hkUnregAdd === 'function') cur.msgs.forEach(function (m) { if (m && m.back) hkUnregAdd({ raw: m.raw, sender: m.sender || '', at: m.at }); }); });
+    }
     function hkUnblockAccount(x) {
       /* ۱.۴.۷۶: پیامک‌هایی که از «ثبت‌نشده‌ها» مسدود شدند با برداشتن مسدودی به همان فهرست برمی‌گردند */
-      try { var k0 = hkBlockKey(x), cur = hkBlockedLoad().filter(function (y) { return hkBlockKey(y) === k0; })[0]; if (cur && Array.isArray(cur.msgs) && typeof hkUnregAdd === 'function') cur.msgs.forEach(function (m) { if (m && m.back) hkUnregAdd({ raw: m.raw, sender: m.sender || '', at: m.at }); }); } catch (eB) {}
+      try { var k0 = hkBlockKey(x); hkBlockedGiveBack(hkBlockedLoad().filter(function (y) { return hkBlockKey(y) === k0; })); } catch (eB) {}
       var k = hkBlockKey(x), L = hkBlockedLoad().filter(function (y) { return hkBlockKey(y) !== k; }); return hkBlockedSave(L); }
     /* ۱.۴.۰: شماره‌ها چپ‌به‌راست جدا (علامت + اول شماره می‌ماند، نه آخرش) */
     function hkBlockLabel(x) { return x.a ? '\u2068' + x.a + '\u2069' : x.d ? '\u2066' + toPersianDigits(x.d) + '\u2069' : (x.s || []).map(function (q) { return '\u2066' + toPersianDigits(String(q)) + '\u2069'; }).join('، ') + (x.pd ? ' · \u2066' + toPersianDigits(x.pd) + '\u2069' : ''); }
@@ -784,16 +787,26 @@
         }).join('') + '</div>' : '';
         ov.innerHTML = '<div class="hk-bulk-box hk-block-box"><div class="hk-bulk-title">حساب‌های مسدود شده</div>' +
           '<div class="hk-bulk-hint">با مسدود کردن یک حساب، تراکنش‌های قبلی‌اش از مانده، ویجت و آمار پنهان می‌شود (ردیف‌ها می‌مانند) و پیامک‌های بعدی‌اش ثبت نمی‌شود. با «برداشتن» همه‌چیز مثل قبل برمی‌گردد.</div>' + accH +
-          (L.length ? '<div class="hk-block-h off"><span class="hk-bar"></span><div><b>حساب‌های مسدود</b><small>از مانده، ویجت و آمار پنهان‌اند</small></div></div>' : '') +
-          (L.length ? '<div class="hk-block-list">' + L.map(function (x, i) {
-            return '<div class="hk-block-r" data-i="' + i + '" role="button"><i class="hk-mi" style="--c:var(--hk-expense,#ff6b4a)"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M3 10.5h18"/></svg></i><div class="nm"><b>' + escapeHtml(x.bank || 'حساب') + '</b><div class="hk-acc-hint"><span dir="ltr">' + escapeHtml(hkBlockLabel(x)) + '</span></div></div><button type="button" class="hk-block-un hk-sw" role="switch" aria-checked="false" data-i="' + i + '"><i></i><span class="hk-sr">برداشتن</span></button></div>';
-          }).join('') + '</div>' : '<div class="hk-block-empty">حسابی مسدود نشده</div>') +
+          (function () {
+            /* ۱.۴.۷۷: «فقط پیامک نادیده» (مسدودی از ثبت‌نشده‌ها) جدا از «حساب پنهان» نشان داده می‌شود تا با حساب فعال هم‌نام اشتباه نشود */
+            var mk = function (x, i) {
+              var sm = x.keep && !(x.accts && x.accts.length);
+              var ttl = sm ? 'پیامک کارت' : (x.bank || 'حساب');
+              return '<div class="hk-block-r" data-i="' + i + '" role="button"><i class="hk-mi" style="--c:var(--hk-expense,#ff6b4a)"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M3 10.5h18"/></svg></i><div class="nm"><b>' + escapeHtml(ttl) + '</b><div class="hk-acc-hint"><span dir="ltr">' + escapeHtml(hkBlockLabel(x)) + '</span></div></div><button type="button" class="hk-block-un hk-sw" role="switch" aria-checked="false" data-i="' + i + '"><i></i><span class="hk-sr">برداشتن</span></button></div>';
+
+            };
+            var A1 = '', A2 = '';
+            L.forEach(function (x, i) { if (x.keep && !(x.accts && x.accts.length)) A2 += mk(x, i); else A1 += mk(x, i); });
+            return (A2 ? '<div class="hk-block-h off ign"><span class="hk-bar"></span><div><b>پیامک‌های نادیده</b><small>فقط پیامک‌های بعدی این کارت ثبت نمی‌شود؛ حساب فعال می‌ماند</small></div></div><div class="hk-block-list ign">' + A2 + '</div>' : '') +
+              (A1 ? '<div class="hk-block-h off"><span class="hk-bar"></span><div><b>حساب‌های مسدود</b><small>از مانده، ویجت و آمار پنهان‌اند</small></div></div><div class="hk-block-list">' + A1 + '</div>' : '') +
+              (L.length ? '' : '<div class="hk-block-empty">حسابی مسدود نشده</div>');
+          })() +
           '<div class="hk-bulk-btns"><button type="button" class="hk-bulk-close">بستن</button></div></div>';
         ov.querySelector('.hk-bulk-close').onclick = close;
         ov.querySelectorAll('.hk-block-do').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); var a = accs[+b.dataset.i]; if (!a) return; hkBlockAccountObj(a); showToast('«' + accountLabel(a) + '» مسدود شد'); render(); }; });
         ov.querySelectorAll('.hk-block-r').forEach(function (r) { r.onclick = function () { var x = hkBlockedLoad()[+r.dataset.i]; if (x) info(x); }; });
         ov.querySelectorAll('.hk-block-un').forEach(function (b) {
-          b.onclick = function (e) { e.stopPropagation(); var L2 = hkBlockedLoad(), x = L2[+b.dataset.i]; if (!x) return; /* ۱.۴.۸: آزاد کردن یک شماره = همهٔ بانک‌های همان شماره */ var sx = (x.s || []).map(hkSenderNorm); L2 = L2.filter(function (y, k) { return k !== +b.dataset.i && (x.d || !(y.s && !y.d && (y.s || []).some(function (q) { return sx.indexOf(hkSenderNorm(q)) >= 0; }))); }); hkBlockedSave(L2); showToast('«' + (x.bank || 'حساب') + ' ' + hkBlockLabel(x) + '» دوباره فعال شد'); render(); };
+          b.onclick = function (e) { e.stopPropagation(); var L2 = hkBlockedLoad(), x = L2[+b.dataset.i]; if (!x) return; /* ۱.۴.۸: آزاد کردن یک شماره = همهٔ بانک‌های همان شماره */ var sx = (x.s || []).map(hkSenderNorm); var keepL = L2.filter(function (y, k) { return k !== +b.dataset.i && (x.d || !(y.s && !y.d && (y.s || []).some(function (q) { return sx.indexOf(hkSenderNorm(q)) >= 0; }))); }); hkBlockedGiveBack(L2.filter(function (y) { return keepL.indexOf(y) < 0; })); /* ۱.۴.۷۷: کلید روشن/خاموش هم پیامک‌های مسدودشده از «ثبت‌نشده‌ها» را برمی‌گرداند */ L2 = keepL; hkBlockedSave(L2); showToast('«' + (x.bank || 'حساب') + ' ' + hkBlockLabel(x) + '» دوباره فعال شد'); render(); };
         });
       };
       var close = function () { ov.remove(); };

@@ -18,14 +18,17 @@ let fail = 0; const ok = (c, m) => { if (!c) fail++; console.log((c ? '  ✓ ' :
     try { hkBlockedFillAccts(); } catch (e) {}
     o.accts = !!(hkBlockedLoad()[0].accts && hkBlockedLoad()[0].accts.length);
     o.hidden = hkAccHidden('ملی ۲۰۰۲'); o.unregAfterBlock = hkUnregLoad().length;
-    hkUnblockAccount(hkBlockedLoad()[0]); await w(200);
+    hkOpenBlockedAccounts(); await w(300);
+    o.secs = document.querySelectorAll('#hkBlockOv .hk-block-h.off').length;
+    document.querySelector('#hkBlockOv .hk-block-un').click(); await w(300);
     o.unregAfterUnblock = hkUnregLoad().length; o.blockedAfter = hkBlockedLoad().length;
     return o;
   });
   ok(!/[0-9]/.test(R.digits), 'متن پیامک در منوی ثبت‌نشده ارقام فارسی دارد');
   ok(R.n === 1 && R.keep && !R.accts && !R.hidden, 'مسدودی: کارت و ردیف‌های قبلی پنهان نشد');
   ok(R.msgs === 1 && R.unregAfterBlock === 0, 'پیامک مسدودشده از ثبت‌نشده‌ها رفت و در فهرست نادیده‌ها ماند');
-  ok(R.unregAfterUnblock === 1 && R.blockedAfter === 0, 'برداشتن مسدودی: پیامک به ثبت‌نشده‌ها برگشت');
+  ok(R.secs === 1, 'مسدودی فقط-پیامک در بخش جدا («پیامک‌های نادیده») است');
+  ok(R.unregAfterUnblock === 1 && R.blockedAfter === 0, 'کلید روشن/خاموش: پیامک به ثبت‌نشده‌ها برگشت');
   await b.close();
   const src = require('../lib/android-src.js')();
   ok(/fmtFa\(amA\/10\)\+" تومان"/.test(src), 'اعلان: مبلغ رنگی به تومان');
