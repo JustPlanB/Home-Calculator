@@ -1,0 +1,34 @@
+/* ۱.۴.۷۶: مسدودی از «پیامک‌های ثبت‌نشده» فقط پیامک‌های بعدی را نادیده می‌گیرد؛ پیامک برمی‌گردد؛ ارقام فارسی؛ تومان در اعلان؛ نوار لغو */
+const { chromium } = require('playwright'); const path = require('path');
+const INDEX = process.env.HK_INDEX || path.resolve(__dirname, '../../index.html');
+let fail = 0; const ok = (c, m) => { if (!c) fail++; console.log((c ? '  ✓ ' : '  ✗ ') + m); };
+(async () => {
+  const b = await chromium.launch();
+  const p = await (await b.newContext({ viewport: { width: 390, height: 844 } })).newPage(); await p.goto('file://' + INDEX);
+  await p.waitForTimeout(2200);
+  const R = await p.evaluate(async () => {
+    const w = (ms) => new Promise(r => setTimeout(r, ms)), o = {};
+    selectedBankAccounts = [{ id: 'a1', bank: 'بانک ملی', label: 'ملی ۲۰۰۲', srcName: 'بانک ملی · ۲۰۰۲', openingBalance: 0 }];
+    const raw = 'برداشت 1,200,000\nحساب 1630166345\nمانده 5,000,000';
+    hkUnregAdd({ raw: raw, sender: '', at: Date.now() });
+    hkOpenUnregSms(); await w(400);
+    o.digits = document.querySelector('#hkUnregOv .hk-ur-tx').textContent;
+    document.querySelector('#hkUnregOv .hk-ur-b[data-a=blk]').click(); await w(300);
+    const L = hkBlockedLoad(); o.n = L.length; o.keep = !!(L[0] && L[0].keep); o.msgs = L[0] && L[0].msgs ? L[0].msgs.length : 0;
+    try { hkBlockedFillAccts(); } catch (e) {}
+    o.accts = !!(hkBlockedLoad()[0].accts && hkBlockedLoad()[0].accts.length);
+    o.hidden = hkAccHidden('ملی ۲۰۰۲'); o.unregAfterBlock = hkUnregLoad().length;
+    hkUnblockAccount(hkBlockedLoad()[0]); await w(200);
+    o.unregAfterUnblock = hkUnregLoad().length; o.blockedAfter = hkBlockedLoad().length;
+    return o;
+  });
+  ok(!/[0-9]/.test(R.digits), 'متن پیامک در منوی ثبت‌نشده ارقام فارسی دارد');
+  ok(R.n === 1 && R.keep && !R.accts && !R.hidden, 'مسدودی: کارت و ردیف‌های قبلی پنهان نشد');
+  ok(R.msgs === 1 && R.unregAfterBlock === 0, 'پیامک مسدودشده از ثبت‌نشده‌ها رفت و در فهرست نادیده‌ها ماند');
+  ok(R.unregAfterUnblock === 1 && R.blockedAfter === 0, 'برداشتن مسدودی: پیامک به ثبت‌نشده‌ها برگشت');
+  await b.close();
+  const src = require('../lib/android-src.js')();
+  ok(/fmtFa\(amA\/10\)\+" تومان"/.test(src), 'اعلان: مبلغ رنگی به تومان');
+  ok(/faDigits\(text\)/.test(src), 'اعلان: ارقام متن فارسی');
+  console.log(fail ? 'FAIL' : 'OK'); process.exit(fail ? 1 : 0);
+})();
