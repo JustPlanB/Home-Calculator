@@ -48,5 +48,19 @@ let fail = 0; const ok = (c, m) => { if (!c) fail++; console.log((c ? '  ✓ ' :
     await b2.close(); }
   { const fs = require('fs'); const html = fs.readFileSync(path.resolve(__dirname, '../../src/html/02-body.html'), 'utf8'); const m = /AL = \[([^\]]*)\]/.exec(html);
     ok(m && m[1].split(',').every(v => /^-?[0-9.]+$/.test(v.trim())), 'اسپلش وب: زاویه‌ها عددی‌اند (رشته باشند «-30»+«0» می‌شود «-300» و «۰» کج می‌شود)'); }
+  { const fs = require('fs'); const j = fs.readFileSync(path.resolve(__dirname, '../../android-src/MainActivity.java'), 'utf8');
+    const bridgeBody = (/class HkSysBridge \{([\s\S]*?)\n  \}/.exec(j) || [])[1] || '';
+    ok(/protected void load\(\)\s*\{[\s\S]*?addJavascriptInterface\(new HkSysBridge\(\),"HkSys"\)[\s\S]*?super\.load\(\)/.test(j), 'HkSys پیش از loadUrl نصب می‌شود (override load پیش از super.load)');
+    ok(/bridgeBuilder\.addWebViewListener/.test(j) && j.indexOf('bridgeBuilder.addWebViewListener') < j.indexOf('super.onCreate(savedInstanceState)'), 'WebViewListener پیش از ساخت Bridge ثبت می‌شود');
+    ok(/hkInCreate=true;[\s\S]*super\.onCreate\(savedInstanceState\);\s*hkInCreate=false;/.test(j) && /!hkInCreate\) hkWidgetSplash\(\)/.test(j), 'onNewIntent درون onCreate (Capacitor) اسپلش ویجت را دوباره پخش نمی‌کند');
+    ok((bridgeBody.match(/hkH\.post\(/g) || []).length >= 4 && !/hkS\s*=/.test(bridgeBody.replace(/hkH\.post\([\s\S]*?\}\s*\}\);/g, '')), 'متدهای JavascriptInterface فقط به Main پست می‌کنند');
+    ok(/public void onRestart\(\)\{ hkCoverOn\(\); super\.onRestart\(\); \}/.test(j) && /public void onStart\(\)\{ hkStopped=false; hkCoverOn\(\); super\.onStart\(\); \}/.test(j), 'Overlay در onRestart و onStart پیش از super');
+    ok(!/void onPause\(/.test(j) && /public void onStop\(\)\{ super\.onStop\(\); hkStopped=true; hkLeave\(\); \}/.test(j), 'onPause بی‌دست؛ onStop Overlay و اجرای جاری را قطع می‌کند');
+    ok(/hkOnStarted\(int t\)\{[\s\S]*?!hkWaiting\(\)\) return;[\s\S]*?hkS=S_PLAYING/.test(j) && /t!=hkTok \|\| hkS!=S_RELEASING\) return;/.test(j), 'Fallback: splashStarted وضعیت را PLAYING می‌کند و Go/فریم دیررس رد می‌شود');
+    ok(/hkOnDone\(int t\)\{\s*if\(t!=hkTok \|\| hkS==S_IDLE\) return;/.test(j) && /hkTok=0;/.test(j), 'splashDone تکراری یا قدیمی رد می‌شود');
+    ok(/hkFailOpen\("cap"\)/.test(j) && /postDelayed[\s\S]*?\},2500\)/.test(j) && /Log\.w\("QeroSplash"/.test(j), 'سقف اضطراری ۲۵۰۰ms با لاگ');
+    ok(!/setRecentsScreenshotEnabled|FLAG_SECURE/.test(j), 'setRecentsScreenshotEnabled و FLAG_SECURE استفاده نشده');
+    const h = fs.readFileSync(path.resolve(__dirname, '../../src/html/02-body.html'), 'utf8');
+    ok(/DUR = 800/.test(h) && /transition: opacity \.2s/.test(fs.readFileSync(path.resolve(__dirname, '../../src/html/01-head.html'), 'utf8')) && /setTimeout\(start, 600\)/.test(h) && /setTimeout\(end, 300\)/.test(h), 'مدت‌ها: ۸۰۰ms انیمیشن، ۲۰۰ms محو (CSS)، Reduce Motion ۳۰۰ms'); }
   console.log(fail ? 'FAIL' : 'OK'); process.exit(fail ? 1 : 0);
 })();
