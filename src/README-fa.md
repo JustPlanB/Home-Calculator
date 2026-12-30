@@ -126,7 +126,7 @@ node scripts/src-toc.js   # همین فهرست
 ## `css/13-christmas.css` (13 خط)
 - خط 1: ۱.۴.۵۷: تم شب کریسمس — فقط ۲۴ تا ۲۷ دسامبر؛ کد در src/js/15e-christmas.js
 
-## `html/02-body.html` (80 خط)
+## `html/02-body.html` (82 خط)
 - (سرفصل ندارد)
 
 ## `html/02b-lock-bio-img.html` (2 خط)
