@@ -10,26 +10,11 @@
   <style id="hkSpBg">html, body { background: #1b1b1b !important; }</style>
   <!-- ۱.۴.۶۹: قاعده‌های اسپلش در یک style کوچک و جدا، پیش از style بزرگ: تا همهٔ CSS نرم‌افزار خوانده نشده اسپلش دیده شود (پیش‌تر چند میلی‌ثانیه فقط پس‌زمینه بود) -->
   <style id="hkSpCss">
-/* ۱.۴.۶۴: اسپلش Qero: پوشش تمام‌صفحهٔ تیره، بالاتر از همه (حتی صفحهٔ قفل)؛ رنگ لوگو #CCFF00 */
-#hkSplash { position: fixed; inset: 0; z-index: 2147483000; background: #1b1b1b; display: flex; align-items: center; justify-content: center; opacity: 1; transition: opacity .4s ease; pointer-events: all; direction: ltr; }
+/* ۱.۴.۷۴: اسپلش Qero (۰٫۸ ثانیه + محو ۰٫۲)؛ لوگو داخل دایرهٔ ۱۹۲ از ۲۸۸ (مثل اسپلش سیستمی) و هم‌اندازهٔ ۴۴٪ عرض؛
+   ۱.۴.۶۴: اسپلش Qero: پوشش تمام‌صفحهٔ تیره، بالاتر از همه (حتی صفحهٔ قفل)؛ رنگ لوگو #CCFF00 */
+#hkSplash { position: fixed; inset: 0; z-index: 2147483000; background: #1b1b1b; display: flex; align-items: center; justify-content: center; opacity: 1; transition: opacity .2s ease; pointer-events: all; direction: ltr; }
 #hkSplash.hk-sp-out { opacity: 0; pointer-events: none; }
-#hkSplash:not(.hk-sp-go) * { animation-play-state: paused !important; }
-#hkSplash:not(.hk-sp-ready) svg { visibility: hidden; }
-#hkSplash svg { width: min(80vw, 520px); height: auto; overflow: visible; }
-@keyframes hkSpFade { to { opacity: 1; } }
-#hkSpAll { transform-box: fill-box; transform-origin: center; animation: hkSpClick .4s linear 1.17s both; }
-@keyframes hkSpClick { 0% { transform: scale(1, 1); animation-timing-function: ease-out; } 28% { transform: scale(1.015, .975); animation-timing-function: ease-in-out; } 62% { transform: scale(.995, 1.008); animation-timing-function: ease-in-out; } 100% { transform: scale(1, 1); } }
-#hkSpBody { opacity: 0; animation: hkSpFade .22s ease-out .06s forwards; }
-#hkSpShackle { opacity: 0; transform-origin: 78px 1102px; transform: rotate(-72deg); animation: hkSpFade .22s ease-out .06s forwards, hkSpClose .6s linear .8s both; }
-@keyframes hkSpClose { 0% { transform: rotate(-72deg); animation-timing-function: cubic-bezier(.55, 0, .85, .45); } 62% { transform: rotate(2deg); animation-timing-function: cubic-bezier(.3, 0, .3, 1); } 80% { transform: rotate(-.9deg); animation-timing-function: cubic-bezier(.3, 0, .3, 1); } 100% { transform: none; } }
-#hkSpOne { opacity: 0; transform: translateY(1800px); animation: hkSpRise .58s linear .087s forwards; }
-@keyframes hkSpRise { 0% { opacity: 0; transform: translateY(1800px); animation-timing-function: cubic-bezier(.5, 0, .85, .5); } 8% { opacity: 1; } 38% { opacity: 1; transform: translateY(-90px); animation-timing-function: cubic-bezier(.35, 0, .3, 1); } 58% { transform: translateY(54px); animation-timing-function: cubic-bezier(.35, 0, .3, 1); } 77% { transform: translateY(-27px); animation-timing-function: cubic-bezier(.35, 0, .3, 1); } 90% { transform: translateY(11px); animation-timing-function: cubic-bezier(.35, 0, .3, 1); } 100% { opacity: 1; transform: none; } }
-/* سرِ کلید (کلاه) دور محور ساقه می‌چرخد: آینه‌شده (راست) ← لبه ← شکل نهایی (چپ) */
-/* لحظهٔ برخورد «۱» با «۰»: کلاهک کمی جمع می‌شود و برمی‌گردد */
-#hkSpHatC { transform-origin: 657px 0; animation: hkSpSquash .26s ease-in-out .26s both; }
-@keyframes hkSpSquash { 0% { transform: scale(1, 1); } 45% { transform: scale(.55, 1); } 100% { transform: scale(1, 1); } }
-#hkSpHat { transform-origin: 657px 0; animation: hkSpSpin .6s linear .7s both; }
-@keyframes hkSpSpin { 0% { transform: scale(-0.588, 1); } 4.16667% { transform: scale(-0.612, 1); } 8.33333% { transform: scale(-0.666, 1); } 12.5% { transform: scale(-0.714, 1); } 16.6667% { transform: scale(-0.728, 1); } 20.8333% { transform: scale(-0.693, 1); } 25% { transform: scale(-0.599, 1); } 29.1667% { transform: scale(-0.437, 1); } 33.3333% { transform: scale(-0.207, 1); } 37.5% { transform: scale(0.077, 1); } 41.6667% { transform: scale(0.376, 1); } 45.8333% { transform: scale(0.645, 1); } 50% { transform: scale(0.843, 1); } 54.1667% { transform: scale(0.957, 1); } 58.3333% { transform: scale(0.998, 1); } 62.5% { transform: scale(0.995, 1); } 66.6667% { transform: scale(0.981, 1); } 70.8333% { transform: scale(0.976, 1); } 75% { transform: scale(0.988, 1); } 79.1667% { transform: scale(0.999, 1); } 83.3333% { transform: scale(0.998, 1); } 87.5% { transform: scale(0.996, 1); } 91.6667% { transform: scale(0.998, 1); } 95.8333% { transform: scale(1.000, 1); } 100% { transform: scale(1.000, 1); } }
-#hkSplash.hk-sp-static #hkSpAll, #hkSplash.hk-sp-static #hkSpBody, #hkSplash.hk-sp-static #hkSpShackle, #hkSplash.hk-sp-static #hkSpOne, #hkSplash.hk-sp-static #hkSpHatC, #hkSplash.hk-sp-static #hkSpHat { animation: none; opacity: 1; transform: none; }
+#hkSplash.hk-sp-off { display: none; }
+#hkSplash svg { width: min(99.5vw, 543px); height: auto; overflow: visible; }
   </style>
   <style>
