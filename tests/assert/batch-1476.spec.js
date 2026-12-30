@@ -39,10 +39,12 @@ let fail = 0; const ok = (c, m) => { if (!c) fail++; console.log((c ? '  ✓ ' :
       hkUnregAdd({ raw: 'برداشت 1,200,000\nحساب 1630166345\nمانده 5,000,000', sender: '', at: Date.now() }); hkOpenUnregSms(); await w(400);
       document.querySelector('#hkUnregOv .hk-ur-b[data-a=del]').click(); await w(400); onBackGuard(); await w(500);
       o.confirmClosed = !document.getElementById('confirmModal').classList.contains('open'); o.ovStays = !!document.getElementById('hkUnregOv');
-      document.querySelector('#hkUnregOv .hk-ur-b[data-a=reg]').click(); await w(600); hkSmsDismiss(); await w(700);
+      const ov0 = document.getElementById('hkUnregOv'); document.querySelector('#hkUnregOv .hk-ur-b[data-a=reg]').click(); await w(600); hkSmsDismiss(); await w(700);
+      o.sameOv = document.getElementById('hkUnregOv') === ov0 && getComputedStyle(ov0).visibility === 'visible';
       o.kept = hkUnregLoad().length; o.smsClosed = !isSmsConfirmOpen(); return o; });
     ok(Q.confirmClosed && Q.ovStays, 'بازگشت روی تأییدیهٔ حذف: فقط تأییدیه بسته می‌شود نه منوی زیرش');
     ok(Q.kept === 1 && Q.smsClosed, 'ثبت از ثبت‌نشده‌ها: بازگشت/بیرون باکس، پیامک را ثبت نمی‌کند و همان‌جا نگه می‌دارد');
+    ok(Q.sameOv, 'همان صفحهٔ «ثبت‌نشده‌ها» می‌ماند (دوباره باز نمی‌شود)');
     await b2.close(); }
   { const fs = require('fs'); const html = fs.readFileSync(path.resolve(__dirname, '../../src/html/02-body.html'), 'utf8'); const m = /AL = \[([^\]]*)\]/.exec(html);
     ok(m && m[1].split(',').every(v => /^-?[0-9.]+$/.test(v.trim())), 'اسپلش وب: زاویه‌ها عددی‌اند (رشته باشند «-30»+«0» می‌شود «-300» و «۰» کج می‌شود)'); }

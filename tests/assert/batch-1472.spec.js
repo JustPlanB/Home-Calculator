@@ -31,7 +31,7 @@ let pass = 0, fail = 0; const ok = (c, m) => { if (c) { pass++; console.log('  �
   const hd = require('fs').readFileSync(path.resolve(__dirname, '../../src/html/01-head.html'), 'utf8'), cs = require('fs').readFileSync(path.resolve(__dirname, '../../src/css/10c-pages.css'), 'utf8');
   ok(/<style id="hkSpCss">[\s\S]*#hkSplash \{[\s\S]*<\/style>/.test(hd) && !/#hkSplash/.test(cs), 'قاعده‌های اسپلش در style کوچک ابتدای head هستند (نه آخر CSS بزرگ)');
   const bd = require('fs').readFileSync(path.resolve(__dirname, '../../src/html/02-body.html'), 'utf8');
-  ok(/if \(auto \|\| sdk >= 31\) hide\(\); else play\(\);/.test(bd) && !/addEventListener\('load'/.test(bd) && !/readyState/.test(bd), 'اسپلش بی‌تأخیر: بدون انتظار برای پایان بارگذاری یا فریم‌های سالم؛ اندروید ۱۲+ اسپلش سیستمی دارد');
+  ok(/if \(auto\) hide\(\); else play\(\);/.test(bd) && !/addEventListener\('load'/.test(bd) && !/readyState/.test(bd), 'اسپلش بی‌تأخیر: بدون انتظار برای پایان بارگذاری یا فریم‌های سالم؛ اندروید ۱۲+ اسپلش سیستمی دارد');
   await b.close();
   console.log(pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);
 })();

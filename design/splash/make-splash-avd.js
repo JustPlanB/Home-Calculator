@@ -59,7 +59,7 @@ ar += target('pk', holder('pathData', 'pathType', keys.map(k => k.d), N)) + targ
 for (const nm of ['pu', 'pl', 'pr']) ar += target(nm, holder('fillAlpha', 'floatType', fadeVals, N));
 ar += '</animated-vector>\n';
 const root = path.resolve(__dirname, '../../resources/android');
-if (!process.env.SPLASH_DATA) { fs.mkdirSync(root + '/drawable', { recursive: true }); fs.mkdirSync(root + '/drawable-v31', { recursive: true });
+if (process.env.SPLASH_AVD && !process.env.SPLASH_DATA) { /* ۱.۴.۷۹: فایل AVD فقط با SPLASH_AVD=1 نوشته می‌شود؛ اسپلش سیستمی دیگر متحرک نیست */ fs.mkdirSync(root + '/drawable', { recursive: true }); fs.mkdirSync(root + '/drawable-v31', { recursive: true });
 fs.writeFileSync(root + '/drawable/hk_splash_vd.xml', vd); fs.writeFileSync(root + '/drawable-v31/hk_splash_icon.xml', ar); }
 fs.writeFileSync(process.env.SPLASH_DATA || (__dirname + '/splash-data.json'), JSON.stringify({ DUR, N, fadeN, pu: bez(G.upperPtsD()), pl: bez(G.lowerLeftPtsD(gr)), pr: bez(G.lowerRightPtsD(gr)), piv: [f(pvm[0]), f(pvm[1])], al: alphas.map(f), keys: keys.map(k => k.d) }));
 console.log('ok; key path n =', [...nset][0], 'fadeN', fadeN, 'vd bytes', vd.length, 'avd bytes', ar.length);

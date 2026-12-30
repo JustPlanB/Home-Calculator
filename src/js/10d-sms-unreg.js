@@ -182,12 +182,19 @@
           (L.length ? '<div class="hk-block-list">' + rows + '</div>' : '<div class="hk-block-empty">پیامک ثبت‌نشده‌ای نیست</div>') +
           '<div class="hk-bulk-btns"><button type="button" class="hk-bulk-close">بستن</button></div></div>';
         ov.querySelector('.hk-bulk-close').onclick = function () { ov.remove(); };
+        ov._hkShow = function () { ov.style.visibility = ''; ov.setAttribute('data-hk-back', '1'); render(); };
         ov.querySelectorAll('.hk-ur-b').forEach(function (bt) {
           bt.onclick = function (ev) {
             ev.stopPropagation();
             var i = +bt.closest('.hk-ur').dataset.i, x = hkUnregLoad()[i]; if (!x) return;
             var a = bt.dataset.a;
-            if (a === 'reg') { ov.remove(); smsLaterOpen({ raw: x.raw, sender: x.sender, at: x.at, fromUnreg: true }); return; }
+            if (a === 'reg') {
+              /* ۱.۴.۷۹: صفحه بسته نمی‌شود (دوباره باز نشود)؛ فقط پشت باکس ثبت پنهان می‌ماند و با بسته شدن باکس همان‌جا برمی‌گردد */
+              ov.style.visibility = 'hidden'; ov.removeAttribute('data-hk-back');
+              smsLaterOpen({ raw: x.raw, sender: x.sender, at: x.at, fromUnreg: true });
+              if (!(typeof isSmsConfirmOpen === 'function' && isSmsConfirmOpen())) ov._hkShow();
+              return;
+            }
             if (a === 'del') {
               var p0 = null; try { p0 = parseBankSms(x.raw); } catch (e0) {}
               var nm = (p0 && p0.amount ? ((p0.type === 'income' ? 'واریز ' : 'برداشت ') + formatNum(p0.amount) + ' تومان') : 'این پیامک');

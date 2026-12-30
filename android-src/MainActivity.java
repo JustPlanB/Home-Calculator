@@ -24,23 +24,7 @@ public class MainActivity extends BridgeActivity {
     super.onCreate(savedInstanceState);
     /* ۱.۴.۷۴: صفحه می‌پرسد اندروید چندم است: ۱۲+ اسپلش سیستمی دارد و اسپلش وب در شروع سرد نمی‌آید (window.HkSys.sdk()) */
     try{ if(getBridge()!=null && getBridge().getWebView()!=null) getBridge().getWebView().addJavascriptInterface(new HkSysBridge(),"HkSys"); }catch(Exception ignored){}
-    /* ۱.۴.۷۴: اسپلش سیستمی (Qero، ۰٫۸ ثانیه، اندروید ۱۲+) تا پایان انیمیشن می‌ماند؛ فقط شروع سرد؛ اگر برنامه زودتر آماده شد، نیمه‌کاره بریده نشود */
-    if(Build.VERSION.SDK_INT>=31 && savedInstanceState==null){
-      try{
-        final android.view.View hkC=findViewById(android.R.id.content);
-        /* ۱.۴.۷۷: انیمیشن اسپلش از لحظهٔ ساخته شدن فرایند شروع می‌شود، نه از onCreate؛ پایان را از آغاز فرایند حساب کن تا لوگوی ثابت بعد از انیمیشن معطل نماند */
-        long hkPs=android.os.Process.getStartUptimeMillis();
-        final long hkEnd=(hkT0-hkPs<5000)? Math.max(hkT0,hkPs+800+60) : hkT0+800;
-        hkC.getViewTreeObserver().addOnPreDrawListener(new android.view.ViewTreeObserver.OnPreDrawListener(){
-          @Override public boolean onPreDraw(){
-            long left=hkEnd-android.os.SystemClock.uptimeMillis();
-            if(left<=0){ hkC.getViewTreeObserver().removeOnPreDrawListener(this); return true; }
-            hkC.postDelayed(new Runnable(){ @Override public void run(){ hkC.invalidate(); } }, left);
-            return false;
-          }
-        });
-      }catch(Exception ignored){}
-    }
+    /* ۱.۴.۷۹: اسپلش سیستمی فقط پس‌زمینهٔ تیرهٔ بی‌لوگوست؛ انیمیشن را اسپلش وب از نخستین فریم نشان می‌دهد (نگه‌داشتن اسپلش سیستمی برداشته شد) */
     try{ HkMediaPlugin.captureShared(this,getIntent()); }catch(Exception ignored){}
     try{ NativeFileExportPlugin.captureOpened(this,getIntent()); }catch(Exception ignored){}
     // پیش از بارگذاری صفحه: زمینهٔ تیرهٔ پیش‌فرض نرم‌افزار پشت نوارهای سیستم (جلوگیری از نوار سفید)
