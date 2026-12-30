@@ -92,6 +92,7 @@ public class MainActivity extends BridgeActivity {
   @Override public boolean dispatchGenericMotionEvent(MotionEvent ev){ hkPenTrack(ev); return super.dispatchGenericMotionEvent(ev); }
   @Override public void onNewIntent(android.content.Intent intent){
     super.onNewIntent(intent);
+    try{ if(intent!=null && intent.getBooleanExtra("hkSplash",false) && getBridge()!=null && getBridge().getWebView()!=null) getBridge().getWebView().evaluateJavascript("window.hkSplashPlay&&window.hkSplashPlay();",null); }catch(Exception ignored){}
     try{ HkRemindersPlugin.saveTarget(this,intent); }catch(Exception ignored){}
     try{ if(HkMediaPlugin.captureShared(this,intent) && getBridge()!=null) getBridge().triggerWindowJSEvent("hkShareAttach"); }catch(Exception ignored){}
     try{ if(NativeFileExportPlugin.captureOpened(this,intent) && getBridge()!=null) getBridge().triggerWindowJSEvent("hkFileOpened"); }catch(Exception ignored){}

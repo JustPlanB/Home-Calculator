@@ -119,7 +119,7 @@ node scripts/src-toc.js   # همین فهرست
 ## `css/12-yalda.css` (21 خط)
 - خط 1: ۱.۴.۵۵: تم شب یلدا — فقط از ۲۹ آذر تا ۱ دی (روز پیش از شب یلدا تا روز پس از آن)؛ کد در src/js/15d-yalda.js
 
-## `html/02-body.html` (80 خط)
+## `html/02-body.html` (82 خط)
 - (سرفصل ندارد)
 
 ## `html/02b-lock-bio-img.html` (2 خط)
