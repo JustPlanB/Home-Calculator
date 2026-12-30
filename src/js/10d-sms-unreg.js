@@ -187,7 +187,7 @@
             ev.stopPropagation();
             var i = +bt.closest('.hk-ur').dataset.i, x = hkUnregLoad()[i]; if (!x) return;
             var a = bt.dataset.a;
-            if (a === 'reg') { ov.remove(); smsLaterOpen({ raw: x.raw, sender: x.sender, at: x.at }); return; }
+            if (a === 'reg') { ov.remove(); smsLaterOpen({ raw: x.raw, sender: x.sender, at: x.at, fromUnreg: true }); return; }
             if (a === 'del') {
               var p0 = null; try { p0 = parseBankSms(x.raw); } catch (e0) {}
               var nm = (p0 && p0.amount ? ((p0.type === 'income' ? 'واریز ' : 'برداشت ') + formatNum(p0.amount) + ' تومان') : 'این پیامک');

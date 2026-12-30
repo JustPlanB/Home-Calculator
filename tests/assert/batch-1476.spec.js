@@ -33,5 +33,18 @@ let fail = 0; const ok = (c, m) => { if (!c) fail++; console.log((c ? '  ✓ ' :
   const src = require('../lib/android-src.js')();
   ok(/fmtFa\(amA\/10\)\+" تومان"/.test(src), 'اعلان: مبلغ رنگی به تومان');
   ok(/faDigits\(text\)/.test(src), 'اعلان: ارقام متن فارسی');
+  { const b2 = await chromium.launch(); const p2 = await (await b2.newContext({ viewport: { width: 390, height: 844 } })).newPage(); await p2.goto('file://' + INDEX); await p2.waitForTimeout(2000);
+    const Q = await p2.evaluate(async () => { const w = (ms) => new Promise(r => setTimeout(r, ms)), o = {};
+      selectedBankAccounts = [{ id: 'a1', bank: 'بانک ملی', label: 'ملی ۲۰۰۲', srcName: 'بانک ملی · ۲۰۰۲', openingBalance: 0 }];
+      hkUnregAdd({ raw: 'برداشت 1,200,000\nحساب 1630166345\nمانده 5,000,000', sender: '', at: Date.now() }); hkOpenUnregSms(); await w(400);
+      document.querySelector('#hkUnregOv .hk-ur-b[data-a=del]').click(); await w(400); onBackGuard(); await w(500);
+      o.confirmClosed = !document.getElementById('confirmModal').classList.contains('open'); o.ovStays = !!document.getElementById('hkUnregOv');
+      document.querySelector('#hkUnregOv .hk-ur-b[data-a=reg]').click(); await w(600); hkSmsDismiss(); await w(700);
+      o.kept = hkUnregLoad().length; o.smsClosed = !isSmsConfirmOpen(); return o; });
+    ok(Q.confirmClosed && Q.ovStays, 'بازگشت روی تأییدیهٔ حذف: فقط تأییدیه بسته می‌شود نه منوی زیرش');
+    ok(Q.kept === 1 && Q.smsClosed, 'ثبت از ثبت‌نشده‌ها: بازگشت/بیرون باکس، پیامک را ثبت نمی‌کند و همان‌جا نگه می‌دارد');
+    await b2.close(); }
+  { const fs = require('fs'); const html = fs.readFileSync(path.resolve(__dirname, '../../src/html/02-body.html'), 'utf8'); const m = /AL = \[([^\]]*)\]/.exec(html);
+    ok(m && m[1].split(',').every(v => /^-?[0-9.]+$/.test(v.trim())), 'اسپلش وب: زاویه‌ها عددی‌اند (رشته باشند «-30»+«0» می‌شود «-300» و «۰» کج می‌شود)'); }
   console.log(fail ? 'FAIL' : 'OK'); process.exit(fail ? 1 : 0);
 })();

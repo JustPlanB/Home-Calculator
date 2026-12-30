@@ -791,7 +791,11 @@
             /* ۱.۴.۷۷: «فقط پیامک نادیده» (مسدودی از ثبت‌نشده‌ها) جدا از «حساب پنهان» نشان داده می‌شود تا با حساب فعال هم‌نام اشتباه نشود */
             var mk = function (x, i) {
               var sm = x.keep && !(x.accts && x.accts.length);
-              var ttl = sm ? 'پیامک کارت' : (x.bank || 'حساب');
+              var ttl = x.bank || 'حساب';
+              if (sm) { /* ۱.۴.۷۸: نام خود کارت (نام حساب هم‌شماره اگر هست، وگرنه بانک) */
+                ttl = x.bank || 'کارت';
+                try { (selectedBankAccounts || []).forEach(function (a) { var d = hkAcc4OfAccount(a); if (d && x.d && d.slice(-4) === String(x.d).slice(-4)) ttl = accountLabel(a) || ttl; }); } catch (eT) {}
+              }
               return '<div class="hk-block-r" data-i="' + i + '" role="button"><i class="hk-mi" style="--c:var(--hk-expense,#ff6b4a)"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M3 10.5h18"/></svg></i><div class="nm"><b>' + escapeHtml(ttl) + '</b><div class="hk-acc-hint"><span dir="ltr">' + escapeHtml(hkBlockLabel(x)) + '</span></div></div><button type="button" class="hk-block-un hk-sw" role="switch" aria-checked="false" data-i="' + i + '"><i></i><span class="hk-sr">برداشتن</span></button></div>';
 
             };
