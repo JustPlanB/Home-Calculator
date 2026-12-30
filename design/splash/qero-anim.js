@@ -145,7 +145,7 @@
 
   /* ================= Key-rotation experiments (same frame as variant J: rise 0-.36, turn .30-.62, zero closes .44-.88, total 1.3 s) ================= */
   const ssm = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
-  const EK = bez(.4, 0, .2, 1);
+  const EK = bez(.4, 0, .2, 1), EKD = bez(.3, .15, .25, 1);
   function kBase(u, o, key) {
     const a0 = (o && o.alpha0 != null) ? o.alpha0 : ALPHA0;
     return { u, ringOpacity: EASE.fade(seg(u, PHASES.fade)), yOff: Y_START * (1 - EASE.rise(seg(u, [0, .36]))), alpha: a0 * (1 - EASE.close(seg(u, [.44, .88]))), key, final: u >= .88 - 1e-9 };
@@ -162,8 +162,10 @@
   }
   // KD: the stem tips (pitch) about the keyhole, foreshortening the key; the flag is revealed progressively while the key rights itself
   function stateKD(u, o) {
-    const p = pTurn(u), pitch = p < .4 ? 30 * ssm(p / .4) : 30 * (1 - ssm((p - .4) / .6)), phi = 90 * (1 - EK(seg(p, [.25, 1])));
-    return kBase(u, o, { phi, persp: 1700, pitch });
+    /* ۱.۴.۷۶: ورود «۱» دیده شود: ورود ~۳۰۰ms با شتاب ملایم (قبلاً در ۲–۳ فریم تمام می‌شد)، بعد چرخش و بسته شدن هم‌زمان */
+    const p = seg(u, [.34, .66]), pitch = p < .4 ? 30 * ssm(p / .4) : 30 * (1 - ssm((p - .4) / .6)), phi = 90 * (1 - EK(seg(p, [.25, 1])));
+    const a0 = (o && o.alpha0 != null) ? o.alpha0 : ALPHA0;
+    return { u, ringOpacity: EASE.fade(seg(u, PHASES.fade)), yOff: Y_START * (1 - EKD(seg(u, [.04, .42]))), alpha: a0 * (1 - EASE.close(seg(u, [.44, .88]))), key: { phi, persp: 1700, pitch }, final: u >= .88 - 1e-9 };
   }
 
   // KE (my suggested combination of KB + KC): flag visible from the entry, back face slightly darker while it is mirrored, then it flips through the edge to the final 1
