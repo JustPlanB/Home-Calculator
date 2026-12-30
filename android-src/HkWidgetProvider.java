@@ -69,6 +69,7 @@ public class HkWidgetProvider extends AppWidgetProvider {
   static PendingIntent openApp(Context ctx, boolean mutable){
     Intent open=new Intent(ctx, MainActivity.class);
     open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TOP);
+    open.putExtra("hkSplash",true); /* ۱.۴.۷۴: باز شدن از ویجت: اسپلش وب (MainActivity.onNewIntent) */
     int fl=PendingIntent.FLAG_UPDATE_CURRENT;
     if(Build.VERSION.SDK_INT>=31 && mutable) fl|=PendingIntent.FLAG_MUTABLE;
     else if(Build.VERSION.SDK_INT>=23) fl|=PendingIntent.FLAG_IMMUTABLE;
