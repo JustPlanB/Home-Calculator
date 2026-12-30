@@ -1,17 +1,124 @@
 package ir.qero.app;
 
 import android.Manifest;
+import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.util.Log;
 import android.content.pm.PackageManager;
+import android.view.Choreographer;
 import android.view.MotionEvent;
+import android.view.ViewGroup;
 import android.webkit.JavascriptInterface;
+import android.webkit.RenderProcessGoneDetail;
+import android.webkit.WebView;
+import android.widget.FrameLayout;
 import com.getcapacitor.BridgeActivity;
+import com.getcapacitor.WebViewListener;
 
 public class MainActivity extends BridgeActivity {
-  public static class HkSysBridge { @JavascriptInterface public int sdk(){ return Build.VERSION.SDK_INT; } }
+  /* ---------- اسپلش Qero (۱.۴.۸۰): PREPARE ← READY ← GO؛ همهٔ وضعیت فقط روی Main ---------- */
+  private static final int S_IDLE=0, S_ARMED=1, S_COVERED=2, S_RELEASING=3, S_PLAYING=4;
+  private int hkS=S_IDLE, hkTok=0, hkSeq=0;
+  private boolean hkStopped=false, hkInCreate=false, hkPlaySent=false;
+  private FrameLayout hkCover;
+  private final Handler hkH=new Handler(Looper.getMainLooper());
+  /** ریسمان JavaBridge: فقط post به Main (هیچ فیلدی مستقیم لمس نمی‌شود) */
+  public class HkSysBridge {
+    @JavascriptInterface public int sdk(){ return Build.VERSION.SDK_INT; }
+    @JavascriptInterface public void arm(final int a){ hkH.post(new Runnable(){ @Override public void run(){ if(hkS==S_IDLE) hkS=S_ARMED; } }); }
+    @JavascriptInterface public void splashReady(final int t){ hkH.post(new Runnable(){ @Override public void run(){ hkOnReady(t); } }); }
+    @JavascriptInterface public void splashStarted(final int t){ hkH.post(new Runnable(){ @Override public void run(){ hkOnStarted(t); } }); }
+    @JavascriptInterface public void splashDone(final int t){ hkH.post(new Runnable(){ @Override public void run(){ hkOnDone(t); } }); }
+  }
+  private void hkJs(String js){ try{ if(getBridge()!=null && getBridge().getWebView()!=null) getBridge().getWebView().evaluateJavascript(js,null); }catch(Exception ignored){} }
+  private void hkJsPlay(){ hkJs("window.hkSplashPlay&&window.hkSplashPlay("+hkTok+")"); }
+  private boolean hkWaiting(){ return hkS==S_COVERED || hkS==S_RELEASING; }
+  private void hkCoverOn(){
+    if(hkInCreate || hkS!=S_ARMED || hkCover!=null || getBridge()==null) return;
+    hkS=S_COVERED; hkTok=++hkSeq; hkPlaySent=false;
+    hkCover=new FrameLayout(this); hkCover.setBackgroundColor(0xFF1B1B1B); hkCover.setClickable(true);
+    ((ViewGroup)findViewById(android.R.id.content)).addView(hkCover,new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.MATCH_PARENT));
+    final int t=hkTok;
+    hkH.postDelayed(new Runnable(){ @Override public void run(){ hkProbe(t); } },700);                                       /* نگهبان: پروب */
+    hkH.postDelayed(new Runnable(){ @Override public void run(){ if(t==hkTok && hkWaiting()) hkFailOpen("cap"); } },2500);   /* سقف مطلق: فقط محافظ */
+  }
+  private void hkCoverOff(){
+    if(hkCover==null) return;
+    try{ ((ViewGroup)hkCover.getParent()).removeView(hkCover); }catch(Exception ignored){}
+    hkCover=null;
+  }
+  private void hkFailOpen(String why){
+    Log.w("QeroSplash","failsafe:"+why);
+    try{ android.content.SharedPreferences p=getSharedPreferences("hk_splash",MODE_PRIVATE); p.edit().putInt("failsafe",p.getInt("failsafe",0)+1).apply(); }catch(Exception ignored){}
+    hkCoverOff(); hkS=S_IDLE; hkTok=0;
+  }
+  private void hkOnReady(final int t){
+    if(t!=hkTok || hkS!=S_COVERED) return;
+    hkS=S_RELEASING;
+    Choreographer.getInstance().postFrameCallback(new Choreographer.FrameCallback(){ @Override public void doFrame(long a){
+      Choreographer.getInstance().postFrameCallback(new Choreographer.FrameCallback(){ @Override public void doFrame(long b){
+        if(t!=hkTok || hkS!=S_RELEASING) return;      /* Fallback یا خروج اضطراری جلو افتاده است */
+        hkCoverOff(); hkS=S_PLAYING; hkPlayGuard(t);
+        hkJs("window.hkSplashGo&&window.hkSplashGo("+t+")");
+      }});
+    }});
+  }
+  private void hkOnStarted(int t){                       /* شروع از Fallback جاوااسکریپت یا پروب «go» */
+    if(t!=hkTok || !hkWaiting()) return;
+    hkCoverOff(); hkS=S_PLAYING; hkPlayGuard(t);
+  }
+  private void hkOnDone(int t){
+    if(t!=hkTok || hkS==S_IDLE) return;                  /* تکراری یا قدیمی: رد */
+    hkCoverOff(); hkS=S_IDLE; hkTok=0;
+  }
+  private void hkPlayGuard(final int t){                 /* اگر splashDone نیامد، وضعیت قفل نماند */
+    hkH.postDelayed(new Runnable(){ @Override public void run(){ if(t==hkTok && hkS==S_PLAYING){ Log.w("QeroSplash","failsafe:playing"); hkS=S_IDLE; hkTok=0; } } },3000);
+  }
+  private void hkProbe(final int t){
+    if(t!=hkTok || !hkWaiting()) return;
+    final boolean[] answered={false};
+    try{
+      getBridge().getWebView().evaluateJavascript("window.hkSplashState?window.hkSplashState():'nojs'",new android.webkit.ValueCallback<String>(){ @Override public void onReceiveValue(String v){
+        answered[0]=true;
+        if(t!=hkTok || !hkWaiting()) return;
+        String s=(v==null)?"":v.replace("\"","");
+        if("idle".equals(s)){ if(hkS==S_COVERED) hkJsPlay(); hkProbeLater(t); }
+        else if("prepare".equals(s)){ hkProbeLater(t); }
+        else if("ready".equals(s)){ if(hkS==S_COVERED) hkOnReady(t); }
+        else if("go".equals(s) || "fading".equals(s)){ hkOnStarted(t); }
+        else hkFailOpen("nojs:"+s);
+      }});
+    }catch(Exception e){ hkFailOpen("probe-ex"); return; }
+    hkH.postDelayed(new Runnable(){ @Override public void run(){ if(!answered[0] && t==hkTok && hkWaiting()) hkFailOpen("probe-timeout"); } },400);
+  }
+  private void hkProbeLater(final int t){ hkH.postDelayed(new Runnable(){ @Override public void run(){ hkProbe(t); } },600); }
+  private void hkLeave(){                                /* onStop: پنجره دیگر دیده نمی‌شود؛ ARMED دست‌نخورده می‌ماند */
+    if(hkWaiting() || hkS==S_PLAYING){
+      int t=hkTok; hkCoverOff(); hkS=S_IDLE; hkTok=0;
+      hkJs("window.hkSplashAbort&&window.hkSplashAbort("+t+")");
+    }
+  }
+  private void hkWidgetSplash(){                         /* لمس ویجت */
+    if(hkS!=S_IDLE && hkS!=S_ARMED) return;              /* COVERED / RELEASING / PLAYING: نادیده */
+    if(hkS==S_IDLE) hkS=S_ARMED;
+    if(hkStopped) return;                                /* onRestart/onStart پوشش می‌دهد و onResume پخش می‌کند */
+    hkCoverOn();
+    if(hkS==S_COVERED){ hkPlaySent=true; hkJsPlay(); }
+  }
+  /** پیش از بارگذاری صفحه: HkSys باید پیش از loadUrl نصب شود (نصب پس از loadUrl در قرارداد WebView تضمین نشده است) */
+  @Override protected void load(){
+    try{ WebView wv=(WebView)findViewById(getResources().getIdentifier("webview","id",getPackageName())); if(wv!=null) wv.addJavascriptInterface(new HkSysBridge(),"HkSys"); }catch(Exception ignored){}
+    super.load();
+  }
   @Override public void onCreate(Bundle savedInstanceState){
-    final long hkT0=android.os.SystemClock.uptimeMillis();
+    hkInCreate=true;                                     /* load() داخل super.onCreate خودش onNewIntent(getIntent()) را صدا می‌زند */
+    bridgeBuilder.addWebViewListener(new WebViewListener(){
+      @Override public void onPageStarted(WebView v){ hkH.post(new Runnable(){ @Override public void run(){ if(hkWaiting()) hkFailOpen("reload"); } }); }
+      @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d){ hkH.post(new Runnable(){ @Override public void run(){ hkFailOpen("renderer-gone"); } }); return false; }
+    });
     registerPlugin(BankSmsPlugin.class);
     registerPlugin(NativeFileExportPlugin.class);
     registerPlugin(AppLockPlugin.class);
@@ -22,9 +129,8 @@ public class MainActivity extends BridgeActivity {
     registerPlugin(HkWidgetPlugin.class);
     registerPlugin(HkMediaPlugin.class);
     super.onCreate(savedInstanceState);
-    /* ۱.۴.۷۴: صفحه می‌پرسد اندروید چندم است: ۱۲+ اسپلش سیستمی دارد و اسپلش وب در شروع سرد نمی‌آید (window.HkSys.sdk()) */
-    try{ if(getBridge()!=null && getBridge().getWebView()!=null) getBridge().getWebView().addJavascriptInterface(new HkSysBridge(),"HkSys"); }catch(Exception ignored){}
-    /* ۱.۴.۷۹: اسپلش سیستمی فقط پس‌زمینهٔ تیرهٔ بی‌لوگوست؛ انیمیشن را اسپلش وب از نخستین فریم نشان می‌دهد (نگه‌داشتن اسپلش سیستمی برداشته شد) */
+    hkInCreate=false;
+    /* ۱.۴.۸۰: HkSys در load() و پیش از loadUrl نصب می‌شود؛ اسپلش سیستمی فقط پس‌زمینهٔ تیرهٔ بی‌لوگوست و انیمیشن را اسپلش وب نشان می‌دهد */
     try{ HkMediaPlugin.captureShared(this,getIntent()); }catch(Exception ignored){}
     try{ NativeFileExportPlugin.captureOpened(this,getIntent()); }catch(Exception ignored){}
     // پیش از بارگذاری صفحه: زمینهٔ تیرهٔ پیش‌فرض نرم‌افزار پشت نوارهای سیستم (جلوگیری از نوار سفید)
@@ -76,9 +182,15 @@ public class MainActivity extends BridgeActivity {
     return r;
   }
   @Override public boolean dispatchGenericMotionEvent(MotionEvent ev){ hkPenTrack(ev); return super.dispatchGenericMotionEvent(ev); }
+  /* چرخهٔ عمر اسپلش: Overlay پیش از super (پیش از اولین ترسیم پس از بازگشت)؛ onPause عمداً override نشده (دیالوگ و چندپنجره‌ای) */
+  @Override public void onRestart(){ hkCoverOn(); super.onRestart(); }
+  @Override public void onStart(){ hkStopped=false; hkCoverOn(); super.onStart(); }
+  @Override public void onResume(){ super.onResume(); if(hkS==S_COVERED && !hkPlaySent){ hkPlaySent=true; hkJsPlay(); } }
+  @Override public void onStop(){ super.onStop(); hkStopped=true; hkLeave(); }
+  @Override public void onDestroy(){ hkH.removeCallbacksAndMessages(null); hkCoverOff(); super.onDestroy(); }
   @Override public void onNewIntent(android.content.Intent intent){
     super.onNewIntent(intent);
-    try{ if(intent!=null && intent.getBooleanExtra("hkSplash",false) && getBridge()!=null && getBridge().getWebView()!=null) getBridge().getWebView().evaluateJavascript("window.hkSplashPlay&&window.hkSplashPlay();",null); }catch(Exception ignored){}
+    try{ if(intent!=null && intent.getBooleanExtra("hkSplash",false)){ intent.removeExtra("hkSplash"); if(!hkInCreate) hkWidgetSplash(); } }catch(Exception ignored){}
     try{ HkRemindersPlugin.saveTarget(this,intent); }catch(Exception ignored){}
     try{ if(HkMediaPlugin.captureShared(this,intent) && getBridge()!=null) getBridge().triggerWindowJSEvent("hkShareAttach"); }catch(Exception ignored){}
     try{ if(NativeFileExportPlugin.captureOpened(this,intent) && getBridge()!=null) getBridge().triggerWindowJSEvent("hkFileOpened"); }catch(Exception ignored){}

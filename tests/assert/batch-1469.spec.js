@@ -22,5 +22,65 @@ let pass = 0, fail = 0; const ok = (c, m) => { if (c) { pass++; console.log('  �
   ok(D.col === 'rgb(8, 181, 245)', 'نقطه‌ها آبی نرم‌افزار');
   const c2 = await b.newContext({ viewport: { width: 390, height: 844 } }); const q = await c2.newPage(); await q.goto('file://' + INDEX); await q.waitForTimeout(300);
   ok(await q.evaluate(() => { var e = document.getElementById('hkSplash'); return !e || getComputedStyle(e).display === 'none'; }), 'در تست خودکار اسپلش مانع نمی‌شود');
+  /* ۱.۴.۸۰: PREPARE ← READY ← GO با HkSys ساختگی (بخش بومی) و بی‌آن */
+  const mkSys = async (opts) => {
+    const cx = await b.newContext(Object.assign({ viewport: { width: 390, height: 844 } }, opts || {}));
+    await cx.addInitScript(() => { window.HK_SPLASH_TEST = true; window.__sys = []; window.HkSys = { sdk: () => 34, arm: a => __sys.push(['arm', a]), splashReady: t => __sys.push(['ready', t]), splashStarted: t => __sys.push(['started', t]), splashDone: t => __sys.push(['done', t]) };
+      window.__obs = function () { var e = document.getElementById('hkSplash'); window.__tm = {}; new MutationObserver(function () { if (e.className === 'hk-sp-out' && !__tm.out) __tm.out = performance.now(); }).observe(e, { attributes: true }); }; });
+    const pg = await cx.newPage(); await pg.goto('file://' + INDEX); await pg.waitForTimeout(1700); return pg;
+  };
+  const cnt = (pg, k, t) => pg.evaluate(([k, t]) => __sys.filter(x => x[0] === k && x[1] === t).length, [k, t]);
+  {
+    const q2 = await mkSys();
+    ok(await q2.evaluate(() => __sys.length === 0 && hkSplashState() === 'idle'), 'شروع سرد بی token: بخش بومی صدا زده نمی‌شود و اسپلش بسته می‌شود');
+    await q2.evaluate(() => { __obs(); window.__t = {}; hkSplashPlay(7); });
+    await q2.waitForTimeout(350);
+    const d0 = await q2.evaluate(() => document.getElementById('hkSpKey').getAttribute('d'));
+    await q2.waitForTimeout(250);
+    ok(await q2.evaluate(() => hkSplashState() === 'ready') && await cnt(q2, 'ready', 7) === 1, 'PREPARE: بعد از دو rAF فقط یک ready (token ۷) و منتظر Go');
+    ok(await q2.evaluate(d => document.getElementById('hkSpKey').getAttribute('d') === d, d0), 'تا Go انیمیشن حرکت نمی‌کند');
+    await q2.evaluate(() => { __t.go = performance.now(); hkSplashGo(7); hkSplashGo(7); hkSplashPlay(7); hkSplashPlay(8); });
+    await q2.waitForTimeout(1500);
+    const T = await q2.evaluate(() => ({ out: __tm.out - __t.go, st: hkSplashState(), hid: getComputedStyle(document.getElementById('hkSplash')).display === 'none' }));
+    ok(T.out > 790 && T.out < 960, 'انیمیشن عادی ۸۰۰ms از Go (' + Math.round(T.out) + ')');
+    ok(T.st === 'idle' && T.hid, 'پایان: بسته و idle');
+    ok(await cnt(q2, 'started', 7) === 1 && await cnt(q2, 'done', 7) === 1 && await cnt(q2, 'ready', 8) === 0, 'Go و لمس تکراری: یک شروع و یک splashDone؛ token دیگر در حال اجرا نادیده');
+    await q2.evaluate(() => { hkSplashPlay(9); });
+    await q2.waitForTimeout(1000);
+    ok(await cnt(q2, 'started', 9) === 1 && await q2.evaluate(() => hkSplashState() !== 'ready'), 'Fallback: بدون Go بعد از ۶۰۰ms خود جاوااسکریپت شروع می‌کند و splashStarted می‌فرستد');
+    await q2.waitForTimeout(900);
+    await q2.evaluate(() => hkSplashGo(9));
+    ok(await cnt(q2, 'done', 9) === 1 && await q2.evaluate(() => hkSplashState() === 'idle'), 'Go دیررس پس از Fallback اجرای تازه نمی‌سازد؛ splashDone یک‌بار');
+    await q2.evaluate(() => { hkSplashPlay(10); }); await q2.waitForTimeout(250); await q2.evaluate(() => hkSplashGo(10)); await q2.waitForTimeout(200);
+    await q2.evaluate(() => hkSplashAbort(10));
+    ok(await cnt(q2, 'done', 10) === 1 && await q2.evaluate(() => hkSplashState() === 'idle'), 'Abort: splashDone یک‌بار و بسته');
+    await q2.evaluate(() => { hkSplashPlay(11); }); await q2.waitForTimeout(450);
+    ok(await q2.evaluate(() => hkSplashState() === 'ready' && document.getElementById('hkSplash').className === ''), 'پس از Abort اجرای تازه با تایمر قدیمی بسته نمی‌شود');
+    await q2.evaluate(() => hkSplashGo(11)); await q2.waitForTimeout(1500);
+    ok(await cnt(q2, 'done', 11) === 1 && await cnt(q2, 'done', 10) === 1, 'token قدیمی روی اجرای بعدی اثر ندارد');
+    await q2.evaluate(() => { hkSplashArm(); document.dispatchEvent(new Event('visibilitychange')); });
+    await q2.waitForTimeout(500);
+    ok(await q2.evaluate(() => hkSplashState() === 'idle' && __sys.filter(x => x[0] === 'arm').length === 1), 'با بخش بومی: visibilitychange اسپلش پخش نمی‌کند (بخش بومی هدایت می‌کند)');
+    await q2.context().close();
+  }
+  {
+    const q3 = await mkSys({ reducedMotion: 'reduce' });
+    await q3.evaluate(() => { __obs(); __t = { go: 0 }; hkSplashPlay(21); }); await q3.waitForTimeout(350);
+    await q3.evaluate(() => { __t.go = performance.now(); hkSplashGo(21); }); await q3.waitForTimeout(900);
+    const R3 = await q3.evaluate(() => ({ out: __tm.out - __t.go, st: hkSplashState() }));
+    ok(R3.out > 280 && R3.out < 420 && R3.st === 'idle', 'Reduce Motion: ۳۰۰ms نگه‌داری (' + Math.round(R3.out) + ') سپس محو');
+    ok(await cnt(q3, 'started', 21) === 1 && await cnt(q3, 'done', 21) === 1, 'Reduce Motion: splashStarted و splashDone هرکدام یک‌بار');
+    await q3.context().close();
+  }
+  {
+    const cw = await b.newContext({ viewport: { width: 390, height: 844 } }); await cw.addInitScript(() => { window.HK_SPLASH_TEST = true; window.__n = 0; });
+    const pw = await cw.newPage(); await pw.goto('file://' + INDEX); await pw.waitForTimeout(1700);
+    await pw.evaluate(() => { hkSplashArm(); document.dispatchEvent(new Event('visibilitychange')); document.dispatchEvent(new Event('visibilitychange')); hkSplashPlay(); });
+    await pw.waitForTimeout(120);
+    ok(await pw.evaluate(() => hkSplashState() !== 'idle'), 'وب/iOS بی HkSys: بازگشت اسپلش را پخش می‌کند');
+    await pw.waitForTimeout(1300);
+    ok(await pw.evaluate(() => hkSplashState() === 'idle'), 'وب/iOS: بازگشت و لمس تکراری فقط یک اجرا و پایان');
+    await cw.close();
+  }
   await b.close(); console.log(pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);
 })();

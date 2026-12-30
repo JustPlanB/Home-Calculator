@@ -13277,35 +13277,60 @@ html[data-theme="light"] .ib-gonow { background: #dc2626; }
         upEl.setAttribute('transform', 'rotate(' + (AL[i] + (AL[i + 1] - AL[i]) * t) + ' ' + PIV[0] + ' ' + PIV[1] + ')');
         upEl.setAttribute('opacity', op); ptsEl.setAttribute('opacity', op);
       }
-      var running = false, armed = false;
+      /* ۱.۴.۸۰: PREPARE ← READY ← GO. اندروید (HkSys) با token هماهنگ است؛ وب/iOS و شروع سرد بی‌بومی (tok=0) */
+      var running = false, armed = false, tok = 0, st = 'idle', rid = 0, goFn = null, fbT = 0;
+      function sys(m, a) { try { if (window.HkSys && window.HkSys[m]) window.HkSys[m](a); } catch (e) {} }
+      function isNative() { try { return !!(window.HkSys && window.HkSys.splashReady); } catch (e) { return false; } }
       function rmBg() { var bg = document.getElementById('hkSpBg'); if (bg && bg.parentNode) bg.parentNode.removeChild(bg); }
-      function hide() { el.className = 'hk-sp-off'; running = false; rmBg(); }
-      /* اجرا: شروع بی‌تأخیر؛ ۰٫۸ ثانیه انیمیشن، سپس محو ۰٫۲ ثانیه */
-      function play() {
-        if (running) return; running = true; armed = false;
-        el.className = ''; draw(0);
-        var t0 = (window.performance && performance.now) ? performance.now() : 0; /* ساعت واقعی از لحظهٔ شروع: فریم دیررسیده جا می‌افتد و مدت از ۰٫۸ ثانیه بیشتر نمی‌شود */
-        function end() { el.className = 'hk-sp-out'; setTimeout(function () { if (el.className === 'hk-sp-out') hide(); }, 220); }
-        if (reduce) { draw(1); setTimeout(end, 300); return; }
-        function tick(now) {
-          if (!t0) t0 = now;
-          var u = Math.min(1, (now - t0) / DUR); draw(u);
-          if (u >= 1) end(); else requestAnimationFrame(tick);
-        }
-        requestAnimationFrame(tick);
+      /* تنها نقطهٔ پایان (انیمیشن عادی، Reduce Motion، Fallback، Abort): دقیقاً یک splashDone برای هر token */
+      function hide() {
+        rid++; el.className = 'hk-sp-off'; running = false; st = 'idle'; goFn = null; clearTimeout(fbT); rmBg();
+        var t = tok; tok = 0; if (t) sys('splashDone', t);
       }
+      /* ۰٫۸ ثانیه انیمیشن، سپس محو ۰٫۲ ثانیه (CSS)؛ ۲۲۰ms فقط پاکسازی DOM است */
+      function play(t) {
+        if (running) return;
+        running = true; armed = false; tok = t || 0; st = 'prepare';
+        var my = ++rid, n = 0, started = false;
+        el.className = ''; draw(0);
+        function end() {
+          if (my !== rid) return; st = 'fading'; el.className = 'hk-sp-out';
+          setTimeout(function () { if (my === rid && el.className === 'hk-sp-out') hide(); }, 220);
+        }
+        function start() { /* GO: از Go بومی یا از Fallback همین‌جا؛ فقط یک بار */
+          if (started || my !== rid) return; started = true; goFn = null; clearTimeout(fbT); st = 'go';
+          if (tok) sys('splashStarted', tok);
+          if (reduce) { draw(1); setTimeout(end, 300); return; }
+          var t0 = 0;
+          requestAnimationFrame(function tick(now) {
+            if (my !== rid) return;
+            if (!t0) t0 = now;
+            var u = Math.min(1, (now - t0) / DUR); draw(u);
+            if (u >= 1) end(); else requestAnimationFrame(tick);
+          });
+        }
+        function ready() { /* دو rAF بعد: لایهٔ تیره و draw(0) به Compositor رسیده */
+          if (my !== rid) return;
+          if (tok) { st = 'ready'; goFn = start; fbT = setTimeout(start, 600); sys('splashReady', tok); }
+          else start();
+        }
+        requestAnimationFrame(function a() { if (my !== rid) return; if (++n < 2) requestAnimationFrame(a); else ready(); });
+      }
+      window.hkSplashState = function () { return st; };
+      window.hkSplashGo = function (t) { if (t === tok && goFn) goFn(); };
+      window.hkSplashAbort = function (t) { if (running && t === tok) hide(); };
       /* پیش از رفتن به پس‌زمینه با دکمهٔ بازگشت: فقط علامت؛ با برگشتن انیمیشن پخش می‌شود (فقط همین مسیر؛ دکمهٔ خانه و جابه‌جایی بین برنامه‌ها بی اسپلش) */
-      window.hkSplashArm = function () { if (window.__hkSplashOff) return; armed = true; running = false; };
+      window.hkSplashArm = function () { if (window.__hkSplashOff) return; armed = true; if (!isNative()) running = false; sys('arm', 1); };
       /* باز شدن از ویجت (برنامه زنده است؛ اندروید اسپلش سیستمی نمی‌دهد): MainActivity.onNewIntent این را صدا می‌زند */
-      window.hkSplashPlay = function () { if (!window.__hkSplashOff) play(); };
-      function onBack() { if (armed && !document.hidden) play(); }
+      window.hkSplashPlay = function (t) { if (window.__hkSplashOff || running) return; play(t); };
+      function onBack() { if (!isNative() && armed && !document.hidden) play(0); } /* وب/iOS؛ در اندروید بخش بومی هدایت می‌کند */
       document.addEventListener('visibilitychange', onBack);
       try { var C = window.Capacitor, App = C && C.Plugins && C.Plugins.App; if (App && App.addListener) App.addListener('appStateChange', function (s) { if (s && s.isActive) onBack(); }); } catch (e1) {}
       /* در مرورگر خودکار (تست) اسپلش نمی‌آید، مگر خود تست اسپلش (HK_SPLASH_TEST) */
       var auto = false; try { auto = !!navigator.webdriver && !window.HK_SPLASH_TEST; } catch (e2) {}
       if (auto) window.__hkSplashOff = true;
       /* ۱.۴.۷۹: شروع اول در همهٔ دستگاه‌ها همین اسپلش وب (اسپلش متحرک سیستمی در سامسونگ ثابت می‌ماند؛ اندروید ۱۲+ فقط پس‌زمینهٔ تیرهٔ بی‌لوگو نشان می‌دهد)؛ همان انیمیشنِ بازگشت و ویجت */
-      if (auto) hide(); else play();
+      if (auto) hide(); else play(0);
     })();
     </script>
   </div>
