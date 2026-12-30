@@ -720,6 +720,7 @@
       d = String(d || '').replace(/[^0-9]/g, '');
       var x = d ? { d: d, bank: bank || '', at: Date.now() } : { s: (opt.senders || []).filter(Boolean), bank: bank || '', nodig: !!opt.nodig, personal: !!opt.personal, at: Date.now() };
       if (!d && opt.pd) x.pd = String(opt.pd).replace(/[^0-9]/g, '');
+      if (opt.keep) x.keep = true; /* ۱.۴.۷۶: مسدودی از «پیامک‌های ثبت‌نشده»: فقط پیامک‌های بعدی نادیده؛ کارت و ردیف‌های قبلی پنهان نشوند */
       if (!x.d && !(x.s && x.s.length)) return false;
       var addAcc = (opt.accts || []).map(function (n) { return String(n || '').trim(); }).filter(Boolean);
       if (addAcc.length) x.accts = addAcc;
@@ -752,7 +753,7 @@
     function hkBlockedFillAccts() {
       var L = hkBlockedLoad(), ch = false;
       L.forEach(function (x) {
-        if (!x.d || (Array.isArray(x.accts) && x.accts.length)) return;
+        if (!x.d || x.keep || (Array.isArray(x.accts) && x.accts.length)) return;
         var names = [];
         (selectedBankAccounts || []).forEach(function (a) { var d = hkAcc4OfAccount(a); if (d && (d === x.d || (d.length >= 4 && x.d.length >= 4 && d.slice(-4) === x.d.slice(-4)))) names.push(accountLabel(a)); });
         try { var m = (smsAccountBankMap || {})['L4:' + x.d]; if (m && names.indexOf(m) < 0) names.push(m); } catch (e) {}
@@ -760,7 +761,10 @@
       });
       if (ch) hkBlockedSave(L);
     }
-    function hkUnblockAccount(x) { var k = hkBlockKey(x), L = hkBlockedLoad().filter(function (y) { return hkBlockKey(y) !== k; }); return hkBlockedSave(L); }
+    function hkUnblockAccount(x) {
+      /* ۱.۴.۷۶: پیامک‌هایی که از «ثبت‌نشده‌ها» مسدود شدند با برداشتن مسدودی به همان فهرست برمی‌گردند */
+      try { var k0 = hkBlockKey(x), cur = hkBlockedLoad().filter(function (y) { return hkBlockKey(y) === k0; })[0]; if (cur && Array.isArray(cur.msgs) && typeof hkUnregAdd === 'function') cur.msgs.forEach(function (m) { if (m && m.back) hkUnregAdd({ raw: m.raw, sender: m.sender || '', at: m.at }); }); } catch (eB) {}
+      var k = hkBlockKey(x), L = hkBlockedLoad().filter(function (y) { return hkBlockKey(y) !== k; }); return hkBlockedSave(L); }
     /* ۱.۴.۰: شماره‌ها چپ‌به‌راست جدا (علامت + اول شماره می‌ماند، نه آخرش) */
     function hkBlockLabel(x) { return x.a ? '\u2068' + x.a + '\u2069' : x.d ? '\u2066' + toPersianDigits(x.d) + '\u2069' : (x.s || []).map(function (q) { return '\u2066' + toPersianDigits(String(q)) + '\u2069'; }).join('، ') + (x.pd ? ' · \u2066' + toPersianDigits(x.pd) + '\u2069' : ''); }
     /* همهٔ مسدودهای یک فرستندهٔ شخصی */

@@ -95,7 +95,7 @@
       var done = mode === 'done';
       b.className = 'hk-undo' + (done ? ' hk-undo-done' : '');
       b.innerHTML = '<span class="hk-undo-t"></span><button type="button" class="hk-undo-b"></button><i class="hk-undo-p"></i>';
-      b.querySelector('.hk-undo-t').textContent = done ? 'لغو شد؛ پیامک در «پیامک‌های ثبت‌نشده» است' : 'ثبت شد';
+      b.querySelector('.hk-undo-t').textContent = done ? 'تراکنش لغو و به منوی «پیامک‌های ثبت‌نشده» منتقل شد.' : 'تراکنش با موفقیت ثبت شد.';
       var bt = b.querySelector('.hk-undo-b');
       bt.textContent = done ? 'باز کردن' : 'لغو';
       bt.onclick = function () {
@@ -174,7 +174,7 @@
           return '<div class="hk-block-r hk-ur" data-i="' + i + '"><i class="hk-mi" style="--c:' + (inc ? 'var(--hk-income,#CCFF00)' : 'var(--hk-expense,#ff6b4a)') + '">' + CARD + '</i><div class="nm">' +
             '<b class="hk-ur-amt ' + (inc ? 'inc' : 'exp') + '">' + (inc ? 'واریز ' : 'برداشت ') + escapeHtml(amt) + '</b>' +
             '<div class="hk-acc-hint">' + escapeHtml(bank + (a4 ? ' ' + toPersianDigits(a4) : '')) + (dt ? ' | ' + escapeHtml(dt + (tm ? ' ' + tm : '')) : '') + '</div>' +
-            '<div class="hk-ur-tx">' + escapeHtml(String(x.raw).trim().replace(/\s+/g, ' ').slice(0, 110)) + '</div></div>' +
+            '<div class="hk-ur-tx">' + escapeHtml(toPersianDigits(String(x.raw).trim().replace(/\s+/g, ' ').slice(0, 110))) + '</div></div>' +
             '<div class="hk-ur-bt"><button type="button" class="hk-ur-b ok" data-a="reg">ثبت</button><button type="button" class="hk-ur-b" data-a="del">حذف</button><button type="button" class="hk-ur-b bad" data-a="blk">مسدود</button></div></div>';
         }).join('');
         ov.innerHTML = '<div class="hk-bulk-box hk-block-box"><div class="hk-bulk-title">پیامک‌های ثبت‌نشده</div>' +
@@ -203,10 +203,16 @@
               var p1 = null; try { p1 = parseBankSms(x.raw); } catch (e2) {}
               var d4 = ''; try { d4 = hkSmsAcc4(x.raw) || ''; } catch (e3) {}
               var bk = (p1 && p1.bank) || '', okb = false;
-              if (d4) okb = hkBlockAccount(d4, bk);
-              else if (x.sender) okb = hkBlockAccount('', bk, { senders: [x.sender], nodig: true });
+              if (d4) okb = hkBlockAccount(d4, bk, { keep: true });
+              else if (x.sender) okb = hkBlockAccount('', bk, { senders: [x.sender], nodig: true, keep: true });
               if (!okb) { showToast('کارت این پیامک مشخص نیست'); return; }
-              hkUnregRemove(x.raw); showToast('کارت مسدود شد'); render();
+              try {
+                var bx = d4 ? { d: String(d4).replace(/[^0-9]/g, '') } : { s: [x.sender], nodig: true, bank: bk };
+                hkBlockedNoteHit(bx, x.raw, { ts: x.at });
+                var BL = hkBlockedLoad(), by = BL.filter(function (z) { return hkBlockKey(z) === hkBlockKey(bx); })[0];
+                if (by && by.msgs) { by.msgs.forEach(function (m) { if (m && m.raw === String(x.raw).trim()) { m.back = true; m.sender = x.sender || ''; } }); hkBlockedSave(BL); }
+              } catch (eN) {}
+              hkUnregRemove(x.raw); showToast('کارت مسدود شد؛ پیامک‌های بعدی نادیده گرفته می‌شود'); render();
             }
           };
         });

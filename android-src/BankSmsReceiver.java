@@ -250,13 +250,15 @@ public class BankSmsReceiver extends BroadcastReceiver {
   /* ۱.۳.۹۶: دکمه‌های دستهٔ اعلان در یک تابع تا بعد از نوشتن شرح هم (اعلان «دسته را بزنید») همان دکمه‌ها بیایند */
   /** ۱.۴.۷۱: مبلغ تراکنش با رنگ نوع آن (واریز سبز، برداشت نارنجی؛ در تم روشن گوشی رنگ تیره‌ترِ همان‌ها تا روی زمینهٔ سفید خوانا باشد).
       سامسونگ رنگ عنوان اعلان را نشان نمی‌دهد، ولی رنگ متن چیدمان اختصاصی را نشان می‌دهد. */
+  /** ۱.۴.۷۶: همهٔ رقم‌های متن اعلان فارسی */
+  static String faDigits(String s){ StringBuilder b=new StringBuilder(); for(int i=0;i<s.length();i++){ char ch=s.charAt(i); b.append(ch>='0'&&ch<='9'?(char)(0x06F0+(ch-'0')):ch); } return b.toString(); }
   static void applyAmount(Context c,RemoteViews rv,String text){
     try{
       int sgA=txSign(text); long amA=HkWidgetDraw.smsAmount(normFa(text));
       if(sgA!=0 && amA>0){
         boolean night=(c.getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK)==android.content.res.Configuration.UI_MODE_NIGHT_YES;
         int colA=sgA>0?(night?0xFFCCFF00:0xFF17834A):(night?0xFFFF6B4A:0xFFE8590C);
-        rv.setTextViewText(R.id.hk_tx_amt,HkWidgetDraw.fmtFa(amA));
+        rv.setTextViewText(R.id.hk_tx_amt,HkWidgetDraw.fmtFa(amA/10)+" تومان"); /* ۱.۴.۷۶: پیامک بانک به ریال است؛ مبلغ اعلان تومان (مثل نرم‌افزار) */
         rv.setTextColor(R.id.hk_tx_amt,colA);
         rv.setViewVisibility(R.id.hk_tx_amt,android.view.View.VISIBLE);
       }
@@ -267,7 +269,7 @@ public class BankSmsReceiver extends BroadcastReceiver {
     try{
       if(txSign(text)==0 || HkWidgetDraw.smsAmount(normFa(text))<=0) return;
       RemoteViews rv=new RemoteViews(c.getPackageName(),R.layout.hk_tx);
-      rv.setTextViewText(R.id.hk_tx_text,text);
+      rv.setTextViewText(R.id.hk_tx_text,faDigits(text));
       rv.setViewVisibility(R.id.hk_tx_chips,android.view.View.GONE);
       applyAmount(c,rv,text);
       b.setStyle(new NotificationCompat.DecoratedCustomViewStyle()).setCustomBigContentView(rv);
@@ -279,7 +281,7 @@ public class BankSmsReceiver extends BroadcastReceiver {
       JSONArray cats=new JSONArray(sp.getString(inc?"hk_ncats_in":"hk_ncats_out","[]"));
       if(cats.length()>0){
         RemoteViews rv=new RemoteViews(c.getPackageName(),R.layout.hk_tx);
-        rv.setTextViewText(R.id.hk_tx_text,text);
+        rv.setTextViewText(R.id.hk_tx_text,faDigits(text));
         applyAmount(c,rv,text);
         int[] ids={R.id.hk_c0,R.id.hk_c1,R.id.hk_c2,R.id.hk_c3};
         /* ۱.۳.۵۳: دکمهٔ پنجم «بیشتر…» → باکس ثبت در نرم‌افزار با فهرست کامل دسته‌ها */
