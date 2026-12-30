@@ -126,7 +126,7 @@ node scripts/src-toc.js   # همین فهرست
 ## `css/13-christmas.css` (13 خط)
 - خط 1: ۱.۴.۵۷: تم شب کریسمس — فقط ۲۴ تا ۲۷ دسامبر؛ کد در src/js/15e-christmas.js
 
-## `html/02-body.html` (82 خط)
+## `html/02-body.html` (81 خط)
 - (سرفصل ندارد)
 
 ## `html/02b-lock-bio-img.html` (2 خط)
@@ -241,7 +241,7 @@ node scripts/src-toc.js   # همین فهرست
 ## `js/08a-share-import.js` (1183 خط)
 - خط 1: ۱.۳.۳۷: اشتراک‌گذاری عکس/PDF از برنامه‌های دیگر (رسید کارت‌به‌کارت در برنامهٔ بانک، گالری، …) مستقیم به پیوست 
 
-## `js/08b-render-sections-for-tab.js` (439 خط)
+## `js/08b-render-sections-for-tab.js` (440 خط)
 - خط 100: حساب‌های بانکی
 - خط 111: ثبت از پیامک بانکی
 - خط 223: صف داخلی پیامک‌های در انتظار (۱.۴.۵۵: منوی «پیامک‌های ثبت‌نشده» برداشته شد)
@@ -278,7 +278,7 @@ node scripts/src-toc.js   # همین فهرست
 ## `js/10c-get-app-lock-plugin.js` (1088 خط)
 - خط 1: App Lock / Security
 
-## `js/10d-sms-unreg.js` (225 خط)
+## `js/10d-sms-unreg.js` (232 خط)
 - خط 1: ۱.۴.۷۳: «لغو» بعد از ثبت پیامک + منوی «پیامک‌های ثبت‌نشده»
 
 ## `js/11a-accounts-integrity.js` (975 خط)

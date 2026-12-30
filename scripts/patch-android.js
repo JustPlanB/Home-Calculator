@@ -617,8 +617,8 @@ fs.writeFileSync(path.join(xmlDir,'hk_widget_accounts_info.xml'),
     android:initialLayout="@layout/hk_widget"/>
 `);
 
-/* ۱.۴.۷۴: اسپلش سیستمی اندروید ۱۲+ همان اسپلش Qero است (آیکون متحرک drawable-v31/hk_splash_icon.xml از design/splash/make-splash-avd.js).
-   پایین‌تر از ۱۲ همان آیکون شفاف (drawable/hk_splash_icon.xml) می‌ماند و اسپلش وب جایش را می‌گیرد.
+/* ۱.۴.۷۹: اسپلش سیستمی در همهٔ نسخه‌ها آیکون شفاف (drawable/hk_splash_icon.xml) و پس‌زمینهٔ #1B1B1B است؛ انیمیشن Qero را اسپلش وب نشان می‌دهد
+   (آیکون متحرک سیستمی روی سامسونگ ثابت می‌ماند، پس برداشته شد).
    (قبلاً ۱.۴.۶۸: آیکون سیستمی نامرئی)
    پس‌زمینهٔ هم‌رنگ اسپلش نرم‌افزار (#1B1B1B) و آیکون شفاف؛ اسپلش انیمیشنی خودمان تنها چیزی است که دیده می‌شود */
 (function(){

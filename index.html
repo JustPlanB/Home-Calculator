@@ -13410,7 +13410,7 @@ html[data-theme="light"] .ib-gonow { background: #dc2626; }
 </head>
 <body class="tabs-main-hidden">
   <!-- ۱.۴.۷۴: اسپلش Qero (بالاترین لایه، ۰٫۸ ثانیه، بعد محو ۰٫۲ ثانیه). همان انیمیشن اسپلش سیستمی اندروید ۱۲+ (design/splash/make-splash-avd.js؛ داده‌های نمونه‌برداری‌شده): «۱» (کلید) از پایین می‌آید، می‌چرخد و «۰» بسته می‌شود.
-       کِی دیده می‌شود: شروع سرد در مرورگر و اندروید زیر ۱۲ (اندروید ۱۲+ اسپلش سیستمی دارد: window.HkSys.sdk())؛ و هنگام برگشت پس از خروج با دکمهٔ بازگشت (hkSplashArm هنگام رفتن به پس‌زمینه فقط علامت می‌گذارد؛ با برگشتن انیمیشن پخش می‌شود (پیش‌نمایش بین برنامه‌ها خود صفحه می‌ماند)). بدون تأخیر: از همان نخستین فریم، بی انتظار برای بارگذاری. -->
+       کِی دیده می‌شود: هر شروع سرد (مرورگر و اندروید؛ سیستم فقط پس‌زمینهٔ تیرهٔ بی‌لوگو نشان می‌دهد)؛ و هنگام برگشت پس از خروج با دکمهٔ بازگشت (hkSplashArm هنگام رفتن به پس‌زمینه فقط علامت می‌گذارد؛ با برگشتن انیمیشن پخش می‌شود (پیش‌نمایش بین برنامه‌ها خود صفحه می‌ماند)). بدون تأخیر: از همان نخستین فریم، بی انتظار برای بارگذاری. -->
   <div id="hkSplash" aria-hidden="true">
     <svg viewBox="0 0 288 288" aria-label="Qero">
       <defs><clipPath id="hkSpClip"><circle cx="144" cy="144" r="96"/></clipPath></defs>
@@ -13469,9 +13469,8 @@ html[data-theme="light"] .ib-gonow { background: #dc2626; }
       /* در مرورگر خودکار (تست) اسپلش نمی‌آید، مگر خود تست اسپلش (HK_SPLASH_TEST) */
       var auto = false; try { auto = !!navigator.webdriver && !window.HK_SPLASH_TEST; } catch (e2) {}
       if (auto) window.__hkSplashOff = true;
-      /* اندروید ۱۲+: اسپلش سیستمی شروع سرد را نشان داده است */
-      var sdk = 0; try { sdk = window.HkSys ? window.HkSys.sdk() : 0; } catch (e3) {}
-      if (auto || sdk >= 31) hide(); else play();
+      /* ۱.۴.۷۹: شروع اول در همهٔ دستگاه‌ها همین اسپلش وب (اسپلش متحرک سیستمی در سامسونگ ثابت می‌ماند؛ اندروید ۱۲+ فقط پس‌زمینهٔ تیرهٔ بی‌لوگو نشان می‌دهد)؛ همان انیمیشنِ بازگشت و ویجت */
+      if (auto) hide(); else play();
     })();
     </script>
   </div>
@@ -33588,8 +33587,8 @@ container.innerHTML = '';
     /* بازگشت / زدن بیرون باکس (۱.۴.۷۳): با همان متنی که در فیلد شرح هست ثبت می‌شود (پیش‌فرض، جیب به جیب یا نوشتهٔ کاربر؛ خالی = «واریز/برداشت بانکی») و ۶ ثانیه نوار «لغو» می‌آید */
     function hkSmsDismiss() {
       if (!isSmsConfirmOpen()) return;
-      /* ۱.۴.۷۸: باکس از «پیامک‌های ثبت‌نشده» باز شده: بازگشت یا زدن بیرون ثبتش نمی‌کند؛ پیامک همان‌جا می‌ماند و فهرست برمی‌گردد */
-      try { if (pendingSmsEntry && pendingSmsEntry._fromUnreg) { closeSmsConfirmModal('keep'); setTimeout(function () { try { hkOpenUnregSms(); } catch (eU) {} }, 60); return; } } catch (eK) {}
+      /* ۱.۴.۷۸: باکس از «پیامک‌های ثبت‌نشده» باز شده: بازگشت یا زدن بیرون ثبتش نمی‌کند؛ پیامک همان‌جا می‌ماند و همان صفحه برمی‌گردد */
+      try { if (pendingSmsEntry && pendingSmsEntry._fromUnreg) { closeSmsConfirmModal('keep'); return; } } catch (eK) {}
       var d = document.getElementById('smsConfirmDesc');
       if (d) { ['data-plan-id', 'data-plan-index', 'data-plan-batch'].forEach(function (a) { d.removeAttribute(a); }); }
       window._smsDismissing = true;
@@ -33702,6 +33701,7 @@ container.innerHTML = '';
         if (_nid && _B && typeof _B.getAllPending === 'function' && typeof _B.markHandled === 'function') _B.markHandled({ nid: _nid }).catch(function () {});
       } catch (eH) {}
       pendingSmsEntry = null;
+      try { var _uo = document.getElementById('hkUnregOv'); if (_uo && _uo._hkShow) _uo._hkShow(); } catch (eUo) {} /* ۱.۴.۷۹: صفحهٔ «ثبت‌نشده‌ها» همان‌جا برمی‌گردد */
       setTimeout(function () { try { processNextSmsInQueue(); } catch (e) {} try { cancelHandledSmsNotifications(); } catch (e3) {} }, 150);
       setTimeout(hkSmsLaterNext, 700);
     }
@@ -41107,12 +41107,19 @@ function confirmSmsEntry() {
           (L.length ? '<div class="hk-block-list">' + rows + '</div>' : '<div class="hk-block-empty">پیامک ثبت‌نشده‌ای نیست</div>') +
           '<div class="hk-bulk-btns"><button type="button" class="hk-bulk-close">بستن</button></div></div>';
         ov.querySelector('.hk-bulk-close').onclick = function () { ov.remove(); };
+        ov._hkShow = function () { ov.style.visibility = ''; ov.setAttribute('data-hk-back', '1'); render(); };
         ov.querySelectorAll('.hk-ur-b').forEach(function (bt) {
           bt.onclick = function (ev) {
             ev.stopPropagation();
             var i = +bt.closest('.hk-ur').dataset.i, x = hkUnregLoad()[i]; if (!x) return;
             var a = bt.dataset.a;
-            if (a === 'reg') { ov.remove(); smsLaterOpen({ raw: x.raw, sender: x.sender, at: x.at, fromUnreg: true }); return; }
+            if (a === 'reg') {
+              /* ۱.۴.۷۹: صفحه بسته نمی‌شود (دوباره باز نشود)؛ فقط پشت باکس ثبت پنهان می‌ماند و با بسته شدن باکس همان‌جا برمی‌گردد */
+              ov.style.visibility = 'hidden'; ov.removeAttribute('data-hk-back');
+              smsLaterOpen({ raw: x.raw, sender: x.sender, at: x.at, fromUnreg: true });
+              if (!(typeof isSmsConfirmOpen === 'function' && isSmsConfirmOpen())) ov._hkShow();
+              return;
+            }
             if (a === 'del') {
               var p0 = null; try { p0 = parseBankSms(x.raw); } catch (e0) {}
               var nm = (p0 && p0.amount ? ((p0.type === 'income' ? 'واریز ' : 'برداشت ') + formatNum(p0.amount) + ' تومان') : 'این پیامک');
