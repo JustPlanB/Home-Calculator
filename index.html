@@ -13466,11 +13466,12 @@ html[data-theme="light"] .ib-gonow { background: #dc2626; }
           if (started || my !== rid) return; started = true; goFn = null; clearTimeout(fbT); st = 'go';
           if (tok) sys('splashStarted', tok);
           if (reduce) { draw(1); setTimeout(end, 300); return; }
-          var t0 = 0;
+          var prev = null, prog = 0; /* پیشرفت انباشته: هر فریم حداکثر ۳۳ms؛ وقفهٔ ریسمان اصلی انیمیشن را می‌پراند نه */
           requestAnimationFrame(function tick(now) {
             if (my !== rid) return;
-            if (!t0) t0 = now;
-            var u = Math.min(1, (now - t0) / DUR); draw(u);
+            if (prev !== null) prog += Math.min(now - prev, 33); /* فریم اول: پیشرفت صفر */
+            prev = now;
+            var u = Math.min(1, prog / DUR); draw(u);
             if (u >= 1) end(); else requestAnimationFrame(tick);
           });
         }
