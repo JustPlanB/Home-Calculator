@@ -270,8 +270,8 @@
     /* بازگشت / زدن بیرون باکس (۱.۴.۷۳): با همان متنی که در فیلد شرح هست ثبت می‌شود (پیش‌فرض، جیب به جیب یا نوشتهٔ کاربر؛ خالی = «واریز/برداشت بانکی») و ۶ ثانیه نوار «لغو» می‌آید */
     function hkSmsDismiss() {
       if (!isSmsConfirmOpen()) return;
-      /* ۱.۴.۷۸: باکس از «پیامک‌های ثبت‌نشده» باز شده: بازگشت یا زدن بیرون ثبتش نمی‌کند؛ پیامک همان‌جا می‌ماند و فهرست برمی‌گردد */
-      try { if (pendingSmsEntry && pendingSmsEntry._fromUnreg) { closeSmsConfirmModal('keep'); setTimeout(function () { try { hkOpenUnregSms(); } catch (eU) {} }, 60); return; } } catch (eK) {}
+      /* ۱.۴.۷۸: باکس از «پیامک‌های ثبت‌نشده» باز شده: بازگشت یا زدن بیرون ثبتش نمی‌کند؛ پیامک همان‌جا می‌ماند و همان صفحه برمی‌گردد */
+      try { if (pendingSmsEntry && pendingSmsEntry._fromUnreg) { closeSmsConfirmModal('keep'); return; } } catch (eK) {}
       var d = document.getElementById('smsConfirmDesc');
       if (d) { ['data-plan-id', 'data-plan-index', 'data-plan-batch'].forEach(function (a) { d.removeAttribute(a); }); }
       window._smsDismissing = true;
@@ -384,6 +384,7 @@
         if (_nid && _B && typeof _B.getAllPending === 'function' && typeof _B.markHandled === 'function') _B.markHandled({ nid: _nid }).catch(function () {});
       } catch (eH) {}
       pendingSmsEntry = null;
+      try { var _uo = document.getElementById('hkUnregOv'); if (_uo && _uo._hkShow) _uo._hkShow(); } catch (eUo) {} /* ۱.۴.۷۹: صفحهٔ «ثبت‌نشده‌ها» همان‌جا برمی‌گردد */
       setTimeout(function () { try { processNextSmsInQueue(); } catch (e) {} try { cancelHandledSmsNotifications(); } catch (e3) {} }, 150);
       setTimeout(hkSmsLaterNext, 700);
     }
