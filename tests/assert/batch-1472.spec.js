@@ -31,8 +31,8 @@ let pass = 0, fail = 0; const ok = (c, m) => { if (c) { pass++; console.log('  �
   const hd = require('fs').readFileSync(path.resolve(__dirname, '../../src/html/01-head.html'), 'utf8'), cs = require('fs').readFileSync(path.resolve(__dirname, '../../src/css/10c-pages.css'), 'utf8');
   ok(/<style id="hkSpCss">[\s\S]*#hkSplash \{[\s\S]*<\/style>/.test(hd) && !/#hkSplash/.test(cs), 'قاعده‌های اسپلش در style کوچک ابتدای head هستند (نه آخر CSS بزرگ)');
   const bd = require('fs').readFileSync(path.resolve(__dirname, '../../src/html/02-body.html'), 'utf8');
-  const bd0 = bd.slice(0, bd.indexOf('۱.۴.۸۳: اندروید: پردهٔ بومی')); /* بخش اندروید فقط خبر پایان می‌دهد و پخش را نگه نمی‌دارد */
-  ok(/if \(auto \|\| isSys\(\)\) hide\(\); else play\(0\);/.test(bd0) && !/addEventListener\('load'/.test(bd0) && !/readyState/.test(bd0), 'اسپلش بی‌تأخیر: بدون انتظار برای پایان بارگذاری یا فریم‌های سالم؛ اندروید ۱۲+ اسپلش سیستمی دارد');
+  const bd0 = bd.slice(0, bd.indexOf('اندروید: رابط اصلی ساخته شد')); /* بخش اندروید فقط پرچم «ساخته شد» می‌فرستد و چیزی را نگه نمی‌دارد */
+  ok(/if \(auto\) hide\(\);\s*else if \(isSys\(\)\) \{[\s\S]*?\} else play\(false\);/.test(bd0) && !/readyState/.test(bd0) && !/hkSplashGo\(\);[^}]*appReady/.test(bd0), 'اسپلش وب بی‌تأخیر: بدون انتظار برای پایان بارگذاری یا فریم‌های سالم؛ اندروید اسپلش سیستمی دارد');
   await b.close();
   console.log(pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);
 })();

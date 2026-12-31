@@ -52,15 +52,12 @@ let fail = 0; const ok = (c, m) => { if (!c) fail++; console.log((c ? '  ✓ ' :
     const bridgeBody = (/class HkSysBridge \{([\s\S]*?)\n  \}/.exec(j) || [])[1] || '';
     ok(/protected void load\(\)\s*\{[\s\S]*?addJavascriptInterface\(new HkSysBridge\(\),"HkSys"\)[\s\S]*?super\.load\(\)/.test(j), 'HkSys پیش از loadUrl نصب می‌شود (override load پیش از super.load)');
     ok(/bridgeBuilder\.addWebViewListener/.test(j) && j.indexOf('bridgeBuilder.addWebViewListener') < j.indexOf('super.onCreate(savedInstanceState)'), 'WebViewListener پیش از ساخت Bridge ثبت می‌شود');
-    ok(/hkInCreate=true;[\s\S]*super\.onCreate\(savedInstanceState\);\s*hkInCreate=false;/.test(j) && /!hkInCreate\) hkWidgetSplash\(\)/.test(j), 'onNewIntent درون onCreate (Capacitor) اسپلش ویجت را دوباره پخش نمی‌کند');
-    ok((bridgeBody.match(/hkH\.post\(/g) || []).length >= 3 && !/hkS\s*=/.test(bridgeBody.replace(/hkH\.post\([\s\S]*?\}\s*\}\);/g, '')), 'متدهای JavascriptInterface فقط به Main پست می‌کنند');
-    ok(/public void onRestart\(\)\{ hkCoverOn\(\); super\.onRestart\(\); \}/.test(j) && /public void onStart\(\)\{ hkStopped=false; hkCoverOn\(\); super\.onStart\(\); \}/.test(j), 'Overlay در onRestart و onStart پیش از super');
-    ok(!/void onPause\(/.test(j) && /public void onStop\(\)\{ super\.onStop\(\); hkStopped=true; hkLeave\(\); \}/.test(j), 'onPause بی‌دست؛ onStop Overlay و اجرای جاری را قطع می‌کند');
-    ok(/hkOnStarted\(int t\)\{[\s\S]*?!hkWaiting\(\)\) return;[\s\S]*?hkS=S_PLAYING/.test(j) && /t!=hkTok \|\| hkS!=S_RELEASING\) return;/.test(j), 'Fallback: splashStarted وضعیت را PLAYING می‌کند و Go/فریم دیررس رد می‌شود');
-    ok(/hkOnDone\(int t\)\{\s*if\(t!=hkTok \|\| hkS==S_IDLE\) return;/.test(j) && /hkTok=0;/.test(j), 'splashDone تکراری یا قدیمی رد می‌شود');
-    ok(/hkFailOpen\("cap"\)/.test(j) && /postDelayed[\s\S]*?\},2500\)/.test(j) && /Log\.w\("QeroSplash"/.test(j), 'سقف اضطراری ۲۵۰۰ms با لاگ');
+    ok(/SplashScreen\.installSplashScreen\(this\)[\s\S]*?setKeepOnScreenCondition[\s\S]*?!hkUiReady[\s\S]*?setOnExitAnimationListener[\s\S]*?hkSplashExit\(p\)/.test(j) && j.indexOf('installSplashScreen') < j.indexOf('super.onCreate(savedInstanceState)'), 'اسپلش سیستمی پیش از super.onCreate نصب می‌شود؛ شرط نگه‌داشتن تا رابط ساخته شود');
+    ok(/boolean sysSplash\(\)\{ return true; \}/.test(bridgeBody) && /void appReady\(\)\{[^}]*hkUiReady=true; \}/.test(bridgeBody) && !/getWebView|hkSplashRemove|addView/.test(bridgeBody), 'پل HkSys فقط پرچم می‌گذارد؛ به View دست نمی‌زند');
+    ok(!/hkCover|hkFailOpen|hkProbe|hkBoot|FrameLayout|addView|postDelayed|splashReady|appShown|hkWidgetSplash/.test(j), 'ماشین‌حالت قدیمی، پردهٔ دوم و تایمرها در MainActivity نیست');
+    ok(/public void onStop\(\)\{ super\.onStop\(\); hkUiReady=true; hkSplashRemove\(\); \}/.test(j) && !/void onRestart\(|void onStart\(|void onResume\(|void onPause\(/.test(j), 'Home/خروج پیش از آماده شدن: اسپلش نگه داشته نمی‌شود؛ بقیهٔ چرخهٔ عمر دست‌نخورده');
     ok(!/setRecentsScreenshotEnabled|FLAG_SECURE/.test(j), 'setRecentsScreenshotEnabled و FLAG_SECURE استفاده نشده');
     const h = fs.readFileSync(path.resolve(__dirname, '../../src/html/02-body.html'), 'utf8');
-    ok(/DUR = 450/.test(h) && /var f = still \? 100 : 150;/.test(h) && /setTimeout\(end, 300\)/.test(h) && /SDUR = 150/.test(h) && /LO = mv \? 13 : 0; HI = mv \? 29 : N/.test(h) && /setTimeout\(start, 600\)/.test(h) && /play\(0, true\)/.test(h) && /draw\(still && reduce \? 1 : 0\)/.test(h), 'مدت‌ها: انیمیشن ۴۵۰ms + محو ۱۵۰؛ انیمیشن کوتاه ۱۵۰ (نمونهٔ ۱۳ تا ۲۹) + محو ۱۰۰؛ Reduce Motion ۳۰۰ms'); }
+    ok(/DUR = 450/.test(h) && /var f = still \? 100 : 150;/.test(h) && /setTimeout\(end, 300\)/.test(h) && /SDUR = 150/.test(h) && /LO = mv \? 13 : 0; HI = mv \? 29 : N/.test(h) && /play\(true\)/.test(h) && !/setTimeout\(start, 600\)|splashReady/.test(h) && /draw\(still && reduce \? 1 : 0\)/.test(h), 'مدت‌ها: انیمیشن ۴۵۰ms + محو ۱۵۰؛ انیمیشن کوتاه ۱۵۰ (نمونهٔ ۱۳ تا ۲۹) + محو ۱۰۰؛ Reduce Motion ۳۰۰ms'); }
   console.log(fail ? 'FAIL' : 'OK'); process.exit(fail ? 1 : 0);
 })();

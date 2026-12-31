@@ -808,6 +808,7 @@
     } catch (e) { console.error('home boot', e); }
     renderAll();
     _hkBoot = false;
+    try { if (window.hkAppReady) window.hkAppReady(); } catch (eReady) {} /* اندروید: اسپلش سیستمی تا همین‌جا (رابط ساخته شد) می‌ماند */
     try { setTimeout(function () { Promise.resolve(hkMirrorRecover()).catch(function () {}).then(function () { return hkRunMigrations(); }).catch(function () {}); }, 600); } catch (eMr) {}
     /* بعد از بارگذاری کامل داده — فقط یک‌بار عدد نهایی موجودی */
     try {
