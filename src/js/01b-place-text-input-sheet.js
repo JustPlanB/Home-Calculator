@@ -651,7 +651,7 @@
       hkMonthTodayMark();
     }
     (function () { var n = 0; var go = function () { if (document.getElementById('monthSelectWrap')) { try { hkMonthTodayWatch(); } catch (e) {} return; } if (++n < 60) setTimeout(go, 250); }; if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else setTimeout(go, 0); })();
-    function createDarkSelect({ options, value, onChange, id, align, listClassName, listMinWidth }) {
+    function createDarkSelect({ options, value, onChange, id, align, listClassName, listMinWidth, alwaysDown }) {
       const wrap = document.createElement('div');
       wrap.className = 'dark-select';
       if (id) wrap.id = id;
@@ -691,12 +691,7 @@
         list.appendChild(it);
       });
       setValue(value, true);
-      btn.onclick = (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        const wasOpen = list.classList.contains('open');
-        closeDarkSelects();
-        if (wasOpen) return;
+      function place() {
         const r = btn.getBoundingClientRect();
         // همیشه رو به پایین با ارتفاع کافی برای دیدن گزینه‌ها
         const top = r.bottom + 4;
@@ -708,17 +703,33 @@
         list.style.overflowY = 'auto';
         const minW = (listMinWidth === undefined || listMinWidth === null) ? 120 : listMinWidth;
         list.style.width = Math.max(r.width, minW) + 'px';
-        list.classList.add('open');
-        /* پایین صفحه جا نیست → رو به بالا باز شود (مثلاً منوی حسابِ آخرین پوشهٔ ثبت گروهی) */
+        /* پایین صفحه جا نیست → رو به بالا باز شود (مثلاً منوی حسابِ آخرین پوشهٔ ثبت گروهی)؛ alwaysDown: همیشه چسبیده زیر دکمه */
         try {
           const lh = list.offsetHeight, below = window.innerHeight - r.bottom - 8, above = r.top - 8;
-          if (lh > below && above > below) {
+          if (!alwaysDown && list.classList.contains('open') && lh > below && above > below) {
             const h = Math.min(lh, Math.max(120, above - 4));
             list.style.maxHeight = h + 'px';
             list.style.top = Math.max(8, r.top - 4 - Math.min(lh, h)) + 'px';
             list.classList.add('dl-up');
           } else list.classList.remove('dl-up');
         } catch (eUp) {}
+      }
+      btn.onclick = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const wasOpen = list.classList.contains('open');
+        closeDarkSelects();
+        if (wasOpen) return;
+        place();
+        list.classList.add('open');
+        place();
+        /* ۱.۴.۸۲: تا وقتی فهرست باز است، هر فریم جای دکمه سنجیده می‌شود؛ اگر پنجرهٔ زیرش هنوز در حال حرکت/چیدن بود (بار اول) فهرست همراهش می‌رود و همیشه چسبیده به دکمه می‌ماند */
+        (function follow(prev) {
+          if (!list.classList.contains('open')) return;
+          const q = btn.getBoundingClientRect(), k = Math.round(q.top) + ',' + Math.round(q.left) + ',' + Math.round(q.width);
+          if (k !== prev) place();
+          requestAnimationFrame(function () { follow(k); });
+        })('');
         wrap.classList.add('is-open');
         openDarkList = list;
         const bd = ensureDarkSelectBackdrop();

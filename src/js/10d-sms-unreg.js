@@ -88,17 +88,46 @@
       var b = document.getElementById('hkUndoBar'); clearTimeout(window._hkUndoTimer);
       if (b) { b.classList.remove('on'); setTimeout(function () { if (!b.classList.contains('on') && b.parentNode) b.remove(); }, 260); }
     }
+    /* ۱.۴.۸۲: کشیدن افقی (به هر دو سمت) نوار را زود رد می‌کند تا جلوی کار کاربر را نگیرد؛ کم‌کشیدن برمی‌گردد */
+    function hkUndoBarSwipe(b) {
+      if (b._hkSw) return; b._hkSw = 1;
+      var x0 = 0, y0 = 0, dx = 0, act = false, drag = false, t0 = 0;
+      b.addEventListener('touchstart', function (e) {
+        if (!e.touches || e.touches.length !== 1) return;
+        var t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; dx = 0; act = true; drag = false; t0 = Date.now(); b.style.transition = 'none';
+      }, { passive: true });
+      b.addEventListener('touchmove', function (e) {
+        if (!act) return;
+        var t = e.touches[0]; dx = t.clientX - x0; var dy = t.clientY - y0;
+        if (!drag) { if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) drag = true; else if (Math.abs(dy) > 12) { act = false; b.style.transition = ''; return; } }
+        if (drag) { b.style.transform = 'translateX(' + dx + 'px)'; b.style.opacity = String(Math.max(0.25, 1 - Math.abs(dx) / 260)); }
+      }, { passive: true });
+      var end = function () {
+        if (!act) return; act = false;
+        if (!drag) { b.style.transition = ''; return; }
+        b._swiped = Date.now();
+        var v = Math.abs(dx) / Math.max(1, Date.now() - t0);
+        if (Math.abs(dx) > 70 || v > 0.5) {
+          b.style.transition = 'transform .18s ease, opacity .18s ease';
+          b.style.transform = 'translateX(' + (dx > 0 ? '' : '-') + '120vw)'; b.style.opacity = '0';
+          hkUndoBarHide();
+        } else { b.style.transition = ''; b.style.transform = ''; b.style.opacity = ''; }
+      };
+      b.addEventListener('touchend', end); b.addEventListener('touchcancel', end);
+    }
     function hkUndoBarShow(ctx, mode) {
       var b = document.getElementById('hkUndoBar');
       if (!b) { b = document.createElement('div'); b.id = 'hkUndoBar'; document.body.appendChild(b); }
       else if (b.parentNode !== document.body) document.body.appendChild(b);
       var done = mode === 'done';
       b.className = 'hk-undo' + (done ? ' hk-undo-done' : '');
+      b.style.transition = ''; b.style.transform = ''; b.style.opacity = ''; hkUndoBarSwipe(b);
       b.innerHTML = '<span class="hk-undo-t"></span><button type="button" class="hk-undo-b"></button><i class="hk-undo-p"></i>';
       b.querySelector('.hk-undo-t').textContent = done ? 'تراکنش لغو و به منوی «پیامک‌های ثبت‌نشده» منتقل شد.' : 'تراکنش با موفقیت ثبت شد.';
       var bt = b.querySelector('.hk-undo-b');
       bt.textContent = done ? 'باز کردن' : 'لغو';
       bt.onclick = function () {
+        if (b._swiped && Date.now() - b._swiped < 350) return; /* پایان کشیدن، کلیک دکمه نیست */
         if (done) { hkUndoBarHide(); try { hkOpenUnregSms(); } catch (e) {} return; }
         var f = hkFindRowBySmsKey(ctx.key);
         if (!f) { hkUndoBarHide(); try { showToast('این تراکنش دیگر پیدا نشد'); } catch (e0) {} return; }

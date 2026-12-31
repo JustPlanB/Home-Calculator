@@ -617,20 +617,44 @@ fs.writeFileSync(path.join(xmlDir,'hk_widget_accounts_info.xml'),
     android:initialLayout="@layout/hk_widget"/>
 `);
 
-/* ۱.۴.۷۹: اسپلش سیستمی در همهٔ نسخه‌ها آیکون شفاف (drawable/hk_splash_icon.xml) و پس‌زمینهٔ #1B1B1B است؛ انیمیشن Qero را اسپلش وب نشان می‌دهد
-   (آیکون متحرک سیستمی روی سامسونگ ثابت می‌ماند، پس برداشته شد).
-   (قبلاً ۱.۴.۶۸: آیکون سیستمی نامرئی)
-   پس‌زمینهٔ هم‌رنگ اسپلش نرم‌افزار (#1B1B1B) و آیکون شفاف؛ اسپلش انیمیشنی خودمان تنها چیزی است که دیده می‌شود */
+/* ۱.۴.۸۲: اسپلش سیستمی با لوگوی Qero (مثل تلگرام). آیکون = AnimatedVectorDrawable ساخته‌شده از همان مسیرهای اسپلش وب (src/html/02-body.html:
+   hkSpPu، hkSpPl و ۳۳ نمونهٔ KEYS)؛ حالت پایه (اگر سیستم انیمیشن را اجرا نکرد، مثل سامسونگ در ۱.۴.۷۹) لوگوی نهایی است و انیمیشن از نمونهٔ ۶ تا ۲۹
+   (ورود کلید، چرخش ۹۰ درجه‌ای و بسته شدن «۰») ۳۰۰ms است. بوم ۲۸۸dp = بوم آیکون اسپلش سیستم؛ دایرهٔ ۱۹۲dp وسط دیده می‌شود. */
 (function(){
   const resDir=path.join(base,'app/src/main/res');
   fs.mkdirSync(path.join(resDir,'drawable'),{recursive:true});
-  fs.writeFileSync(path.join(resDir,'drawable/hk_splash_icon.xml'),'<?xml version="1.0" encoding="utf-8"?>\n<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">\n    <solid android:color="#00000000"/>\n    <size android:width="1dp" android:height="1dp"/>\n</shape>\n');
+  fs.mkdirSync(path.join(resDir,'animator'),{recursive:true});
+  const src=fs.readFileSync(path.join(__dirname,'..','src/html/02-body.html'),'utf8');
+  const dOf=id=>{ const m=src.match(new RegExp('<path id="'+id+'" d="([^"]+)"')); if(!m) throw new Error('splash path '+id); return m[1]; };
+  const kb=src.slice(src.indexOf('var KEYS = ['),src.indexOf('];',src.indexOf('var KEYS = [')));
+  const KEYS=[...kb.matchAll(/"([^"]+)"/g)].map(m=>m[1]);
+  const al=src.match(/AL = \[([^\]]+)\]/)[1].split(',').map(Number), piv=src.match(/PIV = \[([^\]]+)\]/)[1].split(',').map(Number);
+  if(KEYS.length!==33||al.length!==33) throw new Error('splash keys');
+  const keyPath=str=>{ const a=str.match(/-?\d*\.?\d+/g).map(Number); let o='M'+a[0]+','+a[1]; for(let i=2;i+5<a.length;i+=6) o+='C'+a[i]+','+a[i+1]+' '+a[i+2]+','+a[i+3]+' '+a[i+4]+','+a[i+5]; return o+'Z'; };
+  const F0=6, F1=29, DUR=300, fr=i=>((i-F0)/(F1-F0)).toFixed(4);
+  const hd='<?xml version="1.0" encoding="utf-8"?>\n';
+  fs.writeFileSync(path.join(resDir,'drawable/hk_splash_vec.xml'),hd+
+    '<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="288dp" android:height="288dp" android:viewportWidth="288" android:viewportHeight="288">\n'+
+    '    <group android:name="up" android:pivotX="'+piv[0]+'" android:pivotY="'+piv[1]+'"><path android:fillColor="#CCFF00" android:pathData="'+dOf('hkSpPu')+'"/></group>\n'+
+    '    <path android:fillColor="#CCFF00" android:pathData="'+dOf('hkSpPl')+'"/>\n'+
+    '    <path android:name="key" android:fillColor="#CCFF00" android:pathData="'+keyPath(KEYS[32])+'"/>\n</vector>\n');
+  fs.writeFileSync(path.join(resDir,'drawable/hk_splash_icon.xml'),hd+
+    '<animated-vector xmlns:android="http://schemas.android.com/apk/res/android" android:drawable="@drawable/hk_splash_vec">\n'+
+    '    <target android:name="up" android:animation="@animator/hk_sp_rot"/>\n    <target android:name="key" android:animation="@animator/hk_sp_key"/>\n</animated-vector>\n');
+  let kr='', kk='';
+  for(let i=F0;i<=F1;i++){
+    kr+='        <keyframe android:fraction="'+fr(i)+'" android:value="'+al[i]+'"/>\n';
+    kk+='        <keyframe android:fraction="'+fr(i)+'" android:value="'+keyPath(KEYS[i])+'"/>\n';
+  }
+  const anim=(prop,type,frames)=>hd+'<objectAnimator xmlns:android="http://schemas.android.com/apk/res/android" android:duration="'+DUR+'" android:interpolator="@android:interpolator/linear">\n    <propertyValuesHolder android:propertyName="'+prop+'"'+(type?' android:valueType="'+type+'"':'')+'>\n'+frames+'    </propertyValuesHolder>\n</objectAnimator>\n';
+  fs.writeFileSync(path.join(resDir,'animator/hk_sp_rot.xml'),anim('rotation','floatType',kr));
+  fs.writeFileSync(path.join(resDir,'animator/hk_sp_key.xml'),anim('pathData','pathType',kk));
   const st=path.join(resDir,'values/styles.xml');
   if(!fs.existsSync(st)) return;
   let x=fs.readFileSync(st,'utf8');
   if(x.includes('windowSplashScreenAnimatedIcon')) return;
   x=x.replace(/<item name="android:background">@drawable\/splash<\/item>/g,'<item name="android:background">#1B1B1B</item>');
-  x=x.replace(/(<style name="AppTheme\.NoActionBarLaunch"[^>]*>)/,'$1\n        <item name="windowSplashScreenBackground">#1B1B1B</item>\n        <item name="windowSplashScreenAnimatedIcon">@drawable/hk_splash_icon</item>\n        <item name="windowSplashScreenAnimationDuration">800</item>');
+  x=x.replace(/(<style name="AppTheme\.NoActionBarLaunch"[^>]*>)/,'$1\n        <item name="windowSplashScreenBackground">#1B1B1B</item>\n        <item name="windowSplashScreenAnimatedIcon">@drawable/hk_splash_icon</item>\n        <item name="windowSplashScreenAnimationDuration">'+DUR+'</item>');
   fs.writeFileSync(st,x);
 })();
 

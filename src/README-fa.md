@@ -126,7 +126,7 @@ node scripts/src-toc.js   # همین فهرست
 ## `css/13-christmas.css` (13 خط)
 - خط 1: ۱.۴.۵۷: تم شب کریسمس — فقط ۲۴ تا ۲۷ دسامبر؛ کد در src/js/15e-christmas.js
 
-## `html/02-body.html` (128 خط)
+## `html/02-body.html` (130 خط)
 - (سرفصل ندارد)
 
 ## `html/02b-lock-bio-img.html` (2 خط)
@@ -148,13 +148,13 @@ node scripts/src-toc.js   # همین فهرست
 - خط 1082: Confirm
 - خط 1130: Keep modals above the on-screen keyboard
 
-## `js/01b-place-text-input-sheet.js` (1141 خط)
+## `js/01b-place-text-input-sheet.js` (1152 خط)
 - خط 1: Text input (sheet at top — avoids keyboard covering buttons)
 - خط 85: Tabs
 - خط 520: Custom dark select (لیست تیره به‌جای منوی سفید سیستم)
-- خط 740: Period
-- خط 919: Storage
-- خط 1127: به‌روزرسانی خلاصه با debounce برای جلوگیری از لگ هنگام تایپ
+- خط 751: Period
+- خط 930: Storage
+- خط 1138: به‌روزرسانی خلاصه با debounce برای جلوگیری از لگ هنگام تایپ
 
 ## `js/02a-sync.js` (832 خط)
 - خط 1: Supabase Shared Account (Offline-first)
@@ -278,7 +278,7 @@ node scripts/src-toc.js   # همین فهرست
 ## `js/10c-get-app-lock-plugin.js` (1088 خط)
 - خط 1: App Lock / Security
 
-## `js/10d-sms-unreg.js` (232 خط)
+## `js/10d-sms-unreg.js` (261 خط)
 - خط 1: ۱.۴.۷۳: «لغو» بعد از ثبت پیامک + منوی «پیامک‌های ثبت‌نشده»
 
 ## `js/11a-accounts-integrity.js` (975 خط)
@@ -314,15 +314,15 @@ node scripts/src-toc.js   # همین فهرست
 ## `js/13d-section-el-id.js` (885 خط)
 - (سرفصل ندارد)
 
-## `js/14-theme.js` (1189 خط)
+## `js/14-theme.js` (1191 خط)
 - خط 1: Theme
 - خط 2: جدول جزئیات درآمد/مخارج: نمایش ردیف در محدودهٔ دید (داخل جدول + بالای کیبورد)
 - خط 150: بروزرسانی واقعی
 - خط 219: باکس اعلان بروزرسانی هنگام ورود به نرم‌افزار
 - خط 429: دکمه بازگشت گوشی: یک مرحله عقب؛ دو بار سریع = خروج
-- خط 897: ۱.۳.۹۸: منوی همبرگری مثل تنظیمات اندروید (سامسونگ)
-- خط 1023: ۱.۳.۹۹: «صفحه»ها همیشه تمام‌صفحه (از هر جا که باز شوند)
-- خط 1185: بده‌بستان (بخش‌محور)
+- خط 899: ۱.۳.۹۸: منوی همبرگری مثل تنظیمات اندروید (سامسونگ)
+- خط 1025: ۱.۳.۹۹: «صفحه»ها همیشه تمام‌صفحه (از هر جا که باز شوند)
+- خط 1187: بده‌بستان (بخش‌محور)
 
 ## `js/15a-ledger-boot.js` (1052 خط)
 - خط 1: ۱.۳.۵۶: قرض پیوسته
