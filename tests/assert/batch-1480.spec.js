@@ -1,5 +1,5 @@
-// ۱.۴.۸۲: اسپلش به سبک تلگرام در اندروید: اسپلش سیستمی با لوگوی Qero (آیکون متحرک) تا آماده شدن صفحه می‌ماند و کات می‌شود؛
-// با بازگشت فعالیت بسته می‌شود (پردازه می‌ماند)؛ اسپلش وب و پردهٔ بومی در اندروید غیرفعال؛ نوار «لغو» با کشیدن افقی رد می‌شود.
+// ۱.۴.۸۵: اسپلش اندروید = فقط اسپلش سیستمی AndroidX (بی پردهٔ دوم)، شروع/بازگشت/Back/ویجت بر پایهٔ چرخهٔ عمر Activity؛
+// نوار «لغو» با کشیدن افقی رد می‌شود؛ منوی روز همیشه زیر دکمه.
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const INDEX = require('../lib/index-url');
@@ -8,25 +8,29 @@ let pass = 0, fail = 0;
 function ok(c, m) { if (c) { pass++; console.log('  ✓ ' + m); } else { fail++; console.log('  ✗ ' + m); } }
 (async () => {
   const a = androidSource(), root = path.join(__dirname, '..', '..');
-  const mainJ = fs.readFileSync(path.join(root, 'android-src/MainActivity.java'), 'utf8');
-  ok(/SplashScreen\.installSplashScreen\(this\)/.test(mainJ) && /hkBootOn\(\);/.test(mainJ) && /R\.drawable\.hk_splash_icon/.test(mainJ) && /getWindow\(\)\.getDecorView\(\)\)\.addView\(f/.test(mainJ), 'اندروید: اسپلش سیستمی و بلافاصله پردهٔ بومی هم‌شکل با همان لوگو (بدون تیرگی خالی)');
-  ok(/onSplashScreenExit\(SplashScreenViewProvider p\)\{ p\.remove\(\); \}/.test(mainJ) && /void appShown\(\)\{ hkH\.post/.test(mainJ) && /hkBootOff\(\); \} \},3500\)/.test(mainJ), 'اسپلش سیستمی کات می‌شود؛ پرده با HkSys.appShown (اولین فریم صفحه) برداشته می‌شود، سقف ۳٫۵ ثانیه');
-  ok(/boolean sysSplash\(\)\{ return true; \}/.test(mainJ) && /if\(true\) return;/.test(mainJ.slice(mainJ.indexOf('private void hkWidgetSplash'))), 'پردهٔ بومی و ورود ویجت غیرفعال؛ HkSys.sysSplash خبر می‌دهد');
-  ok(/hk_splash_vec\.xml/.test(a) && /animator\/hk_sp_key\.xml/.test(a) && /valueType="'\+type\+'"|pathType/.test(a) && /windowSplashScreenAnimationDuration">'\+DUR/.test(a), 'آیکون اسپلش سیستمی: برداری متحرک از مسیرهای اسپلش وب (کلید و «۰»)');
+  const j = fs.readFileSync(path.join(root, 'android-src/MainActivity.java'), 'utf8');
+  const wp = fs.readFileSync(path.join(root, 'android-src/HkWidgetProvider.java'), 'utf8');
+  ok(/hkSplashExit\(final SplashScreenViewProvider p\)\{[\s\S]*?postVisualStateCallback\(\+\+hkVsId[\s\S]*?hkSplashRemove\(\);/.test(j), 'اسپلش سیستمی پس از اولین رسم تا فریم آمادهٔ WebView (postVisualStateCallback) می‌ماند، بعد remove() = کات بی‌محو');
+  ok(/isFinishing\(\)\)\{ try\{ p\.remove\(\)/.test(j) && /onRenderProcessGone[\s\S]*?hkUiReady=true/.test(j) && /onPageLoaded\(WebView v\)\{[^}]*hkUiReady=true; \}/.test(j), 'مسیرهای بدون بن‌بست: پایان Activity، فروپاشی رندرر و پایان بارگذاری صفحه آزادسازی می‌کنند (بی تایمر)');
+  ok(j.indexOf('super.onCreate(savedInstanceState)') < j.indexOf('sp.setKeepOnScreenCondition') && j.indexOf('super.onCreate(savedInstanceState)') < j.indexOf('sp.setOnExitAnimationListener') && !/hkSplashAnimate/.test(j), 'شرط نگه‌داشتن و listener خروج پس از super.onCreate (تم AppCompat) و هر کدام جدا نصب می‌شوند');
+  ok(!/postDelayed|Handler|Thread\.sleep|SystemClock/.test(j), 'هیچ تأخیر/تایمر ثابتی در MainActivity نیست');
+  ok(!/hkSplash/.test(wp), 'ویجت دیگر پرچم اسپلش به Activity نمی‌دهد؛ (CLEAR_TOP + singleTask: Activity زنده بی اسپلش، Activity تازه با اسپلش سیستمی)');
+  ok(/windowSplashScreenAnimatedIcon">@drawable\/hk_splash_vec/.test(a) && /android:rotation="'\+al\[0\]/.test(a) && /KEYS\[0\]\)\+'"\/>/.test(a) && /windowSplashScreenBackground">#1B1B1B/.test(a) && !/animated-vector|animator/.test(a.slice(a.indexOf('hk_splash_vec.xml'))), 'اسپلش سیستمی = عکس ثابت فریم شروع (بی AVD)، پس‌زمینهٔ #1B1B1B؛ در انتظار راه‌اندازی به‌جای صفحهٔ تیره لوگو دیده می‌شود');
+  ok(/p\.getView\(\)[\s\S]*?sv\.draw\([\s\S]*?hkSplashFit\(/.test(j) && j.indexOf('hkSplashFit(p,wv)') < j.indexOf('wv.postVisualStateCallback') && /hkFrames\(3/.test(j), 'کادر واقعی لوگوی اسپلش سیستمی (از تصویر خودش) پیش از برداشتن آن به صفحه داده می‌شود و پس از آمادهٔ فریم سه فریم رسم رویدادی صبر می‌کنیم');
+  const sync = fs.readFileSync(path.join(root, 'src/js/15c-nice-step.js'), 'utf8');
+  ok(/renderAll\(\);\s*_hkBoot = false;\s*try \{ if \(window\.hkAppReady\) window\.hkAppReady\(\); \}/.test(sync), 'appReady پس از پایان بوت و اولین renderAll فرستاده می‌شود');
+  const th = fs.readFileSync(path.join(root, 'src/js/14-theme.js'), 'utf8');
+  ok(/HkSys\.sysSplash && window\.HkSys\.sysSplash\(\)\) \{ doAppExit\(\); return; \}/.test(th), 'Back در اندروید: پایان Activity (exitApp) بی لوگو و پرده');
   const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
-  await ctx.addInitScript(() => { window.__shown = 0; const P = 'qeroArchive_v5'; [P + '_tourDone', P + '_bankSetupDone', P + '_cardSwipeHintDone', P + '_recCleanupAsked'].forEach(k => localStorage.setItem(k, '1')); window.HK_SPLASH_TEST = true; window.__arm = 0; window.HkSys = { sdk: () => 34, sysSplash: () => true, appShown: () => { window.__shown++; }, arm: () => { window.__arm++; }, splashReady: () => {}, splashStarted: () => {}, splashDone: () => {} }; });
+  await ctx.addInitScript(() => { const P = 'qeroArchive_v5'; [P + '_tourDone', P + '_bankSetupDone', P + '_cardSwipeHintDone', P + '_recCleanupAsked'].forEach(k => localStorage.setItem(k, '1')); window.HK_SPLASH_TEST = true; window.HkSys = { sdk: () => 34, sysSplash: () => true, appReady: () => {} }; });
   const p = await ctx.newPage(); await p.goto(INDEX); await p.waitForTimeout(1800);
-  ok(await p.evaluate(() => document.getElementById('hkSplash').className === 'hk-sp-off' && hkSplashState() === 'idle'), 'با اسپلش سیستمی: اسپلش وب روی برنامه نمی‌آید');
-  ok(await p.evaluate(() => window.__shown === 1), 'پس از load و چند فریم، یک‌بار appShown فرستاده می‌شود (کات پردهٔ بومی)');
-  await p.evaluate(() => hkSplashPlay(5)); await p.waitForTimeout(300);
-  ok(await p.evaluate(() => document.getElementById('hkSplash').className === 'hk-sp-off' && hkSplashState() === 'idle'), 'ورود ویجت/بازگشت: اسپلش وب پخش نمی‌شود');
   const r = await p.evaluate(async () => {
     let min = 0, exit = 0; window.Capacitor = { isNativePlatform: () => true, Plugins: { App: { minimizeApp: () => { min++; return Promise.resolve(); }, exitApp: () => { exit++; } } } };
     localStorage.removeItem('hk_lock_app_exit'); onBackGuard(); await new Promise(r => setTimeout(r, 400));
-    return { min, exit, arm: window.__arm, lock: localStorage.getItem('hk_lock_app_exit') === '1', cls: document.getElementById('hkSplash').className };
+    return { min, exit, lock: localStorage.getItem('hk_lock_app_exit') === '1', cls: document.getElementById('hkSplash').className };
   });
-  ok(r.exit === 1 && r.min === 0 && r.arm === 0 && r.cls === 'hk-sp-off', 'Back: فعالیت بسته می‌شود (exitApp)؛ نه پس‌زمینه، نه پردهٔ اسپلش');
+  ok(r.exit === 1 && r.min === 0, 'Back: exitApp (finish) و نه پس‌زمینه؛ ');
   ok(r.lock, 'قفل نرم‌افزار هنگام برگشتن مثل قبل رمز می‌خواهد');
   await ctx.close();
   /* کشیدن افقی نوار لغو */

@@ -13270,42 +13270,34 @@ html[data-theme="light"] .ib-gonow { background: #dc2626; }
         for (i = 2; i + 5 < a.length; i += 6) s += 'C' + a[i] + ',' + a[i + 1] + ' ' + a[i + 2] + ',' + a[i + 3] + ' ' + a[i + 4] + ',' + a[i + 5];
         return s + 'Z';
       }
+      var fadeOn = true; /* اندروید: «۰» از پیش روی صفحه است (فریم ثابت اسپلش سیستمی)؛ ظاهر شدن تدریجی نه */
       function draw(u) {
-        var x = Math.min(N, Math.max(0, LO + (HI - LO) * u)), i = Math.min(N - 1, Math.floor(x)), t = x - i, A = KN[i], B = KN[i + 1], r = [], k, op = Math.min(1, x / FADE_N);
+        var x = Math.min(N, Math.max(0, LO + (HI - LO) * u)), i = Math.min(N - 1, Math.floor(x)), t = x - i, A = KN[i], B = KN[i + 1], r = [], k, op = fadeOn ? Math.min(1, x / FADE_N) : 1;
         for (k = 0; k < A.length; k++) r.push(Math.round((A[k] + (B[k] - A[k]) * t) * 100) / 100);
         keyEl.setAttribute('d', keyPath(r));
         upEl.setAttribute('transform', 'rotate(' + (AL[i] + (AL[i + 1] - AL[i]) * t) + ' ' + PIV[0] + ' ' + PIV[1] + ')');
         upEl.setAttribute('opacity', op); ptsEl.setAttribute('opacity', op);
       }
-      /* ۱.۴.۸۰: PREPARE ← READY ← GO. اندروید (HkSys) با token هماهنگ است؛ وب/iOS و شروع سرد بی‌بومی (tok=0) */
-      var running = false, armed = false, tok = 0, st = 'idle', rid = 0, goFn = null, fbT = 0;
-      function sys(m, a) { try { if (window.HkSys && window.HkSys[m]) window.HkSys[m](a); } catch (e) {} }
-      function isNative() { try { return !!(window.HkSys && window.HkSys.splashReady); } catch (e) { return false; } }
-      /* ۱.۴.۸۲ (اندروید): اسپلش سیستمی با لوگوی متحرک و کات، شروع سرد و بازگشت پس از Back را پوشش می‌دهد؛ اسپلش وب فقط برای وب/iOS */
+      /* اسپلش داخل صفحه (همهٔ پلتفرم‌ها). اندروید پیش از آن اسپلش سیستمی AndroidX با فریم شروع (ثابت) دارد (MainActivity) و پس از ساخته شدن صفحه کات می‌شود؛ «رابط ساخته شد» را خبر می‌دهد */
+      var running = false, armed = false, rid = 0;
       function isSys() { try { return !!(window.HkSys && window.HkSys.sysSplash && window.HkSys.sysSplash()); } catch (e) { return false; } }
       function rmBg() { var bg = document.getElementById('hkSpBg'); if (bg && bg.parentNode) bg.parentNode.removeChild(bg); }
-      /* تنها نقطهٔ پایان (انیمیشن عادی، Reduce Motion، Fallback، Abort): دقیقاً یک splashDone برای هر token */
-      function hide() {
-        rid++; el.className = 'hk-sp-off'; el.style.transitionDuration = ''; running = false; st = 'idle'; goFn = null; clearTimeout(fbT); rmBg();
-        var t = tok; tok = 0; if (t) sys('splashDone', t);
-      }
-      /* ۱.۴.۸۲: دو حالت. شروع سرد (اولین اجرا): انیمیشن کامل ۴۵۰ms + محو ۱۵۰ms. بازگشت از پس‌زمینه (توکن بومی، ویجت، وب/iOS):
-         انیمیشن کوتاه ۱۵۰ms فقط از نمونهٔ ۱۳ تا ۲۹ (کلید از پیش داخل «۱»؛ چرخش ۹۰ درجه‌ای کلید و بسته شدن نیمهٔ بالایی «۰»، بی ورود کلید) + محو ۱۰۰ms.
-         Reduce Motion: لوگوی ثابت ۳۰۰ms. محو با transitionDuration درون‌خطی (۲۰ms بعدش فقط پاکسازی DOM) */
-      function play(t, forceStill) {
+      function hide() { rid++; el.className = 'hk-sp-off'; el.style.transitionDuration = ''; running = false; rmBg(); }
+      /* دو حالت. شروع (اولین اجرا): انیمیشن کامل ۴۵۰ms + محو ۱۵۰ms. بازگشت از پس‌زمینه (وب/iOS): انیمیشن کوتاه ۱۵۰ms فقط از نمونهٔ ۱۳ تا ۲۹
+         (کلید از پیش داخل «۱»؛ چرخش ۹۰ درجه‌ای کلید و بسته شدن نیمهٔ بالایی «۰») + محو ۱۰۰ms. Reduce Motion: لوگوی ثابت ۳۰۰ms */
+      function play(still, now) {
         if (running) return;
-        running = true; armed = false; tok = t || 0; st = 'prepare';
-        var my = ++rid, n = 0, started = false, still = !!(t || forceStill);
+        running = true; armed = false;
+        var my = ++rid, n = 0, started = false;
         var mv = still && !reduce; LO = mv ? 13 : 0; HI = mv ? 29 : N; /* بازهٔ نمونه‌ها: کوتاه فقط برای بازگشت */
         el.className = ''; el.style.transitionDuration = ''; draw(still && reduce ? 1 : 0);
         function end() {
-          if (my !== rid) return; st = 'fading'; var f = still ? 100 : 150;
+          if (my !== rid) return; var f = still ? 100 : 150;
           el.style.transitionDuration = f + 'ms'; el.className = 'hk-sp-out';
           setTimeout(function () { if (my === rid && el.className === 'hk-sp-out') hide(); }, f + 20);
         }
-        function start() { /* GO: از Go بومی یا از Fallback همین‌جا؛ فقط یک بار */
-          if (started || my !== rid) return; started = true; goFn = null; clearTimeout(fbT); st = 'go';
-          if (tok) sys('splashStarted', tok);
+        function start() {
+          if (started || my !== rid) return; started = true;
           if (reduce) { draw(1); setTimeout(end, 300); return; }
           var dur = still ? SDUR : DUR;
           var prev = null, prog = 0; /* پیشرفت انباشته: هر فریم حداکثر ۳۳ms؛ وقفهٔ ریسمان اصلی انیمیشن را می‌پراند نه */
@@ -13317,24 +13309,15 @@ html[data-theme="light"] .ib-gonow { background: #dc2626; }
             if (u >= 1) end(); else requestAnimationFrame(tick);
           });
         }
-        function ready() { /* دو rAF بعد: لایهٔ تیره و draw(0) به Compositor رسیده */
-          if (my !== rid) return;
-          if (tok) { st = 'ready'; goFn = start; fbT = setTimeout(start, 600); sys('splashReady', tok); }
-          else start();
-        }
-        requestAnimationFrame(function a() { if (my !== rid) return; if (++n < 2) requestAnimationFrame(a); else ready(); });
+        if (now) { start(); return; } /* اندروید: فریم شروع از پیش کشیده و دیده شده؛ منتظر دو فریم نمی‌ماند */
+        requestAnimationFrame(function a() { if (my !== rid) return; if (++n < 2) requestAnimationFrame(a); else start(); }); /* دو rAF: لایهٔ تیره و draw(0) به Compositor رسیده */
       }
-      window.hkSplashState = function () { return st; };
-      window.hkSplashGo = function (t) { if (t === tok && goFn) goFn(); };
-      window.hkSplashAbort = function (t) { if (running && t === tok) hide(); };
-      /* پیش از رفتن به پس‌زمینه با دکمهٔ بازگشت: فقط علامت؛ با برگشتن انیمیشن پخش می‌شود (فقط همین مسیر؛ دکمهٔ خانه و جابه‌جایی بین برنامه‌ها بی اسپلش) */
-      /* ۱.۴.۸۲ (بی‌پرش): با دکمهٔ بازگشت، پیش از رفتن به پس‌زمینه همین‌جا اولین فریم اسپلش کوتاه (کلید داخل «۱»، «۰» باز) روی برنامه کشیده می‌شود
-         تا عکس لحظهٔ خروج (Snapshot سیستم) همان باشد؛ هنگام برگشتن به‌جای صفحهٔ اصلی همین فریم دیده می‌شود و انیمیشن دقیقاً از همان ادامه می‌یابد.
-         done: بعد از دو فریم (یا ۱۲۰ms) صدا زده می‌شود تا minimizeApp پس از رنگ شدن پرده اجرا شود. اگر پس از ۸۰۰ms هنوز دیده می‌شویم (کوچک‌شدن نشد) پرده برداشته می‌شود. */
+      /* وب/iOS: پیش از رفتن به پس‌زمینه با دکمهٔ بازگشت، اولین فریم اسپلش کوتاه روی صفحه کشیده می‌شود (done بعد از دو فریم یا ۱۲۰ms)؛
+         با برگشتن انیمیشن از همان‌جا ادامه می‌یابد. اندروید اینجا نمی‌آید (Back = پایان Activity) */
       window.hkSplashArm = function (done) {
         var fin = false; function fire() { if (fin) return; fin = true; try { if (done) done(); } catch (e) {} }
         if (window.__hkSplashOff || isSys()) { fire(); return; }
-        armed = true; if (!isNative()) running = false; sys('arm', 1);
+        armed = true;
         if (running) { fire(); return; }
         try {
           var mv = !reduce; LO = mv ? 13 : 0; HI = mv ? 29 : N;
@@ -13345,23 +13328,34 @@ html[data-theme="light"] .ib-gonow { background: #dc2626; }
           setTimeout(function () { if (!running && armed && !document.hidden && Date.now() - t0 < 1500 && el.className === '') { el.className = 'hk-sp-off'; } }, 800);
         } catch (e2) { fire(); }
       };
-      /* باز شدن از ویجت (برنامه زنده است؛ اندروید اسپلش سیستمی نمی‌دهد): MainActivity.onNewIntent این را صدا می‌زند */
-      window.hkSplashPlay = function (t) { if (window.__hkSplashOff || running || isSys()) return; play(t); };
-      function onBack() { if (!isNative() && armed && !document.hidden) play(0, true); } /* وب/iOS؛ در اندروید بخش بومی هدایت می‌کند */
+      function onBack() { if (armed && !document.hidden) play(true); }
       document.addEventListener('visibilitychange', onBack);
       try { var C = window.Capacitor, App = C && C.Plugins && C.Plugins.App; if (App && App.addListener) App.addListener('appStateChange', function (s) { if (s && s.isActive) onBack(); }); } catch (e1) {}
       /* در مرورگر خودکار (تست) اسپلش نمی‌آید، مگر خود تست اسپلش (HK_SPLASH_TEST) */
       var auto = false; try { auto = !!navigator.webdriver && !window.HK_SPLASH_TEST; } catch (e2) {}
       if (auto) window.__hkSplashOff = true;
-      /* ۱.۴.۷۹: شروع اول در همهٔ دستگاه‌ها همین اسپلش وب (اسپلش متحرک سیستمی در سامسونگ ثابت می‌ماند؛ اندروید ۱۲+ فقط پس‌زمینهٔ تیرهٔ بی‌لوگو نشان می‌دهد)؛ همان انیمیشنِ بازگشت و ویجت */
-      if (auto || isSys()) hide(); else play(0);
-      /* ۱.۴.۸۳: اندروید: پردهٔ بومی لوگو تا اولین فریم واقعی صفحه می‌ماند؛ بعد از load و سه rAF خبر می‌دهیم (۴ثانیه سقف) تا کات شود */
-      if (!auto && isSys()) {
-        var shown = false, shownNow = function () { if (shown) return; shown = true; sys('appShown'); };
-        var afterLoad = function () { requestAnimationFrame(function () { requestAnimationFrame(function () { requestAnimationFrame(shownNow); }); }); };
-        if (document.readyState === 'complete') afterLoad(); else window.addEventListener('load', afterLoad);
-        setTimeout(shownNow, 4000);
-      }
+      if (auto) hide();
+      else if (isSys()) {
+        /* اندروید: اسپلش سیستمی (لوگوی ثابت فریم شروع) تا آماده شدن صفحه می‌ماند. اگر انیمیشن همین حالا شروع شود، بخش بزرگی از آن
+           پشت اسپلش سیستمی تمام می‌شود و فقط ته آن دیده می‌شود. پس این‌جا روی فریم شروع می‌ماند تا بومی پس از برداشتن اسپلش سیستمی hkSplashGo() را صدا بزند.
+           مهار شکست (نه تأخیر نمایش): اگر خبر نیامد (اسپلش سیستمی نشان داده نشد)، ۲٫۵ ثانیه پس از load خودش شروع می‌کند تا صفحه زیر پرده نماند. */
+        /* اسپلش سیستمی همین فریم شروع را ثابت نشان می‌دهد (به‌جای صفحهٔ تیره در انتظار راه‌اندازی). «۰» از پیش دیده می‌شود (ظاهر شدن تدریجی خاموش)، و تا
+           برداشته شدن اسپلش سیستمی همین‌جا می‌ماند؛ سپس hkSplashGo انیمیشن را از همین فریم شروع می‌کند. */
+        fadeOn = false;
+        el.className = ''; draw(0); var heldGo = true;
+        /* هم‌اندازه و هم‌جای اسپلش سیستمی روی هر دستگاه: بومی خود اسپلش سیستمی را به تصویر می‌کشد و کادر پیکسل‌های سبز «۰» را (چپ، بالا، عرض؛ px CSS نسبت به
+           WebView) می‌دهد. در فریم شروع، کادر «۰» در بوم ۲۸۸ واحدی ثابت است: x از ۷۰٫۷۵ تا ۱۹۷٫۵ (عرض ۱۲۶٫۷۵) و بالا ۵۳٫۵ (اندازه‌گیری با رندر ۴×). */
+        window.hkSplashFit = function (l, t, w) {
+          if (!(w > 20 && w < 4000)) return; var k = w / 126.75, sv = el.querySelector('svg');
+          sv.style.position = 'absolute'; sv.style.width = (288 * k) + 'px'; sv.style.left = (l - 70.75 * k) + 'px'; sv.style.top = (t - 53.5 * k) + 'px';
+        };
+        window.hkSplashGo = function () { if (!heldGo) return; heldGo = false; play(false, true); };
+        window.addEventListener('load', function () { setTimeout(function () { if (window.hkSplashGo) window.hkSplashGo(); }, 2500); });
+      } else play(false);
+      /* اندروید: رابط اصلی ساخته شد (فراخوانی از پایان بوت همگام؛ اگر بوت خطا داد، رویداد load پشتیبان است) */
+      var readySent = false;
+      window.hkAppReady = function () { if (readySent) return; readySent = true; try { if (window.HkSys && window.HkSys.appReady) window.HkSys.appReady(); } catch (e3) {} };
+      window.addEventListener('load', window.hkAppReady);
     })();
     </script>
   </div>
@@ -52673,6 +52667,7 @@ function openProjectRowPicker(secId) {
     } catch (e) { console.error('home boot', e); }
     renderAll();
     _hkBoot = false;
+    try { if (window.hkAppReady) window.hkAppReady(); } catch (eReady) {} /* اندروید: اسپلش سیستمی تا همین‌جا (رابط ساخته شد) می‌ماند */
     try { setTimeout(function () { Promise.resolve(hkMirrorRecover()).catch(function () {}).then(function () { return hkRunMigrations(); }).catch(function () {}); }, 600); } catch (eMr) {}
     /* بعد از بارگذاری کامل داده — فقط یک‌بار عدد نهایی موجودی */
     try {
