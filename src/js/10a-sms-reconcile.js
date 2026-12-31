@@ -119,7 +119,7 @@
         var dw = ov.querySelector('.hk-recon-daywrap');
         if (dw && dayOpts.length) {
           var pick0 = String(snap._gapDay || sd);
-          var ds = createDarkSelect({ options: dayOpts, value: pick0, listClassName: 'hk-recon-dl', onChange: function (v) { snap._gapDay = parseInt(v, 10) || snap._gapDay; } });
+          var ds = createDarkSelect({ options: dayOpts, value: pick0, listClassName: 'hk-recon-dl', alwaysDown: true, onChange: function (v) { snap._gapDay = parseInt(v, 10) || snap._gapDay; } });
           dw.appendChild(ds);
         }
       } catch (eDs) {}

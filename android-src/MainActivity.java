@@ -17,6 +17,8 @@ import android.webkit.WebView;
 import android.widget.FrameLayout;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.WebViewListener;
+import androidx.core.splashscreen.SplashScreen;
+import androidx.core.splashscreen.SplashScreenViewProvider;
 
 public class MainActivity extends BridgeActivity {
   /* ---------- اسپلش Qero (۱.۴.۸۰): PREPARE ← READY ← GO؛ همهٔ وضعیت فقط روی Main ---------- */
@@ -24,11 +26,15 @@ public class MainActivity extends BridgeActivity {
   private int hkS=S_IDLE, hkTok=0, hkSeq=0;
   private boolean hkStopped=false, hkInCreate=false, hkPlaySent=false;
   private FrameLayout hkCover;
+  /* ۱.۴.۸۲: اسپلش سیستمی با لوگوی Qero تا آماده شدن صفحه می‌ماند (سقف ۲ ثانیه، فقط محافظ) و بعد کات می‌شود؛ شروع سرد و بازگشت پس از Back هر دو همین است */
+  private volatile boolean hkPageLoaded=false;
+  private long hkT0=0;
   private final Handler hkH=new Handler(Looper.getMainLooper());
   /** ریسمان JavaBridge: فقط post به Main (هیچ فیلدی مستقیم لمس نمی‌شود) */
   public class HkSysBridge {
     @JavascriptInterface public int sdk(){ return Build.VERSION.SDK_INT; }
-    @JavascriptInterface public void arm(final int a){ hkH.post(new Runnable(){ @Override public void run(){ if(hkS==S_IDLE) hkS=S_ARMED; } }); }
+    @JavascriptInterface public boolean sysSplash(){ return true; }   /* اسپلش سیستمی کار می‌کند؛ اسپلش وب و پردهٔ بومی غیرفعال */
+    @JavascriptInterface public void arm(final int a){ /* ۱.۴.۸۲: با Back فعالیت بسته می‌شود؛ پردهٔ بازگشت لازم نیست */ }
     @JavascriptInterface public void splashReady(final int t){ hkH.post(new Runnable(){ @Override public void run(){ hkOnReady(t); } }); }
     @JavascriptInterface public void splashStarted(final int t){ hkH.post(new Runnable(){ @Override public void run(){ hkOnStarted(t); } }); }
     @JavascriptInterface public void splashDone(final int t){ hkH.post(new Runnable(){ @Override public void run(){ hkOnDone(t); } }); }
@@ -102,6 +108,7 @@ public class MainActivity extends BridgeActivity {
     }
   }
   private void hkWidgetSplash(){                         /* لمس ویجت */
+    if(true) return;                                     /* ۱.۴.۸۲: ورود از ویجت با برنامهٔ بسته = شروع تازه با اسپلش سیستمی؛ برنامهٔ زنده بی اسپلش */
     if(hkS!=S_IDLE && hkS!=S_ARMED) return;              /* COVERED / RELEASING / PLAYING: نادیده */
     if(hkS==S_IDLE) hkS=S_ARMED;
     if(hkStopped) return;                                /* onRestart/onStart پوشش می‌دهد و onResume پخش می‌کند */
@@ -115,7 +122,14 @@ public class MainActivity extends BridgeActivity {
   }
   @Override public void onCreate(Bundle savedInstanceState){
     hkInCreate=true;                                     /* load() داخل super.onCreate خودش onNewIntent(getIntent()) را صدا می‌زند */
+    hkT0=android.os.SystemClock.uptimeMillis();
+    try{
+      SplashScreen sp=SplashScreen.installSplashScreen(this);
+      sp.setKeepOnScreenCondition(new SplashScreen.KeepOnScreenCondition(){ @Override public boolean shouldKeepOnScreen(){ return !hkPageLoaded && android.os.SystemClock.uptimeMillis()-hkT0<2000; } });
+      sp.setOnExitAnimationListener(new SplashScreen.OnExitAnimationListener(){ @Override public void onSplashScreenExit(SplashScreenViewProvider p){ p.remove(); } });   /* کات، بدون محو */
+    }catch(Throwable ignored){}
     bridgeBuilder.addWebViewListener(new WebViewListener(){
+      @Override public void onPageLoaded(WebView v){ hkPageLoaded=true; }
       @Override public void onPageStarted(WebView v){ hkH.post(new Runnable(){ @Override public void run(){ if(hkWaiting()) hkFailOpen("reload"); } }); }
       @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d){ hkH.post(new Runnable(){ @Override public void run(){ hkFailOpen("renderer-gone"); } }); return false; }
     });

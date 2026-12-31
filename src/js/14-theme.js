@@ -763,6 +763,8 @@
       try { _flushPendingSave(); } catch (e2) {}
       /* ۱.۴.۸۲: اول پردهٔ اسپلش کوتاه کشیده می‌شود (hkSplashArm)، بعد رفتن به پس‌زمینه؛ عکس لحظهٔ خروج همان پرده است و برگشتن بی‌پرش می‌شود */
       function toBg() {
+        /* ۱.۴.۸۲ (اندروید): مثل تلگرام، با بازگشت فعالیت بسته می‌شود (پردازه می‌ماند)؛ خروج با محتوای خود برنامه و بازگشت با اسپلش سیستمی */
+        try { if (window.HkSys && window.HkSys.sysSplash && window.HkSys.sysSplash()) { doAppExit(); return; } } catch (eSy) {}
         try {
           var C = window.Capacitor, App = C && C.Plugins && C.Plugins.App;
           if (App && typeof App.minimizeApp === 'function') { App.minimizeApp(); return; }

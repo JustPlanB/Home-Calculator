@@ -53,7 +53,7 @@ let fail = 0; const ok = (c, m) => { if (!c) fail++; console.log((c ? '  ✓ ' :
     ok(/protected void load\(\)\s*\{[\s\S]*?addJavascriptInterface\(new HkSysBridge\(\),"HkSys"\)[\s\S]*?super\.load\(\)/.test(j), 'HkSys پیش از loadUrl نصب می‌شود (override load پیش از super.load)');
     ok(/bridgeBuilder\.addWebViewListener/.test(j) && j.indexOf('bridgeBuilder.addWebViewListener') < j.indexOf('super.onCreate(savedInstanceState)'), 'WebViewListener پیش از ساخت Bridge ثبت می‌شود');
     ok(/hkInCreate=true;[\s\S]*super\.onCreate\(savedInstanceState\);\s*hkInCreate=false;/.test(j) && /!hkInCreate\) hkWidgetSplash\(\)/.test(j), 'onNewIntent درون onCreate (Capacitor) اسپلش ویجت را دوباره پخش نمی‌کند');
-    ok((bridgeBody.match(/hkH\.post\(/g) || []).length >= 4 && !/hkS\s*=/.test(bridgeBody.replace(/hkH\.post\([\s\S]*?\}\s*\}\);/g, '')), 'متدهای JavascriptInterface فقط به Main پست می‌کنند');
+    ok((bridgeBody.match(/hkH\.post\(/g) || []).length >= 3 && !/hkS\s*=/.test(bridgeBody.replace(/hkH\.post\([\s\S]*?\}\s*\}\);/g, '')), 'متدهای JavascriptInterface فقط به Main پست می‌کنند');
     ok(/public void onRestart\(\)\{ hkCoverOn\(\); super\.onRestart\(\); \}/.test(j) && /public void onStart\(\)\{ hkStopped=false; hkCoverOn\(\); super\.onStart\(\); \}/.test(j), 'Overlay در onRestart و onStart پیش از super');
     ok(!/void onPause\(/.test(j) && /public void onStop\(\)\{ super\.onStop\(\); hkStopped=true; hkLeave\(\); \}/.test(j), 'onPause بی‌دست؛ onStop Overlay و اجرای جاری را قطع می‌کند');
     ok(/hkOnStarted\(int t\)\{[\s\S]*?!hkWaiting\(\)\) return;[\s\S]*?hkS=S_PLAYING/.test(j) && /t!=hkTok \|\| hkS!=S_RELEASING\) return;/.test(j), 'Fallback: splashStarted وضعیت را PLAYING می‌کند و Go/فریم دیررس رد می‌شود');

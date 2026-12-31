@@ -13203,7 +13203,7 @@ html[data-theme="light"] .ib-gonow { background: #dc2626; }
 .proj-table tr.tk-settled td { color: #64748B !important; -webkit-text-fill-color: #64748B; }
 
     /* ===== ۱.۴.۷۳: نوار «لغو» بعد از ثبت پیامک و صفحهٔ «پیامک‌های ثبت‌نشده» ===== */
-    .hk-undo { position: fixed; left: 14px; right: 14px; width: min(calc(100vw - 40px), 332px); margin: 0 auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 86px); z-index: 2147483001; display: flex; align-items: center; gap: 8px; height: 52px; box-sizing: border-box; padding: 0 8px 0 14px; border-radius: 14px; background: #38383c; border: 1px solid rgba(255,255,255,.16); color: #fff; font-size: calc((min(100vw - 40px, 332px) - 108px) / 22.6); font-weight: 700; white-space: nowrap; box-shadow: 0 8px 26px rgba(0,0,0,.55); overflow: hidden; opacity: 0; transform: translateY(14px); transition: opacity .22s ease, transform .22s ease; pointer-events: none; } /* ۱.۴.۷۶: «لغو» و «باز کردن» هم‌عرض (بر اساس متن بلندتر) و هم‌ارتفاع، تک‌خطی (فونت با عرض صفحه کوچک می‌شود)، گوشه‌های مربعی‌تر (نوار ۱۰، دکمه ۶)، با لبه تا با پس‌زمینه یکی نشود */
+    .hk-undo { position: fixed; left: 14px; right: 14px; width: min(calc(100vw - 40px), 332px); margin: 0 auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 86px); z-index: 2147483001; display: flex; align-items: center; gap: 8px; height: 52px; box-sizing: border-box; padding: 0 8px 0 14px; border-radius: 14px; background: #38383c; border: 1px solid rgba(255,255,255,.16); color: #fff; font-size: calc((min(100vw - 40px, 332px) - 108px) / 22.6); font-weight: 700; white-space: nowrap; box-shadow: 0 8px 26px rgba(0,0,0,.55); overflow: hidden; opacity: 0; transform: translateY(14px); transition: opacity .22s ease, transform .22s ease; pointer-events: none; touch-action: pan-y; } /* ۱.۴.۷۶: «لغو» و «باز کردن» هم‌عرض (بر اساس متن بلندتر) و هم‌ارتفاع، تک‌خطی (فونت با عرض صفحه کوچک می‌شود)، گوشه‌های مربعی‌تر (نوار ۱۰، دکمه ۶)، با لبه تا با پس‌زمینه یکی نشود */
     .hk-undo.on { opacity: 1; transform: none; pointer-events: auto; }
     .hk-undo .hk-undo-t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
     .hk-undo .hk-undo-b { border: 0; border-radius: 9px; height: 36px; width: 64px; padding: 0; text-align: center; flex: 0 0 64px; white-space: nowrap; font: inherit; font-weight: 800; background: var(--hk-primary, #08b5f5); color: #04202b; cursor: pointer; }
@@ -13281,6 +13281,8 @@ html[data-theme="light"] .ib-gonow { background: #dc2626; }
       var running = false, armed = false, tok = 0, st = 'idle', rid = 0, goFn = null, fbT = 0;
       function sys(m, a) { try { if (window.HkSys && window.HkSys[m]) window.HkSys[m](a); } catch (e) {} }
       function isNative() { try { return !!(window.HkSys && window.HkSys.splashReady); } catch (e) { return false; } }
+      /* ۱.۴.۸۲ (اندروید): اسپلش سیستمی با لوگوی متحرک و کات، شروع سرد و بازگشت پس از Back را پوشش می‌دهد؛ اسپلش وب فقط برای وب/iOS */
+      function isSys() { try { return !!(window.HkSys && window.HkSys.sysSplash && window.HkSys.sysSplash()); } catch (e) { return false; } }
       function rmBg() { var bg = document.getElementById('hkSpBg'); if (bg && bg.parentNode) bg.parentNode.removeChild(bg); }
       /* تنها نقطهٔ پایان (انیمیشن عادی، Reduce Motion، Fallback، Abort): دقیقاً یک splashDone برای هر token */
       function hide() {
@@ -13331,7 +13333,7 @@ html[data-theme="light"] .ib-gonow { background: #dc2626; }
          done: بعد از دو فریم (یا ۱۲۰ms) صدا زده می‌شود تا minimizeApp پس از رنگ شدن پرده اجرا شود. اگر پس از ۸۰۰ms هنوز دیده می‌شویم (کوچک‌شدن نشد) پرده برداشته می‌شود. */
       window.hkSplashArm = function (done) {
         var fin = false; function fire() { if (fin) return; fin = true; try { if (done) done(); } catch (e) {} }
-        if (window.__hkSplashOff) { fire(); return; }
+        if (window.__hkSplashOff || isSys()) { fire(); return; }
         armed = true; if (!isNative()) running = false; sys('arm', 1);
         if (running) { fire(); return; }
         try {
@@ -13344,7 +13346,7 @@ html[data-theme="light"] .ib-gonow { background: #dc2626; }
         } catch (e2) { fire(); }
       };
       /* باز شدن از ویجت (برنامه زنده است؛ اندروید اسپلش سیستمی نمی‌دهد): MainActivity.onNewIntent این را صدا می‌زند */
-      window.hkSplashPlay = function (t) { if (window.__hkSplashOff || running) return; play(t); };
+      window.hkSplashPlay = function (t) { if (window.__hkSplashOff || running || isSys()) return; play(t); };
       function onBack() { if (!isNative() && armed && !document.hidden) play(0, true); } /* وب/iOS؛ در اندروید بخش بومی هدایت می‌کند */
       document.addEventListener('visibilitychange', onBack);
       try { var C = window.Capacitor, App = C && C.Plugins && C.Plugins.App; if (App && App.addListener) App.addListener('appStateChange', function (s) { if (s && s.isActive) onBack(); }); } catch (e1) {}
@@ -13352,7 +13354,7 @@ html[data-theme="light"] .ib-gonow { background: #dc2626; }
       var auto = false; try { auto = !!navigator.webdriver && !window.HK_SPLASH_TEST; } catch (e2) {}
       if (auto) window.__hkSplashOff = true;
       /* ۱.۴.۷۹: شروع اول در همهٔ دستگاه‌ها همین اسپلش وب (اسپلش متحرک سیستمی در سامسونگ ثابت می‌ماند؛ اندروید ۱۲+ فقط پس‌زمینهٔ تیرهٔ بی‌لوگو نشان می‌دهد)؛ همان انیمیشنِ بازگشت و ویجت */
-      if (auto) hide(); else play(0);
+      if (auto || isSys()) hide(); else play(0);
     })();
     </script>
   </div>
@@ -15821,7 +15823,7 @@ html[data-theme="light"] .ib-gonow { background: #dc2626; }
       hkMonthTodayMark();
     }
     (function () { var n = 0; var go = function () { if (document.getElementById('monthSelectWrap')) { try { hkMonthTodayWatch(); } catch (e) {} return; } if (++n < 60) setTimeout(go, 250); }; if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else setTimeout(go, 0); })();
-    function createDarkSelect({ options, value, onChange, id, align, listClassName, listMinWidth }) {
+    function createDarkSelect({ options, value, onChange, id, align, listClassName, listMinWidth, alwaysDown }) {
       const wrap = document.createElement('div');
       wrap.className = 'dark-select';
       if (id) wrap.id = id;
@@ -15861,12 +15863,7 @@ html[data-theme="light"] .ib-gonow { background: #dc2626; }
         list.appendChild(it);
       });
       setValue(value, true);
-      btn.onclick = (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        const wasOpen = list.classList.contains('open');
-        closeDarkSelects();
-        if (wasOpen) return;
+      function place() {
         const r = btn.getBoundingClientRect();
         // همیشه رو به پایین با ارتفاع کافی برای دیدن گزینه‌ها
         const top = r.bottom + 4;
@@ -15878,17 +15875,33 @@ html[data-theme="light"] .ib-gonow { background: #dc2626; }
         list.style.overflowY = 'auto';
         const minW = (listMinWidth === undefined || listMinWidth === null) ? 120 : listMinWidth;
         list.style.width = Math.max(r.width, minW) + 'px';
-        list.classList.add('open');
-        /* پایین صفحه جا نیست → رو به بالا باز شود (مثلاً منوی حسابِ آخرین پوشهٔ ثبت گروهی) */
+        /* پایین صفحه جا نیست → رو به بالا باز شود (مثلاً منوی حسابِ آخرین پوشهٔ ثبت گروهی)؛ alwaysDown: همیشه چسبیده زیر دکمه */
         try {
           const lh = list.offsetHeight, below = window.innerHeight - r.bottom - 8, above = r.top - 8;
-          if (lh > below && above > below) {
+          if (!alwaysDown && list.classList.contains('open') && lh > below && above > below) {
             const h = Math.min(lh, Math.max(120, above - 4));
             list.style.maxHeight = h + 'px';
             list.style.top = Math.max(8, r.top - 4 - Math.min(lh, h)) + 'px';
             list.classList.add('dl-up');
           } else list.classList.remove('dl-up');
         } catch (eUp) {}
+      }
+      btn.onclick = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const wasOpen = list.classList.contains('open');
+        closeDarkSelects();
+        if (wasOpen) return;
+        place();
+        list.classList.add('open');
+        place();
+        /* ۱.۴.۸۲: تا وقتی فهرست باز است، هر فریم جای دکمه سنجیده می‌شود؛ اگر پنجرهٔ زیرش هنوز در حال حرکت/چیدن بود (بار اول) فهرست همراهش می‌رود و همیشه چسبیده به دکمه می‌ماند */
+        (function follow(prev) {
+          if (!list.classList.contains('open')) return;
+          const q = btn.getBoundingClientRect(), k = Math.round(q.top) + ',' + Math.round(q.left) + ',' + Math.round(q.width);
+          if (k !== prev) place();
+          requestAnimationFrame(function () { follow(k); });
+        })('');
         wrap.classList.add('is-open');
         openDarkList = list;
         const bd = ensureDarkSelectBackdrop();
@@ -36263,7 +36276,7 @@ function confirmSmsEntry() {
         var dw = ov.querySelector('.hk-recon-daywrap');
         if (dw && dayOpts.length) {
           var pick0 = String(snap._gapDay || sd);
-          var ds = createDarkSelect({ options: dayOpts, value: pick0, listClassName: 'hk-recon-dl', onChange: function (v) { snap._gapDay = parseInt(v, 10) || snap._gapDay; } });
+          var ds = createDarkSelect({ options: dayOpts, value: pick0, listClassName: 'hk-recon-dl', alwaysDown: true, onChange: function (v) { snap._gapDay = parseInt(v, 10) || snap._gapDay; } });
           dw.appendChild(ds);
         }
       } catch (eDs) {}
@@ -39530,17 +39543,46 @@ function confirmSmsEntry() {
       var b = document.getElementById('hkUndoBar'); clearTimeout(window._hkUndoTimer);
       if (b) { b.classList.remove('on'); setTimeout(function () { if (!b.classList.contains('on') && b.parentNode) b.remove(); }, 260); }
     }
+    /* ۱.۴.۸۲: کشیدن افقی (به هر دو سمت) نوار را زود رد می‌کند تا جلوی کار کاربر را نگیرد؛ کم‌کشیدن برمی‌گردد */
+    function hkUndoBarSwipe(b) {
+      if (b._hkSw) return; b._hkSw = 1;
+      var x0 = 0, y0 = 0, dx = 0, act = false, drag = false, t0 = 0;
+      b.addEventListener('touchstart', function (e) {
+        if (!e.touches || e.touches.length !== 1) return;
+        var t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; dx = 0; act = true; drag = false; t0 = Date.now(); b.style.transition = 'none';
+      }, { passive: true });
+      b.addEventListener('touchmove', function (e) {
+        if (!act) return;
+        var t = e.touches[0]; dx = t.clientX - x0; var dy = t.clientY - y0;
+        if (!drag) { if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) drag = true; else if (Math.abs(dy) > 12) { act = false; b.style.transition = ''; return; } }
+        if (drag) { b.style.transform = 'translateX(' + dx + 'px)'; b.style.opacity = String(Math.max(0.25, 1 - Math.abs(dx) / 260)); }
+      }, { passive: true });
+      var end = function () {
+        if (!act) return; act = false;
+        if (!drag) { b.style.transition = ''; return; }
+        b._swiped = Date.now();
+        var v = Math.abs(dx) / Math.max(1, Date.now() - t0);
+        if (Math.abs(dx) > 70 || v > 0.5) {
+          b.style.transition = 'transform .18s ease, opacity .18s ease';
+          b.style.transform = 'translateX(' + (dx > 0 ? '' : '-') + '120vw)'; b.style.opacity = '0';
+          hkUndoBarHide();
+        } else { b.style.transition = ''; b.style.transform = ''; b.style.opacity = ''; }
+      };
+      b.addEventListener('touchend', end); b.addEventListener('touchcancel', end);
+    }
     function hkUndoBarShow(ctx, mode) {
       var b = document.getElementById('hkUndoBar');
       if (!b) { b = document.createElement('div'); b.id = 'hkUndoBar'; document.body.appendChild(b); }
       else if (b.parentNode !== document.body) document.body.appendChild(b);
       var done = mode === 'done';
       b.className = 'hk-undo' + (done ? ' hk-undo-done' : '');
+      b.style.transition = ''; b.style.transform = ''; b.style.opacity = ''; hkUndoBarSwipe(b);
       b.innerHTML = '<span class="hk-undo-t"></span><button type="button" class="hk-undo-b"></button><i class="hk-undo-p"></i>';
       b.querySelector('.hk-undo-t').textContent = done ? 'تراکنش لغو و به منوی «پیامک‌های ثبت‌نشده» منتقل شد.' : 'تراکنش با موفقیت ثبت شد.';
       var bt = b.querySelector('.hk-undo-b');
       bt.textContent = done ? 'باز کردن' : 'لغو';
       bt.onclick = function () {
+        if (b._swiped && Date.now() - b._swiped < 350) return; /* پایان کشیدن، کلیک دکمه نیست */
         if (done) { hkUndoBarHide(); try { hkOpenUnregSms(); } catch (e) {} return; }
         var f = hkFindRowBySmsKey(ctx.key);
         if (!f) { hkUndoBarHide(); try { showToast('این تراکنش دیگر پیدا نشد'); } catch (e0) {} return; }
@@ -49109,6 +49151,8 @@ function openProjectRowPicker(secId) {
       try { _flushPendingSave(); } catch (e2) {}
       /* ۱.۴.۸۲: اول پردهٔ اسپلش کوتاه کشیده می‌شود (hkSplashArm)، بعد رفتن به پس‌زمینه؛ عکس لحظهٔ خروج همان پرده است و برگشتن بی‌پرش می‌شود */
       function toBg() {
+        /* ۱.۴.۸۲ (اندروید): مثل تلگرام، با بازگشت فعالیت بسته می‌شود (پردازه می‌ماند)؛ خروج با محتوای خود برنامه و بازگشت با اسپلش سیستمی */
+        try { if (window.HkSys && window.HkSys.sysSplash && window.HkSys.sysSplash()) { doAppExit(); return; } } catch (eSy) {}
         try {
           var C = window.Capacitor, App = C && C.Plugins && C.Plugins.App;
           if (App && typeof App.minimizeApp === 'function') { App.minimizeApp(); return; }
