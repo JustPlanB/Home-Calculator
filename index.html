@@ -13355,6 +13355,13 @@ html[data-theme="light"] .ib-gonow { background: #dc2626; }
       if (auto) window.__hkSplashOff = true;
       /* ۱.۴.۷۹: شروع اول در همهٔ دستگاه‌ها همین اسپلش وب (اسپلش متحرک سیستمی در سامسونگ ثابت می‌ماند؛ اندروید ۱۲+ فقط پس‌زمینهٔ تیرهٔ بی‌لوگو نشان می‌دهد)؛ همان انیمیشنِ بازگشت و ویجت */
       if (auto || isSys()) hide(); else play(0);
+      /* ۱.۴.۸۳: اندروید: پردهٔ بومی لوگو تا اولین فریم واقعی صفحه می‌ماند؛ بعد از load و سه rAF خبر می‌دهیم (۴ثانیه سقف) تا کات شود */
+      if (!auto && isSys()) {
+        var shown = false, shownNow = function () { if (shown) return; shown = true; sys('appShown'); };
+        var afterLoad = function () { requestAnimationFrame(function () { requestAnimationFrame(function () { requestAnimationFrame(shownNow); }); }); };
+        if (document.readyState === 'complete') afterLoad(); else window.addEventListener('load', afterLoad);
+        setTimeout(shownNow, 4000);
+      }
     })();
     </script>
   </div>

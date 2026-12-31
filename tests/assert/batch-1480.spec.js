@@ -9,15 +9,16 @@ function ok(c, m) { if (c) { pass++; console.log('  ✓ ' + m); } else { fail++;
 (async () => {
   const a = androidSource(), root = path.join(__dirname, '..', '..');
   const mainJ = fs.readFileSync(path.join(root, 'android-src/MainActivity.java'), 'utf8');
-  ok(/SplashScreen\.installSplashScreen\(this\)/.test(mainJ) && /setKeepOnScreenCondition/.test(mainJ) && /!hkPageLoaded && android\.os\.SystemClock\.uptimeMillis\(\)-hkT0<2000/.test(mainJ), 'اندروید: اسپلش سیستمی تا بارگذاری صفحه می‌ماند، با سقف ۲ ثانیه');
-  ok(/onSplashScreenExit\(SplashScreenViewProvider p\)\{ p\.remove\(\); \}/.test(mainJ) && /onPageLoaded\(WebView v\)\{ hkPageLoaded=true; \}/.test(mainJ), 'پایان اسپلش سیستمی کات است (بدون محو) و با onPageLoaded آزاد می‌شود');
+  ok(/SplashScreen\.installSplashScreen\(this\)/.test(mainJ) && /hkBootOn\(\);/.test(mainJ) && /R\.drawable\.hk_splash_icon/.test(mainJ) && /getWindow\(\)\.getDecorView\(\)\)\.addView\(f/.test(mainJ), 'اندروید: اسپلش سیستمی و بلافاصله پردهٔ بومی هم‌شکل با همان لوگو (بدون تیرگی خالی)');
+  ok(/onSplashScreenExit\(SplashScreenViewProvider p\)\{ p\.remove\(\); \}/.test(mainJ) && /void appShown\(\)\{ hkH\.post/.test(mainJ) && /hkBootOff\(\); \} \},3500\)/.test(mainJ), 'اسپلش سیستمی کات می‌شود؛ پرده با HkSys.appShown (اولین فریم صفحه) برداشته می‌شود، سقف ۳٫۵ ثانیه');
   ok(/boolean sysSplash\(\)\{ return true; \}/.test(mainJ) && /if\(true\) return;/.test(mainJ.slice(mainJ.indexOf('private void hkWidgetSplash'))), 'پردهٔ بومی و ورود ویجت غیرفعال؛ HkSys.sysSplash خبر می‌دهد');
   ok(/hk_splash_vec\.xml/.test(a) && /animator\/hk_sp_key\.xml/.test(a) && /valueType="'\+type\+'"|pathType/.test(a) && /windowSplashScreenAnimationDuration">'\+DUR/.test(a), 'آیکون اسپلش سیستمی: برداری متحرک از مسیرهای اسپلش وب (کلید و «۰»)');
   const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
-  await ctx.addInitScript(() => { const P = 'qeroArchive_v5'; [P + '_tourDone', P + '_bankSetupDone', P + '_cardSwipeHintDone', P + '_recCleanupAsked'].forEach(k => localStorage.setItem(k, '1')); window.HK_SPLASH_TEST = true; window.__arm = 0; window.HkSys = { sdk: () => 34, sysSplash: () => true, arm: () => { window.__arm++; }, splashReady: () => {}, splashStarted: () => {}, splashDone: () => {} }; });
+  await ctx.addInitScript(() => { window.__shown = 0; const P = 'qeroArchive_v5'; [P + '_tourDone', P + '_bankSetupDone', P + '_cardSwipeHintDone', P + '_recCleanupAsked'].forEach(k => localStorage.setItem(k, '1')); window.HK_SPLASH_TEST = true; window.__arm = 0; window.HkSys = { sdk: () => 34, sysSplash: () => true, appShown: () => { window.__shown++; }, arm: () => { window.__arm++; }, splashReady: () => {}, splashStarted: () => {}, splashDone: () => {} }; });
   const p = await ctx.newPage(); await p.goto(INDEX); await p.waitForTimeout(1800);
   ok(await p.evaluate(() => document.getElementById('hkSplash').className === 'hk-sp-off' && hkSplashState() === 'idle'), 'با اسپلش سیستمی: اسپلش وب روی برنامه نمی‌آید');
+  ok(await p.evaluate(() => window.__shown === 1), 'پس از load و چند فریم، یک‌بار appShown فرستاده می‌شود (کات پردهٔ بومی)');
   await p.evaluate(() => hkSplashPlay(5)); await p.waitForTimeout(300);
   ok(await p.evaluate(() => document.getElementById('hkSplash').className === 'hk-sp-off' && hkSplashState() === 'idle'), 'ورود ویجت/بازگشت: اسپلش وب پخش نمی‌شود');
   const r = await p.evaluate(async () => {
