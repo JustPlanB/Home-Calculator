@@ -38,6 +38,8 @@
       var running = false, armed = false, tok = 0, st = 'idle', rid = 0, goFn = null, fbT = 0;
       function sys(m, a) { try { if (window.HkSys && window.HkSys[m]) window.HkSys[m](a); } catch (e) {} }
       function isNative() { try { return !!(window.HkSys && window.HkSys.splashReady); } catch (e) { return false; } }
+      /* ۱.۴.۸۲ (اندروید): اسپلش سیستمی با لوگوی متحرک و کات، شروع سرد و بازگشت پس از Back را پوشش می‌دهد؛ اسپلش وب فقط برای وب/iOS */
+      function isSys() { try { return !!(window.HkSys && window.HkSys.sysSplash && window.HkSys.sysSplash()); } catch (e) { return false; } }
       function rmBg() { var bg = document.getElementById('hkSpBg'); if (bg && bg.parentNode) bg.parentNode.removeChild(bg); }
       /* تنها نقطهٔ پایان (انیمیشن عادی، Reduce Motion، Fallback، Abort): دقیقاً یک splashDone برای هر token */
       function hide() {
@@ -88,7 +90,7 @@
          done: بعد از دو فریم (یا ۱۲۰ms) صدا زده می‌شود تا minimizeApp پس از رنگ شدن پرده اجرا شود. اگر پس از ۸۰۰ms هنوز دیده می‌شویم (کوچک‌شدن نشد) پرده برداشته می‌شود. */
       window.hkSplashArm = function (done) {
         var fin = false; function fire() { if (fin) return; fin = true; try { if (done) done(); } catch (e) {} }
-        if (window.__hkSplashOff) { fire(); return; }
+        if (window.__hkSplashOff || isSys()) { fire(); return; }
         armed = true; if (!isNative()) running = false; sys('arm', 1);
         if (running) { fire(); return; }
         try {
@@ -101,7 +103,7 @@
         } catch (e2) { fire(); }
       };
       /* باز شدن از ویجت (برنامه زنده است؛ اندروید اسپلش سیستمی نمی‌دهد): MainActivity.onNewIntent این را صدا می‌زند */
-      window.hkSplashPlay = function (t) { if (window.__hkSplashOff || running) return; play(t); };
+      window.hkSplashPlay = function (t) { if (window.__hkSplashOff || running || isSys()) return; play(t); };
       function onBack() { if (!isNative() && armed && !document.hidden) play(0, true); } /* وب/iOS؛ در اندروید بخش بومی هدایت می‌کند */
       document.addEventListener('visibilitychange', onBack);
       try { var C = window.Capacitor, App = C && C.Plugins && C.Plugins.App; if (App && App.addListener) App.addListener('appStateChange', function (s) { if (s && s.isActive) onBack(); }); } catch (e1) {}
@@ -109,7 +111,7 @@
       var auto = false; try { auto = !!navigator.webdriver && !window.HK_SPLASH_TEST; } catch (e2) {}
       if (auto) window.__hkSplashOff = true;
       /* ۱.۴.۷۹: شروع اول در همهٔ دستگاه‌ها همین اسپلش وب (اسپلش متحرک سیستمی در سامسونگ ثابت می‌ماند؛ اندروید ۱۲+ فقط پس‌زمینهٔ تیرهٔ بی‌لوگو نشان می‌دهد)؛ همان انیمیشنِ بازگشت و ویجت */
-      if (auto) hide(); else play(0);
+      if (auto || isSys()) hide(); else play(0);
     })();
     </script>
   </div>
