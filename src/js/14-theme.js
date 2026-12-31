@@ -761,12 +761,16 @@
       try { localStorage.setItem('hk_lock_app_exit', '1'); } catch (e0) {}
       try { __lockUnlockedThisSession = false; } catch (e1) {}
       try { _flushPendingSave(); } catch (e2) {}
-      try { if (window.hkSplashArm) window.hkSplashArm(); } catch (eSp) {} /* ۱.۴.۷۴: پردهٔ اسپلش؛ با برگشتن پخش می‌شود */
-      try {
-        var C = window.Capacitor, App = C && C.Plugins && C.Plugins.App;
-        if (App && typeof App.minimizeApp === 'function') { App.minimizeApp(); return; }
-      } catch (e3) {}
-      doAppExit();
+      /* ۱.۴.۸۲: اول پردهٔ اسپلش کوتاه کشیده می‌شود (hkSplashArm)، بعد رفتن به پس‌زمینه؛ عکس لحظهٔ خروج همان پرده است و برگشتن بی‌پرش می‌شود */
+      function toBg() {
+        try {
+          var C = window.Capacitor, App = C && C.Plugins && C.Plugins.App;
+          if (App && typeof App.minimizeApp === 'function') { App.minimizeApp(); return; }
+        } catch (e3) {}
+        doAppExit();
+      }
+      try { if (window.hkSplashArm) { window.hkSplashArm(toBg); return; } } catch (eSp) {} /* ۱.۴.۷۴: پردهٔ اسپلش؛ با برگشتن پخش می‌شود */
+      toBg();
     }
     function onBackGuard(){
       try { if (window.hkDiag) window.hkDiag('back', _backHandling ? '(busy)' : ''); } catch (eDg) {}

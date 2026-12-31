@@ -42,7 +42,10 @@ let pass = 0, fail = 0; const ok = (c, m) => { if (c) { pass++; console.log('  �
     await q2.evaluate(() => { __t.go = performance.now(); hkSplashGo(7); hkSplashGo(7); hkSplashPlay(7); hkSplashPlay(8); });
     await q2.waitForTimeout(1500);
     const T = await q2.evaluate(() => ({ out: __tm.out - __t.go, st: hkSplashState(), hid: getComputedStyle(document.getElementById('hkSplash')).display === 'none' }));
-    ok(T.out > 790 && T.out < 960, 'انیمیشن عادی ۸۰۰ms از Go (' + Math.round(T.out) + ')');
+    ok(T.out > 140 && T.out < 260, 'انیمیشن کوتاه (بازگشت/ویجت، توکن بومی): ۱۵۰ms از Go (' + Math.round(T.out) + ')');
+    await q2.evaluate(() => { __tm = {}; __t.go = performance.now(); hkSplashPlay(0); }); await q2.waitForTimeout(1200);
+    const C0 = await q2.evaluate(() => ({ out: __tm.out - __t.go, st: hkSplashState() }));
+    ok(C0.out > 440 && C0.out < 620 && C0.st === 'idle', 'شروع سرد (بدون توکن): انیمیشن ≈۴۵۰ms (' + Math.round(C0.out) + ')');
     ok(T.st === 'idle' && T.hid, 'پایان: بسته و idle');
     ok(await cnt(q2, 'started', 7) === 1 && await cnt(q2, 'done', 7) === 1 && await cnt(q2, 'ready', 8) === 0, 'Go و لمس تکراری: یک شروع و یک splashDone؛ token دیگر در حال اجرا نادیده');
     await q2.evaluate(() => { hkSplashPlay(9); });
@@ -61,6 +64,16 @@ let pass = 0, fail = 0; const ok = (c, m) => { if (c) { pass++; console.log('  �
     await q2.evaluate(() => { hkSplashArm(); document.dispatchEvent(new Event('visibilitychange')); });
     await q2.waitForTimeout(500);
     ok(await q2.evaluate(() => hkSplashState() === 'idle' && __sys.filter(x => x[0] === 'arm').length === 1), 'با بخش بومی: visibilitychange اسپلش پخش نمی‌کند (بخش بومی هدایت می‌کند)');
+    /* بی‌پرش (۱.۴.۸۲): با دکمهٔ بازگشت اول پرده کشیده می‌شود، بعد minimizeApp؛ برگشتن همان فریم را بی‌وقفه ادامه می‌دهد */
+    await q2.evaluate(() => { window.__cb = 0; hkSplashArm(() => { window.__cb++; window.__cbCls = document.getElementById('hkSplash').className; }); });
+    await q2.waitForTimeout(300);
+    ok(await q2.evaluate(() => window.__cb === 1 && window.__cbCls === '' && hkSplashState() === 'idle'), 'بازگشت: پیش از minimizeApp پردهٔ اسپلش دیده می‌شود (عکس لحظهٔ خروج) و فقط یک‌بار صدا زده می‌شود');
+    await q2.evaluate(() => { __t.go = 0; hkSplashPlay(31); }); await q2.waitForTimeout(120);
+    ok(await q2.evaluate(() => document.getElementById('hkSplash').className === '' && hkSplashState() === 'ready'), 'برگشتن: همان پرده می‌ماند و بسته/باز نمی‌شود (بی‌پرش)');
+    await q2.evaluate(() => hkSplashGo(31)); await q2.waitForTimeout(700);
+    ok(await q2.evaluate(() => hkSplashState() === 'idle'), 'پس از Go انیمیشن کوتاه تمام می‌شود');
+    await q2.evaluate(() => { hkSplashArm(() => {}); }); await q2.waitForTimeout(1000);
+    ok(await q2.evaluate(() => document.getElementById('hkSplash').className === 'hk-sp-off'), 'اگر کوچک‌شدن انجام نشود، پرده پس از ۸۰۰ms برداشته می‌شود');
     await q2.context().close();
   }
   {
