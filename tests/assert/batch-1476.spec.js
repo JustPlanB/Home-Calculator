@@ -61,6 +61,6 @@ let fail = 0; const ok = (c, m) => { if (!c) fail++; console.log((c ? '  ✓ ' :
     ok(/hkFailOpen\("cap"\)/.test(j) && /postDelayed[\s\S]*?\},2500\)/.test(j) && /Log\.w\("QeroSplash"/.test(j), 'سقف اضطراری ۲۵۰۰ms با لاگ');
     ok(!/setRecentsScreenshotEnabled|FLAG_SECURE/.test(j), 'setRecentsScreenshotEnabled و FLAG_SECURE استفاده نشده');
     const h = fs.readFileSync(path.resolve(__dirname, '../../src/html/02-body.html'), 'utf8');
-    ok(/DUR = 800/.test(h) && /transition: opacity \.2s/.test(fs.readFileSync(path.resolve(__dirname, '../../src/html/01-head.html'), 'utf8')) && /setTimeout\(start, 600\)/.test(h) && /setTimeout\(end, 300\)/.test(h), 'مدت‌ها: ۸۰۰ms انیمیشن، ۲۰۰ms محو (CSS)، Reduce Motion ۳۰۰ms'); }
+    ok(/DUR = 450/.test(h) && /var f = still \? 100 : 150;/.test(h) && /setTimeout\(end, 300\)/.test(h) && /SDUR = 150/.test(h) && /LO = mv \? 13 : 0; HI = mv \? 29 : N/.test(h) && /setTimeout\(start, 600\)/.test(h) && /play\(0, true\)/.test(h) && /draw\(still && reduce \? 1 : 0\)/.test(h), 'مدت‌ها: انیمیشن ۴۵۰ms + محو ۱۵۰؛ انیمیشن کوتاه ۱۵۰ (نمونهٔ ۱۳ تا ۲۹) + محو ۱۰۰؛ Reduce Motion ۳۰۰ms'); }
   console.log(fail ? 'FAIL' : 'OK'); process.exit(fail ? 1 : 0);
 })();
