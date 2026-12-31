@@ -26,14 +26,15 @@ public class MainActivity extends BridgeActivity {
   private int hkS=S_IDLE, hkTok=0, hkSeq=0;
   private boolean hkStopped=false, hkInCreate=false, hkPlaySent=false;
   private FrameLayout hkCover;
-  /* ۱.۴.۸۲: اسپلش سیستمی با لوگوی Qero تا آماده شدن صفحه می‌ماند (سقف ۲ ثانیه، فقط محافظ) و بعد کات می‌شود؛ شروع سرد و بازگشت پس از Back هر دو همین است */
-  private volatile boolean hkPageLoaded=false;
-  private long hkT0=0;
+  /* ۱.۴.۸۲/۸۳: اسپلش سیستمی با لوگوی Qero، بعد پردهٔ بومی هم‌شکل (لوگوی متحرک روی #1B1B1B) تا اولین فریم واقعی صفحه (HkSys.appShown)؛ بعد کات.
+     بدون پرده، پس از بسته شدن اسپلش سیستم تا رسم اولین فریم WebView صفحهٔ تیرهٔ خالی دیده می‌شد */
+  private FrameLayout hkBoot;
   private final Handler hkH=new Handler(Looper.getMainLooper());
   /** ریسمان JavaBridge: فقط post به Main (هیچ فیلدی مستقیم لمس نمی‌شود) */
   public class HkSysBridge {
     @JavascriptInterface public int sdk(){ return Build.VERSION.SDK_INT; }
-    @JavascriptInterface public boolean sysSplash(){ return true; }   /* اسپلش سیستمی کار می‌کند؛ اسپلش وب و پردهٔ بومی غیرفعال */
+    @JavascriptInterface public boolean sysSplash(){ return true; }
+    @JavascriptInterface public void appShown(){ hkH.post(new Runnable(){ @Override public void run(){ hkBootOff(); } }); }   /* اولین فریم صفحه رسم شد */   /* اسپلش سیستمی کار می‌کند؛ اسپلش وب و پردهٔ بومی غیرفعال */
     @JavascriptInterface public void arm(final int a){ /* ۱.۴.۸۲: با Back فعالیت بسته می‌شود؛ پردهٔ بازگشت لازم نیست */ }
     @JavascriptInterface public void splashReady(final int t){ hkH.post(new Runnable(){ @Override public void run(){ hkOnReady(t); } }); }
     @JavascriptInterface public void splashStarted(final int t){ hkH.post(new Runnable(){ @Override public void run(){ hkOnStarted(t); } }); }
@@ -50,6 +51,24 @@ public class MainActivity extends BridgeActivity {
     final int t=hkTok;
     hkH.postDelayed(new Runnable(){ @Override public void run(){ hkProbe(t); } },700);                                       /* نگهبان: پروب */
     hkH.postDelayed(new Runnable(){ @Override public void run(){ if(t==hkTok && hkWaiting()) hkFailOpen("cap"); } },2500);   /* سقف مطلق: فقط محافظ */
+  }
+  private void hkBootOn(){
+    try{
+      FrameLayout f=new FrameLayout(this); f.setBackgroundColor(0xFF1B1B1B); f.setClickable(true);
+      android.widget.ImageView iv=new android.widget.ImageView(this);
+      iv.setImageResource(R.drawable.hk_splash_icon);
+      int px=Math.round(288*getResources().getDisplayMetrics().density);
+      f.addView(iv,new FrameLayout.LayoutParams(px,px,android.view.Gravity.CENTER));
+      ((ViewGroup)getWindow().getDecorView()).addView(f,new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.MATCH_PARENT));
+      hkBoot=f;
+      try{ android.graphics.drawable.Drawable d=iv.getDrawable(); if(d instanceof android.graphics.drawable.Animatable) ((android.graphics.drawable.Animatable)d).start(); }catch(Throwable ignored){}
+      hkH.postDelayed(new Runnable(){ @Override public void run(){ hkBootOff(); } },3500);   /* سقف محافظ */
+    }catch(Throwable ignored){}
+  }
+  private void hkBootOff(){
+    if(hkBoot==null) return;
+    try{ ((ViewGroup)hkBoot.getParent()).removeView(hkBoot); }catch(Throwable ignored){}
+    hkBoot=null;
   }
   private void hkCoverOff(){
     if(hkCover==null) return;
@@ -122,14 +141,11 @@ public class MainActivity extends BridgeActivity {
   }
   @Override public void onCreate(Bundle savedInstanceState){
     hkInCreate=true;                                     /* load() داخل super.onCreate خودش onNewIntent(getIntent()) را صدا می‌زند */
-    hkT0=android.os.SystemClock.uptimeMillis();
     try{
       SplashScreen sp=SplashScreen.installSplashScreen(this);
-      sp.setKeepOnScreenCondition(new SplashScreen.KeepOnScreenCondition(){ @Override public boolean shouldKeepOnScreen(){ return !hkPageLoaded && android.os.SystemClock.uptimeMillis()-hkT0<2000; } });
-      sp.setOnExitAnimationListener(new SplashScreen.OnExitAnimationListener(){ @Override public void onSplashScreenExit(SplashScreenViewProvider p){ p.remove(); } });   /* کات، بدون محو */
+      sp.setOnExitAnimationListener(new SplashScreen.OnExitAnimationListener(){ @Override public void onSplashScreenExit(SplashScreenViewProvider p){ p.remove(); } });   /* کات، بدون محو؛ پردهٔ بومی همان لحظه جای آن را می‌گیرد */
     }catch(Throwable ignored){}
     bridgeBuilder.addWebViewListener(new WebViewListener(){
-      @Override public void onPageLoaded(WebView v){ hkPageLoaded=true; }
       @Override public void onPageStarted(WebView v){ hkH.post(new Runnable(){ @Override public void run(){ if(hkWaiting()) hkFailOpen("reload"); } }); }
       @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d){ hkH.post(new Runnable(){ @Override public void run(){ hkFailOpen("renderer-gone"); } }); return false; }
     });
@@ -144,6 +160,7 @@ public class MainActivity extends BridgeActivity {
     registerPlugin(HkMediaPlugin.class);
     super.onCreate(savedInstanceState);
     hkInCreate=false;
+    hkBootOn();
     /* ۱.۴.۸۰: HkSys در load() و پیش از loadUrl نصب می‌شود؛ اسپلش سیستمی فقط پس‌زمینهٔ تیرهٔ بی‌لوگوست و انیمیشن را اسپلش وب نشان می‌دهد */
     try{ HkMediaPlugin.captureShared(this,getIntent()); }catch(Exception ignored){}
     try{ NativeFileExportPlugin.captureOpened(this,getIntent()); }catch(Exception ignored){}
@@ -201,7 +218,7 @@ public class MainActivity extends BridgeActivity {
   @Override public void onStart(){ hkStopped=false; hkCoverOn(); super.onStart(); }
   @Override public void onResume(){ super.onResume(); if(hkS==S_COVERED && !hkPlaySent){ hkPlaySent=true; hkJsPlay(); } }
   @Override public void onStop(){ super.onStop(); hkStopped=true; hkLeave(); }
-  @Override public void onDestroy(){ hkH.removeCallbacksAndMessages(null); hkCoverOff(); super.onDestroy(); }
+  @Override public void onDestroy(){ hkH.removeCallbacksAndMessages(null); hkCoverOff(); hkBootOff(); super.onDestroy(); }
   @Override public void onNewIntent(android.content.Intent intent){
     super.onNewIntent(intent);
     try{ if(intent!=null && intent.getBooleanExtra("hkSplash",false)){ intent.removeExtra("hkSplash"); if(!hkInCreate) hkWidgetSplash(); } }catch(Exception ignored){}
