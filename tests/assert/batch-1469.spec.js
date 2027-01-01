@@ -57,10 +57,8 @@ let pass = 0, fail = 0; const ok = (c, m) => { if (c) { pass++; console.log('  �
   }
   {
     const q = await mk({}, () => { window.__ready = 0; window.__readyAt = 0; window.__loadAt = 0; window.HkSys = { sdk: () => 34, sysSplash: () => true, appReady: () => { __ready++; if (!__readyAt) __readyAt = performance.now(); } }; window.addEventListener('load', () => { __loadAt = performance.now(); }); });
-    const H = await q.evaluate(() => ({ held: document.getElementById('hkSplash').className !== 'hk-sp-off', go: typeof hkSplashGo, op: document.getElementById('hkSpUp').getAttribute('opacity') }));
-    ok(H.held && H.go === 'function' && H.op === '1', 'اندروید: اسپلش صفحه روی فریم شروع (با «۰» کاملاً دیده‌شده؛ همان عکس ثابت اسپلش سیستمی) می‌ماند تا بومی hkSplashGo() بزند');
-    const F = await q.evaluate(() => { hkSplashFit(100, 200, 253.5); const v = document.querySelector('#hkSplash svg'), r = v.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.left), Math.round(r.top)]; });
-    ok(F[0] === 576 && F[1] === 100 - 141 && F[2] === 200 - 107, 'اندروید: hkSplashFit از کادر «۰» اسپلش سیستمی مقیاس و جای لوگو را می‌سازد (۲× → عرض ۵۷۶، چپ −۴۱، بالا ۹۳)');
+    const H = await q.evaluate(() => ({ held: document.getElementById('hkSplash').className !== 'hk-sp-off', go: typeof hkSplashGo, op: document.getElementById('hkSpUp').getAttribute('opacity'), w: document.querySelector('#hkSplash svg').style.width, fit: typeof hkSplashFit }));
+    ok(H.held && H.go === 'function' && H.op === '0' && !H.w && H.fit === 'undefined', 'اندروید: اسپلش صفحه تیره و بی‌لوگو (شفافیت «۰» صفر = همان تیرگی اسپلش سیستمی) می‌ماند تا بومی hkSplashGo() بزند؛ اندازهٔ لوگو همان طراحی اصلی، بدون تنظیم اندازه بر اساس اسپلش سیستمی');
     await q.evaluate(() => hkSplashGo()); await q.waitForTimeout(900);
     const A = await q.evaluate(() => { const e = document.getElementById('hkSplash'); hkAppReady(); hkAppReady(); return { off: !e || e.className === 'hk-sp-off', ready: __ready, early: __readyAt > 0 && __readyAt <= __loadAt, seen: __T.seen }; });
     ok(A.off && A.seen > 0, 'اندروید: اسپلش داخل صفحه هم انیمیشن را پخش می‌کند (از همان فریم شروع اسپلش سیستمی) و بعد بسته می‌شود');

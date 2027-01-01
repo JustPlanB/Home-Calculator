@@ -27,9 +27,8 @@
         for (i = 2; i + 5 < a.length; i += 6) s += 'C' + a[i] + ',' + a[i + 1] + ' ' + a[i + 2] + ',' + a[i + 3] + ' ' + a[i + 4] + ',' + a[i + 5];
         return s + 'Z';
       }
-      var fadeOn = true; /* اندروید: «۰» از پیش روی صفحه است (فریم ثابت اسپلش سیستمی)؛ ظاهر شدن تدریجی نه */
       function draw(u) {
-        var x = Math.min(N, Math.max(0, LO + (HI - LO) * u)), i = Math.min(N - 1, Math.floor(x)), t = x - i, A = KN[i], B = KN[i + 1], r = [], k, op = fadeOn ? Math.min(1, x / FADE_N) : 1;
+        var x = Math.min(N, Math.max(0, LO + (HI - LO) * u)), i = Math.min(N - 1, Math.floor(x)), t = x - i, A = KN[i], B = KN[i + 1], r = [], k, op = Math.min(1, x / FADE_N);
         for (k = 0; k < A.length; k++) r.push(Math.round((A[k] + (B[k] - A[k]) * t) * 100) / 100);
         keyEl.setAttribute('d', keyPath(r));
         upEl.setAttribute('transform', 'rotate(' + (AL[i] + (AL[i + 1] - AL[i]) * t) + ' ' + PIV[0] + ' ' + PIV[1] + ')');
@@ -93,19 +92,11 @@
       if (auto) window.__hkSplashOff = true;
       if (auto) hide();
       else if (isSys()) {
-        /* اندروید: اسپلش سیستمی (لوگوی ثابت فریم شروع) تا آماده شدن صفحه می‌ماند. اگر انیمیشن همین حالا شروع شود، بخش بزرگی از آن
+        /* اندروید: اسپلش سیستمی (تیره، بی‌لوگو) تا آماده شدن صفحه می‌ماند. اگر انیمیشن همین حالا شروع شود، بخش بزرگی از آن
            پشت اسپلش سیستمی تمام می‌شود و فقط ته آن دیده می‌شود. پس این‌جا روی فریم شروع می‌ماند تا بومی پس از برداشتن اسپلش سیستمی hkSplashGo() را صدا بزند.
            مهار شکست (نه تأخیر نمایش): اگر خبر نیامد (اسپلش سیستمی نشان داده نشد)، ۲٫۵ ثانیه پس از load خودش شروع می‌کند تا صفحه زیر پرده نماند. */
-        /* اسپلش سیستمی همین فریم شروع را ثابت نشان می‌دهد (به‌جای صفحهٔ تیره در انتظار راه‌اندازی). «۰» از پیش دیده می‌شود (ظاهر شدن تدریجی خاموش)، و تا
-           برداشته شدن اسپلش سیستمی همین‌جا می‌ماند؛ سپس hkSplashGo انیمیشن را از همین فریم شروع می‌کند. */
-        fadeOn = false;
+        /* اسپلش سیستمی فقط پس‌زمینهٔ تیرهٔ بی‌لوگو است؛ لوگو و انیمیشن فقط همین‌جا. «۰» با شفافیت صفر شروع می‌شود (= همان تیرگی) و تدریجی ظاهر می‌شود. */
         el.className = ''; draw(0); var heldGo = true;
-        /* هم‌اندازه و هم‌جای اسپلش سیستمی روی هر دستگاه: بومی خود اسپلش سیستمی را به تصویر می‌کشد و کادر پیکسل‌های سبز «۰» را (چپ، بالا، عرض؛ px CSS نسبت به
-           WebView) می‌دهد. در فریم شروع، کادر «۰» در بوم ۲۸۸ واحدی ثابت است: x از ۷۰٫۷۵ تا ۱۹۷٫۵ (عرض ۱۲۶٫۷۵) و بالا ۵۳٫۵ (اندازه‌گیری با رندر ۴×). */
-        window.hkSplashFit = function (l, t, w) {
-          if (!(w > 20 && w < 4000)) return; var k = w / 126.75, sv = el.querySelector('svg');
-          sv.style.position = 'absolute'; sv.style.width = (288 * k) + 'px'; sv.style.left = (l - 70.75 * k) + 'px'; sv.style.top = (t - 53.5 * k) + 'px';
-        };
         window.hkSplashGo = function () { if (!heldGo) return; heldGo = false; play(false, true); };
         window.addEventListener('load', function () { setTimeout(function () { if (window.hkSplashGo) window.hkSplashGo(); }, 2500); });
       } else play(false);
