@@ -617,31 +617,19 @@ fs.writeFileSync(path.join(xmlDir,'hk_widget_accounts_info.xml'),
     android:initialLayout="@layout/hk_widget"/>
 `);
 
-/* ۱.۴.۸۵: اسپلش سیستمی = عکس ثابت فریم شروع انیمیشن (همان فریم صفرِ اسپلش داخل صفحه: «۰» ۳۰ درجه باز، کلید زیر دایرهٔ برش) روی #1B1B1B.
-   در انتظار ساخته شدن رابط (راه‌اندازی برنامه ≈ نیم‌ثانیه) به‌جای صفحهٔ تیره لوگو دیده می‌شود؛ انیمیشن را اسپلش صفحه از همین فریم ادامه می‌دهد
-   (اندازه و جا از خود تصویر اسپلش سیستمی اندازه‌گرفته می‌شود: MainActivity.hkSplashFit ← hkSplashFit در src/html/02-body.html).
-   مسیرها از src/html/02-body.html خوانده می‌شوند (hkSpPu، hkSpPl، KEYS[0]، AL[0]، PIV). بوم ۲۸۸dp = بوم آیکون اسپلش سیستم. */
+/* ۱.۴.۸۶: اسپلش سیستمی اندروید فقط پس‌زمینهٔ تیرهٔ #1B1B1B است، بدون لوگو. تنها اسپلشی که لوگو دارد همان اسپلش داخل صفحه است (src/html/02-body.html)،
+   با یک اندازه و یک انیمیشن در همهٔ راه‌های باز شدن (آیکون برنامه، ویجت، ...). (لوگوی ثابت سیستمی هم‌اندازهٔ اسپلش صفحه نبود و در باز شدن از ویجت
+   سیستم اصلاً اسپلشی نشان نمی‌داد، پس اندازهٔ لوگو بسته به راه ورود فرق می‌کرد.) آیکون اسپلش یک شکل کاملاً شفاف است (API 31+ آیکون می‌خواهد). */
 (function(){
   const resDir=path.join(base,'app/src/main/res');
   fs.mkdirSync(path.join(resDir,'drawable'),{recursive:true});
-  const src=fs.readFileSync(path.join(__dirname,'..','src/html/02-body.html'),'utf8');
-  const dOf=id=>{ const m=src.match(new RegExp('<path id="'+id+'" d="([^"]+)"')); if(!m) throw new Error('splash path '+id); return m[1]; };
-  const kb=src.slice(src.indexOf('var KEYS = ['),src.indexOf('];',src.indexOf('var KEYS = [')));
-  const KEYS=[...kb.matchAll(/"([^"]+)"/g)].map(m=>m[1]);
-  const al=src.match(/AL = \[([^\]]+)\]/)[1].split(',').map(Number), piv=src.match(/PIV = \[([^\]]+)\]/)[1].split(',').map(Number);
-  if(KEYS.length!==33||al.length!==33) throw new Error('splash keys');
-  const keyPath=str=>{ const a=str.match(/-?\d*\.?\d+/g).map(Number); let o='M'+a[0]+','+a[1]; for(let i=2;i+5<a.length;i+=6) o+='C'+a[i]+','+a[i+1]+' '+a[i+2]+','+a[i+3]+' '+a[i+4]+','+a[i+5]; return o+'Z'; };
-  fs.writeFileSync(path.join(resDir,'drawable/hk_splash_vec.xml'),'<?xml version="1.0" encoding="utf-8"?>\n'+
-    '<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="288dp" android:height="288dp" android:viewportWidth="288" android:viewportHeight="288">\n'+
-    '    <group android:name="up" android:rotation="'+al[0]+'" android:pivotX="'+piv[0]+'" android:pivotY="'+piv[1]+'"><path android:fillColor="#CCFF00" android:pathData="'+dOf('hkSpPu')+'"/></group>\n'+
-    '    <path android:fillColor="#CCFF00" android:pathData="'+dOf('hkSpPl')+'"/>\n'+
-    '    <path android:fillColor="#CCFF00" android:pathData="'+keyPath(KEYS[0])+'"/>\n</vector>\n');
+  fs.writeFileSync(path.join(resDir,'drawable/hk_splash_blank.xml'),'<?xml version="1.0" encoding="utf-8"?>\n<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">\n    <solid android:color="#00000000"/>\n    <size android:width="1dp" android:height="1dp"/>\n</shape>\n');
   const st=path.join(resDir,'values/styles.xml');
   if(!fs.existsSync(st)) return;
   let x=fs.readFileSync(st,'utf8');
   if(x.includes('windowSplashScreenAnimatedIcon')) return;
   x=x.replace(/<item name="android:background">@drawable\/splash<\/item>/g,'<item name="android:background">#1B1B1B</item>');
-  x=x.replace(/(<style name="AppTheme\.NoActionBarLaunch"[^>]*>)/,'$1\n        <item name="windowSplashScreenBackground">#1B1B1B</item>\n        <item name="windowSplashScreenAnimatedIcon">@drawable/hk_splash_vec</item>');
+  x=x.replace(/(<style name="AppTheme\.NoActionBarLaunch"[^>]*>)/,'$1\n        <item name="windowSplashScreenBackground">#1B1B1B</item>\n        <item name="windowSplashScreenAnimatedIcon">@drawable/hk_splash_blank</item>');
   fs.writeFileSync(st,x);
 })();
 

@@ -49,37 +49,12 @@ public class MainActivity extends BridgeActivity {
     WebView wv=(getBridge()!=null)?getBridge().getWebView():null;
     if(wv==null || isFinishing()){ try{ p.remove(); }catch(Exception ignored){} return; }
     hkSplashView=p; hkAnimDone=true; hkVisualDone=false;
-    hkSplashFit(p,wv);
     hkLog("exit listener called; starting logo animation + waiting for visual state");
     try{
-      wv.postVisualStateCallback(++hkVsId,new WebView.VisualStateCallback(){ @Override public void onComplete(long id){ hkLog("visual state complete"); hkFrames(3,new Runnable(){ @Override public void run(){ hkVisualDone=true; hkSplashTry(); } }); } }); /* پس از این پیام ۲ فریم صفحهٔ خالی دیده شد؛ سه فریم رسم رویدادی صبر می‌کنیم */
+      wv.postVisualStateCallback(++hkVsId,new WebView.VisualStateCallback(){ @Override public void onComplete(long id){ hkLog("visual state complete"); hkGoJs(); hkVisualDone=true; hkSplashTry(); } }); /* اسپلش سیستمی تیره است و زیرش صفحهٔ تیره؛ انیمیشن همین‌جا شروع می‌شود (نیم‌فریم زیر پرده؛ «۰» ۴۰ms تدریجی ظاهر می‌شود) */
     }catch(Exception e){ hkLog("postVisualStateCallback failed: "+e); hkVisualDone=true; hkSplashTry(); }
   }
-  /** n فریم رسم (Choreographer) را صبر می‌کند، بدون زمان ثابت */
-  private void hkFrames(final int n, final Runnable r){
-    final android.view.View v=getWindow().getDecorView();
-    if(n<=0 || !v.isAttachedToWindow()){ r.run(); return; }
-    v.postOnAnimation(new Runnable(){ @Override public void run(){ hkFrames(n-1,r); } });
-    v.invalidate();
-  }
-  /** خود اسپلش سیستمی را به تصویر می‌کشد و کادر پیکسل‌های سبز لوگو را (px CSS نسبت به WebView) به صفحه می‌دهد؛ صفحه لوگویش را دقیقاً روی آن می‌نشاند */
-  private void hkSplashFit(SplashScreenViewProvider p, WebView wv){
-    try{
-      android.view.View sv=p.getView(); int w=sv.getWidth(), h=sv.getHeight(); if(w<=0||h<=0) return;
-      final float sc=0.5f; int bw=(int)(w*sc), bh=(int)(h*sc);
-      android.graphics.Bitmap bmp=android.graphics.Bitmap.createBitmap(bw,bh,android.graphics.Bitmap.Config.ARGB_8888);
-      android.graphics.Canvas cv=new android.graphics.Canvas(bmp); cv.scale(sc,sc); sv.draw(cv);
-      int[] px=new int[bw*bh]; bmp.getPixels(px,0,bw,0,0,bw,bh); bmp.recycle();
-      int x0=bw,x1=-1,y0=bh;
-      for(int y=0;y<bh;y++){ int o=y*bw; for(int x=0;x<bw;x++){ int c=px[o+x]; int r=(c>>16)&255, g=(c>>8)&255, bl=c&255; if(g>180 && r>120 && bl<90 && g-bl>120){ if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; } } }
-      if(x1<0){ hkLog("fit: no logo pixels found"); return; }
-      int[] a=new int[2], b=new int[2]; sv.getLocationOnScreen(a); wv.getLocationOnScreen(b);
-      float d=getResources().getDisplayMetrics().density; if(d<=0) return;
-      float l=(x0/sc+a[0]-b[0])/d, t=(y0/sc+a[1]-b[1])/d, ww=((x1-x0)/sc)/d;
-      hkLog("fit: logo box css px left="+l+" top="+t+" width="+ww);
-      wv.evaluateJavascript("if(window.hkSplashFit)hkSplashFit("+l+","+t+","+ww+")",null);
-    }catch(Throwable t){ hkLog("fit failed: "+t); }
-  }
+  private void hkGoJs(){ try{ WebView wv=(getBridge()!=null)?getBridge().getWebView():null; if(wv!=null) wv.evaluateJavascript("if(window.hkSplashGo)hkSplashGo()",null); }catch(Throwable ignored){} }
   private void hkSplashTry(){ if(hkSplashView!=null && hkAnimDone && hkVisualDone){ hkLog("removing splash (cut)"); hkSplashRemove(); } }
   /** پیش از بارگذاری صفحه: HkSys باید پیش از loadUrl نصب شود (نصب پس از loadUrl در قرارداد WebView تضمین نشده است) */
   @Override protected void load(){
