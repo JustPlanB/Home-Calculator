@@ -1,0 +1,15 @@
+// موسیقی انتخابی مالک (assets/music/owner-track.mp3) را به طول فیلم می‌رساند (تکرار با هم‌پوشانی نرم)، زیر دیالوگ‌ها پایین می‌برد و با صداهای کوچک ترکیب می‌کند → assets/music/theme.m4a
+import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process'; import { SHOTS, TOTAL } from '../src/timeline/storyboard.mjs';
+const ROOT = path.resolve(import.meta.dirname, '..'), SR = 44100, N = Math.round(TOTAL * SR), XF = Math.round(3 * SR), GAIN = +(process.env.HK_MUSIC_GAIN || .7), DUCK = +(process.env.HK_DUCK || .45);
+const raw = execFileSync('ffmpeg', ['-v', 'error', '-i', path.join(ROOT, 'assets/music/owner-track.mp3'), '-f', 'f32le', '-ac', '2', '-ar', String(SR), '-'], { maxBuffer: 1 << 30 }), M = new Float32Array(raw.buffer, raw.byteOffset, raw.length / 4), ML = M.length / 2;
+const L = new Float32Array(N), R = new Float32Array(N); let pos = 0, first = true;
+while (pos < N) { // کپی‌های پشت‌سرهم؛ هر کپی ۳ ثانیه روی قبلی می‌نشیند (کراس‌فید توان ثابت)
+  const start = first ? 0 : pos - XF; for (let i = 0; i < ML; i++) { const o = start + i; if (o >= N) break; let g = 1; if (!first && i < XF) g = Math.sin(Math.PI / 2 * i / XF); const gOut = (i > ML - XF) ? Math.cos(Math.PI / 2 * (i - (ML - XF)) / XF) : 1; if (!first && i < XF) { L[o] = L[o] * Math.cos(Math.PI / 2 * i / XF) + M[2 * i] * g; R[o] = R[o] * Math.cos(Math.PI / 2 * i / XF) + M[2 * i + 1] * g; } else { L[o] = M[2 * i]; R[o] = M[2 * i + 1]; } }
+  pos = start + ML; first = false; }
+const duck = new Float32Array(N).fill(1); for (const s of SHOTS) if (s.speechStart !== undefined) for (let i = Math.round(s.speechStart * SR); i < Math.min(N, Math.round(s.speechEnd * SR)); i++) duck[i] = DUCK;
+{ let g = 1; for (let i = 0; i < N; i++) { const tg = duck[i], a = tg < g ? 1 - Math.exp(-1 / (.12 * SR)) : 1 - Math.exp(-1 / (.8 * SR)); g += (tg - g) * a; duck[i] = g; } }
+const buf = Buffer.alloc(44 + N * 4); buf.write('RIFF', 0); buf.writeUInt32LE(36 + N * 4, 4); buf.write('WAVEfmt ', 8); buf.writeUInt32LE(16, 16); buf.writeUInt16LE(1, 20); buf.writeUInt16LE(2, 22); buf.writeUInt32LE(SR, 24); buf.writeUInt32LE(SR * 4, 28); buf.writeUInt16LE(4, 32); buf.writeUInt16LE(16, 34); buf.write('data', 36); buf.writeUInt32LE(N * 4, 40);
+for (let i = 0; i < N; i++) { const t = i / SR, k = Math.min(1, t / 1.5) * Math.min(1, (TOTAL - t) / 4) * duck[i] * GAIN; buf.writeInt16LE(Math.max(-32767, Math.min(32767, Math.round(L[i] * k * 32767))), 44 + i * 4); buf.writeInt16LE(Math.max(-32767, Math.min(32767, Math.round(R[i] * k * 32767))), 46 + i * 4); }
+const bed = path.join(ROOT, 'cache/audio/music-bed.wav'); fs.mkdirSync(path.dirname(bed), { recursive: true }); fs.writeFileSync(bed, buf);
+execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', bed, '-i', path.join(ROOT, 'cache/audio/sfx.wav'), '-filter_complex', '[1:a]volume=10dB[s];[0:a][s]amix=inputs=2:normalize=0:duration=first,loudnorm=I=-16:TP=-1.5', '-c:a', 'aac', '-b:a', '160k', path.join(ROOT, 'assets/music/theme.m4a')]);
+console.log('✓ theme.m4a', TOTAL, 's');
